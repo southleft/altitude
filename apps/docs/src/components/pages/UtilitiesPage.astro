@@ -5,7 +5,7 @@
  * The utilities are the one part of this system that is neither a component nor
  * a token: plain CSS classes, emitted by four SCSS files, that arrange and
  * style light-DOM markup a component never sees. They are documented here for
- * the same reason Foundations documents the token layer — a reader reaching for
+ * the same reason the Tokens page documents the token layer — a reader reaching for
  * `class="al-u-grid"` needs to know the closed set, not a sample of it.
  *
  * Every row below is parsed out of the stylesheet that emits it
@@ -30,6 +30,7 @@
  * this page can actually prevent.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   breakpoints,
@@ -60,12 +61,14 @@ const visibility = visibilityClasses();
 const numeric = numericClasses();
 const total = utilityCount();
 
-const tier1 = typography.filter((row) => row.tier === 1);
-const tier2 = typography.filter((row) => row.tier === 2);
 
 /** `align-items: center` — the rule body, flattened onto one line. */
 const declarations = (row: { declarations: { property: string; value: string }[] }) =>
   row.declarations.map((d) => `${d.property}: ${d.value}`).join('; ');
+const CLASS_DECLARES = [
+  { key: 'className', label: 'Class' },
+  { key: 'declares', label: 'Declares', isWrapping: true },
+];
 
 const RESPONSIVE_SAMPLE = `<div class="al-u-grid cols:6@md cols:3@lg al-u-gap-lg">
   <div>1</div>
@@ -123,7 +126,7 @@ const fullLayout = [
 >
   <div class="page">
     <div class="micro">{indexEyebrow('utilities')}</div>
-    <h1 class="t-page-title">Utilities</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Utilities</al-heading>
     <p class="t-body-md util-lede">
       {total} classes, shipped in <code class="mono">css/main.css</code>, for arranging and styling
       light-DOM markup: a {grid.columns}-track grid, the gap scale, the type ramp, tabular figures
@@ -163,17 +166,11 @@ const fullLayout = [
       <span>GRID — {grid.columns} TRACKS</span>
       <span>{alignment.length} ALIGNMENT CLASSES</span>
     </div>
-    <div class="spec-table spec-table--pair">
-      <div class="spec-table__head"><span>CLASS</span><span>DECLARES</span></div>
-      {
-        alignment.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">{declarations(row)}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Grid alignment classes"
+      columns={CLASS_DECLARES}
+      rows={alignment.map((row) => ({ className: `.${row.className}`, declares: declarations(row) }))}
+    />
 
     <div class="section-rule">
       <span>GRID — GENERATED CLASSES</span>
@@ -184,23 +181,21 @@ const fullLayout = [
       <code class="mono">col:8@md</code> is a real class and so is
       <code class="mono">col:8</code>. Breakpoints stack: the widest matching one wins.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>PATTERN</span><span>WHAT IT DOES</span><span>EMITS</span></div>
-      {
-        grid.families.map((family) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">{family.pattern}</span>
-            <span class="spec-table__type">
-              {family.summary}
-              <span class="spec-table__desc">on {family.on}</span>
-            </span>
-            <span class="spec-table__default">{family.emits}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Grid class families"
+      columns={[
+        { key: 'pattern', label: 'Pattern' },
+        { key: 'summary', label: 'What it does', isWrapping: true },
+        { key: 'emits', label: 'Emits', isWrapping: true },
+      ]}
+      rows={grid.families.map((family) => ({
+        pattern: family.pattern,
+        summary: `${family.summary} On ${family.on}.`,
+        emits: family.emits,
+      }))}
+    />
 
-    <h2 class="t-heading-sm util-h2">Implicit columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Implicit columns</al-heading>
     <p class="t-body-md util-lede">
       Uniform columns declare themselves on the container. Unlike float or flexbox grid libraries
       there is no wrapper element around each column.
@@ -217,9 +212,9 @@ const fullLayout = [
         {[1, 2, 3, 4].map((n) => <div class="util-po">{n}</div>)}
       </div>
     </div>
-    <pre class="code code--inline util-code">{RESPONSIVE_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline util-code">{RESPONSIVE_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Explicit columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Explicit columns</al-heading>
     <p class="t-body-md util-lede">
       Columns that are not uniform declare their own span, on the element that spans it.
     </p>
@@ -229,9 +224,9 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:6 col:4@md">2</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{EXPLICIT_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline util-code">{EXPLICIT_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Explicit rows</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Explicit rows</al-heading>
     <p class="t-body-md util-lede">
       The same idea vertically — a cell that occupies two rows, with no row wrapper anywhere.
     </p>
@@ -242,9 +237,9 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:8@md">3</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{ROW_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline util-code">{ROW_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Offset columns</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Offset columns</al-heading>
     <p class="t-body-md util-lede">
       <code class="mono">offset:N</code> starts an item in track N, leaving the tracks before it
       empty.
@@ -255,9 +250,9 @@ const fullLayout = [
         <div class="util-po al-u-grid__item col:3@md">2</div>
       </div>
     </div>
-    <pre class="code code--inline util-code">{OFFSET_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline util-code">{OFFSET_SAMPLE}</pre>
 
-    <h2 class="t-heading-sm util-h2">Every span, one grid</h2>
+    <al-heading tagName="h2" variant="sm" isBold class="util-h2">Every span, one grid</al-heading>
     <p class="t-body-md util-lede">
       Multiple rows come from filling {grid.columns} tracks, not from a row wrapper per row. All
       {grid.columns} spans, in one container:
@@ -274,39 +269,35 @@ const fullLayout = [
     </div>
     <p class="t-body-md util-lede">
       A gap class makes its element a flex column and spaces the children. The value column below is
-      resolved through the same token layer Foundations reads, so it is what this brand actually
+      resolved through the same token layer the Tokens page reads, so it is what this brand actually
       renders — not what the SCSS literally says.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>CLASS</span><span>TOKEN</span><span>VALUE</span></div>
-      {
-        gaps.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">
-              {row.token ? `--${row.token}` : row.declared}
-              {row.mismatch && (
-                <span class="spec-table__desc">
-                  Note: the name implies --{row.mismatch}, which exists in the token layer. This
-                  class reads --{row.token}; the two are documented as they are declared, not as
-                  they read.
-                </span>
-              )}
-            </span>
-            <span class="spec-table__default">{row.value}</span>
-          </div>
-        ))
-      }
-      {
-        gapMods.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">modifier — combine with any size above</span>
-            <span class="spec-table__default">{declarations(row)}</span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Gap classes"
+      columns={[
+        { key: 'className', label: 'Class' },
+        { key: 'token', label: 'Token', isWrapping: true },
+        { key: 'value', label: 'Value', isWrapping: true },
+      ]}
+      rows={[
+        ...gaps.map((row) => ({
+          className: `.${row.className}`,
+          token: [
+            row.token ? `--${row.token}` : row.declared,
+            row.mismatch &&
+              `Note: the name implies --${row.mismatch}, which exists in the token layer. This class reads --${row.token}; the two are documented as they are declared, not as they read.`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+          value: row.value,
+        })),
+        ...gapMods.map((row) => ({
+          className: `.${row.className}`,
+          token: 'modifier — combine with any size above',
+          value: declarations(row),
+        })),
+      ]}
+    />
     <!-- ARRANGEMENT IS <al-layout> (R4) for the two DEMO PANELS side by
          side; .util-demo keeps the box-model, the al-u-gap-* children inside
          are the utility classes being documented (see the EXEMPT note above). -->
@@ -322,33 +313,22 @@ const fullLayout = [
         </div>
       </al-layout>
     </div>
-    <pre class="code code--inline util-code">{GAP_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline util-code">{GAP_SAMPLE}</pre>
 
     <div class="section-rule">
       <span>TYPOGRAPHY — {typography.length} CLASSES</span>
-      <span>{tier2.length} ROLE · {tier1.length} LITERAL</span>
+      <span>ONE PER TYPE PRESET</span>
     </div>
     <p class="t-body-md util-lede">
-      Two tiers, and the difference matters. A tier-2 class names a ROLE, which a brand, a density
-      or a contrast setting is allowed to repoint; a tier-1 class pins a literal step of the ramp
-      and follows nothing. Prefer tier 2 unless you have a reason not to.
+      Each class is a type preset of the typography recipe, the same one a component wears through
+      the mixin of the same name: <code class="mono">.al-u-recipe-typography-body-md</code> is
+      <code class="mono">@include al-recipe-typography-body-md</code>. A preset names a ROLE, which a
+      brand, a text size or a density setting is allowed to repoint.
     </p>
     <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>TIER 2 — ROLE</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
+      <div class="spec-table__head"><span>CLASS</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
       {
-        tier2.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class={row.className}>Design at {site.name.toLowerCase()}</span>
-            <span class="spec-table__default">{row.value}</span>
-          </div>
-        ))
-      }
-    </div>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>TIER 1 — LITERAL</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
-      {
-        tier1.map((row) => (
+        typography.map((row) => (
           <div class="spec-table__row">
             <span class="spec-table__name">.{row.className}</span>
             <span class={row.className}>Design at {site.name.toLowerCase()}</span>
@@ -380,8 +360,8 @@ const fullLayout = [
     <p class="t-body-sm util-foot">
       Every digit gets the same width, so a column of prices or a ticking counter lines up on its
       decimal places. Put the class on the element that holds the digits, next to its type class
-      (<code class="mono">al-u-theme-typography-body-sm al-u-tabular-nums</code>): the type classes set
-      the <code class="mono">font</code> shorthand, which resets this, so a descendant with its own
+      (<code class="mono">al-u-recipe-typography-body-sm al-u-tabular-nums</code>): the type classes reset
+      <code class="mono">font-variant</code>, which resets this, so a descendant with its own
       type class goes back to proportional figures. Leave a lone hero figure proportional. Component
       styles use the mixin.
     </p>
@@ -390,20 +370,14 @@ const fullLayout = [
       <span>VISIBILITY — {visibility.length}</span>
       <span>NO SUBSTITUTE FOR SEMANTICS</span>
     </div>
-    <div class="spec-table spec-table--pair">
-      <div class="spec-table__head"><span>CLASS</span><span>DECLARES</span></div>
-      {
-        visibility.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">.{row.className}</span>
-            <span class="spec-table__type">
-              {declarations(row)}
-              {row.via && <span class="spec-table__desc">via the {row.via} mixin</span>}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Visibility classes"
+      columns={CLASS_DECLARES}
+      rows={visibility.map((row) => ({
+        className: `.${row.className}`,
+        declares: row.via ? `${declarations(row)} (via the ${row.via} mixin)` : declarations(row),
+      }))}
+    />
     <p class="t-body-sm util-foot">
       <code class="mono">.al-u-is-vishidden</code> keeps content in the accessibility tree while
       removing it visually — it is for labels a screen reader needs and a sighted reader does not,
@@ -415,37 +389,37 @@ const fullLayout = [
 
 <style>
   .util-lede {
-    margin: 0 0 24px;
-    max-width: 620px;
+    margin: 0 0 var(--al-semantic-space-lg);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .util-foot {
-    margin: 8px 0 64px;
-    color: var(--fg-weak);
-    max-width: 620px;
+    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
+    color: var(--al-semantic-color-content-weak);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .util-h2 {
-    margin: 36px 0 10px;
-    font-size: 14px;
-    line-height: 20px;
+    margin: var(--al-semantic-space-3xl) 0 var(--al-semantic-space-sm);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: var(--al-semantic-typography-line-height-sm);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .util-bps-wrap {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .util-bps {
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
   .util-bp {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px 16px;
-    border: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space-2xs);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+    border: 1px solid var(--al-semantic-color-border-weak);
     min-width: 132px;
   }
 
@@ -455,29 +429,29 @@ const fullLayout = [
    * 12-track grid reads as an example rather than as page layout.
    */
   .util-demo {
-    border: 1px solid var(--line-weak);
-    padding: 18px;
-    margin-bottom: 2px;
-    background: var(--bg2);
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-md);
+    margin-bottom: var(--al-semantic-space-3xs);
+    background: var(--al-semantic-color-background);
   }
 
   /* Arrangement lives on <al-layout> (R4); 18px is off al-layout's gap scale. */
   .util-demo--pair {
-    --al-layout-gap: 18px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .util-po {
-    background: var(--blue);
-    color: var(--bg);
-    font: 500 11px/1 var(--mono);
-    padding: 18px 10px;
+    background: var(--al-semantic-color-content-primary);
+    color: var(--al-semantic-color-background-weak);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-sm);
     text-align: center;
     display: grid;
     place-items: center;
   }
 
   .util-code {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   @media (max-width: 1000px) {

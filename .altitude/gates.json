@@ -686,6 +686,22 @@
       "note": "Categorical slot 1 is the brand primary, so a brand retune can break the set without touching a dataviz token. Reads styles/dist-v5/css/brand/, so build:tokens is enough."
     },
     {
+      "id": "check:dtcg",
+      "npmScript": "check:dtcg",
+      "command": "pnpm run check:dtcg",
+      "purpose": "The token source (v3 roots) and the generated resolvers conform to the DTCG 2025.10 Format and Resolver modules, against the official schemas vendored in scripts/schemas/.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Vendor-typed tokens are a closed list (font-style, text-decoration), kept in their own source file, tier-01-primitive/typography.vendor.json. Lore decision/dtcg-resolver-is-generated."
+    },
+    {
       "id": "check:publishable",
       "npmScript": "check:publishable",
       "command": "pnpm run check:publishable",
@@ -764,6 +780,218 @@
       "tier": "fast",
       "group": "tokens",
       "note": "Compares against `git show HEAD:<file>`, so there is no separate baseline file. Files absent from HEAD compare against nothing."
+    },
+    {
+      "id": "check:token-rename-map",
+      "npmScript": "check:token-rename-map",
+      "command": "pnpm run check:token-rename-map",
+      "purpose": "Drift gate for .altitude/token-rename-map.json: regenerates and byte-compares.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Inputs are tracked files (.altitude/baselines/tokens/snapshot.json, .altitude/token-grammar.json). Not in CI yet: wired with the rest of the token-architecture gates in TOK-24 (#111)."
+    },
+    {
+      "id": "check:migration-table",
+      "npmScript": "check:migration-table",
+      "command": "pnpm run check:migration-table",
+      "purpose": "Drift gate for the generated v2→v3 token table in MIGRATION.md §12: regenerates it from the rename map and byte-compares.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Input is .altitude/token-rename-map.json. Not in CI yet: wired with the rest of the token-architecture gates in TOK-24 (#111)."
+    },
+    {
+      "id": "check:token-tiers",
+      "npmScript": "check:token-tiers",
+      "command": "pnpm run check:token-tiers",
+      "purpose": "The four-tier token architecture as a gate: tier roots and reference direction, gap-free ramps, naming grammar, mode parity, type consistency, name collisions, COMPOSE_COLOR shape, brand completeness, recipe integrity. --no-regress against a findings baseline until the migration lands.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source, no build. Not in CI yet: wired, and switched from --no-regress to zero findings, in TOK-24 (#111)."
+    },
+    {
+      "id": "check:token-equivalence",
+      "npmScript": "check:token-equivalence",
+      "command": "pnpm run check:token-equivalence",
+      "purpose": "The zero-visual-change gate for the token restructure: every --al-* custom property measured in Chromium per project x colour scheme x nesting x axis mode, compared with the pre-migration baseline; renamed pairs must compute to the same value.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5",
+        "browser"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Reports EQUIVALENCE NOT RUN while no renamed token is emitted (before TOK-04). Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "test:token-pipeline",
+      "npmScript": "test:token-pipeline",
+      "command": "pnpm run test:token-pipeline",
+      "purpose": "Self-test for the v3 tier support in tokens-config.v5.mjs: one fixture token per tier root, built into a temp dir, asserting names, private primitives, scheme and brand placement, COMPOSE_COLOR and legacy names.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "test:recipes",
+      "npmScript": "test:recipes",
+      "command": "pnpm run test:recipes",
+      "purpose": "Recipe slots, proven in Chromium on the built bundles: unassigned they re-resolve in a nested scheme; assigned on a subtree or :root they restyle every wearer.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "test:component-tokens",
+      "npmScript": "test:component-tokens",
+      "command": "pnpm run test:component-tokens",
+      "purpose": "Tier 4 proof on the story fixture: unset hooks change no computed value, every resting hook moves only its own property, no dead names, v2 hooks intact, element beats :root, no bundle declares a hook.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install",
+        "libs",
+        "fixtures",
+        "browser"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Builds into a temp dir; never touches dist-v5. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "check:token-legacy",
+      "npmScript": "check:token-legacy",
+      "command": "pnpm run check:token-legacy",
+      "purpose": "No v2 token name disappears by accident: every renamed / private / restructured rename-map entry is still declared in every project bundle (or by the axis rules / Sass).",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "tokens-v5"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Presence only; check:token-equivalence owns values. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "check:color-ramps",
+      "npmScript": "check:color-ramps",
+      "command": "pnpm run check:color-ramps",
+      "purpose": "Generated rungs of every tier-1 colour ramp must equal what gen-color-ramps.mjs derives from their authored neighbours.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "check:recipe-mixins",
+      "npmScript": "check:recipe-mixins",
+      "command": "pnpm run check:recipe-mixins",
+      "purpose": "styles/core/mixins/_recipes.scss must equal what gen-recipe-mixins.mjs generates from the Tier 3 recipes, and every slot must alias a semantic token with a CSS property.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
+    },
+    {
+      "id": "check:shadow-composites",
+      "npmScript": "check:shadow-composites",
+      "command": "pnpm run check:shadow-composites",
+      "purpose": "The box-shadow composites in tier-02-semantic/effects.json must equal what gen-shadow-composites.mjs generates from the shadow geometry beside them.",
+      "purposeSource": "script-header",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Regenerate with pnpm tokens:shadows."
+    },
+    {
+      "id": "check:design-literals",
+      "npmScript": "check:design-literals",
+      "command": "pnpm run check:design-literals",
+      "purpose": "No hard-coded design value (length, duration, colour, type literal) may be added to base or brand component styles; the baseline of those left only goes down.",
+      "purposeSource": "script-header",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the SCSS source only. Lower the baseline with node scripts/check-design-literals.mjs --update after removing literals."
+    },
+    {
+      "id": "check:component-tokens",
+      "npmScript": "check:component-tokens",
+      "command": "pnpm run check:component-tokens",
+      "purpose": ".altitude/component-tokens.json must equal the hooks the build generates for every enabled component, and no enabled component may write a hook in source or name two parts in one subject.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": null,
+      "ciVia": null,
+      "tier": "fast",
+      "group": "tokens",
+      "note": "Reads the tracked DTCG source only. Not in CI yet: wired in TOK-24 (#111)."
     },
     {
       "id": "check:token-usage",
@@ -1314,6 +1542,22 @@
       "group": "lint"
     },
     {
+      "id": "test:token-lint",
+      "npmScript": "test:token-lint",
+      "command": "pnpm run test:token-lint",
+      "purpose": "The v3 token self-tests that need installed dependencies: the altitude tier stylelint rules and the Tier 4 component-hook transform.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install"
+      ],
+      "blocking": true,
+      "ci": "T2.3.c ESLint 9 flat + changed-line styles",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "lint",
+      "note": "Deliberately NOT in test:scripts: that suite runs without pnpm install, and these import stylelint and postcss."
+    },
+    {
       "id": "lint:styles",
       "npmScript": "lint:styles",
       "command": "pnpm run lint:styles",
@@ -1511,7 +1755,7 @@
       "id": "test:contrast-axis",
       "npmScript": "test:contrast-axis",
       "command": "pnpm run test:contrast-axis",
-      "purpose": "Behavioural verification for <al-theme contrast> - proves contrast='more' raises the disabled opacity on a REAL rendered component and clears WCAG AA in both modes, and that nesting resets rather than inherits.",
+      "purpose": "Behavioural verification for the contrast axis (Mortar's surface window): weak / strong slide the neutral background window one rung in both schemes, on a host with a mode and on a plain data-al-contrast element, and nesting inherits, resets with default, and keeps the window inside a nested data-al-color-scheme region. Reads painted colours, so a rule that loses the cascade fails.",
       "purposeSource": "package.json-comment",
       "needs": [
         "install",
@@ -1524,6 +1768,24 @@
       "tier": "build",
       "group": "theming",
       "note": "LOCAL ONLY - nothing in v2-checks.yml invokes it. First run compiles the whole component graph on demand and can take a minute."
+    },
+    {
+      "id": "check:resolver",
+      "npmScript": "check:resolver",
+      "command": "pnpm run check:resolver",
+      "purpose": "The generated DTCG 2025.10 resolvers resolve, through Terrazzo, to the values the compiled project bundles compute in a browser, for every modifier permutation.",
+      "purposeSource": "package.json-comment",
+      "needs": [
+        "install",
+        "libs",
+        "browser"
+      ],
+      "blocking": true,
+      "ci": "T0.1 - VRT vs committed baselines (pilots + every component)",
+      "ciVia": null,
+      "tier": "build",
+      "group": "tokens",
+      "note": "Mortar's ADR 0008 equivalence gate. Composites and axis roles absent by design are named, counted skips; Terrazzo 2.9's alias-to-0 gap is followed and counted."
     },
     {
       "id": "test:scoped-theming",

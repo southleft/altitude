@@ -27,9 +27,9 @@ import styles from './dropdown-panel.scss';
  * @slot header - A row above the body, such as a search field. It gets a bordered top section.
  * @slot footer - A row below the body, such as an "Apply" action.
  *
- * @cssproperty --al-panel-box-shadow - The panel's shadow. Defaults to `--al-theme-box-shadow-lg`.
- * @cssproperty --al-dropdown-panel-border-color - Border colour of the header row. Defaults to `--al-theme-color-border-neutral-default`.
- * @cssproperty --al-dropdown-panel-border-block-start-left-radius - Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-theme-border-radius-role-surface`.
+ * @cssproperty --al-panel-box-shadow - The panel's shadow. Defaults to `--al-semantic-effect-box-shadow-lg`.
+ * @cssproperty --al-dropdown-panel-border-color - Border colour of the header row. Defaults to `--al-semantic-color-border`.
+ * @cssproperty --al-dropdown-panel-border-block-start-left-radius - Radius of the block-start/inline-start corner (top-left in a left-to-right page). Defaults to the surface radius, `--al-semantic-border-radius-surface`.
  * @cssproperty --al-dropdown-panel-border-block-start-right-radius - Radius of the block-start/inline-end corner (top-right in a left-to-right page). Defaults to the surface radius.
  * @cssproperty --al-dropdown-panel-border-block-end-right-radius - Radius of the block-end/inline-end corner (bottom-right in a left-to-right page). Defaults to the surface radius.
  * @cssproperty --al-dropdown-panel-border-block-end-left-radius - Radius of the block-end/inline-start corner (bottom-left in a left-to-right page). Defaults to the surface radius.

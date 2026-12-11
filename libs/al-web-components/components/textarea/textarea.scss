@@ -14,7 +14,7 @@
   .al-c-textarea {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
   }
@@ -34,17 +34,18 @@
    * - The actual textarea element of the input
    */
   .al-c-textarea__input {
-    @include al-input;
+    @include al-recipe-typography-body-sm((line-height: --al-textarea-line-height));
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
     /*
-     * al-input sizes a single-line field: line-height 1 and no block padding,
-     * with the 40px height coming from the control scale. A textarea wraps, so
-     * restore the body-sm line height and give the text block padding; the
-     * inline inset matches al-input (space-sm) so stacked fields line up.
+     * A textarea wraps, so its text takes block padding (al-field zeroes it
+     * for a single-line field); the inline inset matches the form-control-text
+     * recipe (space-sm) so stacked fields line up.
      */
-    line-height: var(--al-textarea-line-height, var(--al-line-height-20));
-    padding-block: var(--al-textarea-padding-block, var(--al-theme-space-xs));
-    padding-inline-start: var(--al-textarea-padding-start, var(--al-theme-space-sm));
-    padding-inline-end: var(--al-textarea-padding-end, var(--al-theme-space-sm));
+    padding-block: var(--al-textarea-padding-block, var(--al-semantic-space-xs));
+    padding-inline-start: var(--al-textarea-padding-start, var(--al-semantic-space-sm));
+    padding-inline-end: var(--al-textarea-padding-end, var(--al-semantic-space-sm));
 
     /**
      * v2: the placeholder is just a placeholder — see input.scss for why the
@@ -52,7 +53,7 @@
      * top-aligned label makes it unnecessary.
      */
     &::placeholder {
-      color: var(--al-theme-color-content-neutral-faint);
+      color: var(--al-semantic-color-content-weaker);
       opacity: 1;
     }
   }
@@ -68,10 +69,10 @@
     @include al-label;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
 
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -88,7 +89,7 @@
    * - The `(Optional)` text that appears in the label if isOptional is true
    */
   .al-c-textarea__optional {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
   }
 
   /**
@@ -97,7 +98,7 @@
    */
   .al-c-textarea__footer {
     display: flex;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -108,7 +109,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -119,11 +120,11 @@
   .al-c-textarea__after {
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     position: absolute;
-    inset-block-start: var(--al-theme-space-sm);
-    --al-icon-height: var(--al-theme-icon-md);
-    --al-icon-width: var(--al-theme-icon-md);
+    inset-block-start: var(--al-semantic-space-sm);
+    --al-icon-height: var(--al-semantic-size-icon-md);
+    --al-icon-width: var(--al-semantic-size-icon-md);
     pointer-events: none; /* Allows hover to work properly */
   }
 
@@ -132,7 +133,7 @@
    * - The slot for elements positioned absolutely to the left of the textarea
    */
   .al-c-textarea__before {
-    inset-inline-start: var(--al-theme-space);
+    inset-inline-start: var(--al-semantic-space);
   }
 
   /**
@@ -140,7 +141,7 @@
    * - The slot for elements positioned absolutely to the right of the textarea
    */
   .al-c-textarea__after {
-    inset-inline-end: var(--al-theme-space);
+    inset-inline-end: var(--al-semantic-space);
   }
 
   /**
@@ -148,7 +149,7 @@
    * - The asterick that displays if the field is required
    */
   .al-c-textarea__asterisk {
-    color: var(--al-theme-color-border-danger-default);
+    color: var(--al-semantic-color-border-danger);
   }
 
   /**
@@ -158,7 +159,7 @@
   slot[name="before"],
   slot[name="after"] {
     display: flex;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -172,7 +173,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -180,7 +181,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

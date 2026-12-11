@@ -77,7 +77,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
             source does not. Examples on it resolve under{' '}
             <code class="mono">project/{context.project.id}.css</code>, and the
             component names they use are the ones in{' '}
-            <a href={href('/components')}>this system's index</a>.
+            <al-link href={href('/components')}>this system's index</al-link>.
           </p>
 
           {sections.length > 0 && (
@@ -92,7 +92,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
               <ul class="mig-toc__list">
                 {sections.map((heading: any) => (
                   <li>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                    <al-link href={`#${heading.slug}`}>{heading.text}</al-link>
                   </li>
                 ))}
               </ul>
@@ -106,14 +106,14 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
           <p class="t-body-sm mig-foot">
             Where a component named in this guide still exists, its current API is on its own page;
             where the guide says one was removed, the{' '}
-            <a href={href('/components')}>component index</a> is the authority on what replaced it.
+            <al-link href={href('/components')}>component index</al-link> is the authority on what replaced it.
             Component-by-component progress against this migration is on the{' '}
-            <a href={href('/maturity')}>maturity matrix</a>.
+            <al-link href={href('/maturity')}>maturity matrix</al-link>.
           </p>
         </>
       ) : (
         <>
-          <h1 class="t-page-title">Migration</h1>
+          <al-heading tagName="h1" variant="display-md" isBold>Migration</al-heading>
           <p class="empty-note">{MIGRATION.reason}</p>
         </>
       )
@@ -123,20 +123,20 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
 
 <style>
   .mig-provenance {
-    margin: 0 0 28px;
-    max-width: 640px;
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space-xl);
+    max-width: var(--al-semantic-size-max-width-sm);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-toc {
-    border: 1px solid var(--line-weak);
-    padding: 18px 22px 22px;
-    margin-bottom: 44px;
-    background: var(--bg2);
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-lg) var(--al-semantic-space-lg);
+    margin-bottom: var(--al-semantic-space-3xl);
+    background: var(--al-semantic-color-background);
   }
 
   .mig-toc__head {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* EXEMPT: CSS multi-column text reflow (`columns: 2`), not a grid/flex
@@ -146,11 +146,11 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
     padding: 0;
     list-style: none;
     columns: 2;
-    column-gap: 32px;
+    column-gap: var(--al-semantic-space-2xl);
   }
 
   .mig-toc__list li {
-    font: 400 12px/22px var(--sans);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
     break-inside: avoid;
   }
 
@@ -160,13 +160,13 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc__list a:hover {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mig-foot {
-    margin: 32px 0 64px;
-    color: var(--fg-weak);
-    max-width: 640px;
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
+    color: var(--al-semantic-color-content-weak);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /*
@@ -177,56 +177,56 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
    * own markup.
    */
   .mig-body {
-    max-width: 780px;
+    max-width: var(--al-semantic-size-max-width-md);
   }
 
   .mig-body :global(h1) {
-    font: 600 34px/40px var(--sans);
-    letter-spacing: -0.02em;
-    margin: 0 0 20px;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-display-md-font-size)/var(--al-semantic-typography-display-md-line-height) var(--al-semantic-typography-display-md-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    margin: 0 0 var(--al-semantic-space-md);
   }
 
   .mig-body :global(h2) {
-    font: 600 20px/28px var(--sans);
-    letter-spacing: -0.01em;
-    margin: 52px 0 12px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    margin: var(--al-semantic-space-4xl) 0 var(--al-semantic-space-sm);
+    padding-top: var(--al-semantic-space-md);
+    border-top: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .mig-body :global(h3) {
-    font: 600 14px/22px var(--sans);
-    margin: 32px 0 10px;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-sm);
   }
 
   .mig-body :global(p),
   .mig-body :global(li) {
-    font: 400 14px/24px var(--sans);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
   }
 
   .mig-body :global(p) {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .mig-body :global(ul),
   .mig-body :global(ol) {
-    margin: 0 0 18px;
-    padding-left: 22px;
+    margin: 0 0 var(--al-semantic-space-md);
+    padding-left: var(--al-semantic-space-lg);
   }
 
   .mig-body :global(li) {
-    margin-bottom: 6px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .mig-body :global(a) {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mig-body :global(code) {
-    font: 400 12px/1.5 var(--mono);
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
-    padding: 1px 5px;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-weak);
+    padding: 1px var(--al-semantic-space-2xs);
   }
 
   /*
@@ -236,11 +236,11 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
    * styling it would otherwise inherit from the rule above.
    */
   .mig-body :global(pre) {
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
-    background: var(--code-bg);
-    color: var(--code-fg);
-    padding: 18px 20px;
+    margin: 0 0 var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    background: var(--al-semantic-color-background);
+    color: var(--al-semantic-color-content);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-md);
     overflow-x: auto;
     white-space: pre;
   }
@@ -256,36 +256,36 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   .mig-body :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
+    margin: 0 0 var(--al-semantic-space-md);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   }
 
   .mig-body :global(th),
   .mig-body :global(td) {
-    border-bottom: 1px solid var(--line-weak);
-    padding: 8px 10px 8px 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
     text-align: left;
     vertical-align: top;
   }
 
   .mig-body :global(th) {
-    font: 500 9px/1 var(--mono);
-    letter-spacing: 0.12em;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     text-transform: uppercase;
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-body :global(blockquote) {
-    margin: 0 0 18px;
-    padding-left: 16px;
-    border-left: 2px solid var(--line);
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space-md);
+    padding-left: var(--al-semantic-space);
+    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-body :global(hr) {
     border: 0;
-    border-top: 1px solid var(--line-weak);
-    margin: 32px 0;
+    border-top: 1px solid var(--al-semantic-color-border-weak);
+    margin: var(--al-semantic-space-2xl) 0;
   }
 
   @media (max-width: 900px) {

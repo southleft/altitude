@@ -203,7 +203,7 @@ describe('al-radio', () => {
     // Decision 2026-11-29 #4 (WCAG 1.4.1 / 3.3.1). The checked selector (0,3,0)
     // out-specified `.al-is-error &` (0,2,0), so a CHECKED radio in error drew
     // the primary edge and looked valid.
-    const danger = await tokenColor('--al-theme-color-border-danger-default');
+    const danger = await tokenColor('--al-semantic-color-border-danger');
 
     const unchecked = await fixture<ALRadio>(html`<al-radio name="plan" isError>Pro</al-radio>`);
     expect(edge(unchecked), 'unchecked + error').toBe(danger);
@@ -213,7 +213,7 @@ describe('al-radio', () => {
 
     // The usual order in a form: the radio is chosen, validation flags it later.
     const flaggedLater = await fixture<ALRadio>(html`<al-radio name="seat" isChecked>Pro</al-radio>`);
-    expect(edge(flaggedLater), 'checked and valid').toBe(await tokenColor('--al-theme-color-border-primary-default'));
+    expect(edge(flaggedLater), 'checked and valid').toBe(await tokenColor('--al-semantic-color-border-primary'));
     flaggedLater.isError = true;
     await flaggedLater.updateComplete;
     expect(edge(flaggedLater), 'checked, then flagged').toBe(danger);

@@ -25,6 +25,7 @@
  *
  * Requires `pnpm run build` first (it reads dist/css/tokens.json).
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,7 +74,7 @@ const emitted = Object.keys(JSON.parse(readFileSync(TOKENS_JSON, 'utf8')));
 /**
  * The <al-theme> AXIS declarations (density / contrast / motion / shape).
  *
- * The axis host rules are generated from `tokens-dtcg/tier-2/axis/**` into
+ * The axis host rules are generated from `tokens-dtcg/tier-02-semantic/<axis>/**` into
  * `styles/dist-v5/scss/host/axis/` — a directory this scan skips, like every
  * build output — and `axes.json` records every custom property those rules
  * declare. Only `rules[].declarations` count: the manifest also lists the
@@ -98,6 +99,23 @@ for (const axis of Object.values(JSON.parse(readFileSync(AXES_JSON, 'utf8')).axe
 }
 
 // ------------------------------------------------------------ scan sources
+/**
+ * Paths git ignores (`--directory` collapses an ignored folder to one entry).
+ * CI scans a clean checkout, so a gitignored local leftover (the retired
+ * apps/enhance build) must not be read here either, or this gate fails on a
+ * laptop and passes in CI. Without git the scan covers everything and says so.
+ */
+const IGNORED = (() => {
+  try {
+    const out = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '--', ...SOURCE_ROOTS], { cwd: REPO_ROOT, encoding: 'utf8' });
+    return out.split('\n').filter(Boolean).map((p) => p.replace(/\/$/, ''));
+  } catch {
+    console.warn('check-token-usage: git unavailable, gitignored files are scanned too');
+    return [];
+  }
+})();
+const isIgnored = (rel) => IGNORED.some((p) => rel === p || rel.startsWith(`${p}/`));
+
 function* walk(dir) {
   let entries;
   try {
@@ -108,6 +126,7 @@ function* walk(dir) {
   for (const e of entries) {
     if (e.name.startsWith('.') && e.name !== '.storybook') continue;
     const full = join(dir, e.name);
+    if (isIgnored(relative(REPO_ROOT, full).replace(/\\/g, '/'))) continue;
     if (e.isDirectory()) {
       if (SKIP_DIRS.has(e.name)) continue;
       yield* walk(full);

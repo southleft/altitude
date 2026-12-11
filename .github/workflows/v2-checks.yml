@@ -256,6 +256,11 @@ jobs:
       # new fixture unbuilt and the server unable to start.
       - name: Build libraries + every VRT fixture
         run: pnpm run build && pnpm run build:fixtures
+      # The generated DTCG 2025.10 resolvers resolve (Terrazzo) to what the
+      # bundles compute (Chromium), every modifier permutation. Before the VRT
+      # step so a pixel diff cannot hide it; reuses this job's build and browser.
+      - name: DTCG resolvers agree with the CSS
+        run: pnpm run check:resolver
       - name: Run VRT against baselines
         run: pnpm run test:vrt
       # Scoped `<al-theme brand>` regression guard. Deliberately NOT a pixel
@@ -545,6 +550,10 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Lint repo
         run: pnpm run lint
+      # The v3 token self-tests that import stylelint/postcss; the gate-self-test
+      # job skips `pnpm install`, so they run here (run-script-tests.mjs RUN_ELSEWHERE).
+      - name: Token lint self-tests
+        run: pnpm run test:token-lint
       # lint:styles (repo-hygiene) is the hard gate, but it can only cover .scss:
       # the sites' hand-written .css carries 21 pre-existing violations, so
       # gating all of it would be permanently red. gate:styles-new is the half
@@ -862,6 +871,12 @@ jobs:
       # build:tokens step above wrote. See scripts/check-dataviz-palette.mjs.
       - name: Chart palette is legible for every brand and mode
         run: pnpm run check:dataviz-palette
+      - name: Token source and resolvers are DTCG 2025.10-valid
+        run: pnpm run check:dtcg
+      - name: Box-shadow composites match their geometry
+        run: pnpm run check:shadow-composites
+      - name: No hard-coded design values added to component styles
+        run: pnpm run check:design-literals
       - name: No phantom tokens (read via var(), never emitted)
         run: pnpm run gate:token-usage
       # generate:token-metadata MUTATES the tracked DTCG source, writing a

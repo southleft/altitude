@@ -7,6 +7,11 @@
 @layer al.component {
   :host {
     display: block;
+    /* The art palette's red (apps/southleft/src/styles/layout.css, #115): the
+     * accent the background canvas draws in, a hue no role carries. hero.ts
+     * reads it from the host. */
+    /* stylelint-disable-next-line altitude/primitive-ref -- the art palette (#115) */
+    --sl-art-red: var(--al-primitive-color-utility-danger-500);
   }
 
   /**
@@ -99,7 +104,7 @@
     @include sl-kicker;
 
     line-height: 1rem;
-    color: var(--al-theme-color-content-primary-default);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /**
@@ -117,13 +122,9 @@
    *    renders at 7rem, so the cap was measured at 48px while the text drew at
    *    112px and the headline broke to two or three words a line.
    *
-   *    `--al-typography-preset-display-lg-bold` is the TIER-1 primitive
-   *    `al-heading`'s `display-lg` + bold variant actually applies. Reaching
-   *    past the tier-2 `--al-theme-typography-display-lg-bold` alias is
-   *    deliberate: the brand's `:host` partials re-declare the tier-1
-   *    primitive per brand but not the alias, which stays pinned to the
-   *    Altitude default. That is a token-authoring gap in the library, worth
-   *    reaching around here rather than papering over.
+   *    The display-lg bold preset `al-heading` applies, without the
+   *    responsive step-down: the semantic display-lg role is rebound per
+   *    brand, so this is the brand's own size (7rem under southleft).
    * 4. `text-wrap: balance` is the real mechanism behind the brand's tight
    *    four-line break. `18ch` alone caps the MAXIMUM width; it does not choose
    *    a narrower, evenly-broken box. Inherited, so it crosses the shadow
@@ -132,8 +133,8 @@
    */
   .sl-c-hero__heading {
     display: block;
-    margin-block-start: var(--al-theme-space-md);
-    font: var(--al-typography-preset-display-lg-bold); /* 3 */
+    margin-block-start: var(--al-semantic-space-md);
+    @include al-recipe-typography-display-lg-bold($responsive: false); /* 3 */
     max-inline-size: var(--al-hero-heading-max-width, 18ch); /* 3 */
     text-wrap: balance; /* 4 */
   }
@@ -145,8 +146,8 @@
    */
   .sl-c-hero__grid {
     --al-layout-template: minmax(0, 1fr); /* 4 */
-    --al-layout-gap: var(--al-theme-space-xxl);
-    margin-block-start: var(--al-theme-space-xxl);
+    --al-layout-gap: var(--al-semantic-space-2xl);
+    margin-block-start: var(--al-semantic-space-2xl);
   }
 
   @media (min-width: 64rem) {
@@ -159,8 +160,8 @@
   .sl-c-hero__lead {
     display: block;
     max-inline-size: 42rem;
-    --al-text-block-font: #{$sl-text-lead} / 1.55 var(--al-font-family-primary, 'IBM Plex Sans', sans-serif);
-    color: var(--al-theme-color-content-neutral-weak);
+    --al-text-block-font: #{$sl-text-lead} / 1.55 var(--al-semantic-typography-font-family-primary, 'IBM Plex Sans', sans-serif);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**

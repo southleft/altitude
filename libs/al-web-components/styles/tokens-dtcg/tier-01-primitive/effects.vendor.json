@@ -1,0 +1,211 @@
+{
+  "$description": "Vendor-typed primitives ($type string): the CSS gradient keywords (type, shape, extent), which the DTCG 2025.10 Format has no type for. Kept in their own file so every other source file is strictly valid. Closed list: scripts/check-dtcg.mjs VENDOR_FAMILIES.",
+  "$extensions": {
+    "com.figma.collection": "Tier 1 | Primitive",
+    "com.figma.modeName": "Default"
+  },
+  "primitive": {
+    "effect": {
+      "gradient": {
+        "type": {
+          "linear": {
+            "$value": "linear",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "2f3022fa-358f-4a9e-8b5f-0eca894ed60c"
+              }
+            }
+          },
+          "radial": {
+            "$value": "radial",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "ee069919-4f2c-438a-8d71-bdf3deb51b09"
+              }
+            }
+          }
+        },
+        "shape": {
+          "circle": {
+            "$value": "circle",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "ce3db923-0161-45b7-b705-df21fbd848af"
+              }
+            }
+          },
+          "ellipse": {
+            "$value": "ellipse",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "e03d8467-bf40-4089-93f1-b898514e26ac"
+              }
+            }
+          }
+        },
+        "extent": {
+          "closest-side": {
+            "$value": "closest-side",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "bad4b4ef-7387-4788-8bfe-c26551da393f"
+              }
+            }
+          },
+          "closest-corner": {
+            "$value": "closest-corner",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "51a4aac9-ed31-436c-8f93-bc53677ceac7"
+              }
+            }
+          },
+          "farthest-side": {
+            "$value": "farthest-side",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "a86b8a40-a948-49c1-b905-8d062fe56b33"
+              }
+            }
+          },
+          "farthest-corner": {
+            "$value": "farthest-corner",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.primer.llm": {
+                "usage": "Tier-1 gradient primitive scale. Has no design meaning of its own, only its position in the ramp — consumed exclusively through tier-2 semantic aliases (semantic.*). Emitted as --al-primitive-* so a theme can write it, never read by component or app CSS (stylelint altitude/primitive-ref). Angles in degrees and stop positions in percent, value-keyed (number + cssUnit); type, shape and extent are the CSS gradient keywords ($type string, effects.vendor.json)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "ee6c02cc-2f13-4297-ad03-d48f6d2c9bf8"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

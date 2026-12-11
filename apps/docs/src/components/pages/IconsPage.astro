@@ -2,7 +2,7 @@
 /**
  * Icons — the fourth INDEX screen, rendered for ONE design system.
  *
- * Same rule as Foundations and Motion: nothing here is typed. The names, the
+ * Same rule as Tokens and Motion: nothing here is typed. The names, the
  * categories, the tags, the artwork and the deprecated-element table are all
  * read at build time from the generated icon modules (`src/lib/icons.mjs`).
  *
@@ -49,6 +49,7 @@
  * was not already doing.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   ICONS,
@@ -114,9 +115,9 @@ import 'altitude-web-components/components/icon/lazy';`;
 >
   <div class="page">
     <div class="micro">{indexEyebrow('icons')}</div>
-    <h1 class="t-page-title">Icons</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Icons</al-heading>
     <p class="t-body-md icons-lede">
-      {ICON_COUNT} glyphs from <a href="https://phosphoricons.com" rel="noreferrer">Phosphor</a> at
+      {ICON_COUNT} glyphs from <al-link href="https://phosphoricons.com">Phosphor</al-link> at
       regular weight, MIT licensed — the payload of <code class="mono">&lt;al-icon&gt;</code>, not
       components of their own. Search matches names <em>and</em> tags, so “settings” finds <code
         class="mono">gear</code
@@ -141,30 +142,31 @@ import 'altitude-web-components/components/icon/lazy';`;
     }
 
     <div class="icons-controls">
-      <input
+      <al-input
         class="icons-search"
         id="icon-search"
-        type="search"
-        autocomplete="off"
-        aria-label={`Search ${ICON_COUNT} icons by name or tag`}
-        placeholder={`SEARCH ${ICON_COUNT} ICONS BY NAME OR TAG`}
-      />
-      <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
-           display:contents host cannot carry. -->
-      <div class="icons-cats-wrap">
-        <al-layout direction="row" wrap class="icons-cats" role="group" aria-label="Filter by category">
-          <button class="chip-tag" type="button" data-cat-filter="" aria-pressed="true">
+        label={`Search ${ICON_COUNT} icons by name or tag`}
+        hideLabel
+        autoComplete="off"
+        placeholder={`Search ${ICON_COUNT} icons by name or tag`}
+      ></al-input>
+      <!-- ARRANGEMENT IS <al-layout> (R4); the group owns the selection and
+           the labelled role, and carries the margin a display:contents layout
+           host cannot. -->
+      <al-toggle-button-group class="icons-cats-wrap" label="Filter by category" value="" data-cat-group>
+        <al-layout direction="row" wrap gap="xs" class="icons-cats">
+          <al-toggle-button variant="background" isSmall value="">
             all · {ICON_COUNT}
-          </button>
+          </al-toggle-button>
           {
             categories.map(({ category, count }) => (
-              <button class="chip-tag chip-tag--weak" type="button" data-cat-filter={category} aria-pressed="false">
+              <al-toggle-button variant="background" isSmall value={category}>
                 {category} · {count}
-              </button>
+              </al-toggle-button>
             ))
           }
         </al-layout>
-      </div>
+      </al-toggle-button-group>
       <p class="micro" data-icon-count>SHOWING {ICON_COUNT} OF {ICON_COUNT}</p>
     </div>
 
@@ -204,14 +206,14 @@ import 'altitude-web-components/components/icon/lazy';`;
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
     <div class="icons-code-wrap">
       <al-layout variant="grid" columns={2} noCollapse class="icons-code">
-        <pre class="code code--inline">{REGISTER_SAMPLE}</pre>
-        <pre class="code code--inline">{MARKUP_SAMPLE}</pre>
+        <pre data-al-color-scheme="dark" class="code code--inline">{REGISTER_SAMPLE}</pre>
+        <pre data-al-color-scheme="dark" class="code code--inline">{MARKUP_SAMPLE}</pre>
       </al-layout>
     </div>
     <p class="t-body-md icons-lede">
       If icon names come from data you do not control, opt into the loader once — and only then.
     </p>
-    <pre class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
+    <pre data-al-color-scheme="dark" class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
 
     <div class="section-rule">
       <span>DEPRECATED ELEMENTS — {LEGACY_COUNT}</span>
@@ -223,24 +225,19 @@ import 'altitude-web-components/components/icon/lazy';`;
       against the catalog above MISSES, so a legacy name can never shadow a real Phosphor icon —
       which is what the warning on one row below is about.
     </p>
-    <div class="spec-table spec-table--props">
-      <div class="spec-table__head">
-        <span>DEPRECATED ELEMENT</span>
-        <span>REPLACEMENT</span>
-        <span>NOTE</span>
-      </div>
-      {
-        LEGACY_ELEMENTS.map((row) => (
-          <div class="spec-table__row">
-            <span class="spec-table__name">{`<${row.element}>`}</span>
-            <span class="spec-table__type">{`<al-icon name="${row.replacement}">`}</span>
-            <span class="spec-table__default">
-              {row.shadowed ? `name="${row.legacy}" is a different Phosphor icon` : '—'}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      caption="Deprecated icon elements"
+      columns={[
+        { key: 'element', label: 'Deprecated element' },
+        { key: 'replacement', label: 'Replacement' },
+        { key: 'note', label: 'Note', isWrapping: true },
+      ]}
+      rows={LEGACY_ELEMENTS.map((row) => ({
+        element: `<${row.element}>`,
+        replacement: `<al-icon name="${row.replacement}">`,
+        note: row.shadowed ? `name="${row.legacy}" is a different Phosphor icon` : '—',
+      }))}
+    />
     <p class="t-body-sm icons-foot">
       Rendered under <code class="mono">{`project/${project.id}.css`}</code>. An icon
       inherits <code class="mono">currentColor</code>, so it takes whatever content colour the theme
@@ -251,70 +248,44 @@ import 'altitude-web-components/components/icon/lazy';`;
 
 <style>
   .icons-lede {
-    margin: 0 0 28px;
-    max-width: 620px;
+    margin: 0 0 var(--al-semantic-space-xl);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .icons-warn {
-    margin: 0 0 20px;
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space-md);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .icons-foot {
-    margin: 8px 0 64px;
-    color: var(--fg-weak);
-    max-width: 620px;
+    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
+    color: var(--al-semantic-color-content-weak);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .icons-controls {
-    margin-bottom: 20px;
+    margin-bottom: var(--al-semantic-space-md);
   }
 
+  /* The field is <al-input>; the page only sizes it. */
   .icons-search {
-    width: 100%;
+    display: block;
     max-width: 420px;
-    padding: 10px 12px;
-    font: 400 11px/1 var(--mono);
-    letter-spacing: 0.1em;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--line);
   }
 
-  .icons-search:focus,
-  .icons-search:focus-visible {
-    outline: none;
-    border-color: var(--blue);
-  }
-
-  /* The wrapper owns the margin; 6px is off al-layout's gap scale. */
+  /* The wrapper owns the margin. */
   .icons-cats-wrap {
-    margin: 14px 0 12px;
-  }
-
-  .icons-cats {
-    --al-layout-gap: 6px;
-  }
-
-  .icons-cats .chip-tag {
-    cursor: pointer;
-    background: none;
-    color: inherit;
-  }
-
-  .icons-cats .chip-tag[aria-pressed='true'] {
-    border-color: var(--blue);
-    color: var(--blue);
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-sm);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .icon-grid-wrap {
-    margin-bottom: 8px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .icon-grid {
     --al-layout-template: repeat(auto-fill, minmax(118px, 1fr));
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
   /*
@@ -328,12 +299,12 @@ import 'altitude-web-components/components/icon/lazy';`;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 16px 6px;
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space) var(--al-semantic-space-xs);
     cursor: pointer;
     color: inherit;
     background: none;
-    border: 1px solid var(--line-weak);
+    border: 1px solid var(--al-semantic-color-border-weak);
     content-visibility: auto;
     contain-intrinsic-size: auto 94px;
   }
@@ -341,12 +312,12 @@ import 'altitude-web-components/components/icon/lazy';`;
   .icon-tile:hover,
   .icon-tile:focus-visible {
     outline: none;
-    border-color: var(--blue);
+    border-color: var(--al-semantic-color-content-primary);
   }
 
   .icon-tile[data-copied] {
-    border-color: var(--blue);
-    background: var(--bg2);
+    border-color: var(--al-semantic-color-content-primary);
+    background: var(--al-semantic-color-background);
   }
 
   .icon-tile__art {
@@ -356,28 +327,28 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    font: 400 9px/12px var(--mono);
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;
   }
 
   .icons-empty {
-    margin: 24px 0 0;
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-lg) 0 0;
+    color: var(--al-semantic-color-content-weak);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .icons-code-wrap {
-    margin-bottom: 28px;
+    margin-bottom: var(--al-semantic-space-xl);
   }
 
   .icons-code {
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
   .icons-code-wide {
-    margin-bottom: 56px;
+    margin-bottom: var(--al-semantic-space-4xl);
   }
 
   @media (max-width: 1000px) {
@@ -392,14 +363,16 @@ import 'altitude-web-components/components/icon/lazy';`;
   // the sidebar's component filter, and for the same reason: there is no second
   // copy of the data to keep in step, and with JS off the whole catalog is
   // still on the page.
-  const search = document.getElementById('icon-search') as HTMLInputElement | null;
+  // The field and the chips are <al-input> and <al-toggle-button>.
+  await Promise.all([customElements.whenDefined('al-input'), customElements.whenDefined('al-toggle-button')]);
+  const search = document.getElementById('icon-search') as (HTMLElement & { value: string }) | null;
   const grid = document.querySelector<HTMLElement>('.icon-grid');
 
   if (search && grid) {
     const tiles = Array.from(grid.querySelectorAll<HTMLButtonElement>('.icon-tile'));
     const readout = document.querySelector<HTMLElement>('[data-icon-count]');
     const empty = document.querySelector<HTMLElement>('[data-icon-empty]');
-    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+    const catGroup = document.querySelector<HTMLElement>('[data-cat-group]');
 
     /*
      * The haystacks are lowercased ONCE, into a plain array held beside the
@@ -416,7 +389,7 @@ import 'altitude-web-components/components/icon/lazy';`;
     let category = '';
 
     const apply = () => {
-      const q = search.value.trim().toLowerCase();
+      const q = (search.value ?? '').trim().toLowerCase();
       let shown = 0;
       for (const row of rows) {
         const hit =
@@ -428,18 +401,13 @@ import 'altitude-web-components/components/icon/lazy';`;
       if (empty) empty.hidden = shown !== 0;
     };
 
-    search.addEventListener('input', apply);
+    search.addEventListener('onInputChange', apply);
 
-    for (const chip of chips) {
-      chip.addEventListener('click', () => {
-        category = chip.dataset.catFilter ?? '';
-        for (const other of chips) {
-          other.setAttribute('aria-pressed', String(other === chip));
-          other.classList.toggle('chip-tag--weak', other !== chip);
-        }
-        apply();
-      });
-    }
+    // One category at a time: <al-toggle-button-group> owns it.
+    catGroup?.addEventListener('onToggleButtonGroupChange', (e) => {
+      category = (e as CustomEvent<{ value: string }>).detail.value;
+      apply();
+    });
 
     // Click to copy the element, not the bare name: the name alone is not
     // something you can paste anywhere.

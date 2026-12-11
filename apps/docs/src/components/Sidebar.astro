@@ -4,6 +4,8 @@
  * (.mm/specs/.../visuals/altitude-ds-site.dc.html, `<aside
  * data-screen-label="Sidebar">`): logo + "DESIGN SYSTEM — V2.0" eyebrow,
  * search field, INDEX section, then the atomic groups with live counts.
+ * Every group collapses from its header (SidebarSection.astro); the reader's
+ * collapsed set is remembered across pages.
  *
  * NOTHING here is hand-maintained. The groups, their order, their counts and
  * every link inside them come from the SCOPED registry on the context
@@ -22,7 +24,7 @@ import { PROJECTS } from '../lib/projects.mjs';
 import { contextFor } from '../lib/context.mjs';
 import { INDEX } from '../lib/nav.mjs';
 import Logo from './Logo.astro';
-import SearchIcon from './SearchIcon.astro';
+import SidebarSection from './SidebarSection.astro';
 
 interface Props {
   context: any;
@@ -58,69 +60,64 @@ const systems = PROJECTS.map((candidate) => ({
   </a>
 
   <div class="sidebar__search">
-    <div class="sidebar__search-field">
-      <SearchIcon />
-      <!-- The placeholder quotes the generated component count; it is never
-           typed. `data-total` lets the client script restore it after a
-           filter is cleared. -->
-      <input
-        id="sidebar-search"
-        type="search"
-        autocomplete="off"
-        aria-label={`Search ${registry.count} components and the rest of the docs`}
-        data-total={registry.count}
-        placeholder={`SEARCH ${registry.count} COMPONENTS + DOCS`}
-      />
-    </div>
+    <!-- <al-search>: typing filters the component list below and queries the
+         Pagefind index; its results panel lists matches elsewhere in the docs.
+         The placeholder quotes the generated component count. -->
+    <al-search
+      id="sidebar-search"
+      label={`Search ${registry.count} components and the rest of the docs`}
+      hideLabel
+      isDynamic
+      placeholder="Search the docs"
+    >
+      <al-list data-search-results-list></al-list>
+    </al-search>
     {/*
       Site-wide results, distinct from the component filter above. The input
       does two things at once on purpose: the component list filters instantly
       and locally (no network, no index load), while everything the list cannot
-      cover — Foundations, Motion, Icons, Utilities, Maturity, Migration,
+      cover — Tokens, Motion, Icons, Utilities, Maturity, Migration,
       guidance prose — comes from Pagefind. Labelled so the two are not confused
       for one ranked list.
     */}
-    <div class="sidebar__results" data-search-results hidden>
-      <p class="micro sidebar__results-label">ELSEWHERE IN THE DOCS</p>
-      <ul class="sidebar__results-list" data-search-results-list></ul>
-    </div>
   </div>
 
   <nav class="sidebar__nav" aria-label="Documentation">
-    <div class="sidebar__group sidebar__group--first"><span>INDEX</span><span>00</span></div>
-    {
-      index.map((item) => (
-        <a
-          class="sidebar__index-link"
-          href={href(item.path)}
-          aria-current={active === item.id ? 'page' : undefined}
-        >
-          <span class="sidebar__mark">{active === item.id ? '■' : '·'}</span>
-          {item.label}
-        </a>
-      ))
-    }
+    <SidebarSection id="index" label="INDEX" count="00" first hasCurrent={index.some((item) => item.id === active)}>
+      <al-list class="sidebar__list">
+        {
+          index.map((item) => (
+            <al-list-item href={href(item.path)} isCurrent={active === item.id || undefined}>
+              {item.label}
+            </al-list-item>
+          ))
+        }
+      </al-list>
+    </SidebarSection>
 
     {
       registry.tiers.map((tier) => (
-        <div data-tier-block={tier.id}>
-          <div class="sidebar__group">
-            <span>{tier.label}</span>
-            <span data-tier-count={tier.id}>{tier.count}</span>
-          </div>
-          {tier.components.map((component) => (
-            <a
-              class="sidebar__link"
-              data-component-link
-              data-name={component.name.toLowerCase()}
-              data-tag={component.tag}
-              href={href(`/components/${component.slug}`)}
-              aria-current={activeSlug === component.slug ? 'page' : undefined}
-            >
-              {component.name}
-            </a>
-          ))}
-        </div>
+        <SidebarSection
+          id={tier.id}
+          tierId={tier.id}
+          label={tier.label}
+          count={tier.count}
+          hasCurrent={tier.components.some((component) => component.slug === activeSlug)}
+        >
+          <al-list class="sidebar__list">
+            {tier.components.map((component) => (
+              <al-list-item
+                data-component-link
+                data-name={component.name.toLowerCase()}
+                data-tag={component.tag}
+                href={href(`/components/${component.slug}`)}
+                isCurrent={activeSlug === component.slug || undefined}
+              >
+                {component.name}
+              </al-list-item>
+            ))}
+          </al-list>
+        </SidebarSection>
       ))
     }
     <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
@@ -129,33 +126,36 @@ const systems = PROJECTS.map((candidate) => ({
          derived (registry.mjs → CEM `deprecated` + each story's own
          `status` parameter), so a component promoted out of beta moves here
          by itself. Each row filters the index. -->
-    <div class="sidebar__group"><span>LIFECYCLE</span><span>{registry.lifecycle.length}</span></div>
-    {
-      registry.lifecycle.map((phase) => (
-        <a class="sidebar__link sidebar__link--phase" href={href(`/components?status=${phase.id}`)}>
-          <span>{phase.label}</span>
-          <span>{phase.count}</span>
-        </a>
-      ))
-    }
+    <SidebarSection id="lifecycle" label="LIFECYCLE" count={registry.lifecycle.length}>
+      <al-list class="sidebar__list">
+        {
+          registry.lifecycle.map((phase) => (
+            <al-list-item href={href(`/components?status=${phase.id}`)}>
+              {phase.label}
+              <span slot="after" class="sidebar__count">{phase.count}</span>
+            </al-list-item>
+          ))
+        }
+      </al-list>
+    </SidebarSection>
 
     <!-- One row per design system in .altitude/ds-projects.json. The count
          beside each is that system's own scope, so the difference between the
-         library and what a brand ships is visible before you click. -->
-    <div class="sidebar__group"><span>DESIGN SYSTEMS</span><span>{systems.length}</span></div>
-    {
-      systems.map((system) => (
-        <a
-          class="sidebar__link sidebar__link--phase"
-          href={system.href}
-          data-system={system.id}
-          aria-current={system.current ? 'true' : undefined}
-        >
-          <span>{system.shortName}</span>
-          <span>{system.count}</span>
-        </a>
-      ))
-    }
+         library and what a brand ships is visible before you click. Not
+         `hasCurrent`: the current system is always in this list, so it would
+         pin the group open on every page. -->
+    <SidebarSection id="systems" label="DESIGN SYSTEMS" count={systems.length}>
+      <al-list class="sidebar__list">
+        {
+          systems.map((system) => (
+            <al-list-item href={system.href} data-system={system.id} isCurrent={system.current || undefined}>
+              {system.shortName}
+              <span slot="after" class="sidebar__count">{system.count}</span>
+            </al-list-item>
+          ))
+        }
+      </al-list>
+    </SidebarSection>
   </nav>
 
   <!--
@@ -174,31 +174,146 @@ const systems = PROJECTS.map((candidate) => ({
   <script is:inline>
     (() => {
       const KEY = 'docs:sidebar-scroll';
+      const COLLAPSED_KEY = 'docs:sidebar-collapsed';
       const nav = document.currentScript.previousElementSibling;
       if (!(nav instanceof HTMLElement)) return;
 
-      const saved = sessionStorage.getItem(KEY);
-      if (saved) nav.scrollTop = Number(saved) || 0;
+      /*
+       * COLLAPSED GROUPS, restored before the scroll position because they
+       * change the nav's height. Every group is open in the HTML; this closes
+       * the ones the reader collapsed, except the group holding the current
+       * page. localStorage, not sessionStorage: which groups a reader keeps
+       * shut is a preference, not a position in one visit.
+       */
+      const sections = Array.from(nav.querySelectorAll('[data-sidebar-section]'));
+      let collapsed = [];
+      try {
+        collapsed = JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '[]');
+      } catch {
+        /* blocked storage — every group stays open. */
+      }
+      for (const section of sections) {
+        if (collapsed.includes(section.dataset.sidebarSection) && !section.hasAttribute('data-has-current')) {
+          section.open = false;
+        }
+      }
+      /*
+       * Only a reader's own toggle is recorded: a click on a header (Enter and
+       * Space on a focused <summary> arrive as clicks too). `toggle` alone
+       * cannot tell them apart, because the browser also fires it for every
+       * group parsed OPEN, so the group force-opened for the current page
+       * would be saved as open. The component filter's opening and restoring
+       * are never clicks, so they are not recorded either. Only the toggled
+       * group's entry changes. `toggle` does not bubble, hence the capture.
+       */
+      const clicked = new Set();
+      nav.addEventListener('click', (event) => {
+        const summary = event.target instanceof Element && event.target.closest('summary');
+        if (summary && summary.parentElement instanceof HTMLDetailsElement) clicked.add(summary.parentElement);
+      });
+      nav.addEventListener(
+        'toggle',
+        (event) => {
+          const section = event.target;
+          if (!clicked.delete(section)) return;
+          const id = section.dataset.sidebarSection;
+          collapsed = collapsed.filter((other) => other !== id);
+          if (!section.open) collapsed.push(id);
+          try {
+            localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed));
+          } catch {
+            /* private mode / quota — the groups just reopen next page. */
+          }
+        },
+        true
+      );
 
-      // Written on the way out rather than on every scroll frame: one write per
-      // navigation, and `pagehide` (unlike `beforeunload`) also fires when the
-      // page goes into the back/forward cache.
-      const save = () => {
+      /*
+       * The position is saved as a ROW, not a pixel offset: the href of the
+       * row clicked (or, leaving any other way, the top row in view) and how
+       * far it sat below the nav's top edge. A raw scrollTop came back wrong
+       * twice over. This runs before <al-list-item> upgrades, when the rows
+       * are bare text and the list is a fraction of its height, so the browser
+       * clamped it (every row past the first few landed on the same 760px);
+       * and a group opening or closing between pages (the current page's is
+       * forced open) moves every row below it.
+       */
+      const navTop = () => nav.getBoundingClientRect().top;
+      // An upgraded row's host is `display: contents` (no box of its own), so
+      // its rendered link is measured; before the upgrade the host is the box.
+      const rowTop = (row) => {
+        const link = row.shadowRoot && row.shadowRoot.querySelector('.al-c-list-item__link');
+        const box = (link || row).getBoundingClientRect();
+        return box.height ? box.top : null;
+      };
+      const rowFor = (href) =>
+        Array.from(nav.querySelectorAll('al-list-item[href]')).find((row) => row.getAttribute('href') === href);
+
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      } catch {
+        /* blocked storage — the nav starts at the top. */
+      }
+      const restore = () => {
+        const row = saved && rowFor(saved.href);
+        const top = row && rowTop(row);
+        if (top != null) nav.scrollTop += top - navTop() - saved.offset;
+      };
+      if (saved) {
+        restore();
+        /*
+         * And again each time the rows change height (upgrade, styles, web
+         * fonts), until the reader scrolls the nav themselves or it has had two
+         * seconds to settle. Each pass is idempotent: it moves the row to the
+         * saved offset, wherever it is.
+         */
+        const observer = new ResizeObserver(restore);
+        sections.forEach((section) => observer.observe(section));
+        const stop = () => observer.disconnect();
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) =>
+          nav.addEventListener(type, stop, { once: true, passive: true })
+        );
+        setTimeout(stop, 2000);
+      }
+
+      const save = (row) => {
+        const top = row && rowTop(row);
+        if (top == null) return;
         try {
-          sessionStorage.setItem(KEY, String(nav.scrollTop));
+          sessionStorage.setItem(KEY, JSON.stringify({ href: row.getAttribute('href'), offset: top - navTop() }));
         } catch {
           /* private mode / quota — scroll continuity is not worth an error. */
         }
       };
-      addEventListener('pagehide', save);
-      nav.addEventListener('click', save);
+      // The clicked row is the anchor: it is where the reader is looking, and
+      // it exists on the page they are going to (as the current row).
+      let clickedRow = null;
+      nav.addEventListener('click', (event) => {
+        const row = event.target instanceof Element && event.target.closest('al-list-item[href]');
+        if (row) save((clickedRow = row));
+      });
+      // Leaving another way (back, a link in the page, a reload), anchor on the
+      // top row in view. `pagehide`, unlike `beforeunload`, also fires when the
+      // page goes into the back/forward cache.
+      addEventListener('pagehide', () => {
+        if (clickedRow) return;
+        const edge = navTop();
+        save(Array.from(nav.querySelectorAll('al-list-item[href]')).find((row) => rowTop(row) >= edge));
+      });
     })();
   </script>
 
   <div class="sidebar__foot">
     <div class="sidebar__foot-row">
       <span class="micro">THEME / <span data-theme-label>LIGHT</span></span>
-      <button class="switch" type="button" data-theme-toggle aria-label="Toggle color theme"></button>
+      <al-layout direction="row" align="center" gap="sm">
+        <al-toggle label="Dark theme" data-theme-toggle></al-toggle>
+        {/* Opens the display settings drawer (SettingsPanel.astro). */}
+        <al-button variant="bare" size="sm" hideText label="Display settings" data-settings-open>
+          <al-icon name="gear" slot="before"></al-icon>
+        </al-button>
+      </al-layout>
     </div>
     {/*
       FOR AGENTS. The machine surfaces were reachable only by knowing their
@@ -209,29 +324,53 @@ const systems = PROJECTS.map((candidate) => ({
     */}
     <p class="sidebar__agents" data-agents-links>
       <span class="micro">FOR AGENTS</span>
-      <a href={href('/llms.txt')}>llms.txt</a>
-      <a href={href('/llms-full.txt')}>llms-full.txt</a>
-      {markdownHref && <a href={markdownHref}>this page as Markdown</a>}
+      <al-link variant="xs" href={href('/llms.txt')}>llms.txt</al-link>
+      <al-link variant="xs" href={href('/llms-full.txt')}>llms-full.txt</al-link>
+      {markdownHref && <al-link variant="xs" href={markdownHref}>this page as Markdown</al-link>}
     </p>
     <div class="sidebar__version">{site.footprint}</div>
   </div>
 </aside>
 
 <script>
+  // The group headers' caret (SidebarSection.astro). Its own script so it is
+  // not held behind the filter's wait for <al-search> below.
+  import '@southleft/al-web-components/components/icon';
+  import { caretDown } from '@southleft/al-web-components/components/icon/glyphs';
+  import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
+
+  registerIcons({ 'caret-down': caretDown });
+</script>
+
+<script>
   // Sidebar component filter. Filters the generated links in place and
   // rewrites each group's count to the number still shown, which is exactly
   // what the design canvas does (`atomsCount` = `navAtoms.length` after the
   // query filter, altitude-ds-site.dc.html's `renderVals()`).
-  const input = document.getElementById('sidebar-search') as HTMLInputElement | null;
+  // The field is <al-search>; wait for it so `value` is the upgraded one.
+  await customElements.whenDefined('al-search');
+  const input = document.getElementById('sidebar-search') as (HTMLElement & { value: string }) | null;
   if (input) {
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('[data-component-link]')
-    );
+    const links = Array.from(document.querySelectorAll<HTMLElement>('[data-component-link]'));
     const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-tier-block]'));
     const empty = document.querySelector<HTMLElement>('[data-no-results]');
+    const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-sidebar-section]'));
+    // Each group's open state from before the query, so clearing the field
+    // puts back what the reader had collapsed.
+    let openBeforeQuery: Map<HTMLDetailsElement, boolean> | null = null;
 
     const apply = () => {
-      const q = input.value.trim().toLowerCase();
+      const q = (input.value ?? '').trim().toLowerCase();
+      // A match inside a collapsed group would count as shown but stay out of
+      // sight, so a query opens every group and an empty field restores them.
+      // The inline script records only header clicks, so none of this is saved.
+      if (q !== '') {
+        openBeforeQuery ??= new Map(groups.map((group) => [group, group.open]));
+        for (const group of groups) group.open = true;
+      } else if (openBeforeQuery) {
+        for (const [group, wasOpen] of openBeforeQuery) group.open = wasOpen;
+        openBeforeQuery = null;
+      }
       for (const link of links) {
         const name = link.dataset.name ?? '';
         const tag = link.dataset.tag ?? '';
@@ -251,7 +390,7 @@ const systems = PROJECTS.map((candidate) => ({
       if (empty) empty.hidden = shown !== 0;
     };
 
-    input.addEventListener('input', apply);
+    input.addEventListener('onSearchChange', apply);
 
     /*
      * SITE-WIDE SEARCH, layered on top of the local filter above.
@@ -267,7 +406,6 @@ const systems = PROJECTS.map((candidate) => ({
      * from /docs/southleft/ would surface Altitude pages. `data-docs-project`
      * on <html> is the same value the Shell tags each page with.
      */
-    const resultsBox = document.querySelector<HTMLElement>('[data-search-results]');
     const resultsList = document.querySelector<HTMLElement>('[data-search-results-list]');
     const projectId = document.documentElement.dataset.docsProject ?? '';
     const docsBase = (document.documentElement.dataset.docsBase ?? '').replace(/\/$/, '');
@@ -318,52 +456,46 @@ const systems = PROJECTS.map((candidate) => ({
     }
 
     async function runSearch() {
-      const q = input.value.trim();
+      const q = (input.value ?? '').trim();
       const mine = ++seq;
       if (q.length < 2) {
-        if (resultsBox) resultsBox.hidden = true;
+        if (resultsList) resultsList.replaceChildren();
         return;
       }
       const pf = await getPagefind();
-      if (!pf || !resultsBox || !resultsList) return;
+      if (!pf || !resultsList) return;
 
       const search = await pf.search(q, { filters: { project: projectId } });
       // A slower earlier query must not overwrite a newer one's results.
       if (mine !== seq) return;
 
       const top = await Promise.all(search.results.slice(0, 6).map((r: any) => r.data()));
-      resultsList.innerHTML = '';
-      for (const hit of top) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = hit.url;
-        a.className = 'sidebar__result';
-        const title = document.createElement('span');
-        title.className = 'sidebar__result-title';
-        title.textContent = hit.meta?.title ?? hit.url;
-        const excerpt = document.createElement('span');
-        excerpt.className = 'micro sidebar__result-excerpt';
-        // Pagefind returns the excerpt with <mark> around the match; it is
-        // generated from the indexed text, not from user input.
-        excerpt.innerHTML = hit.excerpt;
-        a.append(title, excerpt);
-        li.append(a);
-        resultsList.append(li);
-      }
-      resultsBox.hidden = top.length === 0;
+      // Each hit is an <al-list-item> in <al-search>'s results panel; choosing
+      // one fires onSearchSelect with its value, the page URL.
+      resultsList.replaceChildren(
+        ...top.map((hit: any) => {
+          const item = document.createElement('al-list-item');
+          item.setAttribute('variant', 'static');
+          item.setAttribute('value', hit.url);
+          item.textContent = hit.meta?.title ?? hit.url;
+          return item;
+        })
+      );
     }
 
     let debounce: ReturnType<typeof setTimeout>;
-    input.addEventListener('input', () => {
+    input.addEventListener('onSearchChange', () => {
       clearTimeout(debounce);
       debounce = setTimeout(runSearch, 140);
     });
-    // A query typed on any page should be able to escalate to the full index —
-    // this design system's index, which is what `data-docs-site` carries (the
-    // base plus this project's route prefix).
-    input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      const q = input.value.trim();
+    input.addEventListener('onSearchSelect', (event) => {
+      const url = (event as CustomEvent<{ value: string }>).detail.value;
+      if (url) window.location.href = url;
+    });
+    // Enter with no result chosen escalates to this design system's component
+    // index (the base plus this project's route prefix).
+    input.addEventListener('onSearchSubmit', () => {
+      const q = (input.value ?? '').trim();
       const root =
         document.querySelector<HTMLAnchorElement>('.sidebar__brand')?.getAttribute('href') ?? '';
       const prefix = root.replace(/\/$/, '');

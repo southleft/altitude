@@ -14,7 +14,7 @@
   .al-c-input {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
     min-width: max-content;
   }
@@ -32,10 +32,13 @@
    * - The actual input element of the input
    */
   .al-c-input__input {
-    @include al-input;
-    /* v2 canvas: 12px inset, matching the al-input mixin. */
-    padding-inline-start: var(--al-input-padding-start, var(--al-theme-space-sm));
-    padding-inline-end: var(--al-input-padding-end, var(--al-theme-space-sm));
+    @include al-recipe-typography-body-sm;
+    @include al-recipe-form-control($al-field-hooks, $al-field-states);
+    @include al-recipe-form-control-text;
+    @include al-field;
+    /* v2 canvas: 12px inset, matching the form-control-text recipe. */
+    padding-inline-start: var(--al-input-padding-start, var(--al-semantic-space-sm));
+    padding-inline-end: var(--al-input-padding-end, var(--al-semantic-space-sm));
 
     /**
      * v2: the placeholder is just a placeholder.
@@ -47,7 +50,7 @@
      * whenever one is set.
      */
     &::placeholder {
-      color: var(--al-theme-color-content-neutral-faint);
+      color: var(--al-semantic-color-content-weaker);
       opacity: 1;
     }
   }
@@ -67,14 +70,14 @@
     @include al-label;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
 
     /**
      * The disabled label dims with the field. Applied to the whole label rather
      * than only its text span, which is what the removed patch forced.
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -99,20 +102,20 @@
   .al-has-inset-label {
     /* `.al-c-input__container` is already `position: relative` above. */
     .al-c-input__label {
-      @include al-theme-typography-body-xs;
+      @include al-recipe-typography-body-xs;
       position: absolute;
-      inset-block-start: var(--al-theme-space-xxs);
+      inset-block-start: var(--al-semantic-space-2xs);
       /*
        * The label starts where the VALUE starts: the field's border plus its
        * padding-inline-start (the same `--al-input-padding-start` /
        * `space-sm` pair the input uses above, so a `before` slot that widens
        * the padding moves both together). It used to fall back to
-       * `--al-theme-space` (16px) against the value's `space-sm` (12px) and
+       * `--al-semantic-space` (16px) against the value's `space-sm` (12px) and
        * ignore the 1px border, which put the label 3px inboard of the text it
        * names (measured: label x+16, value x+13).
        */
-      inset-inline-start: calc(var(--al-input-padding-start, var(--al-theme-space-sm)) + var(--al-theme-border-width));
-      color: var(--al-theme-color-content-neutral-weak);
+      inset-inline-start: calc(var(--al-input-padding-start, var(--al-semantic-space-sm)) + var(--al-semantic-border-width));
+      color: var(--al-semantic-color-content-weak);
       pointer-events: none; /* clicks fall through to the field beneath */
     }
 
@@ -121,8 +124,8 @@
      * is what keeps the value from colliding with it.
      */
     .al-c-input__input {
-      padding-block-start: var(--al-theme-space-md);
-      padding-block-end: var(--al-theme-space-xxs);
+      padding-block-start: var(--al-semantic-space-md);
+      padding-block-end: var(--al-semantic-space-2xs);
       min-block-size: var(--al-input-inset-min-height, 52px);
     }
   }
@@ -132,7 +135,7 @@
    * - The `(Optional)` text that appears in the label if isOptional is true
    */
   .al-c-input__optional {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
   }
 
   /**
@@ -141,7 +144,7 @@
    */
   .al-c-input__footer {
     display: flex;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -152,7 +155,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -163,13 +166,13 @@
   .al-c-input__after {
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     position: absolute;
     inset-block-start: 0;
     inset-block-end: 0;
     margin: auto;
-    --al-icon-height: var(--al-theme-icon-md);
-    --al-icon-width: var(--al-theme-icon-md);
+    --al-icon-height: var(--al-semantic-size-icon-md);
+    --al-icon-width: var(--al-semantic-size-icon-md);
   }
 
   .al-c-input__before {
@@ -185,7 +188,7 @@
    * - The slot for elements positioned absolutely to the left of the input
    */
   .al-c-input__before {
-    inset-inline-start: var(--al-theme-space);
+    inset-inline-start: var(--al-semantic-space);
   }
 
   /**
@@ -193,7 +196,7 @@
    * - The slot for elements positioned absolutely to the right of the input
    */
   .al-c-input__after {
-    inset-inline-end: var(--al-theme-space);
+    inset-inline-end: var(--al-semantic-space);
   }
 
   /**
@@ -201,7 +204,7 @@
    * - The asterick that displays if the field is required
    */
   .al-c-input__asterisk {
-    color: var(--al-theme-color-border-danger-default);
+    color: var(--al-semantic-color-border-danger);
   }
 
   /**
@@ -211,7 +214,7 @@
   slot[name="before"],
   slot[name="after"] {
     display: flex;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -225,7 +228,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -233,7 +236,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

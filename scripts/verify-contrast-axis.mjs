@@ -1,47 +1,32 @@
 #!/usr/bin/env node
 /**
- * Behavioural verification for the `<al-theme contrast>` axis
- * (spec 2026-08-22-token-debt-and-machine-readable-metadata, "make
- * contrast='more' a real axis").
+ * Behavioural verification for the contrast axis, Mortar's and Figma's
+ * surface window: `contrast="weak"` / `"strong"` (or `data-al-contrast` on
+ * any element) slides the neutral background window — weak, @, strong — one
+ * rung along the colour scheme's ladder (weaker … stronger).
  *
- * Modelled on the retired `verify-motion-axis.mjs` (deleted 2026-11-29):
- * same `check()`/PASS-FAIL ledger, same "nothing hardcodes a value that
- * could legitimately drift" discipline, but delivered through a Vite-served
- * static harness (`.altitude/visual-compare/harness/contrast-axis.{html,js}`),
- * the same infrastructure `scripts/check-scoped-theming.mjs` uses, rather
- * than a live Storybook. Storybook itself was removed from this repo on
- * 2026-08-25 (`libs/al-web-components/package.json`'s `//sideEffects`
- * comment) and the `foundations-motion--motion-axis` / `--nested-themes`
- * stories `verify-motion-axis.mjs` pointed at were never committed as
- * `.stories.ts` files (grep confirmed zero matches), so that script could
- * not run in this repo as written, and was deleted. This script deliberately
- * does NOT depend on a dev server staying up on a magic port;
- * `pnpm --filter @southleft/al-web-components build` is the only precondition.
+ * Delivered through a Vite-served static harness
+ * (`.altitude/visual-compare/harness/contrast-axis.{html,js}`), the same
+ * infrastructure `scripts/check-scoped-theming.mjs` uses. The harness paints
+ * one swatch per rung in each region and this script reads the painted
+ * colours, so a rule that exists but loses the cascade fails here.
  *
- * Covers two claims:
- *
- *   1. `contrast='more'` actually raises `--al-theme-opacity-disabled` on a
- *      REAL rendered element (a disabled `<al-field-note>`, the same
- *      single-property probe pattern `check-scoped-theming.mjs` uses for
- *      `al-button`'s transition-duration) — and the raised value clears
- *      WCAG AA text contrast (4.5:1) against the worst realistic disabled
- *      pairing in the codebase, where the pre-existing baseline does not.
- *      The WCAG math replicates `theme-engine/oklch.ts`'s
- *      `luminance()`/`contrast()` (byte-for-byte, same relative-luminance
- *      formula) rather than importing the compiled module, so this script
- *      has no build-order dependency on the library beyond the CSS build.
- *
- *   2. The nesting case: `contrast` has a default initializer but Lit never
- *      reflects it to the DOM attribute (verified separately, see
- *      `theme.scss`'s contrast-axis comment), so a bare inner `<al-theme>`
- *      — or one with an explicit `contrast="normal"` — nested inside
- *      `<al-theme contrast="more">` must RESET to the default opacity, not
- *      inherit the ancestor's raised one.
+ * Claims:
+ *   1. In both schemes, `weak` paints each window rung as the rung below it
+ *      and `strong` as the rung above, and weaker / stronger never move.
+ *   2. It works where a `:host` rule could not: on a host that also carries a
+ *      mode, and on a plain element with no component.
+ *   3. Nesting: a bare inner host inherits the window, `contrast="default"`
+ *      resets it, and a nested `data-al-color-scheme` region keeps it in its own
+ *      scheme's values.
+ *   4. Density, shape and motion follow the same model (#117, lore
+ *      decision/axes-are-data-attributes): a bare `data-al-<axis>` attribute
+ *      does what the host prop does, a nested host inherits, and `default`
+ *      (or `full`) resets.
  *
  * Requires `pnpm --filter @southleft/al-web-components build` (dist
- * components + css). First page load compiles the whole component graph
- * through Vite's dev-server transform on demand, which can take a minute —
- * that is normal, not a hang.
+ * components + css + project bundles). The first page load compiles the
+ * component graph through Vite on demand, which can take a minute.
  *
  *   node scripts/verify-contrast-axis.mjs
  */
@@ -61,13 +46,10 @@ const { createServer } = await import(pathToFileURL(viteEntry).href);
 const PAGE = '/.altitude/visual-compare/harness/contrast-axis.html';
 const PORT = 5199;
 
-const distDir = path.join(REPO, 'libs', 'al-web-components', 'dist', 'components');
-const cssFile = path.join(REPO, 'libs', 'al-web-components', 'dist', 'css', 'main.css');
-for (const p of [distDir, cssFile]) {
+const dist = path.join(REPO, 'libs', 'al-web-components', 'dist');
+for (const p of [path.join(dist, 'components'), path.join(dist, 'css', 'main.css'), path.join(dist, 'css', 'css', 'project', 'altitude.css')]) {
   if (!fs.existsSync(p)) {
-    console.error(
-      `[contrast-axis] ${path.relative(REPO, p)} missing — run \`pnpm --filter @southleft/al-web-components build\` first.`
-    );
+    console.error(`[contrast-axis] ${path.relative(REPO, p)} missing — run \`pnpm --filter @southleft/al-web-components build\` first.`);
     process.exit(1);
   }
 }
@@ -78,177 +60,75 @@ const check = (ok, message) => {
   if (!ok) failures.push(message);
 };
 
-// ---- WCAG relative luminance / contrast ratio ------------------------------
-// Replicated from libs/al-web-components/theme-engine/oklch.ts's
-// luminance()/contrast() — same formula, not imported (see header comment).
-function luminance(hex) {
-  const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const r = lin(parseInt(hex.slice(1, 3), 16) / 255);
-  const g = lin(parseInt(hex.slice(3, 5), 16) / 255);
-  const b = lin(parseInt(hex.slice(5, 7), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-function contrastRatio(a, b) {
-  const la = luminance(a);
-  const lb = luminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-/** `opacity: N` on an element painted over `bg` — plain sRGB alpha compositing. */
-function blend(fgRgb, bgRgb, alpha) {
-  const c = fgRgb.map((v, i) => alpha * v + (1 - alpha) * bgRgb[i]);
-  return `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-}
-const rgbStringToArray = (s) => {
-  const m = s.match(/rgba?\(([^)]+)\)/);
-  if (!m) return null;
-  return m[1].split(',').slice(0, 3).map((n) => parseFloat(n));
-};
-const rgbToHex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-
-const server = await createServer({
-  root: REPO,
-  configFile: false,
-  logLevel: 'warn',
-  server: { port: PORT, strictPort: true },
-});
+const server = await createServer({ root: REPO, configFile: false, logLevel: 'warn', server: { port: PORT, strictPort: true } });
 await server.listen();
-
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && pageErrors.push(m.text()));
 
-console.log('\n[contrast-axis] <al-theme contrast> — opacity remedy + nesting\n');
-
+console.log('\n[contrast-axis] contrast slides the background window one rung\n');
 await page.goto(`http://localhost:${PORT}${PAGE}`, { waitUntil: 'load', timeout: 120_000 });
 await page.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 120_000 });
 
-/** Custom property on a probe's `<al-theme>` host (outer, or `${id}-inner`). */
-const token = (probe) =>
-  page.evaluate(
-    (p) =>
-      getComputedStyle(document.querySelector(`[data-probe="${p}"]`))
-        .getPropertyValue('--al-theme-opacity-disabled')
-        .trim(),
-    probe
-  );
+/** { probeId: { rung: 'rgb(…)' } } — the colour each swatch actually painted. */
+const painted = await page.evaluate(() =>
+  Object.fromEntries(
+    [...document.querySelectorAll('[data-probe]')].map((p) => [
+      p.dataset.probe,
+      Object.fromEntries([...p.querySelectorAll('[data-rung]')].map((s) => [s.dataset.rung, getComputedStyle(s).backgroundColor])),
+    ])
+  )
+);
 
-/**
- * Real rendered opacity + text colour of a probe's `<al-field-note>` root,
- * plus the ACTUAL painted background it sits on (that probe's own
- * `data-surface` div, scoped through its own `<al-theme mode>` — not
- * `document.body`, which stays whatever `:root`'s unlayered default is
- * regardless of any individual column's `mode`).
- */
-const rendered = (probe) =>
-  page.evaluate((p) => {
-    const note = document.querySelector(`[data-probe-note="${p}"]`);
-    const el = note?.shadowRoot?.querySelector('.al-c-field-note');
-    const surface = document.querySelector(`[data-surface="${p}"]`);
-    if (!el || !surface) return null;
-    const st = getComputedStyle(el);
-    return { opacity: st.opacity, color: st.color, bg: getComputedStyle(surface).backgroundColor };
-  }, probe);
+const RUNGS = ['weaker', 'weak', '@', 'strong', 'stronger'];
+const shifted = (base, by) => Object.fromEntries(
+  RUNGS.map((r, i) => [r, ['weak', '@', 'strong'].includes(r) ? base[RUNGS[i + by]] : base[r]])
+);
+const same = (a, b) => RUNGS.every((r) => a?.[r] === b?.[r]);
+const show = (p) => RUNGS.map((r) => `${r}=${p?.[r]}`).join('  ');
 
-const PROBES = {
-  default: { outer: 'default', note: 'default' },
-  more: { outer: 'more', note: 'more' },
-  normalExplicit: { outer: 'normal-explicit', note: 'normal-explicit' },
-  nestOuter: { outer: 'nest-more', note: null },
-  nestInnerBare: { outer: 'nest-more-inner', note: 'nest-more' },
-  nestInnerNormal: { outer: 'nest-more-normal-inner', note: 'nest-more-normal' },
-  lightDefault: { outer: 'light-default', note: 'light-default' },
-  lightMore: { outer: 'light-more', note: 'light-more' },
-};
+for (const [id, p] of Object.entries(painted)) console.log(`      ${id.padEnd(14)} ${show(p)}`);
 
-const tokens = {};
-const rend = {};
-for (const [key, { outer, note }] of Object.entries(PROBES)) {
-  tokens[key] = await token(outer);
-  if (note) rend[key] = await rendered(note);
+console.log('\n  1. weak and strong slide the window one rung, in both schemes\n');
+for (const scheme of ['light', 'dark']) {
+  const base = painted[`${scheme}-default`];
+  check(new Set(RUNGS.map((r) => base[r])).size === RUNGS.length, `${scheme}: the five default rungs are five distinct colours`);
+  check(same(painted[`${scheme}-weak`], shifted(base, -1)), `${scheme}: contrast="weak" paints weak/@/strong as weaker/weak/@`);
+  check(same(painted[`${scheme}-strong`], shifted(base, 1)), `${scheme}: contrast="strong" paints weak/@/strong as @/strong/stronger`);
 }
 
-console.log('  tokens (--al-theme-opacity-disabled):');
-for (const [key, val] of Object.entries(tokens)) console.log(`      ${key.padEnd(16)} ${val}`);
-console.log('\n  rendered al-field-note (opacity, colour, surface bg):');
-for (const [key, val] of Object.entries(rend)) console.log(`      ${key.padEnd(16)} ${JSON.stringify(val)}`);
+console.log('\n  2. it is a stylesheet rule, so a mode on the same element cannot outrank it\n');
+check(same(painted['light-strong'], shifted(painted['light-default'], 1)), 'a host carrying mode="light" AND contrast="strong" slides (a :host rule would not)');
+check(same(painted['attr-strong'], shifted(painted['light-default'], 1)), 'data-al-contrast on a plain element, no component, slides the same way');
 
-// ---- 1. more raises the token, on the host AND the real component ---------
+console.log('\n  3. nesting\n');
+check(same(painted['nest-inherit'], painted['light-strong']), 'a bare <al-theme> inside contrast="strong" inherits the window');
+check(same(painted['nest-reset'], painted['light-default']), 'contrast="default" inside contrast="strong" resets to the scheme\'s own ladder');
+check(same(painted['nest-mode'], shifted(painted['dark-default'], -1)), 'a data-al-color-scheme="dark" region inside a light contrast="weak" host keeps the window, in dark values');
 
-console.log('\n  1. more raises --al-theme-opacity-disabled\n');
-check(tokens.default !== '' && tokens.more !== '', 'both default and more resolve a value');
-check(
-  parseFloat(tokens.more) > parseFloat(tokens.default),
-  `more (${tokens.more}) > default (${tokens.default})`
+/** { probeId: computed value of the one property its axis token drives } */
+const measured = await page.evaluate(() =>
+  Object.fromEntries(
+    [...document.querySelectorAll('[data-measure]')].map((el) => {
+      const cs = getComputedStyle(el);
+      const prop = { density: 'paddingLeft', shape: 'borderTopLeftRadius', motion: 'transitionDuration' }[el.dataset.axis];
+      return [el.dataset.measure, cs[prop]];
+    })
+  )
 );
-check(
-  parseFloat(rend.default.opacity) === parseFloat(tokens.default),
-  `the rendered field note's opacity (${rend.default.opacity}) matches the default token — the axis reaches a real component`
-);
-check(
-  parseFloat(rend.more.opacity) === parseFloat(tokens.more),
-  `the rendered field note's opacity (${rend.more.opacity}) matches the more token`
-);
-check(
-  parseFloat(rend.more.opacity) > parseFloat(rend.default.opacity),
-  'the RENDERED component is measurably less transparent under more, not just the custom property'
-);
+for (const [id, v] of Object.entries(measured)) console.log(`      ${id.padEnd(16)} ${v}`);
 
-// ---- 2. the raised opacity clears WCAG AA text contrast --------------------
-
-console.log('\n  2. WCAG AA text contrast (4.5:1)\n');
-/** blend `rend[key]`'s fg/alpha against ITS OWN measured surface bg. */
-const ratioFor = (key) => {
-  const fgRgb = rgbStringToArray(rend[key].color);
-  const bgRgb = rgbStringToArray(rend[key].bg);
-  const bg = rgbToHex(bgRgb);
-  const alpha = parseFloat(rend[key].opacity);
-  const blended = blend(fgRgb, bgRgb, alpha);
-  const ratio = contrastRatio(blended, bg);
-  console.log(
-    `      ${key.padEnd(12)} fg=${rgbToHex(fgRgb)} alpha=${alpha} blended=${blended} vs bg=${bg} -> ${ratio.toFixed(2)}:1`
-  );
-  return ratio;
-};
-
-console.log('  dark mode (:root default):');
-const results = { default: ratioFor('default'), more: ratioFor('more') };
-check(
-  results.default < 4.5,
-  `default (0.4 baseline) does NOT clear AA text at ${results.default.toFixed(2)}:1 — WCAG exempts disabled content, but this is the gap 'more' exists to close`
-);
-check(results.more >= 4.5, `more clears AA text at ${results.more.toFixed(2)}:1`);
-check(results.more > results.default, 'more is a strict improvement over default');
-
-console.log('  light mode (the tighter worst-case pairing theme.scss cites):');
-const light = { default: ratioFor('lightDefault'), more: ratioFor('lightMore') };
-check(
-  light.default < 4.5,
-  `light-mode default does NOT clear AA text at ${light.default.toFixed(2)}:1 either`
-);
-check(light.more >= 4.5, `light-mode more clears AA text at ${light.more.toFixed(2)}:1`);
-
-// ---- 3. nesting resets rather than inherits --------------------------------
-
-console.log('\n  3. nesting: an inner theme under contrast="more" resets, not inherits\n');
-check(tokens.nestOuter === tokens.more, "the outer ancestor of the nested case still reads 'more' itself");
-check(
-  tokens.nestInnerBare === tokens.default,
-  `a BARE inner <al-theme> (no contrast attribute) resets to the default token (${tokens.default}), not the ancestor's more value (${tokens.more}) — the literal nesting-bug reproduction`
-);
-check(
-  tokens.nestInnerNormal === tokens.default,
-  `an inner <al-theme contrast="normal"> resets identically (${tokens.nestInnerNormal})`
-);
-check(
-  parseFloat(rend.nestInnerBare.opacity) === parseFloat(rend.default.opacity),
-  'the REAL rendered field note under the bare inner theme matches the default-theme rendering, not the ancestor'
-);
-check(
-  parseFloat(rend.nestInnerNormal.opacity) === parseFloat(rend.default.opacity),
-  'same for the explicit contrast="normal" inner theme'
-);
+console.log('\n  4. density, shape and motion are data-al-* attributes too (#117)\n');
+check(measured['density-host'] !== measured['density-base'], `density="compact" moves the space ladder (${measured['density-base']} -> ${measured['density-host']})`);
+check(measured['density-attr'] === measured['density-host'], 'data-al-density on a plain element, no component, compacts the same way');
+check(measured['density-inherit'] === measured['density-host'], 'a bare <al-theme> inside density="compact" inherits it');
+check(measured['density-reset'] === measured['density-base'], 'density="default" inside density="compact" resets to the base ladder');
+check(measured['shape-attr'] !== measured['shape-base'], `data-al-shape="pill" on a plain element sets the action role (${measured['shape-base']} -> ${measured['shape-attr']})`);
+check(measured['shape-reset'] === measured['shape-base'], 'data-al-shape="default" inside pill resets the role to absent (the call-site fallback)');
+check(measured['motion-attr'] === '0s' && measured['motion-base'] !== '0s', `data-al-motion="reduced" on a plain element zeroes durations (${measured['motion-base']} -> ${measured['motion-attr']})`);
+check(measured['motion-full'] === measured['motion-base'], 'motion="full" inside reduced opts back in');
 
 if (pageErrors.length) {
   console.error(`\n[contrast-axis] ${pageErrors.length} page error(s):`);

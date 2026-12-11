@@ -49,12 +49,472 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Diameter of the thumb. Defaults to `var(--al-theme-space)` (16px).",
+        "description": "Diameter of the thumb. Defaults to `var(--al-semantic-space)` (16px).",
         "name": "--al-range-thumb-size"
       },
       {
         "description": "Height of the track. Defaults to `0.25rem`.",
         "name": "--al-range-track-height"
+      },
+      {
+        "name": "--al-component-range-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-range-input-border-radius",
+        "description": "Generated hook: border-radius of the input part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-input-color-background",
+        "description": "Generated hook: background-color of the input-color part. Unset, it renders var(--al-semantic-color-background-primary)."
+      },
+      {
+        "name": "--al-component-range-input-color-border-radius",
+        "description": "Generated hook: border-radius of the input-color part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-input-color-height",
+        "description": "Generated hook: height of the input-color part. Unset, it renders var(--al-semantic-border-width-lg)."
+      },
+      {
+        "name": "--al-component-range-input-height",
+        "description": "Generated hook: height of the input part. Unset, it renders var(--al-range-track-height)."
+      },
+      {
+        "name": "--al-component-range-input-one-background",
+        "description": "Generated hook: background-color of the input-one part. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-range-input-one-border-radius",
+        "description": "Generated hook: border-radius of the input-one part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-input-one-height",
+        "description": "Generated hook: height of the input-one part. Unset, it renders var(--al-range-track-height)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-background",
+        "description": "Generated hook: background-color of the input-one-thumb part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-background-active",
+        "description": "Generated hook: background-color of the input-one-thumb part when active. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-background-focus",
+        "description": "Generated hook: background-color of the input-one-thumb part when focus. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-background-hover",
+        "description": "Generated hook: background-color of the input-one-thumb part when hover. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-height",
+        "description": "Generated hook: height of the input-one-thumb part. Unset, it renders var(--al-range-thumb-size)."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-color-active",
+        "description": "Generated hook: outline-color of the input-one-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-color-focus",
+        "description": "Generated hook: outline-color of the input-one-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-offset-active",
+        "description": "Generated hook: outline-offset of the input-one-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the input-one-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-width-active",
+        "description": "Generated hook: outline-width of the input-one-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-outline-width-focus",
+        "description": "Generated hook: outline-width of the input-one-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-one-thumb-width",
+        "description": "Generated hook: width of the input-one-thumb part. Unset, it renders var(--al-range-thumb-size)."
+      },
+      {
+        "name": "--al-component-range-input-progress-background",
+        "description": "Generated hook: background-color of the input-progress part. Unset, it renders var(--al-semantic-color-background-primary)."
+      },
+      {
+        "name": "--al-component-range-input-progress-border-radius",
+        "description": "Generated hook: border-radius of the input-progress part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-input-progress-height",
+        "description": "Generated hook: height of the input-progress part. Unset, it renders var(--al-range-track-height)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-background",
+        "description": "Generated hook: background-color of the input-thumb part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-background-active",
+        "description": "Generated hook: background-color of the input-thumb part when active. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-background-disabled",
+        "description": "Generated hook: background-color of the input-thumb part when disabled. Unset, it renders var(--al-semantic-color-content-disabled)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-background-hover",
+        "description": "Generated hook: background-color of the input-thumb part when hover. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-height",
+        "description": "Generated hook: height of the input-thumb part. Unset, it renders var(--al-range-thumb-size)."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-color-active",
+        "description": "Generated hook: outline-color of the input-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-color-focus",
+        "description": "Generated hook: outline-color of the input-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-offset-active",
+        "description": "Generated hook: outline-offset of the input-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the input-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-width-active",
+        "description": "Generated hook: outline-width of the input-thumb part when active. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-outline-width-focus",
+        "description": "Generated hook: outline-width of the input-thumb part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-range-input-thumb-width",
+        "description": "Generated hook: width of the input-thumb part. Unset, it renders var(--al-range-thumb-size)."
+      },
+      {
+        "name": "--al-component-range-input-track-background",
+        "description": "Generated hook: background-color of the input-track part. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-range-input-track-background-disabled",
+        "description": "Generated hook: background-color of the input-track part when disabled. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-range-input-track-border-radius",
+        "description": "Generated hook: border-radius of the input-track part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-input-track-height",
+        "description": "Generated hook: height of the input-track part. Unset, it renders var(--al-range-track-height)."
+      },
+      {
+        "name": "--al-component-range-label-color",
+        "description": "Generated hook: color of the label part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-label-color-disabled",
+        "description": "Generated hook: color of the label part when disabled. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-label-font-family",
+        "description": "Generated hook: font-family of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-range-label-font-size",
+        "description": "Generated hook: font-size of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-range-label-font-weight",
+        "description": "Generated hook: font-weight of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-range-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-range-label-line-height",
+        "description": "Generated hook: line-height of the label part. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-range-label-opacity-disabled",
+        "description": "Generated hook: opacity of the label part when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-range-opacity-disabled",
+        "description": "Generated hook: opacity of the component when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-range-output-background",
+        "description": "Generated hook: background-color of the output part. Unset, it renders var(--al-input-background, var(--al-recipe-form-control-background-color, var(--al-semantic-color-background)))."
+      },
+      {
+        "name": "--al-component-range-output-border-color",
+        "description": "Generated hook: border-color of the output part. Unset, it renders var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-range-output-border-color-disabled",
+        "description": "Generated hook: border-color of the output part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-range-output-border-color-error",
+        "description": "Generated hook: border-color of the output part when error. Unset, it renders var(--al-recipe-form-control-state-invalid-border-color, var(--al-semantic-color-border-danger))."
+      },
+      {
+        "name": "--al-component-range-output-border-color-focus",
+        "description": "Generated hook: border-color of the output part when focus. Unset, it renders var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary))."
+      },
+      {
+        "name": "--al-component-range-output-border-color-hover",
+        "description": "Generated hook: border-color of the output part when hover. Unset, it renders var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger))."
+      },
+      {
+        "name": "--al-component-range-output-border-radius",
+        "description": "Generated hook: border-radius of the output part. Unset, it renders var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))."
+      },
+      {
+        "name": "--al-component-range-output-border-style",
+        "description": "Generated hook: border-style of the output part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
+      },
+      {
+        "name": "--al-component-range-output-border-width",
+        "description": "Generated hook: border-width of the output part. Unset, it renders var(--al-recipe-form-control-border-width, var(--al-semantic-border-width))."
+      },
+      {
+        "name": "--al-component-range-output-color",
+        "description": "Generated hook: color of the output part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
+      },
+      {
+        "name": "--al-component-range-output-container-gap",
+        "description": "Generated hook: gap of the output-container part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-range-output-font-family",
+        "description": "Generated hook: font-family of the output part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-range-output-font-size",
+        "description": "Generated hook: font-size of the output part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-range-output-font-weight",
+        "description": "Generated hook: font-weight of the output part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-range-output-letter-spacing",
+        "description": "Generated hook: letter-spacing of the output part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-range-output-line-height",
+        "description": "Generated hook: line-height of the output part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-range-output-min-height",
+        "description": "Generated hook: min-height of the output part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
+      },
+      {
+        "name": "--al-component-range-output-min-width",
+        "description": "Generated hook: min-width of the output part. Unset, it renders var(--al-semantic-size-height-xl)."
+      },
+      {
+        "name": "--al-component-range-output-opacity-disabled",
+        "description": "Generated hook: opacity of the output part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+      },
+      {
+        "name": "--al-component-range-output-padding-inline",
+        "description": "Generated hook: padding-inline of the output part. Unset, it renders var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-range-output-placeholder-color",
+        "description": "Generated hook: color of the output-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-background",
+        "description": "Generated hook: background-color of the output-range-one part. Unset, it renders var(--al-input-background, var(--al-recipe-form-control-background-color, var(--al-semantic-color-background)))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-color",
+        "description": "Generated hook: border-color of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-color-disabled",
+        "description": "Generated hook: border-color of the output-range-one part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-color-error",
+        "description": "Generated hook: border-color of the output-range-one part when error. Unset, it renders var(--al-recipe-form-control-state-invalid-border-color, var(--al-semantic-color-border-danger))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-color-focus",
+        "description": "Generated hook: border-color of the output-range-one part when focus. Unset, it renders var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-color-hover",
+        "description": "Generated hook: border-color of the output-range-one part when hover. Unset, it renders var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-radius",
+        "description": "Generated hook: border-radius of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-style",
+        "description": "Generated hook: border-style of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-border-width",
+        "description": "Generated hook: border-width of the output-range-one part. Unset, it renders var(--al-recipe-form-control-border-width, var(--al-semantic-border-width))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-color",
+        "description": "Generated hook: color of the output-range-one part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-font-family",
+        "description": "Generated hook: font-family of the output-range-one part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-font-size",
+        "description": "Generated hook: font-size of the output-range-one part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-font-weight",
+        "description": "Generated hook: font-weight of the output-range-one part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-letter-spacing",
+        "description": "Generated hook: letter-spacing of the output-range-one part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-line-height",
+        "description": "Generated hook: line-height of the output-range-one part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-min-height",
+        "description": "Generated hook: min-height of the output-range-one part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-min-width",
+        "description": "Generated hook: min-width of the output-range-one part. Unset, it renders var(--al-semantic-size-height-xl)."
+      },
+      {
+        "name": "--al-component-range-output-range-one-opacity-disabled",
+        "description": "Generated hook: opacity of the output-range-one part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-padding-inline",
+        "description": "Generated hook: padding-inline of the output-range-one part. Unset, it renders var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-placeholder-color",
+        "description": "Generated hook: color of the output-range-one-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-shadow-error",
+        "description": "Generated hook: box-shadow of the output-range-one part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
+      },
+      {
+        "name": "--al-component-range-output-range-one-shadow-focus",
+        "description": "Generated hook: box-shadow of the output-range-one part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
+      },
+      {
+        "name": "--al-component-range-output-range-one-text-font-family",
+        "description": "Generated hook: font-family of the output-range-one-text part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-text-font-size",
+        "description": "Generated hook: font-size of the output-range-one-text part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-text-font-weight",
+        "description": "Generated hook: font-weight of the output-range-one-text part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-text-letter-spacing",
+        "description": "Generated hook: letter-spacing of the output-range-one-text part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-range-output-range-one-text-line-height",
+        "description": "Generated hook: line-height of the output-range-one-text part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-range-output-shadow-error",
+        "description": "Generated hook: box-shadow of the output part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
+      },
+      {
+        "name": "--al-component-range-output-shadow-focus",
+        "description": "Generated hook: box-shadow of the output part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
+      },
+      {
+        "name": "--al-component-range-range-label-padding-block-end",
+        "description": "Generated hook: padding-block-end of the label part (range). Unset, it renders calc(var(--al-semantic-space) + 3 * var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-range-tooltip-background",
+        "description": "Generated hook: background-color of the tooltip part. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-range-tooltip-border-radius",
+        "description": "Generated hook: border-radius of the tooltip part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-tooltip-padding",
+        "description": "Generated hook: padding of the tooltip part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-background",
+        "description": "Generated hook: background-color of the tooltip-wrapper part. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-border-radius",
+        "description": "Generated hook: border-radius of the tooltip-wrapper part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-color",
+        "description": "Generated hook: color of the tooltip-wrapper part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-font-family",
+        "description": "Generated hook: font-family of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-font-size",
+        "description": "Generated hook: font-size of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-font-weight",
+        "description": "Generated hook: font-weight of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-height",
+        "description": "Generated hook: height of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-sm)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-letter-spacing",
+        "description": "Generated hook: letter-spacing of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-line-height",
+        "description": "Generated hook: line-height of the tooltip-wrapper part. Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-min-width",
+        "description": "Generated hook: min-width of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-xl)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-shadow",
+        "description": "Generated hook: box-shadow of the tooltip-wrapper part. Unset, it renders var(--al-semantic-effect-box-shadow)."
+      },
+      {
+        "name": "--al-component-range-tooltip-wrapper-width",
+        "description": "Generated hook: width of the tooltip-wrapper part. Unset, it renders var(--al-semantic-size-icon-sm)."
       }
     ]
   },

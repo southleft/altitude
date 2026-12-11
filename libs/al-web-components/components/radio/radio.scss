@@ -11,7 +11,7 @@
   .al-c-radio {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   /**
@@ -22,7 +22,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -31,7 +31,7 @@
    */
   .al-c-radio__label {
     @include al-label;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     cursor: pointer;
   }
 
@@ -44,9 +44,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--al-theme-size-control);
-    height: var(--al-theme-size-control);
-    background-color: var(--al-theme-color-background-transparent-default);
+    width: var(--al-semantic-size-height);
+    height: var(--al-semantic-size-height);
+    background-color: var(--al-semantic-color-transparent-none);
   }
 
   /**
@@ -60,8 +60,8 @@
     width: 100%;
     height: 100%;
     cursor: pointer;
-    z-index: var(--al-z-index-100);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-round));
+    z-index: var(--al-semantic-z-index-raised);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round));
 
     /**
      * Disabled state
@@ -74,7 +74,7 @@
      * Focused state
      */
     &:focus-visible {
-      @include al-focus-inset;
+      @include al-recipe-focus-ring-inset;
     }
   }
 
@@ -90,16 +90,16 @@
     width: 100%;
     height: 100%;
     transform: scale(0);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-round));
-    transition: all var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-    background-color: var(--al-theme-color-background-transparent-default);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round));
+    transition: all var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
+    background-color: var(--al-semantic-color-transparent-none);
 
     /**
      * Ripple on native input hover
      */
      .al-c-radio__input:hover:not(:active, :disabled) + * + & {
       transform: scale(1);
-      background-color: var(--al-theme-color-background-neutral-strong);
+      @include al-recipe-form-control-selection-halo;
     }
   }
 
@@ -112,45 +112,33 @@
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 18px;
-    height: 18px;
+    width: var(--al-semantic-size-icon-md);
+    height: var(--al-semantic-size-icon-md);
     overflow: hidden;
-    background-color: var(--al-theme-color-background-transparent-default);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-round));
-    /* Control boundary: border-neutral-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md)
-     * matches the Figma library and keeps an 18px control legible for low-vision users. */
-    border: var(--al-theme-border-width-md) solid var(--al-theme-color-border-neutral-strong);
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-
-    /**
-     * Custom radio on native input checked
-     */
-    .al-c-radio__input:checked + & {
-      background-color: var(--al-theme-color-content-primary-weak);
-      border-color: var(--al-theme-color-border-primary-default);
-    }
-
-    /**
-     * Custom radio with error
+    /* The radio selection recipe (forms.json § selection), box and states.
+     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11); 2px
+     * (border-width-md) matches the Figma library and keeps an 18px control
+     * legible for low-vision users.
      *
-     * The error edge must stay visible when the radio is CHECKED as well
-     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #4). The checked rule above is
-     * (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked radio in
-     * error drew the primary edge and looked valid. The second selector
-     * restates the checked case at (0,4,0). The fill and the inner ring stay
-     * primary: only the edge carries the error, as it does unchecked.
-     */
-    .al-is-error &,
-    .al-is-error .al-c-radio__input:checked + & {
-      border-color: var(--al-theme-color-border-danger-default);
-    }
-
-    /**
-     * Custom radio with disabled
-     */
-    .al-c-radio__input:disabled + & {
-      opacity: var(--al-theme-opacity-disabled);
-    }
+     * The radio reflects `data-checked`, `data-invalid` and `data-disabled`
+     * (radio.ts). Invalid takes the standard selector; selected and disabled
+     * stay on the native input's selectors for now, as in checkbox.scss (their
+     * Tier 4 hook names; an owner call).
+     *
+     * Invalid: the error edge must stay visible when the radio is CHECKED as
+     * well (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #4). The checked selector
+     * is (0,3,0), so the invalid rule restates the checked case at (0,3,0) and
+     * wins by order. The fill and the inner ring stay primary: only the edge
+     * carries the error, as it does unchecked. */
+    @include al-recipe-form-control-selection-radio(
+      (),
+      (
+        selected: '.al-c-radio__input:checked + &',
+        invalid: '&[data-invalid], .al-c-radio__input:checked + &[data-invalid]',
+        disabled: '.al-c-radio__input:disabled + &',
+      )
+    );
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom radio with disabled and checked
@@ -172,13 +160,14 @@
       height: 100%;
       mask-repeat: no-repeat;
       mask-position: center center;
-      mask-size: 24px 24px;
+      mask-size: var(--al-semantic-size-icon-lg) var(--al-semantic-size-icon-lg);
       mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center center;
-      -webkit-mask-size: 24px 24px;
+      -webkit-mask-size: var(--al-semantic-size-icon-lg) var(--al-semantic-size-icon-lg);
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"%3E%3Cpath d="m11,22c6.08,0,11-4.92,11-11S17.08,0,11,0,0,4.92,0,11s4.92,11,11,11Zm0-5.5c3.04,0,5.5-2.46,5.5-5.5s-2.46-5.5-5.5-5.5-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5Z" fill="white" fill-rule="evenodd" stroke-width="0"/%3E%3C/svg%3E');
-      background-color: var(--al-theme-color-border-primary-default);
+      /* On the native input's selector for now (see the radio box above). */
+      @include al-recipe-form-control-selection-indicator((), (disabled: '.al-c-radio__input:checked:disabled + &'));
       opacity: 0;
 
       /**
@@ -186,13 +175,6 @@
        */
       .al-c-radio__input:checked + & {
         opacity: inherit;
-      }
-
-      /**
-       * Custom check when native input is checked and disabled
-       */
-      .al-c-radio__input:checked:disabled + & {
-        background-color: var(--al-theme-color-content-neutral-default);
       }
     }
   }
@@ -203,7 +185,7 @@
    */
   slot[name="field-note"],
   slot[name="error"] {
-    --al-field-note-margin-inline-start: #{var(--al-theme-space-xs)};
+    --al-field-note-margin-inline-start: #{var(--al-semantic-space-xs)};
   }
 
   /**
@@ -217,7 +199,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -225,7 +207,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

@@ -199,7 +199,15 @@ const UNRELEASED_NOTE = UNRELEASED.length
 use them from this repository until the next version is published.`
   : '';
 
-const doNotInvent = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+// The grammar rules a model breaks, listed; the removed v2 names (one line each
+// in the digest) summarised, so the file every agent reads first stays short.
+const doNotInventAll = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+const removedV2 = doNotInventAll.filter((e) => !/^--al-(semantic|recipe|primitive|component)-/.test(e));
+const doNotInvent = [
+  ...doNotInventAll.filter((e) => /^--al-(semantic|recipe|primitive|component)-/.test(e)),
+  ...(removedV2.length ? [`${removedV2.length} removed v2 names (alpha primitives, inverse, tertiary, …): each is in the tokens digest's notExistDoNotInvent with what to use instead`] : []),
+];
+const tiers = tokensDigest.conventions?.tiers ?? null;
 
 /** Digest entries that are AI-readiness eval stubs, not components — named so nobody builds on them. */
 const evalFixtures = Object.values(cemDigest)
@@ -220,7 +228,7 @@ const failures = [];
 /**
  * THEMING (rule 4). Three facts, each checked here:
  *   - the mode a project bundle declares on `:root` (DEFAULT_MODE in the token
- *     build) — the body of a page with no `data-al-mode` on <html> takes it;
+ *     build) — the body of a page with no `data-al-color-scheme` on <html> takes it;
  *   - every design system ships as its own stylesheet, `project/<id>.css`,
  *     reached through the package export `./project/*`;
  *   - `<al-theme>` has no `brand` attribute (the CEM is the whole API).
@@ -349,7 +357,7 @@ const migrationTeachesBrand = [...readText('MIGRATION.md').matchAll(/```[\s\S]*?
 /* ------------------------------------------------------------- the output */
 
 const PAGE_EXAMPLE = `<!doctype html>
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <link rel="stylesheet" href="${WC}/css/main.css" />
     <link rel="stylesheet" href="${WC}/project/${defaultProject.brand}.css" />
@@ -360,7 +368,7 @@ const PAGE_EXAMPLE = `<!doctype html>
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-button>Continue</al-button>
     </al-theme>
   </body>
@@ -370,10 +378,10 @@ const REACT_EXAMPLE = `import '${WC}/css/main.css';
 import '${WC}/project/${defaultProject.brand}.css';
 import { ALTheme, ALButton } from '${REACT}';
 
-// index.html: <html lang="en" data-al-mode="light">
+// index.html: <html lang="en" data-al-color-scheme="light">
 export function App() {
   return (
-    <ALTheme mode="light">
+    <ALTheme colorScheme="light">
       <ALButton>Continue</ALButton>
     </ALTheme>
   );
@@ -427,7 +435,7 @@ You MUST follow these. Each names a failure mode observed in generated code.
    use the replacement it names.
 4. You must set up theming in this order, on every page:
    1. Set the page's colour mode on the root element first:
-      \`<html data-al-mode="${otherMode}">\` (or \`"${rootMode}"\`). Every design system's
+      \`<html data-al-color-scheme="${otherMode}">\` (or \`"${rootMode}"\`). Every design system's
       stylesheet declares ${rootMode.toUpperCase()} on \`:root\`, and the page body is painted from
       the root, so without it a ${otherMode} page renders on a ${rootMode} body — whatever
       an \`<al-theme mode>\` inside says.
@@ -436,10 +444,10 @@ You MUST follow these. Each names a failure mode observed in generated code.
       order — both declare \`:root\`, and the later one wins. A design system IS
       that stylesheet: there is NO \`brand\` attribute, and no attribute can choose a
       system after the fact.
-   3. Render components inside \`<al-theme mode="${otherMode}">\`. The host sets mode,
+   3. Render components inside \`<al-theme color-scheme="${otherMode}">\`. The host sets mode,
       density, contrast, motion and shape for its subtree; nest another only to
       change an axis for one region (a nested host inherits the mode). One design
-      system per page: the stylesheets' \`[data-al-mode]\` blocks are not scoped by
+      system per page: the stylesheets' \`[data-al-color-scheme]\` blocks are not scoped by
       system, so with two loaded each subtree renders some of the other system's
       mode colours.
 5. You must arrange sibling components with \`<al-layout>\` and its props — not
@@ -497,7 +505,7 @@ ${PAGE_EXAMPLE}
 \`\`\`
 
 The same in React — the stylesheets are imported once in the entry module, and
-\`data-al-mode\` still goes on \`<html>\` in \`index.html\`:
+\`data-al-color-scheme\` still goes on \`<html>\` in \`index.html\`:
 
 \`\`\`jsx
 ${REACT_EXAMPLE}
@@ -577,14 +585,15 @@ Measured on rendered pages and asserted against source when this file is built.
 ## Tokens (${tokensDigest.total})
 
 - Prefix: \`${tokensDigest.conventions.cssVariablePrefix}\`.
-- Semantic layer: ${tokensDigest.conventions.themeTokensPrefix}.
-- Primitive layer: ${tokensDigest.conventions.primitiveTokensPrefix}.
+${tiers ? Object.entries(tiers).map(([tier, rule]) => `- ${tier[0].toUpperCase()}${tier.slice(1)}: ${rule}.`).join('\n') : `- Semantic layer: ${tokensDigest.conventions.themeTokensPrefix}.\n- Primitive layer: ${tokensDigest.conventions.primitiveTokensPrefix}.`}
+- Legacy: ${tokensDigest.conventions.legacy ?? ''}
 - Font sizes: ${tokensDigest.conventions.fontSizeNamingScheme}.
 - Font weights: ${tokensDigest.conventions.fontWeights}.
+- Colour emphasis: ${tokensDigest.conventions.emphasisLadder.split('. ')[0]}. ${tokensDigest.conventions.inkNaming ?? ''}
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at ${DOCS}/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value
-  changes, through the stylesheet the page loads and \`data-al-mode\`.
+  changes, through the stylesheet the page loads and \`data-al-color-scheme\`.
 
 ## Accessibility
 
@@ -609,7 +618,7 @@ exist and to be tracked before this file is written.
 ${link('Custom Elements Manifest', 'libs/al-web-components/custom-elements.json', `every element, generated by @custom-elements-manifest/analyzer; coverage gated by \`scripts/check-cem-coverage.js\``)}
 ${link('CEM digest', '.altitude/ai-readiness/cem-digest.json', 'the same graph flattened per tag — attributes, slots, events, enum values, plus a `doNotFlag` array of sanctioned patterns a reviewer must not report as violations' + (evalFixtures.length ? `. ${evalFixtures.map((tag) => `\`${tag}\``).join(' and ')} in it are AI-readiness eval stubs (\`status: "eval-fixture"\`), NOT components — do not use or build them` : ''))}
 ${link('Tokens digest', '.altitude/ai-readiness/tokens-digest.json', `all ${tokensDigest.total} names grouped into ${Object.keys(tokensDigest.groups).length} families, with the role/suffix matrix and the do-not-invent list`)}
-${link('Token source', 'libs/al-web-components/styles/tokens-dtcg', 'the hand-authored DTCG tree everything else is built from; each token carries a standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS surface it is authored for')}
+${link('Token source', 'libs/al-web-components/styles/tokens-dtcg', 'the hand-authored DTCG 2025.10 tree everything else is built from (object values: read them with `cli/lib/token-value.mjs`); each token carries a standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS surface it is authored for')}
 ${link('Design-system registry', '.altitude/ds-projects.json', `the ${projectIds.length} systems this one library drives (${projectIds.join(', ')}), each with its own stylesheet, Figma file and documented scope`)}
 ${link('Usage validator', 'libs/al-web-components/cli/validate.mjs', 'the `altitude-validate` bin; its codes and fixes are `cli/repair-map.json` and `cli/REPAIR.md`')}
 
@@ -626,9 +635,12 @@ import aliases from '${WC}/aliases.json';   // the frozen alias map
 \`\`\`ts
 import type {} from '${WC}/tokens.d.ts';    // the token-name union
 \`\`\`
+\`${WC}/resolver/<project>.resolver.json\` is each design system as a DTCG 2025.10
+resolver (sets primitive, semantic, recipe; modifiers color, density, motion,
+shape), generated and proven equal to the CSS.
 
 \`${WC}/tokens-dtcg/*\` exports the token source itself: \`styles/tokens-dtcg/\`
-is tracked, hand-authored DTCG and ships in the package. Each token carries the
+is tracked, hand-authored DTCG 2025.10 and ships in the package. Each token carries the
 standard \`$type\` plus an \`org.altitude.token.cssType\` extension naming the CSS
 surface it was authored for — \`$type\` alone is coarser than the token's intent.
 

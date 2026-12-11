@@ -20,21 +20,21 @@
    * sits beside, in running text and in a table cell alike.
    */
   .al-c-delta {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     position: relative;
     display: inline-flex;
     align-items: baseline;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     white-space: nowrap;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-delta--sm {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
   }
 
   .al-c-delta--lg {
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
   }
 
   /**
@@ -42,11 +42,11 @@
    * caret's fill is currentColor, so it follows without a rule of its own.
    */
   .al-c-delta--positive {
-    color: var(--al-theme-color-content-success-default);
+    color: var(--al-semantic-color-content-success);
   }
 
   .al-c-delta--negative {
-    color: var(--al-theme-color-content-danger-default);
+    color: var(--al-semantic-color-content-danger);
   }
 
   .al-c-delta__icon {

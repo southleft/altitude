@@ -32,9 +32,9 @@ const { initials, handle, when, ago, unread = false } = Astro.props;
     ? <al-avatar slot="image" hasBadge="true" badgeVariant="success">{initials}</al-avatar>
     : <al-avatar slot="image">{initials}</al-avatar>}
 
-  <p class="al-u-theme-typography-body-sm"><strong>@{handle}</strong> <slot /></p>
-  <p class="al-u-theme-typography-body-xs">{when}</p>
+  <p class="al-u-recipe-typography-body-sm"><strong>@{handle}</strong> <slot /></p>
+  <p class="al-u-recipe-typography-body-xs">{when}</p>
 
   {unread && <al-badge slot="actions-start" variant="warning" isDot="true"></al-badge>}
-  <p slot="actions-end" class="al-u-theme-typography-body-xs">{ago}</p>
+  <p slot="actions-end" class="al-u-recipe-typography-body-xs">{ago}</p>
 </al-card>

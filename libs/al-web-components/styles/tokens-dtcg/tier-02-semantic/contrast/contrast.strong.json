@@ -1,0 +1,268 @@
+{
+  "$description": "<al-theme contrast=\"strong\"> (or data-al-contrast=\"strong\" on any element). Slides the neutral background window one rung toward the emphatic end of the colour scheme's ladder, as in Mortar and Figma.",
+  "$extensions": {
+    "org.altitude.axis": {
+      "axis": "contrast",
+      "attribute": "contrast",
+      "mode": "strong",
+      "default": false
+    },
+    "com.figma.collection": "Tier 2 | Contrast",
+    "com.figma.modeName": "Strong"
+  },
+  "semantic": {
+    "color": {
+      "background": {
+        "weak": {
+          "$value": "{semantic.color.background.@}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-color-scheme at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-04"
+            },
+            "com.adobe.id": {
+              "uuid": "2268b473-44b7-438e-a73d-325be007ead5"
+            }
+          }
+        },
+        "@": {
+          "$value": "{semantic.color.background.strong}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-color-scheme at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-04"
+            },
+            "com.adobe.id": {
+              "uuid": "de8bfd74-99f7-44ea-b746-ee8d13b7e706"
+            }
+          }
+        },
+        "strong": {
+          "$value": "{semantic.color.background.stronger}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier-2 surface fill on the neutral ladder, weaker · weak · @ · strong · stronger, running one way in each scheme (lighter toward weaker in light, darker in dark). background.weak is the page, background.@ the card surface. Aliases primitive.color.neutral.<scheme> directly, so it flips with data-al-color-scheme at any depth. The contrast axis (data-al-contrast weak | strong) slides weak, @ and strong one rung along it, as in Mortar."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-04"
+            },
+            "com.adobe.id": {
+              "uuid": "8a3b2880-9b46-4c17-a674-f0fbd1d7eaa2"
+            }
+          }
+        }
+      },
+      "layer": {
+        "base": {
+          "$value": "{semantic.color.background.@}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-08"
+            },
+            "com.adobe.id": {
+              "uuid": "119a726f-2134-4c16-84d8-e731a2fec187"
+            }
+          }
+        },
+        "raised": {
+          "$value": "{semantic.color.background.strong}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-08"
+            },
+            "com.adobe.id": {
+              "uuid": "627e5219-7c0a-4142-91ff-148d67dd97f0"
+            }
+          }
+        },
+        "control": {
+          "$value": "{semantic.color.background.strong}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-08"
+            },
+            "com.adobe.id": {
+              "uuid": "821be5ad-b6b4-4028-8d9b-0d2ba8db4bf4"
+            }
+          }
+        },
+        "overlay": {
+          "$value": "{semantic.color.background.strong}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-08"
+            },
+            "com.adobe.id": {
+              "uuid": "cda282c8-76f3-44d1-a2b6-d871d9a83bca"
+            }
+          }
+        }
+      }
+    }
+  }
+}

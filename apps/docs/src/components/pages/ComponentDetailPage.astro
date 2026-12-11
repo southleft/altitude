@@ -22,6 +22,7 @@ import ParityPanel from '../ParityPanel.astro';
 import ChecksPanel from '../ChecksPanel.astro';
 import GuidancePanel from '../GuidancePanel.astro';
 import DocsSection from '../DocsSection.astro';
+import DocsTable from '../DocsTable.astro';
 import { getCollection } from 'astro:content';
 import { exampleFor } from '../../lib/examples.mjs';
 import { figmaLinkFor } from '../../lib/parity.mjs';
@@ -29,6 +30,7 @@ import { guidanceFor } from '../../lib/guidance.mjs';
 import { REACT_PACKAGE } from '../../lib/registration.mjs';
 import { unreleasedSentence } from '../../lib/packages.mjs';
 import { inlineHtml } from '../../lib/inline.mjs';
+import { componentTokensFor, legacyHookSuccessors } from '../../lib/token-tiers.mjs';
 
 interface Props {
   /** The design-system context this page belongs to (lib/context.mjs). */
@@ -78,6 +80,17 @@ const lede = component.summary || guidance?.purpose || '';
 const pkg = project.npmPackage;
 const fromLayer = Boolean(project.brandLayer && component.libraryWorkspace === project.brandLayer.workspace);
 const replacesBase = fromLayer && Object.keys(project.brandLayer.supersedes ?? {}).includes(component.tag);
+/*
+ * TIER 4 — this component's generated `--al-component-*` hooks, read from
+ * `.altitude/component-tokens.json` (the build's own manifest). The v2
+ * hand-written hooks in the CEM's cssProperties still work — each sits inside
+ * a generated chain — so that table names the hook that now wraps it.
+ */
+const componentTokens = componentTokensFor(component);
+const successors = legacyHookSuccessors(component);
+/** The hand-written hooks: everything in the CEM that is not a generated Tier 4 name. */
+const authoredProperties = component.cssProperties.filter((prop) => !prop.name.startsWith('--al-component-'));
+
 const installPaths = [
   {
     label: 'PLAIN HTML / ASTRO / SVELTE / ANGULAR — FLAG INLINE IN <HEAD>, BEFORE ANY MODULE',
@@ -108,33 +121,35 @@ const installPaths = [
     <!-- EXEMPT: single-line header bars (breadcrumb row, title row) — kept
          as CSS, matching the topbar/footer exemption (spec
          2026-08-28-southleft-docs-parity-with-example-site, R4/R5). -->
-    <div class="detail-crumbs">
-      <span class="micro">
-        COMPONENTS / {component.tier.toUpperCase()} / {component.tag}
-      </span>
-      <a class="micro micro--blue" href={href('/components')}>← ALL COMPONENTS</a>
-    </div>
+    <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
+      <al-breadcrumbs-item href={href('/components')}>Components</al-breadcrumbs-item>
+      <al-breadcrumbs-item href={`${href('/components')}#${component.tier}`}>
+        {component.tier.charAt(0).toUpperCase() + component.tier.slice(1)}
+      </al-breadcrumbs-item>
+      <al-breadcrumbs-item isCurrent>{component.tag}</al-breadcrumbs-item>
+    </al-breadcrumbs>
 
     <div class="detail-title">
-      <h1 class="t-page-title">{component.name}</h1>
-      <span class="chip-tag">&lt;{component.tag}&gt;</span>
-      {component.react && <span class="chip-tag chip-tag--weak">&lt;{component.react}&gt; REACT</span>}
+      <al-heading tagName="h1" variant="display-md" isBold>{component.name}</al-heading>
+      <al-badge variant="neutral">&lt;{component.tag}&gt;</al-badge>
+      {component.react && <al-badge variant="neutral">&lt;{component.react}&gt; REACT</al-badge>}
       {
         component.status && (
-          <span class={`status status--${component.status}`}>{component.status}</span>
+          <al-badge variant={({ stable: 'success', beta: 'info', deprecated: 'danger' } as Record<string, string>)[component.status] ?? 'neutral'}>{component.status}</al-badge>
         )
       }
       {
         figmaLink && (
-          <a
-            class="chip-tag chip-tag--figma"
+          <al-button
+            variant="tertiary"
+            size="sm"
+            data-figma-link
             href={figmaLink.href}
             target="_blank"
-            rel="noopener noreferrer"
             title={`Open the “${figmaLink.setName}” component set in ${figmaLink.projectName}’s Figma file`}
           >
-            OPEN IN FIGMA ↗
-          </a>
+            Open in Figma ↗
+          </al-button>
         )
       }
     </div>
@@ -159,7 +174,7 @@ const installPaths = [
     <!-- Playground first: the reader arrives wanting to see the component, so it
          sits directly under the title/lede, above the authored guidance. The
          playground and the guidance are the two sections always in view;
-         everything below them is a closed <DocsSection> (one open at a time)
+         everything below them is a closed accordion panel (one open at a time)
          so the reference half reads as a table of contents until the reader
          picks a part. -->
     <Playground component={component} project={project} example={example} />
@@ -173,6 +188,9 @@ const installPaths = [
          the axe report. They qualify the component the reader just played with:
          whether the design file agrees with it, and what a machine found wrong
          with it. -->
+    <!-- The reference half: one <al-accordion expandOneOnly>, so one section
+         is open at a time. Its direct children are DocsSection panels. -->
+    <al-accordion expandOneOnly class="docs-sections">
     <ParityPanel tag={component.tag} project={project} component={component} />
     <ChecksPanel component={component} />
 
@@ -186,7 +204,7 @@ const installPaths = [
         Load <code class="mono">{pkg}/css/main.css</code> and then{' '}
         <code class="mono">{pkg}/project/{project.id}.css</code> once per page, then register by ONE of
         these paths — never two in one document. The full model is on{' '}
-        <a href={href('/get-started')}>Get started</a>.
+        <al-link href={href('/get-started')}>Get started</al-link>.
         {replacesBase && (
           <>
             {' '}This component REPLACES the base <code class="mono">&lt;{component.tag}&gt;</code> under the
@@ -198,7 +216,7 @@ const installPaths = [
       {installPaths.map((path) => (
         <figure class="detail-install">
           <figcaption class="micro">{path.label}</figcaption>
-          <pre class="code code--inline">{path.code}</pre>
+          <pre data-al-color-scheme="dark" class="code code--inline">{path.code}</pre>
         </figure>
       ))}
     </DocsSection>
@@ -254,20 +272,11 @@ const installPaths = [
     <DocsSection id="slots" label="SLOTS" meta={String(component.slots.length)}>
       {
         component.slots.length ? (
-          // EXEMPT: .spec-table rows are TABULAR data semantics, not section
-          // arrangement — kept as CSS grid throughout this page.
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>SLOT</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {pairTable(component.slots).map((row) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.name}</span>
-                <span class="spec-table__type">{row.description || '—'}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Slots"
+            columns={[{ key: 'name', label: 'Slot' }, { key: 'description', label: 'Description', isWrapping: true }]}
+            rows={pairTable(component.slots).map((row) => ({ name: row.name, description: row.description || '—' }))}
+          />
         ) : (
           <p class="empty-note">THIS COMPONENT DECLARES NO SLOTS IN THE MANIFEST.</p>
         )
@@ -277,20 +286,15 @@ const installPaths = [
     <DocsSection id="events" label="EVENTS" meta={String(component.events.length)}>
       {
         component.events.length ? (
-          <div class="spec-table spec-table--props">
-            <div class="spec-table__head">
-              <span>EVENT</span>
-              <span>DESCRIPTION</span>
-              <span>TYPE</span>
-            </div>
-            {component.events.map((event) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{event.name}</span>
-                <span class="spec-table__type">{event.description || '—'}</span>
-                <span class="spec-table__default">{event.type}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Events"
+            columns={[
+              { key: 'name', label: 'Event' },
+              { key: 'description', label: 'Description', isWrapping: true },
+              { key: 'type', label: 'Type', isWrapping: true },
+            ]}
+            rows={component.events.map((event) => ({ name: event.name, description: event.description || '—', type: event.type }))}
+          />
         ) : (
           <p class="empty-note">THIS COMPONENT DECLARES NO EVENTS IN THE MANIFEST.</p>
         )
@@ -300,43 +304,89 @@ const installPaths = [
     {
       component.cssParts.length > 0 && (
         <DocsSection id="css-parts" label="CSS PARTS" meta={String(component.cssParts.length)}>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>PART</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {component.cssParts.map((part) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{part.name}</span>
-                <span class="spec-table__type">{part.description || '—'}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="CSS parts"
+            columns={[{ key: 'name', label: 'Part' }, { key: 'description', label: 'Description', isWrapping: true }]}
+            rows={component.cssParts.map((part) => ({ name: part.name, description: part.description || '—' }))}
+          />
         </DocsSection>
       )
     }
 
+    <DocsSection
+      id="component-tokens"
+      label="COMPONENT TOKENS"
+      meta={componentTokens.length ? `${componentTokens.length} HOOKS` : 'NONE'}
+    >
+      {componentTokens.length ? (
+        <>
+          <p class="t-body-sm detail-js-note">
+            Tier 4: generated from this component's stylesheet, never authored, and unset by every
+            stylesheet — so an unset hook renders the fallback exactly. Set one on{' '}
+            <code class="mono">:root</code>, an ancestor or the element to override this component
+            only; to restyle every component that shares a role, change the semantic token or assign
+            a <al-link href={`${href('/tokens')}#tier-3`}>recipe</al-link> slot instead. A name not listed here does nothing.
+          </p>
+          <DocsTable
+            caption="Component tokens"
+            data-component-tokens={componentTokens.length}
+            columns={[
+              { key: 'name', label: 'Hook', isWrapping: true },
+              { key: 'part', label: 'Part' },
+              { key: 'variants', label: 'Variants', isWrapping: true },
+              { key: 'states', label: 'States', isWrapping: true },
+              { key: 'property', label: 'Property' },
+              { key: 'fallback', label: 'Fallback', isWrapping: true },
+            ]}
+            rows={componentTokens.map((hook) => ({
+              name: hook.name,
+              part: hook.part ?? '—',
+              variants: hook.variants.length ? hook.variants.join(', ') : '—',
+              states: hook.states.length ? hook.states.join(', ') : 'rest',
+              property: hook.property,
+              fallback: [
+                hook.fallbacks.join(' — or, in another rule: '),
+                hook.fallbackKind === 'recipe' ? '(through a recipe slot)' : '',
+                hook.legacyHooks.length ? `(wraps the v2 hook ${hook.legacyHooks.join(', ')})` : '',
+              ].filter(Boolean).join(' '),
+            }))}
+          />
+        </>
+      ) : (
+        <p class="empty-note">
+          {component.libraryWorkspace === '@southleft/al-web-components'
+            ? 'NO DECLARATION IN THIS COMPONENT READS A TOKEN, SO THE BUILD GENERATED NO HOOK.'
+            : 'THE BRAND LAYER HAS NO GENERATED COMPONENT TOKENS YET; IT ROLLS OUT SEPARATELY.'}
+        </p>
+      )}
+    </DocsSection>
+
     {
-      component.cssProperties.length > 0 && (
+      authoredProperties.length > 0 && (
         <DocsSection
           id="css-properties"
           label="CSS CUSTOM PROPERTIES"
-          meta={String(component.cssProperties.length)}
+          meta={String(authoredProperties.length)}
         >
-          <div class="spec-table spec-table--props">
-            <div class="spec-table__head">
-              <span>PROPERTY</span>
-              <span>DESCRIPTION</span>
-              <span>DEFAULT</span>
-            </div>
-            {component.cssProperties.map((prop) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{prop.name}</span>
-                <span class="spec-table__type">{prop.description || '—'}</span>
-                <span class="spec-table__default">{prop.default}</span>
-              </div>
-            ))}
-          </div>
+          {successors.size > 0 && (
+            <p class="t-body-sm detail-js-note">
+              Hand-written v2 hooks. Each still works through v3, inside the generated component token
+              named below it; prefer setting that token.
+            </p>
+          )}
+          <DocsTable
+            caption="CSS custom properties"
+            columns={[
+              { key: 'name', label: 'Property' },
+              { key: 'description', label: 'Description', isWrapping: true },
+              { key: 'default', label: 'Default', isWrapping: true },
+            ]}
+            rows={authoredProperties.map((prop) => ({
+              name: prop.name,
+              description: [prop.description || '—', successors.has(prop.name) ? `Inside ${successors.get(prop.name).join(', ')}.` : ''].filter(Boolean).join(' '),
+              default: prop.default,
+            }))}
+          />
         </DocsSection>
       )
     }
@@ -344,26 +394,27 @@ const installPaths = [
     {
       component.methods.length > 0 && (
         <DocsSection id="methods" label="PUBLIC METHODS" meta={String(component.methods.length)}>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>METHOD</span>
-              <span>DESCRIPTION</span>
-            </div>
-            {component.methods.map((method) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">
-                  {method.name}(){method.deprecated && <span class="status status--deprecated">deprecated</span>}
-                </span>
-                <span class="spec-table__type">
-                  {method.deprecated && <strong>Deprecated — {method.deprecated} </strong>}
-                  {method.description || '—'}
-                </span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Public methods"
+            columns={[
+              { key: 'name', label: 'Method' },
+              // A status column only when a method is deprecated: a column of "current" says nothing.
+              ...(component.methods.some((method) => method.deprecated)
+                ? [{ key: 'status', label: 'Status', cellType: 'badge', statusKey: 'tone' }]
+                : []),
+              { key: 'description', label: 'Description', isWrapping: true },
+            ]}
+            rows={component.methods.map((method) => ({
+              name: `${method.name}()`,
+              status: method.deprecated ? 'deprecated' : 'current',
+              tone: method.deprecated ? 'danger' : 'neutral',
+              description: [method.deprecated && `Deprecated: ${method.deprecated}.`, method.description || '—'].filter(Boolean).join(' '),
+            }))}
+          />
         </DocsSection>
       )
     }
+    </al-accordion>
 
     <p class="detail-source micro">
       SOURCE — {component.modulePath} · {component.storyTitle ?? 'NO STORY'}
@@ -376,14 +427,14 @@ const installPaths = [
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 16px;
+    gap: var(--al-semantic-space);
   }
 
   .detail-title {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin: 14px 0 8px;
+    gap: var(--al-semantic-space);
+    margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
     flex-wrap: wrap;
   }
 
@@ -392,16 +443,16 @@ const installPaths = [
   }
 
   .detail-lede {
-    margin: 0 0 36px;
-    max-width: 640px;
+    margin: 0 0 var(--al-semantic-space-3xl);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .detail-install {
-    margin: 0 0 16px;
+    margin: 0 0 var(--al-semantic-space);
   }
 
   .detail-install figcaption {
-    margin: 0 0 6px;
+    margin: 0 0 var(--al-semantic-space-xs);
   }
 
   .detail-install pre {
@@ -412,21 +463,22 @@ const installPaths = [
 
   .detail-install-note,
   .detail-js-note {
-    margin: 0 0 16px;
-    max-width: 680px;
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space);
+    max-width: var(--al-semantic-size-max-width-prose);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .detail-unreleased {
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .detail-deprecated {
-    margin-top: -24px;
+    margin-top: calc(-1 * var(--al-semantic-space-lg));
   }
 
+
   .detail-source {
-    padding: 20px 0 64px;
-    border-top: 1px solid var(--line-weak);
+    padding: var(--al-semantic-space-md) 0 var(--al-semantic-space-4xl);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 </style>

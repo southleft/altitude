@@ -151,9 +151,8 @@
         "components": "all",
         "productionBase": "https://altitude.pages.dev/docs/southleft",
         "theme": {
-          "//": "southleft.com boots ink (dark) and sets contrast=\"more\" on its <al-theme> (apps/southleft/src/layouts/Base.astro) - the docs previews render under the same axes so a first-time visitor sees the docs the way the site ships (spec 2026-08-28-southleft-docs-parity-with-example-site, R8). The mode toggle still persists and overrides.",
-          "defaultMode": "dark",
-          "contrast": "more"
+          "//": "southleft.com boots ink (dark) - the docs render in the same mode so a first-time visitor sees the docs the way the site ships (spec 2026-08-28-southleft-docs-parity-with-example-site, R8). The mode toggle still persists and overrides. `contrast` (weak | strong) is available but unset: the accessibility mode southleft.com used was removed when contrast became Mortar's surface window (2026-12-04).",
+          "defaultMode": "dark"
         }
       }
     }

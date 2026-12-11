@@ -1,141 +1,120 @@
 purpose: >-
-  A fixed "Settings" menu: a gear icon button that opens a popover with three
-  entries, "Theme: Dark", "Theme: Light" and "Brand: Southleft". A choice sets
-  the colour MODE of the nearest enclosing `<al-theme>`; the `brand` attribute
-  it also writes there is read by nothing. It is a demo and prototyping
-  control. It cannot change the design system (that
-  is the stylesheet the page loads), its brand entry only switches to dark, and
-  with no theme host above it, it falls back to a deprecated document-level
-  stylesheet swap.
+  A display-settings control: a gear button that opens a drawer of selects for
+  the colour scheme and every theme axis (density, text size, contrast, motion
+  and shape), with "Reset to defaults" at its foot. Each choice is set on the
+  nearest enclosing `<al-theme>`, as its property and its `data-al-<axis>`
+  attribute, or on `<html>` when there is no theme host above it. It does not
+  change the design system: that is the stylesheet the page loads.
 
 whenToUse:
   - >-
-    A quick light/dark toggle in a demo, a prototype, a story or an internal
-    tool.
+    The display settings of an app, a docs site, a demo or an internal tool,
+    where people choose light or dark and adjust density, text size, contrast,
+    motion or shape themselves.
   - >-
-    Documenting the system: showing the same components in both modes
-    without a reload.
+    Previewing one region in other settings: put the switcher inside that
+    region's `<al-theme>` and only that subtree changes.
   - >-
-    Reacting to that switch in such a tool: `onThemeSwitcherChange` reports
-    the entry key, a logo hint and whether the scoped path ran.
+    Remembering a reader's choices across pages: set `storageKey` and the
+    switcher saves them in `localStorage` and restores them when it connects.
 
 whenNotToUse:
   - text: >-
-      You are building a product's theme picker. The entries, their English
-      labels and the trigger's accessible name ("Settings") are fixed; build
-      the picker from a popover and a menu and set `mode` on your own
-      `<al-theme>`.
-    instead: popover
-  - text: >-
-      The mode is applied once and the user never changes it. Set `mode` on the
-      theme host directly; the switcher is UI for changing it, not the
-      mechanism that applies it.
+      The theme is applied once and people never change it. Set the props on
+      `<al-theme>` directly; the switcher is UI for changing them, not the
+      mechanism that applies them.
     instead: theme
   - text: >-
-      You want to switch design systems or brands. "Brand: Southleft" only
-      switches the subtree to dark; a design system is the stylesheet the page
-      loads.
-  - text: >-
-      The choice is any other binary setting. Nothing here generalises beyond
-      the mode.
+      One binary setting, such as a dark-mode switch in a header. A toggle is
+      one tab stop with no drawer to open.
     instead: toggle
+  - text: >-
+      Switching design systems or brands. A design system is the stylesheet a
+      page loads (`project/<id>.css`), so a system picker belongs to the page,
+      next to this control.
 
 dos:
   - >-
-    Put the switcher inside an `<al-theme>`. That is the supported path: it
-    walks up to the nearest host and sets its `mode`, without touching the
-    rest of the document.
+    Put the switcher inside the `<al-theme>` it should change. It walks up to
+    the nearest host, plain or versioned (`al-theme-2-0-0`), across shadow
+    roots, and changes nothing above it.
   - >-
-    Set `scopedOnly` from script (`el.scopedOnly = true`) to make a missing
-    theme host a no-op instead of the deprecated global swap. It is a plain
-    JavaScript property with no attribute.
+    Set `label` when the control sits beside other settings. It is the
+    trigger's accessible name and the drawer's heading.
   - >-
-    Read `scoped` from the `onThemeSwitcherChange` detail when you need to
-    know which path ran: `true` when an ancestor host was updated, `false`
-    otherwise.
+    Listen to `onThemeSwitcherChange` to react to a choice: `axis` and `value`
+    name what changed (`axis` is `null` after a reset) and `settings` carries
+    every axis.
   - >-
-    Apply an entry from code with `setTheme('dark')`, `setTheme('light')` or
-    `setTheme('southleft')`. An unknown key does nothing and fires no event.
+    Use `setAxis('density', 'compact')` to apply a choice from code, exactly
+    as the drawer does; `"default"` removes the axis.
 
 donts:
   - >-
-    Don't present "Brand: Southleft" as a brand switch. It sets `mode="dark"`
-    plus a `brand` attribute that nothing reads any more.
+    Don't put two switchers over the same theme host. Each one restores its
+    own starting values on reset.
   - >-
-    Don't use it under versioned registration, such as the React wrappers or a
-    micro-frontend. The host lookup matches the plain `al-theme` tag only, so
-    it misses `al-theme-<version>` and takes the deprecated global swap.
+    Don't rely on `mode` or `setTheme`. They are the v2 names, kept through v3
+    only: the colour scheme is `color-scheme` on `<al-theme>` and
+    `setAxis('color-scheme', …)` here.
   - >-
-    Don't depend on the global swap. It removes and re-appends a
-    `<style id="al-tokens-sheet">` element in the document head, is deprecated
-    with a removal target of 3.0.0, and survives only for one in-repo fixture.
-  - >-
-    Don't put two switchers over the same theme host and expect them to stay
-    in step. Each one sets attributes on the host; neither reads the other's
-    state.
+    Don't expect "Reset to defaults" to clear choices saved by something else.
+    It restores what the target carried when the switcher connected and clears
+    only its own `storageKey`.
 
 accessibility:
   - >-
-    The trigger is a real `<al-button>` whose only accessible name is its
-    visually hidden text, "Settings". In a toolbar with other settings that
-    name is ambiguous, and it cannot be changed.
+    The trigger is an icon-only `<al-button>` named by `label` ("Display
+    settings" by default), so a screen reader announces what it opens.
   - >-
-    The entries come from `<al-menu>`, which renders a list of real buttons
-    (`role="list"`, not `role="menu"`) with a single Tab stop: ArrowUp and
-    ArrowDown move between the entries, Home and End jump to the ends.
+    The drawer is `<al-drawer>` with a backdrop: it is named by its heading,
+    traps focus while open, and closes on Escape, the close button or a click
+    outside.
   - >-
-    A theme change is a visual change with no announcement. If the switch also
-    changes meaning, say so in text near the control.
+    Each axis is an `<al-select>` with a visible label, so every control is
+    named and keyboard-operable on its own.
   - >-
-    Both modes have to clear contrast on their own. A switcher is not a
-    substitute for either mode being accessible.
+    A setting change is visual and is not announced. Reduced motion here
+    lowers the page's own durations; the OS `prefers-reduced-motion` setting
+    still wins over every motion mode.
 
 content:
   - >-
-    The entry labels and the trigger name are fixed English strings. If
-    "Theme: Dark" or "Settings" do not fit your product, that is the signal to
-    build your own picker rather than to work around this one.
+    The field labels ("Colour scheme", "Density", "Text size", "Contrast",
+    "Motion", "Shape") and option labels are fixed English. Set `label` and
+    `resetText` for the trigger, heading and reset button.
 
 sources:
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
-    contains: const themeHost = this.closest
+    contains: The element the switcher sets
     note: >-
-      The scoped path: the nearest exact-tag theme host gets its `mode` set,
-      with no global mutation.
+      The target: the nearest theme host above the switcher, or the document
+      root when there is none.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
-    contains: which nothing reads any more
+    contains: plain tag or a versioned one
     note: >-
-      The `brand` attribute the switcher still writes is inert, so the brand
-      entry only switches to dark.
+      Versioned hosts are matched by tag pattern, so React and micro-frontend
+      consumers are found too.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
-    contains: matches the plain `al-theme` tag only
+    contains: and always the `data-al-*` attribute itself
     note: >-
-      Versioned hosts are missed, so React and micro-frontend consumers take
-      the deprecated global path.
+      Each choice is written as the host property and as the attribute the
+      stylesheet selects on.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
-    contains: DEPRECATED global-swap
+    contains: A `localStorage` key to save the choices under
     note: >-
-      The legacy document-level stylesheet swap, why it is still present, and
-      its removal target.
+      `storageKey` persists the choices; unset, nothing is stored.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
-    contains: A plain JavaScript property
+    contains: Put back the target
     note: >-
-      `scopedOnly` has no attribute and must be set from script.
+      Reset restores the starting values and fires the change event with a
+      null axis.
   - path: libs/al-web-components/components/theme-switcher/theme-switcher.ts
     contains: onThemeSwitcherChange
     note: >-
-      The change event, including the `scoped` flag that reports which path
-      ran.
-  - path: libs/al-web-components/components/menu/menu.ts
-    contains: because every item renders a real link or button
+      The change event and its detail.
+  - path: libs/al-web-components/components/drawer/drawer.ts
+    contains: onDrawerClose
     note: >-
-      Why the entries are a list of buttons rather than a `role="menu"`.
-  - path: libs/al-web-components/components/menu/menu.ts
-    contains: the menu is one tab stop (roving tabindex)
-    note: >-
-      The menu's keyboard model, which the switcher's entries inherit.
-  - path: MIGRATION.md
-    contains: Legacy fallback
-    note: >-
-      The migration note covering the deprecated global swap and what replaces
-      it.
+      The drawer's close paths (Escape, close button, outside click), which
+      the switcher inherits.

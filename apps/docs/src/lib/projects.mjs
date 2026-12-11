@@ -46,7 +46,10 @@ const RESERVED_SEGMENTS = new Set([
   'components',
   'get-started',
   'patterns',
+  'tokens',
+  // Retired routes that now redirect to /tokens (pages-root/_redirects).
   'foundations',
+  'recipes',
   'motion',
   'icons',
   'utilities',

@@ -51,6 +51,182 @@
       {
         "description": "`pointer-events` of the `after` slot. Defaults to `none`, so clicks reach the field; set `auto` when the slot holds a control (a clear or show-password button).",
         "name": "--al-input-slot-after-pointer-events"
+      },
+      {
+        "name": "--al-component-input-asterisk-color",
+        "description": "Generated hook: color of the asterisk part. Unset, it renders var(--al-semantic-color-border-danger)."
+      },
+      {
+        "name": "--al-component-input-before-gap",
+        "description": "Generated hook: gap of the before part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-field-background",
+        "description": "Generated hook: background-color of the field part. Unset, it renders var(--al-input-background, var(--al-recipe-form-control-background-color, var(--al-semantic-color-background)))."
+      },
+      {
+        "name": "--al-component-input-field-border-color",
+        "description": "Generated hook: border-color of the field part. Unset, it renders var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-input-field-border-color-disabled",
+        "description": "Generated hook: border-color of the field part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-border-color, var(--al-semantic-color-border-strong))."
+      },
+      {
+        "name": "--al-component-input-field-border-color-error",
+        "description": "Generated hook: border-color of the field part when error. Unset, it renders var(--al-recipe-form-control-state-invalid-border-color, var(--al-semantic-color-border-danger))."
+      },
+      {
+        "name": "--al-component-input-field-border-color-focus",
+        "description": "Generated hook: border-color of the field part when focus. Unset, it renders var(--al-recipe-form-control-state-focus-border-color, var(--al-semantic-color-border-primary))."
+      },
+      {
+        "name": "--al-component-input-field-border-color-hover",
+        "description": "Generated hook: border-color of the field part when hover. Unset, it renders var(--al-recipe-form-control-state-hover-border-color, var(--al-semantic-color-border-stronger))."
+      },
+      {
+        "name": "--al-component-input-field-border-radius",
+        "description": "Generated hook: border-radius of the field part. Unset, it renders var(--al-recipe-form-control-border-radius, var(--al-semantic-border-radius-control, var(--al-semantic-border-radius)))."
+      },
+      {
+        "name": "--al-component-input-field-border-style",
+        "description": "Generated hook: border-style of the field part. Unset, it renders var(--al-recipe-form-control-border-style, var(--al-semantic-border-style))."
+      },
+      {
+        "name": "--al-component-input-field-border-width",
+        "description": "Generated hook: border-width of the field part. Unset, it renders var(--al-recipe-form-control-border-width, var(--al-semantic-border-width))."
+      },
+      {
+        "name": "--al-component-input-field-color",
+        "description": "Generated hook: color of the field part. Unset, it renders var(--al-recipe-form-control-text-content-color, var(--al-recipe-form-control-text-color, var(--al-semantic-color-content)))."
+      },
+      {
+        "name": "--al-component-input-field-font-family",
+        "description": "Generated hook: font-family of the field part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-input-field-font-size",
+        "description": "Generated hook: font-size of the field part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-input-field-font-weight",
+        "description": "Generated hook: font-weight of the field part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-input-field-letter-spacing",
+        "description": "Generated hook: letter-spacing of the field part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-input-field-line-height",
+        "description": "Generated hook: line-height of the field part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-input-field-min-height",
+        "description": "Generated hook: min-height of the field part. Unset, it renders var(--al-input-min-height, var(--al-recipe-form-control-height, var(--al-recipe-form-control-min-height, var(--al-semantic-size-height))))."
+      },
+      {
+        "name": "--al-component-input-field-notes-gap",
+        "description": "Generated hook: gap of the field-notes part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-field-opacity-disabled",
+        "description": "Generated hook: opacity of the field part when disabled. Unset, it renders var(--al-recipe-form-control-state-disabled-opacity, var(--al-semantic-opacity-disabled))."
+      },
+      {
+        "name": "--al-component-input-field-padding-block-end",
+        "description": "Generated hook: padding-block-end of the field part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-field-padding-block-start",
+        "description": "Generated hook: padding-block-start of the field part. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-input-field-padding-inline",
+        "description": "Generated hook: padding-inline of the field part. Unset, it renders var(--al-recipe-form-control-text-padding-inline, var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-input-field-padding-inline-end",
+        "description": "Generated hook: padding-inline-end of the field part. Unset, it renders var(--al-input-padding-end, var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-input-field-padding-inline-start",
+        "description": "Generated hook: padding-inline-start of the field part. Unset, it renders var(--al-input-padding-start, var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-input-field-placeholder-color",
+        "description": "Generated hook: color of the field-placeholder part. Unset, it renders var(--al-recipe-form-control-content-placeholder, var(--al-recipe-form-control-placeholder-color, var(--al-semantic-color-content-weak)))."
+      },
+      {
+        "name": "--al-component-input-field-shadow-error",
+        "description": "Generated hook: box-shadow of the field part when error. Unset, it renders 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-danger)."
+      },
+      {
+        "name": "--al-component-input-field-shadow-focus",
+        "description": "Generated hook: box-shadow of the field part when focus. Unset, it renders 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak)."
+      },
+      {
+        "name": "--al-component-input-footer-gap",
+        "description": "Generated hook: gap of the footer part. Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-input-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-label-color",
+        "description": "Generated hook: color of the label part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-input-label-color-disabled",
+        "description": "Generated hook: color of the label part when disabled. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-input-label-font-family",
+        "description": "Generated hook: font-family of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-input-label-font-size",
+        "description": "Generated hook: font-size of the label part. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-input-label-font-weight",
+        "description": "Generated hook: font-weight of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-input-label-gap",
+        "description": "Generated hook: gap of the label part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-input-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-input-label-line-height",
+        "description": "Generated hook: line-height of the label part. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-input-label-opacity-disabled",
+        "description": "Generated hook: opacity of the label part when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-input-optional-font-family",
+        "description": "Generated hook: font-family of the optional part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-input-optional-font-size",
+        "description": "Generated hook: font-size of the optional part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-input-optional-font-weight",
+        "description": "Generated hook: font-weight of the optional part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-input-optional-letter-spacing",
+        "description": "Generated hook: letter-spacing of the optional part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-input-optional-line-height",
+        "description": "Generated hook: line-height of the optional part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
       }
     ]
   },

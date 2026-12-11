@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Altitude is a design system created by Southleft.com. Documentation is generated from the code and published at [altitude.pages.dev/docs](https://altitude.pages.dev/docs) (source: `apps/docs`).
 
-This is a monorepo using **pnpm workspaces** (pnpm 9, Node 22 LTS) with two main library packages (`@southleft/al-web-components` and `@southleft/al-react`), the Southleft brand layer (`@southleft/sl-web-components`, `libs/sl-web-components`), the MCP server (`@southleft/altitude-mcp`, `libs/altitude-mcp`), and the apps in `apps/`: `docs` (the documentation site — the deployed product surface), `southleft` (southleft.com, the reference consumer of the brand layer), the example fixtures `angular`, `astro` (replaced the retired Enhance fixture), `mfe` (micro-frontend/versioned-registry fixture), `react`, `ssr`, `svelte` and `web-components` (vanilla), plus `home` (the old homepage — PARKED 2026-08-27: not in `build:all`, not deployed; the site root redirects to `/docs/`) and `open-pencil` (the OpenPencil canvas editor — a separate Bun workspace excluded in `pnpm-workspace.yaml`, built last and soft by `build:app-open-pencil`). Workspace filter names are `al-app-*` (e.g. `pnpm --filter al-app-astro`). (`apps/knapsack` was retired 2026-08-24 — see `.mm/notes/`.)
+This is a monorepo using **pnpm workspaces** (pnpm 9, Node 22 LTS) with two main library packages (`@southleft/al-web-components` and `@southleft/al-react`), the Southleft brand layer (`@southleft/sl-web-components`, `libs/sl-web-components`), the MCP server (`@southleft/altitude-mcp`, `libs/altitude-mcp`), and the apps in `apps/`: `docs` (the documentation site — the deployed product surface), `southleft` (southleft.com, the reference consumer of the brand layer), the example fixtures `angular`, `astro` (replaced the retired Enhance fixture), `mfe` (micro-frontend/versioned-registry fixture), `react`, `ssr`, `svelte` and `web-components` (vanilla), plus `home` (the old homepage — PARKED 2026-08-27: not in `build:all`, not deployed; the site root redirects to `/docs/`) and `open-pencil` (the OpenPencil canvas editor — a separate Bun workspace excluded in `pnpm-workspace.yaml`, built last and soft by `build:app-open-pencil`). Workspace filter names are `al-app-*` (e.g. `pnpm --filter al-app-astro`). (The Knapsack app was retired 2026-08-24 — see `.mm/notes/`.)
 
 Toolchain: **Vite 7** (`^7.1.12` in both libraries) for the library and story-fixture builds, **Sass 1.101** (modern compiler API, `@use`/`@forward` modules), **Lit 3.3**, **React 19**, and **ESLint 9** flat config + typescript-eslint 8.
 
@@ -82,11 +82,10 @@ no longer emits one.
 
 ### Design Tokens
 - **Edit `libs/al-web-components/styles/tokens-dtcg/**.json`** — the tracked, hand-authored
-  **DTCG** tree (`$value`/`$type`), the only token source you edit, and public API (the
-  `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and its
-  converter `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
-  FROM these tokens (`scripts/build-figma-payload.mjs` — manually invoked, no `pnpm run` alias or
-  CI step), never the reverse.
+  **DTCG 2025.10** tree (read via `cli/lib/token-value.mjs`), the only token source and public API (the
+  `./tokens-dtcg/*` subpath export). The legacy Tokens Studio tree and
+  `scripts/convert-tokens-to-dtcg.js` were **deleted**. Figma Variables are generated
+  FROM these tokens (`pnpm run parity:tokens-plan`, renaming variables in place), never the reverse.
 - **Every token carries two types:** `$type` (the DTCG type, deliberately coarse — `sizing`,
   `spacing`, `borderRadius`, `borderWidth`, `fontSizes` and `lineHeights` all collapse to
   `dimension`) and `$extensions["org.altitude.token"].cssType` (the CSS surface it is authored for,
@@ -96,36 +95,35 @@ no longer emits one.
   types every token carries").
 - Adding a token by hand: set `$value`, `$type` **and** the `cssType` extension, then run
   `pnpm run generate:token-metadata` to fill in the derived metadata.
-- Built via **Style Dictionary v5** to CSS custom properties, JSON, and TypeScript types. Tiers:
-  tier-1 (primitives), tier-2 (semantic `theme.*` tokens, plus the `theme/<mode>/`, `axis/<axis>/`
-  and `brand/<brand>/` sets), tier-3 (theme-level aliases such as the header surfaces and the
-  focus ring).
-- `.altitude/TOKENS.md` (§ Overview, the stage-by-stage table) and `llms.txt` (the consumer-facing
-  view) must keep naming `tokens-dtcg/` as the source, as this section does.
+- Built via **Style Dictionary v5** to CSS custom properties, JSON and TypeScript types. Tiers:
+  tier-1 primitives (a brand is one file, `theme/theme.<brand>.json`: ramps plus overlays), tier-2
+  semantic (plus `color-scheme/` and `axis/` mode files), tier-3 recipes, tier-4 generated hooks.
+- `.altitude/TOKENS.md` (§ Overview) and `llms.txt` must keep naming `tokens-dtcg/` as the source.
 
 ### Theming
 - **A design system is a stylesheet, not an attribute.** Each system ships one bundle,
   `@southleft/al-web-components/project/<id>.css` (where it is emitted: `.altitude/BRANDS.md`),
-  carrying the default mode — dark — in full on `:root, [data-al-project='<id>']`, plus
-  `[data-al-mode='light']` / `[data-al-mode='dark']` deltas. `<al-theme>`'s `brand` attribute
-  was removed on 2026-09-10 (#42); the CEM has no `brand` and the validator rejects it.
-- A page loads `css/main.css` **first**, then the project bundle: both declare tokens on `:root`
-  at the same specificity, so the later file wins (reversed, a Southleft page renders Altitude's
-  type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-mode` on
-  `<html>`, since `<al-theme>` does not repaint the page background.
-- `<al-theme mode density contrast motion shape>` (`components/theme/theme.ts`, `display: contents`)
-  is the scoped axis host and carries no palette. It mirrors `mode` onto itself as `data-al-mode`;
-  the other four axes are DTCG mode files (`tokens-dtcg/tier-2/axis/<axis>/<mode>.json`) emitted
-  as the `:host([…])` partials `theme.scss` loads. A nested host inherits every axis it does not
-  set, `mode` included, except `contrast`, which resets to `normal`. A document rule matching the
-  same element beats the axis rules: on a host that also carries `data-al-project`,
-  `contrast="more"` is a no-op, so put an axis on a nested host instead (`.altitude/AXES.md` §2.5).
-- **One design system per page.** The `[data-al-mode]` blocks are not scoped by project: with two
-  bundles loaded, the later one supplies the mode values for every subtree (measured 2026-11-29).
-  An element carrying `data-al-project` without a mode restarts that system in its default (dark) mode.
-- Proof: `pnpm test:scoped-theming` (writes `.altitude/visual-compare/brands.scoped.png`);
-  cross-system identity: `pnpm test:brands` / `pnpm brands:compare`. Depth: `MIGRATION.md` §1,
-  `.altitude/AXES.md`, and `.altitude/BRANDS.md` (what a brand token set may override; adding one).
+  carrying the default mode — dark — in full on `:root, [data-al-theme='<id>']`, plus
+  `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas. `<al-theme brand>` was
+  removed (#42); the validator rejects it.
+- **Write `data-al-color-scheme`, `data-al-theme` and `<al-theme color-scheme>`** (2026-12-10, named
+  after the token tree). The old `data-al-mode`, `data-al-project` and `mode` work until v4
+  (`MIGRATION.md` § 13).
+- A page loads `css/main.css` **first**, then the project bundle: both declare tokens on `:root`,
+  so the later file wins (reversed, a Southleft page renders Altitude's type, radii and colours).
+  The page also sets `data-al-color-scheme` on `<html>`; `<al-theme>` does not repaint the page.
+- **Every axis is a `data-al-<axis>` attribute** (color-scheme, density, text-size, contrast, motion, shape) that
+  any element can carry, selected by project-bundle rules generated from
+  `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`. `<al-theme>` (`display: contents`) is
+  the typed wrapper: no palette, no axis CSS, it mirrors each prop to `data-al-<axis>` (#117).
+  Density moves spacing and control heights; contrast shifts surfaces one rung. Unset
+  inherits; `default` resets (`.altitude/AXES.md` §2).
+- **One design system per page.** `[data-al-color-scheme]` blocks are not scoped by project: with two
+  bundles loaded, the later one colours every subtree (measured 2026-11-29). An element with
+  `data-al-theme` but no scheme restarts that system in its default (dark) scheme.
+- Proof: `pnpm test:scoped-theming`; cross-system identity: `pnpm test:brands` /
+  `pnpm brands:compare`. Depth: `MIGRATION.md` §1, `.altitude/AXES.md`, `.altitude/BRANDS.md`
+  (what a brand may override; adding one).
 
 ### Component Patterns
 - Props via Lit `@property accessor foo: T`; events via `this.dispatch({ eventName, detailObj })`;
@@ -160,9 +158,8 @@ no longer emits one.
 - `@lit-labs/ssr` with Declarative Shadow DOM; `apps/ssr/` is the reference fixture. `.altitude/SSR.md`
   has the browser matrix and the four-step DSD hydration sequence (template parse → inline
   registry flag → `customElements.define` upgrade → `data-hydration` flip).
-- `<al-theme>`'s DSD template carries only its axis rules — about 4 KB of CSS text (measured
-  2026-11-29); the ~19.6 KB per-host palette went with the `brand` attribute. A page rendered for
-  no-JavaScript must serialize `data-al-mode` beside `mode`, because the host writes that mirror
+- `<al-theme>`'s DSD template carries no palette or axis CSS (#42, #117). A no-JavaScript page
+  must serialize each `data-al-<axis>` beside its prop, because the host writes those mirrors
   in a JavaScript lifecycle (`apps/ssr/scripts/build.mjs`).
 
 ### Deployments

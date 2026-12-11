@@ -105,7 +105,7 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The link text. Keep it descriptive on its own ("View all orders", not "Click here"). | — | — |
-| `after` | Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour. | — | — |
+| `after` | Content after the link text, typically one decorative icon (`al-icon name="caret-right"` or `name="arrow-square-out"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour. | — | — |
 
 ## Events (0)
 
@@ -176,22 +176,31 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon-lg` | `theme/icon/lg` |
-| --al-icon-width | `--al-theme-icon-lg` | `theme/icon/lg` |
+| --al-icon-height | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
+| --al-icon-width | `--al-semantic-size-icon-lg` | `theme/size/icon/lg` |
+| font-family | `--al-semantic-typography-body-lg-font-family` | `theme/typography/body/lg/font-family` |
+| font-size | `--al-semantic-typography-body-lg-font-size` | `theme/typography/body/lg/font-size` |
+| line-height | `--al-semantic-typography-body-lg-line-height` | `theme/typography/body/lg/line-height` |
 
 #### `sm`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| font-family | `--al-semantic-typography-body-sm-font-family` | `theme/typography/body/sm/font-family` |
+| font-size | `--al-semantic-typography-body-sm-font-size` | `theme/typography/body/sm/font-size` |
+| line-height | `--al-semantic-typography-body-sm-line-height` | `theme/typography/body/sm/line-height` |
 
 #### `xs`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| --al-icon-height | `--al-theme-icon` | `theme/icon/@` |
-| --al-icon-width | `--al-theme-icon` | `theme/icon/@` |
+| --al-icon-height | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| --al-icon-width | `--al-semantic-size-icon` | `theme/size/icon/@` |
+| font-family | `--al-semantic-typography-body-xs-font-family` | `theme/typography/body/xs/font-family` |
+| font-size | `--al-semantic-typography-body-xs-font-size` | `theme/typography/body/xs/font-size` |
+| line-height | `--al-semantic-typography-body-xs-line-height` | `theme/typography/body/xs/line-height` |
 
 ## Code
 

@@ -74,12 +74,36 @@
     ],
     "cssProperties": [
       {
-        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.",
+        "description": "The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.",
         "name": "--al-chart-surface",
         "inheritedFrom": {
           "name": "ALChartFrame",
           "module": "components/chart/chart-element.ts"
         }
+      },
+      {
+        "name": "--al-component-line-chart-label-fill",
+        "description": "Generated hook: fill of the label part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-line-chart-label-font-family",
+        "description": "Generated hook: font-family of the label part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-line-chart-label-font-size",
+        "description": "Generated hook: font-size of the label part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-line-chart-label-font-weight",
+        "description": "Generated hook: font-weight of the label part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-line-chart-label-letter-spacing",
+        "description": "Generated hook: letter-spacing of the label part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-line-chart-label-line-height",
+        "description": "Generated hook: line-height of the label part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
       }
     ]
   },
@@ -129,7 +153,7 @@
           "type": "string"
         },
         "size": {
-          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-theme-layout-height-chart-md`)\n- **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view",
+          "description": "The plot height, axes included; the heading, legend and table sit outside it.\n- **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column\n- **md** (default) 240px (`--al-semantic-size-height-chart-md`)\n- **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view",
           "type": "string",
           "enum": [
             "sm",

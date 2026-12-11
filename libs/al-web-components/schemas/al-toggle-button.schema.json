@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://southleft.com/altitude/al-toggle-button.schema.json",
   "title": "ALToggleButton (al-toggle-button)",
-  "description": "A button with a selected (pressed) state: one segment of a view switch or\nrange picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the\ntrigger of an `<al-popover>` it contains. It renders `role=\"button\"` with\n`aria-pressed`, takes focus, and responds to click, Enter and Space.\n\nSelection model:\n\n- Activating it SELECTS it; activating a selected button keeps it selected.\n  With `hasToggle` it toggles instead (activating a selected button\n  deselects it). `hasToggle` is switched on automatically when the first\n  child is an `<al-popover>` or `<al-menu>`.\n- A button that controls a popup (it contains an `<al-popover>` or\n  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects\n  on a click outside it and on Escape, as its popup closes.\n- Any other button keeps its selection until it is activated again (with\n  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:\n  whatever owns the selection deselects the others.\n\nSegmented control (single select), with the selection owned by the page:\n\n```html\n<div role=\"group\" aria-label=\"Chart range\" id=\"range\">\n  <al-layout direction=\"row\" gap=\"none\">\n    <al-toggle-button variant=\"background\" isSelected>1D</al-toggle-button>\n    <al-toggle-button variant=\"background\">1W</al-toggle-button>\n    <al-toggle-button variant=\"background\">1M</al-toggle-button>\n  </al-layout>\n</div>\n<script>\n  const range = document.getElementById('range');\n  range.addEventListener('onToggleButtonSelect', (e) => {\n    for (const b of range.querySelectorAll('al-toggle-button')) b.isSelected = b === e.detail.item;\n  });\n</script>\n```\n\nDo not use it for a one-off command (use `<al-button>`), for an on/off\nsetting that applies immediately (use `<al-toggle>`), or for choosing one\noption inside a form (use `<al-radio-group>`). Do not slot another\ninteractive control into it, other than the `<al-popover>` / `<al-menu>`\nit is built to host: the whole button is one `role=\"button\"`.",
+  "description": "A button with a selected (pressed) state: one segment of a view switch or\nrange picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the\ntrigger of an `<al-popover>` it contains. It renders `role=\"button\"` with\n`aria-pressed`, takes focus, and responds to click, Enter and Space.\n\nSelection model:\n\n- Activating it SELECTS it; activating a selected button keeps it selected.\n  With `hasToggle` it toggles instead (activating a selected button\n  deselects it). `hasToggle` is switched on automatically when the first\n  child is an `<al-popover>` or `<al-menu>`.\n- A button that controls a popup (it contains an `<al-popover>` or\n  `<al-menu>`, or it is the `trigger` of an `<al-popover>`) also deselects\n  on a click outside it and on Escape, as its popup closes.\n- Any other button keeps its selection until it is activated again (with\n  `hasToggle`) or you set `isSelected = false`. Siblings do not coordinate:\n  whatever owns the selection deselects the others.\n\nSegmented control or filter row (single select): put the buttons in an\n`<al-toggle-button-group>`, which owns the selection, the labelled\n`role=\"group\"` and a single tab stop with arrow-key focus. Give each button a\n`value`.\n\n```html\n<al-toggle-button-group label=\"Chart range\" value=\"1D\">\n  <al-layout direction=\"row\" gap=\"xs\">\n    <al-toggle-button variant=\"background\" value=\"1D\">1D</al-toggle-button>\n    <al-toggle-button variant=\"background\" value=\"1W\">1W</al-toggle-button>\n    <al-toggle-button variant=\"background\" value=\"1M\">1M</al-toggle-button>\n  </al-layout>\n</al-toggle-button-group>\n```\n\nDo not use it for a one-off command (use `<al-button>`), for an on/off\nsetting that applies immediately (use `<al-toggle>`), or for choosing one\noption inside a form (use `<al-radio-group>`). Do not slot another\ninteractive control into it, other than the `<al-popover>` / `<al-menu>`\nit is built to host: the whole button is one `role=\"button\"`.",
   "type": "object",
   "altitude": {
     "tagName": "al-toggle-button",
@@ -33,7 +33,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Minimum height (and minimum width) of the button. Defaults to `--al-theme-size-control-sm` (32px).",
+        "description": "Minimum height (and minimum width) of the button. Defaults to `--al-semantic-size-height-sm` (32px).",
         "name": "--al-toggle-button-height"
       },
       {
@@ -43,6 +43,98 @@
       {
         "description": "Alignment of the content inside the button. Defaults to `center`.",
         "name": "--al-toggle-button-justify-content"
+      },
+      {
+        "name": "--al-component-toggle-button-background-background",
+        "description": "Generated hook: background-color of the component (background). Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-toggle-button-background-content-padding-inline",
+        "description": "Generated hook: padding-inline of the content part (background). Unset, it renders calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-toggle-button-background-small-content-min-width",
+        "description": "Generated hook: min-width of the content part (background, small). Unset, it renders calc(var(--al-toggle-button-height, var(--al-semantic-size-height-sm)) + 2 * var(--al-semantic-space-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-background-small-content-padding-inline",
+        "description": "Generated hook: padding-inline of the content part (background, small). Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-toggle-button-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-border-radius",
+        "description": "Generated hook: border-radius of the content part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-color",
+        "description": "Generated hook: color of the content part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-color-selected",
+        "description": "Generated hook: color of the content part when selected. Unset, it renders var(--al-semantic-color-content-on-primary)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-gap",
+        "description": "Generated hook: gap of the content part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-height",
+        "description": "Generated hook: height of the content part. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-min-width",
+        "description": "Generated hook: min-width of the content part. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-content-padding",
+        "description": "Generated hook: padding of the content part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-toggle-button-content-width",
+        "description": "Generated hook: width of the content part. Unset, it renders var(--al-toggle-button-content-width, auto)."
+      },
+      {
+        "name": "--al-component-toggle-button-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-toggle-button-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-toggle-button-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-toggle-button-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-toggle-button-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-toggle-button-min-height",
+        "description": "Generated hook: min-height of the component. Unset, it renders var(--al-toggle-button-height, var(--al-semantic-size-height-sm))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-color-focus",
+        "description": "Generated hook: outline-color of the component when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the component when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-toggle-button-outline-width-focus",
+        "description": "Generated hook: outline-width of the component when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-toggle-button-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders 0 var(--al-semantic-space-sm)."
       }
     ]
   },
@@ -73,6 +165,10 @@
         "hasToggle": {
           "description": "Makes activation toggle the selection (a selected button deselects when\nactivated again) instead of always selecting. Switched on automatically\nwhen the first child is an `<al-popover>` or `<al-menu>`.",
           "type": "boolean"
+        },
+        "value": {
+          "description": "The value this button stands for. `<al-toggle-button-group>` reports it as\nthe group's `value` when this button is selected; without it the group\nuses the button's text.",
+          "type": "string"
         }
       }
     },

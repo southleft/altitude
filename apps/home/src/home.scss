@@ -23,8 +23,8 @@
 
 body {
   margin: 0;
-  background-color: var(--al-theme-color-body-background, var(--al-theme-color-background-neutral-default));
-  font: var(--al-typography-preset-body-md);
+  background-color: var(--al-semantic-color-background-weak, var(--al-semantic-color-background));
+  font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family);
 }
 
 al-theme {
@@ -39,15 +39,15 @@ al-theme {
   position: absolute;
   inset-block-start: -3rem;
   inset-inline-start: 0.5rem;
-  /* al-header sits at --al-z-index-400 (a real token value of 400, well
+  /* al-header sits at --al-semantic-z-index-sticky (a real token value of 400, well
    * above a plain "100") — the skip link needs to out-rank it to be visible
    * over the sticky header once focused, not just be positioned correctly
    * underneath it. */
-  z-index: calc(var(--al-z-index-400, 400) + 1);
-  padding: var(--al-theme-space-xs) var(--al-theme-space);
-  background-color: var(--al-theme-color-background-inverse-default);
-  color: var(--al-theme-color-content-inverse-default);
-  border-radius: var(--al-theme-border-radius);
+  z-index: calc(var(--al-semantic-z-index-sticky, 400) + 1);
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space);
+  background-color: var(--al-semantic-color-background-secondary);
+  color: var(--al-semantic-color-content-on-secondary);
+  border-radius: var(--al-semantic-border-radius);
   text-decoration: none;
   transition: inset-block-start 0.15s ease;
 }
@@ -68,7 +68,7 @@ al-theme {
  * the `body` rule above, which paints regardless of this host's own display.
  */
 .al-l-home {
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 /* `.al-l-home__frame` is gone — `<al-layout variant="constrained" size="xl">`
@@ -88,8 +88,8 @@ al-theme {
 }
 
 .al-l-home__nav {
-  /* `al-link`'s default color reads `--al-theme-color-content-primary-default`
-   * (the accent-blue token) — on `al-header`'s `--al-theme-color-background-neutral-default`
+  /* `al-link`'s default color reads `--al-semantic-color-content-primary`
+   * (the accent-blue token) — on `al-header`'s `--al-semantic-color-background`
    * surface in altitude/dark that measures ~4.42:1, just under the 4.5:1 AA
    * floor for normal text. Custom properties pierce shadow boundaries, so
    * overriding it here (scoped to just the nav, not the whole page) reaches
@@ -97,7 +97,7 @@ al-theme {
    * component. `content-default` measures >16:1 on the same background —
    * the underline `al-link` already renders by default is what marks these
    * as links, not the color. */
-  --al-theme-color-content-primary-default: var(--al-theme-color-content-neutral-default);
+  --al-semantic-color-content-primary: var(--al-semantic-color-content);
 }
 
 /* ---------------------------------------------------------------------
@@ -116,7 +116,7 @@ al-theme {
  * and chip rows nested inside it).
  */
 .al-l-home__hero {
-  --al-layout-padding: calc(var(--al-theme-space) * 2) 0 0;
+  --al-layout-padding: calc(var(--al-semantic-space) * 2) 0 0;
 }
 
 /**
@@ -138,12 +138,12 @@ al-theme {
 }
 
 .al-l-home__contract-title {
-  font: var(--al-typography-preset-body-md-bold);
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family);
 }
 
 .al-l-home__hero-media al-icon-success {
   flex: none;
-  color: var(--al-theme-color-content-success-default, var(--al-theme-color-content-primary-default));
+  color: var(--al-semantic-color-content-success, var(--al-semantic-color-content-primary));
 }
 
 /* ---------------------------------------------------------------------
@@ -155,26 +155,26 @@ al-theme {
  * above — only the spacing that `al-layout`'s `align`/`gap` props don't
  * cover lives here. */
 .al-l-home__section {
-  padding-block: calc(var(--al-theme-space) * 3);
-  scroll-margin-block-start: calc(var(--al-theme-space) * 4);
+  padding-block: calc(var(--al-semantic-space) * 3);
+  scroll-margin-block-start: calc(var(--al-semantic-space) * 4);
 }
 
 .al-l-home__section--teaser {
-  padding-block: calc(var(--al-theme-space) * 2);
-  margin-block: calc(var(--al-theme-space) * 1.5);
-  padding-inline: calc(var(--al-theme-space) * 1.5);
-  border-radius: var(--al-theme-border-radius-lg);
-  border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
-  background-color: var(--al-theme-color-background-neutral-weak);
+  padding-block: calc(var(--al-semantic-space) * 2);
+  margin-block: calc(var(--al-semantic-space) * 1.5);
+  padding-inline: calc(var(--al-semantic-space) * 1.5);
+  border-radius: var(--al-semantic-border-radius-lg);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
+  background-color: var(--al-semantic-color-background-weak);
 }
 
 .al-l-home__section-sub {
   max-inline-size: 42rem;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .al-l-home__demos-heading {
-  margin-block-start: var(--al-theme-space);
+  margin-block-start: var(--al-semantic-space);
 }
 
 /* `.al-l-home__grid` is gone — the three grids it fed
@@ -191,8 +191,8 @@ al-theme {
  */
 .al-l-home__stats {
   display: block;
-  padding-block: var(--al-theme-space);
-  border-block: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+  padding-block: var(--al-semantic-space);
+  border-block: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
 }
 
 /* Bento grid */

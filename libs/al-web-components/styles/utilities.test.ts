@@ -178,8 +178,8 @@ describe('.al-u-tabular-nums', () => {
 
   it('composes with a type class on the same element (whose `font` shorthand resets it)', async () => {
     const doc = await pageWith(`
-      <span id="paired" class="al-u-tabular-nums al-u-theme-typography-body-sm">1,234.50</span>
-      <span id="control" class="al-u-theme-typography-body-sm">1,234.50</span>`);
+      <span id="paired" class="al-u-tabular-nums al-u-recipe-typography-body-sm">1,234.50</span>
+      <span id="control" class="al-u-recipe-typography-body-sm">1,234.50</span>`);
     expect(numeric(doc, 'paired')).toBe('tabular-nums');
     expect(numeric(doc, 'control')).toBe('normal');
   });

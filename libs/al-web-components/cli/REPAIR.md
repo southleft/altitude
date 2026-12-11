@@ -89,7 +89,7 @@ An attribute was set that the element's contract doesn't declare.
   `<al-theme brand="southleft">` is the case that matters: `brand` was removed on 2026-09-10, and
   deleting it alone renders the DEFAULT design system. The detail tells you to load
   `@southleft/al-web-components/project/southleft.css` instead (after `css/main.css`). Load one
-  design system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by system, so
+  design system per page: the stylesheets' `[data-al-color-scheme]` blocks are not scoped by system, so
   with two loaded each subtree renders some of the other system's mode colours. A value that is
   not a shipped system is not turned into a file name; the detail lists the shipped ones.
 
@@ -179,14 +179,14 @@ components inside it. Arrangement belongs to the layout primitive, not to ad-hoc
 ### `ERR_MISSING_THEME_HOST` — llms.txt rule 4
 The source is a document root — it has a paired `<html>`/`<body>` element, or it owns registration
 — and it renders Altitude components with no `<al-theme>` ancestor. The theme host sets its
-subtree's colour mode (mirrored onto it as `data-al-mode`) and the density, contrast, motion and
+subtree's colour mode (mirrored onto it as `data-al-color-scheme`) and the density, contrast, motion and
 shape axes. It does **not** carry the palette: a design system's colours, type and radii are its
 stylesheet, `project/<id>.css`, and there is no `brand` attribute.
 - **Fix:** Wrap the rendered components in one `<al-theme>` near the root, with `mode` and any axis
   you need (`density`, `contrast`, `motion`, `shape`), and set the same mode on `<html>` (see
   `WARN_ROOT_MODE`). Nest another host only to change an axis for one region.
 - **Before:** `<body><al-button>Go</al-button></body>` → **After:**
-  `<html data-al-mode="light">…<body><al-theme mode="light"><al-button>Go</al-button></al-theme></body>`
+  `<html data-al-color-scheme="light">…<body><al-theme color-scheme="light"><al-button>Go</al-button></al-theme></body>`
 - An inner fragment is never flagged — its `<al-theme>` lives in a layout file the validator
   cannot see. Only something that plausibly *is* a root gets this check.
 
@@ -206,26 +206,26 @@ installed package — and a property the scan cannot find is never flagged.
 ### `WARN_ROOT_MODE` — llms.txt rule 4
 A real `<html>` document whose outermost `<al-theme>` renders light — `mode="light"`, or no `mode`
 at all, which renders light on an outermost host — while neither `<html>` nor `<body>` carries
-`data-al-mode`. A design system's stylesheet declares its **default** mode on `:root`, and that
+`data-al-color-scheme`. A design system's stylesheet declares its **default** mode on `:root`, and that
 default is **dark**; `<al-theme>` repaints only its own subtree, and the page body takes its
 background from the root. The page renders its light content on a near-black body (measured: body
-`rgb(19,19,17)` under `<al-theme mode="light">`, `rgb(241,240,234)` once `<html
-data-al-mode="light">` was added).
+`rgb(19,19,17)` under `<al-theme color-scheme="light">`, `rgb(241,240,234)` once `<html
+data-al-color-scheme="light">` was added).
 - **Fix:** set the page's mode on the root element as the first step of every page —
-  `<html data-al-mode="light">` (or `"dark"`) — matching the outermost `<al-theme mode>`.
+  `<html data-al-color-scheme="light">` (or `"dark"`) — matching the outermost `<al-theme mode>`.
 - Skipped when the host's `mode` is bound (`mode=${…}`, `[mode]`, `{mode}`): its value is not
   knowable from the markup.
 
 ### `WARN_MISSING_PROJECT_STYLESHEET` — llms.txt rule 4
 A self-contained page renders Altitude components and references no design-system stylesheet,
-`project/<id>.css`. That file is the palette — one per system, `:root` plus the `[data-al-mode]`
+`project/<id>.css`. That file is the palette — one per system, `:root` plus the `[data-al-color-scheme]`
 blocks `<al-theme mode>` selects. Without it the page renders the base bundle's built-in `:root`
-values (or no tokens at all, if `css/main.css` is missing too), and `<al-theme mode="light">` has
+values (or no tokens at all, if `css/main.css` is missing too), and `<al-theme color-scheme="light">` has
 nothing to select.
 - **Fix:** load `@southleft/al-web-components/css/main.css` and then
   `@southleft/al-web-components/project/altitude.css` (or `southleft.css`), in that order — both
   declare `:root`, and the later one wins. In a bundled app import both from the entry module. Load
-  ONE design system per page: the `[data-al-mode]` blocks are not scoped by system, so with two
+  ONE design system per page: the `[data-al-color-scheme]` blocks are not scoped by system, so with two
   loaded each subtree renders some of the other system's mode colours.
 - Also fires when the page loads a `project/<id>.css` whose id is not a shipped system (the request
   404s); the detail names the shipped ids.

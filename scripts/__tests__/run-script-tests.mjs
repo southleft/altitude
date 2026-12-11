@@ -62,6 +62,11 @@ const SUITE = [
   'figma-export-adapter.test.mjs',
   'canvas-effect-bindings.test.mjs',
   'loose-variant-cleanup.test.mjs',
+  'validate-token-tiers.test.mjs',
+  'component-token-proof.test.mjs',
+  'token-describe.test.mjs',
+  'token-equivalence.test.mjs',
+  'token-legacy.test.mjs',
 ];
 
 /** Self-tests that live here but run somewhere else, and why. */
@@ -71,6 +76,12 @@ const RUN_ELSEWHERE = {
     'fails against the known-open al-header/al-footer public-surface gaps; check:brand-conformance is warning-only',
   'open-pencil-github-oauth.test.mjs': 'runs in .github/workflows/open-pencil.yml',
   'open-pencil-site-access.test.mjs': 'runs in .github/workflows/open-pencil.yml',
+  'stylelint-altitude-tiers.test.mjs': 'needs stylelint (a dependency); runs as test:token-lint in the ESLint job',
+  'component-tokens.test.mjs': 'needs postcss (a dependency); runs as test:token-lint in the ESLint job',
+  'recipe-mixins.test.mjs': 'needs sass (a dependency) to compile the generated mixins; runs as test:token-lint in the ESLint job',
+  'token-pipeline-tiers.test.mjs': 'needs style-dictionary (a dependency); runs as test:token-pipeline',
+  'recipe-browser.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
+  'typography-recipe.test.mjs': 'needs build:tokens (dist-v5) and Chromium; runs as test:recipes',
 };
 
 const results = [];

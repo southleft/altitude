@@ -1,0 +1,741 @@
+---
+/**
+ * The one token table of the Tokens page, in the shape of Figma's
+ * Variables panel: a TOKEN column, then ONE COLUMN PER MODE of the collection
+ * the table lists (Light | Dark for the colour scheme; Compact | Default |
+ * Comfortable for density …), or a single Value column where nothing varies.
+ *
+ *   token   the CSS name (a button: click copies it), the dotted path under it
+ *   cell    an example, the value, and the token it aliases. A row whose value
+ *           is the same in every mode may span the mode columns (`all`).
+ *
+ * LIVE EXAMPLES. A mode column names its axis and mode (`axis: 'mode', mode:
+ * 'dark'`); every example in it carries that attribute (`data-al-color-scheme="dark"`)
+ * and draws `cell.live` (`var(--al-semantic-…, <value>)`), so what it shows is
+ * what the stylesheet gives a page in that mode, through the real cascade.
+ * Every axis rule sets custom properties only (measured 2026-12-08), so the
+ * attribute repaints nothing but the example. The fallback in `live` covers a
+ * role token the default mode leaves `initial` (shape and motion roles).
+ *
+ * A value that depends on the page's colour scheme in a column that is not
+ * the scheme (contrast) carries both texts (`schemes`); CSS shows the one the
+ * page is in.
+ *
+ * The page script marks the column of the page's current mode `.is-current`
+ * (and the table `.has-current`); below 600px only that column shows.
+ *
+ * Every row carries `data-q` (its names and values, lowercased) for the page
+ * filter.
+ */
+import type { Cell, Column, Row, Text } from '../lib/token-table';
+
+interface Props {
+  rows: Row[];
+  columns: Column[];
+  /** Heading above the table, e.g. the ramp or mixin it lists. */
+  label?: string;
+}
+
+const { rows, columns, label } = Astro.props;
+const isModal = columns.some((c) => c.axis);
+
+const texts = (cell?: Cell): Text[] => (!cell ? [] : cell.schemes ? [cell, cell.schemes.light, cell.schemes.dark] : [cell]);
+const q = (row: Row) =>
+  [
+    row.name,
+    row.path,
+    ...[row.all, ...Object.values(row.cells ?? {})].flatMap((c) => texts(c)).flatMap((t) => [t.value, t.alias]),
+    ...(row.notes ?? []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+/** `data-al-<axis>="<mode>"` for an example in this column; nothing for a plain column. */
+const modeAttr = (column?: Column) => (column?.axis && column.mode ? { [`data-al-${column.axis}`]: column.mode } : {});
+
+/** Kinds drawn as a small tile left of the value; the rest draw full width under it. */
+const INLINE = new Set(['color', 'film', 'radius', 'width', 'style', 'shadow', 'shadow-blur', 'opacity', 'z-index', 'outline-offset', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration']);
+
+const KEYWORD_CURVES: Record<string, number[]> = {
+  ease: [0.25, 0.1, 0.25, 1],
+  linear: [0, 0, 1, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+};
+/** The easing curve a value names (a keyword or cubic-bezier(), alone or in a transition), as an SVG path in a 40×28 box. */
+const curvePath = (value: string) => {
+  const bezier = /cubic-bezier\(([^)]+)\)/.exec(value)?.[1].split(',').map(Number);
+  const word = value.split(/\s+/).find((w) => KEYWORD_CURVES[w]);
+  const pts = bezier?.length === 4 ? bezier : word ? KEYWORD_CURVES[word] : null;
+  if (!pts) return null;
+  const [x1, y1, x2, y2] = pts;
+  const X = (x: number) => (2 + x * 36).toFixed(1);
+  const Y = (y: number) => (26 - y * 24).toFixed(1);
+  return `M${X(0)},${Y(0)} C${X(x1)},${Y(y1)} ${X(x2)},${Y(y2)} ${X(1)},${Y(1)}`;
+};
+/** A duration in ms (`0.2s`, `150ms`, or the first time in a transition). */
+const millis = (value: string) => {
+  const m = /(-?[\d.]+)(ms|s)\b/.exec(value);
+  return m ? Number(m[1]) * (m[2] === 's' ? 1000 : 1) : null;
+};
+/** Planes in the z-index stack: more for a higher layer, 1–5. */
+const planes = (value: string) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(5, 1 + Math.round(Math.log10(Math.max(n, 0) + 1))) : 1;
+};
+/**
+ * The first component of a space-separated value (`0.5rem 1rem` padding →
+ * `0.5rem`), so a bar draws one length instead of failing to parse two and
+ * drawing full width. A `var()` or `calc()` is one component.
+ */
+const firstComponent = (text: string) => {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === ' ' && depth === 0) return text.slice(0, i);
+  }
+  return text;
+};
+/** A dotted path or alias, split so each dot can take a line break after it. */
+const dotted = (text: string) => text.split('.');
+---
+
+{label && <div class="micro tt-label">{label}</div>}
+<table class:list={['tt', isModal && 'tt--modal']}>
+  <thead>
+    <tr>
+      <th scope="col" class="tt-token-col">Token</th>
+      {
+        columns.map((c) => (
+          <th scope="col" class:list={[c.axis && 'tt-mode-col']} data-col-axis={c.axis} data-col-mode={c.mode}>
+            {c.label}
+            {c.axis && <span class="tt-current-mark">current</span>}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => {
+        const kind = row.kind ?? '';
+        const slots = row.all
+          ? [{ column: undefined as Column | undefined, cell: row.all as Cell | undefined, span: columns.length }]
+          : columns.map((column) => ({ column: column as Column | undefined, cell: row.cells?.[column.key], span: 1 }));
+        return (
+          <tr data-q={q(row)}>
+            <th scope="row" class="tt-token">
+              <button type="button" class="tt-name" data-copy={row.name} title="Copy">
+                {row.name}
+              </button>
+              {row.path && (
+                <span class="tt-path">
+                  {dotted(row.path).map((seg, i) => (
+                    <Fragment>
+                      {i > 0 && '.'}
+                      {i > 0 && <wbr />}
+                      {seg}
+                    </Fragment>
+                  ))}
+                </span>
+              )}
+              {(row.notes ?? []).map((note) => (
+                <span class="tt-note">{note}</span>
+              ))}
+            </th>
+            {slots.map(({ column, cell, span }) => {
+              const value = cell?.value ?? '';
+              const live = cell?.live ?? value;
+              const attr = modeAttr(column);
+              const inline = !row.style && INLINE.has(kind);
+              const text = (t: Text, extra?: string) => (
+                <span class:list={['tt-text', extra]}>
+                  <code class="tt-value">
+                    {t.value.split(',').map((part, i) => (
+                      <Fragment>
+                        {i > 0 && ','}
+                        {i > 0 && <wbr />}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </code>
+                  {t.alias && (
+                    <span class="tt-alias">
+                      {dotted(t.alias).map((seg, i) => (
+                        <Fragment>
+                          {i > 0 && '.'}
+                          {i > 0 && <wbr />}
+                          {seg}
+                        </Fragment>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              );
+              const example = value ? (
+                <Fragment>
+                  {row.style && (
+                    <span class="ex-text ex-specimen" style={row.style}>
+                      {row.sampleText ?? 'Aa'}
+                    </span>
+                  )}
+                  {!row.style && kind === 'color' && <span class="ex-chip" {...attr} style={`background:${live}`} />}
+                  {!row.style && kind === 'film' && (
+                    <span class="ex-chip ex-film" {...attr}>
+                      <span style={`background:${live}`} />
+                    </span>
+                  )}
+                  {!row.style && kind === 'length' && <span class="ex-bar" {...attr} style={`--v:${firstComponent(live)}`} />}
+                  {!row.style && kind === 'radius' && <span class="ex-radius" {...attr} style={`border-radius:${live}`} />}
+                  {!row.style && kind === 'width' && <span class="ex-line" {...attr} style={`border-top-width:${live}`} />}
+                  {!row.style && kind === 'style' && <span class="ex-line" {...attr} style={`border-top-style:${live}`} />}
+                  {!row.style && kind === 'shadow' && <span class="ex-shadow" {...attr} style={`box-shadow:${live}`} />}
+                  {!row.style && kind === 'shadow-blur' && (
+                    <span class="ex-shadow" {...attr} style={`box-shadow:0 0 ${live} 0 var(--al-semantic-color-content-weak)`} />
+                  )}
+                  {!row.style && kind === 'backdrop-blur' && (
+                    <span class="ex-backdrop" {...attr}><span style={`backdrop-filter:blur(${live});-webkit-backdrop-filter:blur(${live})`} /></span>
+                  )}
+                  {!row.style && kind === 'angle' && <span class="ex-angle" {...attr} style={`rotate:${live}`} />}
+                  {!row.style && kind === 'skew' && <span class="ex-radius ex-transform" {...attr} style={`transform:skewX(${live})`} />}
+                  {!row.style && kind === 'scale' && <span class="ex-radius ex-transform" {...attr} style={`scale:${live}`} />}
+                  {!row.style && kind === 'translate' && <span class="ex-radius ex-transform" {...attr} style={`translate:0 ${live}`} />}
+                  {!row.style && kind === 'position' && <span class="ex-position" {...attr} style={`--p:${live}`} />}
+                  {!row.style && kind === 'gradient' && <span class="ex-chip" {...attr} style={`background-image:${live}`} />}
+                  {!row.style && kind === 'keyword' && <span class="ex-keyword">{value}</span>}
+                  {!row.style && kind === 'outline-offset' && <span class="ex-outline" {...attr} style={`outline-offset:${live}`} />}
+                  {!row.style && kind === 'opacity' && <span class="ex-opacity" {...attr} style={`opacity:${live}`} />}
+                  {!row.style && kind === 'z-index' && (
+                    <span class="ex-planes" title={`z-index ${value}`}>
+                      {Array.from({ length: planes(value) }, () => (
+                        <span />
+                      ))}
+                    </span>
+                  )}
+                  {!row.style && kind === 'duration' && (
+                    <span class="ex-track" style={`--fill:${Math.min(1, (millis(value) ?? 0) / 1200)};--run:${value}`}>
+                      <span class="ex-track__dot" />
+                    </span>
+                  )}
+                  {!row.style && (kind === 'easing' || kind === 'transition') && curvePath(value) && (
+                    <span class="ex-curve" style={kind === 'transition' ? `--run-all:${value}` : `--ease:${value}`}>
+                      <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
+                        <path class="ex-curve__axis" d="M2,26 H38 M2,26 V2" />
+                        <path class="ex-curve__line" d={curvePath(value)} />
+                      </svg>
+                      <span class="ex-track ex-track--bare">
+                        <span class="ex-track__dot" />
+                      </span>
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-family' && (
+                    <span class="ex-text" {...attr} style={`font-family:${live}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-size' && (
+                    <span class="ex-text" {...attr} style={`font-size:min(${live}, 28px)`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-weight' && (
+                    <span class="ex-text" {...attr} style={`font-weight:${live}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'font-style' && (
+                    <span class="ex-text" style={`font-style:${value}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'text-decoration' && (
+                    <span class="ex-text" style={`text-decoration:${value}`}>
+                      Aa
+                    </span>
+                  )}
+                  {!row.style && kind === 'letter-spacing' && (
+                    <span class="ex-text ex-text--sm" {...attr} style={`letter-spacing:${live}`}>
+                      TRACKING
+                    </span>
+                  )}
+                  {!row.style && kind === 'line-height' && (
+                    <span class="ex-leading" {...attr} style={`line-height:${live}`}>
+                      <span>Line one</span>
+                      <span>Line two</span>
+                    </span>
+                  )}
+                </Fragment>
+              ) : null;
+              return (
+                <td
+                  colspan={span > 1 ? span : undefined}
+                  class:list={['tt-cell', span === 1 && column?.axis && 'tt-mode-col']}
+                  data-col-axis={span === 1 ? column?.axis : undefined}
+                  data-col-mode={span === 1 ? column?.mode : undefined}
+                >
+                  {!cell ? (
+                    <span class="tt-muted">—</span>
+                  ) : (
+                    <div class:list={['tt-cell__body', inline && 'tt-cell__body--inline']}>
+                      {inline && <span class="tt-ex">{example}</span>}
+                      {cell.schemes ? (
+                        <span class="tt-texts">
+                          {text(cell.schemes.light, 'tt-scheme-light')}
+                          {text(cell.schemes.dark, 'tt-scheme-dark')}
+                        </span>
+                      ) : (
+                        text(cell)
+                      )}
+                      {!inline && <span class="tt-ex tt-ex--block">{example}</span>}
+                    </div>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>
+
+<script>
+  // Click a token name to copy it. One listener for every table on the page.
+  const announcer = document.createElement('span');
+  announcer.setAttribute('aria-live', 'polite');
+  Object.assign(announcer.style, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });
+  document.body.append(announcer);
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+    if (!button) return;
+    let message = 'Copied';
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? '');
+    } catch {
+      message = 'Copy failed';
+    }
+    button.dataset.copied = message;
+    announcer.textContent = `${message}: ${button.dataset.copy}`;
+    setTimeout(() => delete button.dataset.copied, 1200);
+  });
+</script>
+
+<style>
+  .tt-label {
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .tt {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-block-end: var(--al-semantic-space-lg);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: 1.4;
+  }
+
+  .tt thead th {
+    text-align: start;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--al-semantic-color-content-weak);
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-sm) var(--al-semantic-space-2xs) 0;
+    border-block-end: 1px solid var(--al-semantic-color-border);
+  }
+
+  .tt-token-col {
+    inline-size: 36%;
+  }
+
+  .tt td,
+  .tt tbody th {
+    vertical-align: top;
+    text-align: start;
+    font-weight: inherit;
+    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
+    border-block-end: 1px solid var(--al-semantic-color-border-weak);
+    overflow-wrap: break-word;
+  }
+
+  .tt tr[hidden] {
+    display: none;
+  }
+
+  /* ---- the current mode's column ---- */
+  .tt-current-mark {
+    display: none;
+    margin-inline-start: var(--al-semantic-space-2xs);
+    padding: 0 var(--al-semantic-space-3xs);
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-background-primary-weaker);
+    color: var(--al-semantic-color-content-primary);
+    letter-spacing: 0.04em;
+  }
+
+  .tt th.is-current .tt-current-mark {
+    display: inline-block;
+  }
+
+  .tt thead th.is-current {
+    color: var(--al-semantic-color-content);
+  }
+
+  /* ---- token column ---- */
+  .tt-name {
+    all: unset;
+    position: relative;
+    display: block;
+    cursor: copy;
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
+    overflow-wrap: anywhere;
+  }
+
+  .tt-name:hover {
+    color: var(--al-semantic-color-content-primary);
+  }
+
+  .tt-name:focus-visible {
+    outline: 2px solid var(--al-semantic-color-border-focus-ring);
+    outline-offset: var(--al-semantic-border-width-md);
+  }
+
+  .tt-name[data-copied]::after {
+    content: attr(data-copied);
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    padding: 0 var(--al-semantic-space-2xs);
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-content);
+    color: var(--al-semantic-color-background);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+    white-space: nowrap;
+  }
+
+  .tt-path,
+  .tt-note,
+  .tt-alias,
+  .tt-muted {
+    display: block;
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+    overflow-wrap: anywhere;
+  }
+
+  .tt-note {
+    margin-block-start: var(--al-semantic-space-3xs);
+    font-style: italic;
+  }
+
+  /* ---- a value cell: example, value, alias ---- */
+  .tt-cell__body {
+    display: grid;
+    gap: var(--al-semantic-space-2xs);
+  }
+
+  .tt-cell__body--inline {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--al-semantic-space-xs);
+  }
+
+  .tt-text {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .tt-value {
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  .tt-alias::before {
+    content: '→ ';
+  }
+
+  /* A contrast cell carries both schemes' text; show the page's. */
+  :global(:root:not([data-al-color-scheme='dark'])) .tt-scheme-dark,
+  :global(:root[data-al-color-scheme='dark']) .tt-scheme-light {
+    display: none;
+  }
+
+  .tt-ex {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  /* ---- examples ---- */
+  .ex-chip {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
+    box-shadow: inset 0 0 0 1px var(--al-semantic-color-border-weak);
+  }
+
+  /* A film is translucent: shown over the column's own background. */
+  .ex-film {
+    overflow: hidden;
+    background: var(--al-semantic-color-background);
+  }
+
+  .ex-film > span {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* `--v` holds the length, so a value that does not resolve draws nothing rather than a full-width bar. */
+  .ex-bar {
+    display: block;
+    inline-size: var(--v, 0);
+    max-inline-size: 100%;
+    min-inline-size: 1px;
+    block-size: 8px;
+    border-radius: 1px;
+    background: var(--al-semantic-color-content-primary);
+  }
+
+  .ex-radius {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1.5px solid var(--al-semantic-color-content);
+  }
+
+  /* Top border only — the example IS the line being measured. */
+  .ex-line {
+    display: block;
+    inline-size: 24px;
+    margin-block-start: 11px;
+    border-top: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
+  }
+
+  /* A striped ground with a frosted pane over half of it: the blur is visible. */
+  .ex-backdrop {
+    display: block;
+    position: relative;
+    inline-size: 24px;
+    block-size: 24px;
+    background: repeating-linear-gradient(90deg, var(--al-semantic-color-content) 0 2px, transparent 2px 5px);
+  }
+  .ex-backdrop > span {
+    position: absolute;
+    inset: 0 0 0 50%;
+  }
+  /* A hand from the centre, turned by the angle (0 points up). */
+  .ex-angle {
+    display: block;
+    inline-size: 2px;
+    block-size: 12px;
+    margin: 0 11px 12px;
+    background: var(--al-semantic-color-content);
+    transform-origin: 50% 100%;
+  }
+  .ex-transform {
+    background: var(--al-semantic-color-background-weak);
+  }
+  /* A dot placed along a track at the position. */
+  .ex-position {
+    display: block;
+    position: relative;
+    inline-size: 24px;
+    block-size: 2px;
+    margin-block: 11px;
+    background: var(--al-semantic-color-border);
+  }
+  .ex-position::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-start: calc(var(--p) - 4px);
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--al-semantic-color-content);
+  }
+  .ex-keyword {
+    font-family: var(--al-semantic-typography-font-family-mono, monospace);
+    font-size: 11px;
+  }
+
+  .ex-shadow {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-background);
+  }
+
+  .ex-opacity {
+    display: block;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--al-semantic-border-radius-sm);
+    background: var(--al-semantic-color-content);
+  }
+
+  .ex-outline {
+    display: block;
+    inline-size: 18px;
+    block-size: 14px;
+    margin: 5px;
+    background: var(--al-semantic-color-background-strong);
+    outline: 1.5px solid var(--al-semantic-color-content-primary);
+  }
+
+  /* Higher layers stack more planes. */
+  .ex-planes {
+    position: relative;
+    display: block;
+    inline-size: 32px;
+    block-size: 24px;
+  }
+
+  .ex-planes > span {
+    position: absolute;
+    inline-size: 18px;
+    block-size: 12px;
+    background: var(--al-semantic-color-background);
+    border: 1px solid var(--al-semantic-color-border-strong);
+  }
+
+  .ex-planes > span:nth-child(2) {
+    transform: translate(3px, 3px);
+  }
+
+  .ex-planes > span:nth-child(3) {
+    transform: translate(6px, 6px);
+  }
+
+  .ex-planes > span:nth-child(4) {
+    transform: translate(9px, 9px);
+  }
+
+  .ex-planes > span:nth-child(5) {
+    transform: translate(12px, 12px);
+  }
+
+  .ex-planes > span:last-child {
+    background: var(--al-semantic-color-content-primary);
+    border-color: var(--al-semantic-color-content-primary);
+  }
+
+  /* A duration: the filled share of a 1.2s track; hovering the row runs the dot over that time. */
+  .ex-track {
+    position: relative;
+    display: block;
+    inline-size: 96px;
+    max-inline-size: 100%;
+    block-size: 10px;
+    background:
+      linear-gradient(var(--al-semantic-color-content-primary), var(--al-semantic-color-content-primary)) no-repeat 0 50% / calc(var(--fill, 0) * 100%) 2px,
+      linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
+  }
+
+  .ex-track--bare {
+    inline-size: 48px;
+    background: linear-gradient(var(--al-semantic-color-border), var(--al-semantic-color-border)) no-repeat 0 50% / 100% 2px;
+  }
+
+  .ex-track__dot {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: 0;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--al-semantic-color-content);
+  }
+
+  .ex-curve {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--al-semantic-space-xs);
+  }
+
+  .ex-curve__axis {
+    fill: none;
+    stroke: var(--al-semantic-color-border);
+    stroke-width: 1;
+  }
+
+  .ex-curve__line {
+    fill: none;
+    stroke: var(--al-semantic-color-content-primary);
+    stroke-width: 1.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ex-track > .ex-track__dot {
+      transition: transform var(--run, 0s) ease;
+    }
+
+    .ex-curve .ex-track__dot {
+      transition: transform 0.8s var(--ease, ease);
+    }
+
+    .ex-curve[style*='--run-all'] .ex-track__dot {
+      transition: transform var(--run-all);
+    }
+
+    .tt tr:hover .ex-track > .ex-track__dot {
+      transform: translateX(calc(var(--fill, 1) * 88px));
+    }
+
+    .tt tr:hover .ex-track--bare > .ex-track__dot {
+      transform: translateX(40px);
+    }
+  }
+
+  .ex-leading {
+    display: flex;
+    flex-direction: column;
+    inline-size: max-content;
+    font-size: var(--al-semantic-typography-font-size-xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  /* The first line box tinted, so the leading is visible. */
+  .ex-leading > span:first-child {
+    background: var(--al-semantic-color-background-strong);
+  }
+
+  .ex-text {
+    display: block;
+    min-inline-size: 24px;
+    color: var(--al-semantic-color-content);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ex-text--sm {
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  .ex-specimen {
+    max-inline-size: 100%;
+  }
+
+  @media (max-width: 600px) {
+    .tt-token-col {
+      inline-size: 50%;
+    }
+
+    /* Phone width: only the page's current mode; its header says which. */
+    .tt.has-current .tt-mode-col:not(.is-current) {
+      display: none;
+    }
+  }
+</style>

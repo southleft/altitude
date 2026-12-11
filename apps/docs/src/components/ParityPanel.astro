@@ -30,6 +30,7 @@ import {
   PARITY_FAILURES,
 } from '../lib/parity.mjs';
 import DocsSection from './DocsSection.astro';
+import DocsTable from './DocsTable.astro';
 import { inlineHtml } from '../lib/inline.mjs';
 
 interface Props {
@@ -85,18 +86,18 @@ const outsideScope = untracked.kind === 'outside-scope';
               {/* `data-parity-status` is the ENGINE's id (the gate checks it);
                   the label is the display state, which refuses to claim drift
                   against a set that is absent or a sync that never happened. */}
-              <span
-                class={`status status--parity-${status.tone}`}
+              <al-badge
+                variant={({ ok: 'success', warn: 'warning', gap: 'danger', mute: 'neutral' } as Record<string, string>)[status.tone] ?? 'neutral'}
                 data-parity-status={row.status}
                 data-parity-display={status.id}
               >
                 {status.label}
-              </span>
+              </al-badge>
               <span class="parity__project">{row.projectName}</span>
               {row.figmaSetName && (
-                <span class="chip-tag chip-tag--weak">
+                <al-badge variant="neutral">
                   FIGMA SET · {row.figmaSetName}{row.figmaSetAbsent ? ' (NOT FOUND)' : ''}
-                </span>
+                </al-badge>
               )}
               {/*
                 The headline the status alone hides. The seven status buckets are
@@ -106,26 +107,26 @@ const outsideScope = untracked.kind === 'outside-scope';
                 beside the badge is what stops "green" from being read as "1:1".
               */}
               {comparison.state === 'compared' && comparison.count > 0 && (
-                <span
-                  class="chip-tag chip-tag--warn"
+                <al-badge
+                  variant="warning"
                   data-parity-disagreement-count={comparison.count}
                   title="Property-level differences between the code contract and the live Figma set. Separate from the status badge, which compares digests."
                 >
                   {comparison.count} PROPERTY DIFF{comparison.count === 1 ? '' : 'S'}
-                </span>
+                </al-badge>
               )}
               {/* "1:1" only when properties were actually compared. A
                   comparison over zero facts (an `anatomySource: unavailable`
                   projection entry, or an absent set) proves nothing. */}
               {comparison.state === 'compared' && comparison.count === 0 && !row.figmaSetAbsent && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="0">
+                <al-badge variant="neutral" data-parity-disagreement-count="0">
                   1:1 ON EVERY PROPERTY
-                </span>
+                </al-badge>
               )}
               {(comparison.state === 'not-compared' || (comparison.state === 'compared' && comparison.count === 0 && row.figmaSetAbsent)) && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-count="none">
+                <al-badge variant="neutral" data-parity-disagreement-count="none">
                   NO PROPERTIES COMPARED
-                </span>
+                </al-badge>
               )}
               {/*
                 Where those property facts came from. The canvas dumps are
@@ -137,9 +138,9 @@ const outsideScope = untracked.kind === 'outside-scope';
                 live one, so it is labelled rather than left to look the same.
               */}
               {row.disagreementSource === 'projection' && (
-                <span class="chip-tag chip-tag--weak" data-parity-disagreement-source="projection">
+                <al-badge variant="neutral" data-parity-disagreement-source="projection">
                   FROM TRACKED PROJECTION
-                </span>
+                </al-badge>
               )}
             </div>
 
@@ -181,48 +182,43 @@ const outsideScope = untracked.kind === 'outside-scope';
             <p class="parity__basis">{basis.blurb}</p>
 
             {row.contractDiff && row.contractDiff.mismatches.length > 0 && (
-              <div class="spec-table spec-table--props parity__diff">
-                <div class="spec-table__head">
-                  <span>PROPERTY</span>
-                  <span>DIFFERENCE</span>
-                  <span>CODE / FIGMA</span>
-                </div>
-                {row.contractDiff.mismatches.map((mismatch) => (
-                  <div class="spec-table__row">
-                    <span class="spec-table__name">{mismatch.property}</span>
-                    <span class="spec-table__type">
-                      {mismatch.kind === 'option-count'
-                        ? 'The two sides offer a different number of variant values.'
-                        : mismatch.kind}
-                    </span>
-                    <span class="spec-table__default">
-                      {mismatch.codeOptions} / {mismatch.figmaOptions}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <DocsTable
+                class="parity__diff"
+                caption="Contract differences"
+                columns={[
+                  { key: 'property', label: 'Property' },
+                  { key: 'difference', label: 'Difference', isWrapping: true },
+                  { key: 'sides', label: 'Code / Figma' },
+                ]}
+                rows={row.contractDiff.mismatches.map((mismatch) => ({
+                  property: mismatch.property,
+                  difference:
+                    mismatch.kind === 'option-count'
+                      ? 'The two sides offer a different number of variant values.'
+                      : mismatch.kind,
+                  sides: `${mismatch.codeOptions} / ${mismatch.figmaOptions}`,
+                }))}
+              />
             )}
 
             {row.disagreements && row.disagreements.length > 0 && (
-              <div class="spec-table spec-table--props parity__diff" data-parity-disagreements={row.disagreements.length}>
-                <div class="spec-table__head">
-                  <span>PROPERTY</span>
-                  <span>DISAGREEMENT</span>
-                  <span>CODE / CANVAS</span>
-                </div>
-                {row.disagreements.map((d) => (
-                  <div class="spec-table__row" data-parity-disagreement-dimension={d.dimension}>
-                    <span class="spec-table__name">{d.key}</span>
-                    <span class="spec-table__type">
-                      [{d.dimension}] {d.kind}
-                    </span>
-                    <span class="spec-table__default">
-                      {Array.isArray(d.code) ? d.code.join(', ') : d.code ?? '—'} /{' '}
-                      {Array.isArray(d.canvas) ? d.canvas.join(', ') : d.canvas ?? '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <DocsTable
+                class="parity__diff"
+                caption="Code and canvas disagreements"
+                data-parity-disagreements={row.disagreements.length}
+                columns={[
+                  { key: 'key', label: 'Property' },
+                  { key: 'kind', label: 'Disagreement', isWrapping: true },
+                  { key: 'sides', label: 'Code / Canvas', isWrapping: true },
+                ]}
+                rows={row.disagreements.map((d) => ({
+                  key: d.key,
+                  kind: `[${d.dimension}] ${d.kind}`,
+                  sides: `${Array.isArray(d.code) ? d.code.join(', ') : d.code ?? '—'} / ${
+                    Array.isArray(d.canvas) ? d.canvas.join(', ') : d.canvas ?? '—'
+                  }`,
+                }))}
+              />
             )}
 
             {row.note && <p class="parity__note">{row.note}</p>}
@@ -252,74 +248,74 @@ const outsideScope = untracked.kind === 'outside-scope';
 
 <style>
   .parity {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .parity__row + .parity__row {
-    margin-top: 26px;
-    padding-top: 26px;
-    border-top: 1px solid var(--line-weak);
+    margin-top: var(--al-semantic-space-xl);
+    padding-top: var(--al-semantic-space-xl);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .parity__head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--al-semantic-space-sm);
     flex-wrap: wrap;
   }
 
   .parity__project {
-    font: 500 12px/1 var(--mono);
-    letter-spacing: 0.08em;
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-sm-font-size)/var(--al-semantic-typography-overline-sm-line-height) var(--al-semantic-typography-overline-sm-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   }
 
   .parity__blurb {
-    margin: 12px 0 0;
-    font: 400 13px/21px var(--sans);
-    color: var(--fg-weak);
-    max-width: 640px;
+    margin: var(--al-semantic-space-sm) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family);
+    color: var(--al-semantic-color-content-weak);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .parity__facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px 20px;
-    margin: 18px 0 0;
-    padding: 14px 0 0;
-    border-top: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space) var(--al-semantic-space-md);
+    margin: var(--al-semantic-space-md) 0 0;
+    padding: var(--al-semantic-space) 0 0;
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .parity__facts dt {
-    margin-bottom: 6px;
+    margin-bottom: var(--al-semantic-space-xs);
   }
 
   .parity__facts dd {
     margin: 0;
-    font: 400 11px/16px var(--mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   }
 
   .parity__basis {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
-    max-width: 640px;
+    margin: var(--al-semantic-space) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    color: var(--al-semantic-color-content-weak);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .parity__diff {
-    margin: 20px 0 0;
+    margin: var(--al-semantic-space-md) 0 0;
   }
 
   .parity__note,
   .parity__caveat {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
-    border-left: 2px solid var(--line-weak);
-    padding-left: 12px;
-    max-width: 640px;
+    margin: var(--al-semantic-space) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    color: var(--al-semantic-color-content-weak);
+    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
+    padding-left: var(--al-semantic-space-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .parity__caveat {
-    border-left-color: var(--blue);
+    border-left-color: var(--al-semantic-color-content-primary);
   }
 </style>

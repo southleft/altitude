@@ -30,7 +30,7 @@ const roots = patternRootsFor(context);
 >
   <div class="page">
     <div class="micro">{indexEyebrow('patterns')}</div>
-    <h1 class="t-page-title">Patterns</h1>
+    <al-heading tagName="h1" variant="display-md" isBold>Patterns</al-heading>
     <p class="t-body-md pat-lede">
       Compositions of the components on this site — a page, a dashboard, a form — each rendered from a
       story the library authors beside its components, checked against the custom elements manifest at
@@ -63,7 +63,8 @@ const roots = patternRootsFor(context);
         <div class="pat-list" data-patterns-list>
         <al-layout variant="grid" columns={3}>
           {patterns.map((pattern) => (
-            <a class="hard-card pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+            <a class="card-link pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+<al-card>
               <div class="pat-card__head">
                 <span class="micro">{pattern.group ? pattern.group.toUpperCase() : 'PATTERN'}</span>
                 <span class="micro micro--blue">
@@ -84,7 +85,8 @@ const roots = patternRootsFor(context);
                   {pattern.unrendered.length} UNRENDERED
                 </p>
               )}
-            </a>
+            </al-card>
+</a>
           ))}
         </al-layout>
         </div>
@@ -103,20 +105,20 @@ const roots = patternRootsFor(context);
 
 <style>
   .pat-lede {
-    margin: 0 0 32px;
-    max-width: 680px;
+    margin: 0 0 var(--al-semantic-space-2xl);
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .pat-howto {
-    max-width: 680px;
-    color: var(--fg-weak);
+    max-width: var(--al-semantic-size-max-width-prose);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /* Arrangement is <al-layout variant="grid"> (it collapses on narrow
      screens by default). Its host is `display: contents`, so the wrapper
      owns the box: this only spaces the list from what follows. */
   .pat-list {
-    margin-bottom: 48px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .pat-card {
@@ -130,22 +132,22 @@ const roots = patternRootsFor(context);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: var(--al-semantic-space-sm);
+    margin-bottom: var(--al-semantic-space);
   }
 
   .pat-card__copy {
-    margin: 10px 0 0;
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-sm) 0 0;
+    color: var(--al-semantic-color-content-weak);
   }
 
   .pat-card__warn {
-    margin: 12px 0 0;
-    color: var(--warn, var(--fg));
+    margin: var(--al-semantic-space-sm) 0 0;
+    color: var(--al-semantic-color-content);
   }
 
   .pat-skipped {
-    margin: 0 0 48px;
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space-3xl);
+    color: var(--al-semantic-color-content-weak);
   }
 </style>

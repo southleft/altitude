@@ -1,7 +1,7 @@
 /* App-layout CSS — spec 2026-08-20-southleft-example-app, T1.
  *
  * ALTITUDE-ONLY RULE: this file may only declare GRID / POSITIONING rules
- * (container widths, sticky header, section rhythm via `--al-theme-space-*`).
+ * (container widths, sticky header, section rhythm via `--al-semantic-space-*`).
  * No hardcoded colors, radii, fonts or shadows — those all come from the
  * `southleft` brand tokens through the `.al-u-*` utility classes and the
  * al-* components themselves. `scripts/check-altitude-only.mjs` greps this
@@ -28,6 +28,18 @@
   --sl-art-sand-mid: #948a70;
   --sl-art-sand-deep: #857a63;
   --sl-art-ink-deepest: #100f0d;
+
+  /* The art palette (issue 115, owner 2026-12-09): the literal hues of the
+   * playground swatches, the terminal and the generative canvas. They are
+   * picture colours, not roles: no semantic token holds them in both schemes
+   * (Southleft maps `info` to its brand red, and nothing is its blue). Named
+   * once here; everything else on this site reads semantic tokens. */
+  /* stylelint-disable altitude/primitive-ref -- the art palette above (issue 115) */
+  --sl-art-red: var(--al-primitive-color-utility-danger-500);
+  --sl-art-blue: var(--al-primitive-color-utility-info-500);
+  --sl-art-green: var(--al-primitive-color-utility-success-500);
+  --sl-art-sand: var(--al-primitive-color-neutral-light-500);
+  /* stylelint-enable altitude/primitive-ref */
 }
 
 /* Altitude's `core/reset.scss` (the `box-sizing: border-box` reset) is pulled
@@ -113,17 +125,17 @@ body {
  * short page. */
 .sl-page {
   min-height: 100vh;
-  /* `--al-theme-color-background-neutral-weak` directly (not the
-   * `--al-theme-color-body-background` alias `styles/core/base.scss` uses
+  /* `--al-semantic-color-background-weak` directly (not the
+   * `--al-semantic-color-background-weak` alias `styles/core/base.scss` uses
    * for `body`): the alias is declared once in the unscoped `:root` bundle
    * and never restated in `<al-theme>`'s `:host([mode])` partial, so on a
    * page with a runtime mode TOGGLE (not just a fixed brand/mode at load)
    * it does not reliably re-resolve when `mode` changes at runtime. The
    * `-weak` leaf IS restated per mode (dist-v5/scss/host/tokens-mode-*.scss)
    * and is what the alias points at in the first place. */
-  background: var(--al-theme-color-background-neutral-weak);
+  background: var(--al-semantic-color-background-weak);
   /* Same fix, for TEXT color. `styles/core/base.scss` sets `body { color:
-   * var(--al-theme-color-content-neutral-default); }` — a regular (non-custom) CSS
+   * var(--al-semantic-color-content); }` — a regular (non-custom) CSS
    * property, so what INHERITS down from `body` is the value already
    * resolved there (against the unscoped `:root` bundle), not a live
    * formula. Un-slotted content inside `<al-text-block>` etc. (this app's
@@ -132,17 +144,17 @@ body {
    * `display: contents`, so a runtime mode toggle silently left body copy
    * unreadable (near-white on the paper background) until this
    * re-declaration gives it a fresh, correctly-scoped resolution. */
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
   /* v5's "faint" border and grid-line motifs (global.css) are
    * `color-mix(... var(--sl-border) N%, transparent)` over the SAME
    * ink-600/paper-300 step the theme already exposes as
-   * `--al-theme-color-border-neutral-weak` — re-deriving them here (once,
+   * `--al-semantic-color-border-weak` — re-deriving them here (once,
    * inherited by header/hero/chips/terminal/rules below) keeps every faint
    * hairline in this app expressed as a token formula, never a raw hex. */
-  --sl-border-faint: color-mix(in srgb, var(--al-theme-color-border-neutral-weak) 55%, transparent);
-  --sl-grid-line: color-mix(in srgb, var(--al-theme-color-border-neutral-weak) 45%, transparent);
+  --sl-border-faint: color-mix(in srgb, var(--al-semantic-color-border-weak) 55%, transparent);
+  --sl-grid-line: color-mix(in srgb, var(--al-semantic-color-border-weak) 45%, transparent);
   /* T12 audit-2 (A4) — self-hosted IBM Plex Mono (public/fonts/, @font-face
-   * in fonts.css), NOT the generic Altitude `--al-font-family-mono` token
+   * in fonts.css), NOT the generic Altitude `--al-semantic-typography-font-family-mono` token
    * (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` — the
    * `southleft` brand recipe doesn't override it with IBM Plex Mono, a
    * token-authoring gap documented not fixed here). Every mono surface in
@@ -168,26 +180,26 @@ body {
  * -------------------------------------------------------------------- */
 .sl-announcement {
   display: block;
-  border-block-end: var(--al-theme-border-width) solid var(--sl-border-faint);
+  border-block-end: var(--al-semantic-border-width) solid var(--sl-border-faint);
   background: var(--sl-art-ink-deepest);
   padding-block: 0.625rem;
   text-align: center;
   font-family: var(--sl-font-mono);
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
   text-decoration: none;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 al-theme[mode='light'] .sl-announcement {
-  background: var(--al-color-neutral-300);
+  background: var(--al-semantic-color-background-strong);
 }
 
 .sl-announcement:hover {
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-announcement__new {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 /* ------------------------------------------------------------------------
@@ -210,8 +222,8 @@ al-theme[mode='light'] .sl-announcement {
 .sl-header {
   --al-header-padding: 0;
   --al-header-min-height: 4rem; /* 64px — mobile, v5's `h-16` */
-  --al-header-background: color-mix(in srgb, var(--al-theme-color-background-neutral-weak) 85%, transparent);
-  --al-header-border-block-end: var(--al-theme-border-width) solid var(--sl-border-faint);
+  --al-header-background: color-mix(in srgb, var(--al-semantic-color-background-weak) 85%, transparent);
+  --al-header-border-block-end: var(--al-semantic-border-width) solid var(--sl-border-faint);
   --al-header-backdrop-filter: blur(12px);
 }
 
@@ -255,7 +267,7 @@ al-theme[mode='light'] .sl-announcement {
 .sl-header__logo {
   display: inline-flex;
   align-items: center;
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
   text-decoration: none;
   /* ~18px tall wordmark, matches v5's `h-4 md:h-[18px]` — pierces al-logo's
    * shadow boundary via its own documented `--al-logo-max-height` hook. No
@@ -281,24 +293,24 @@ al-theme[mode='light'] .sl-announcement {
 .sl-header__nav-link {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--al-theme-border-radius-role-action);
-  padding: var(--al-theme-space-xs) var(--al-theme-space);
-  color: var(--al-theme-color-content-neutral-weak);
+  border-radius: var(--al-semantic-border-radius-action);
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space);
+  color: var(--al-semantic-color-content-weak);
   text-decoration: none;
   transition:
-    background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-header__nav-link:hover {
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 /* Active page = filled pill (well background, full foreground) — matches
  * v5's `isActive ? 'text-fg bg-bg-well' : 'text-fg-muted hover:text-fg'`. */
 .sl-header__nav-link--active {
-  color: var(--al-theme-color-content-neutral-default);
-  background: var(--al-theme-color-background-neutral-strong);
+  color: var(--al-semantic-color-content);
+  background: var(--al-semantic-color-background-strong);
 }
 
 /* The actions cluster is an `<al-layout direction="row" align="center"
@@ -319,7 +331,7 @@ al-theme[mode='light'] .sl-announcement {
     /* Nav already claimed the `margin-inline-start: auto` gap above at this
      * breakpoint — a small fixed gap (v5's `lg:ml-4`) separates the actions
      * cluster from the last nav pill instead. */
-    margin-inline-start: var(--al-theme-space);
+    margin-inline-start: var(--al-semantic-space);
   }
 }
 
@@ -346,19 +358,19 @@ al-theme[mode='light'] .sl-announcement {
   --al-button-height: 100%;
   --al-button-width: 100%;
   --al-button-padding: 0;
-  border-radius: var(--al-theme-border-radius-role-action);
-  border: var(--al-theme-border-width) solid var(--sl-border-faint);
+  border-radius: var(--al-semantic-border-radius-action);
+  border: var(--al-semantic-border-width) solid var(--sl-border-faint);
   background: transparent;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
   cursor: pointer;
   transition:
-    border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-header__icon-btn:hover {
-  border-color: var(--al-theme-color-border-neutral-weak);
-  color: var(--al-theme-color-content-neutral-default);
+  border-color: var(--al-semantic-color-border-weak);
+  color: var(--al-semantic-color-content);
 }
 
 /* The glyphs are SLOTTED light DOM, so they inherit from their flattened-tree
@@ -368,22 +380,22 @@ al-theme[mode='light'] .sl-announcement {
  * from the light DOM, where the site owns them, is both the fix and the more
  * honest expression of "this button's icon is this colour". */
 .sl-header__icon-btn svg {
-  color: var(--al-theme-color-content-neutral-weak);
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  color: var(--al-semantic-color-content-weak);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-header__icon-btn:hover svg {
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-header__icon-btn--accent-hover:hover svg {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 /* Palette (AI direction) trigger hovers to the accent, not just full
  * foreground — matches v5's `hover:border-border hover:text-accent`. */
 .sl-header__icon-btn--accent-hover:hover {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .sl-header__cta {
@@ -400,7 +412,7 @@ al-theme[mode='light'] .sl-announcement {
   /* v5's header CTA is the SMALL button size (`size="sm"`); al-button has
    * no size prop, so scope its own padding token down via the component's
    * documented `--al-button-padding` hook. */
-  --al-button-padding: var(--al-theme-space-xs) var(--al-theme-space);
+  --al-button-padding: var(--al-semantic-space-xs) var(--al-semantic-space);
 }
 
 .sl-header__menu-btn {
@@ -420,8 +432,8 @@ al-theme[mode='light'] .sl-announcement {
  * and al-layout exposes no padding hook. The wrapping `<nav>` is the nearest
  * element that actually generates a box, so the rhythm lives on it. */
 .sl-header__mobile-nav {
-  border-block-start: var(--al-theme-border-width) solid var(--sl-border-faint);
-  padding-block: var(--al-theme-space);
+  border-block-start: var(--al-semantic-border-width) solid var(--sl-border-faint);
+  padding-block: var(--al-semantic-space);
 }
 
 @media (min-width: 64rem) {
@@ -434,23 +446,23 @@ al-theme[mode='light'] .sl-announcement {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: var(--al-theme-border-radius);
-  padding: var(--al-theme-space-sm);
-  color: var(--al-theme-color-content-neutral-default);
+  border-radius: var(--al-semantic-border-radius);
+  padding: var(--al-semantic-space-sm);
+  color: var(--al-semantic-color-content);
   text-decoration: none;
 }
 
 .sl-header__mobile-nav-link:hover {
-  background: var(--al-theme-color-background-neutral-strong);
+  background: var(--al-semantic-color-background-strong);
 }
 
 .sl-header__mobile-nav-index {
   font-family: var(--sl-font-mono);
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-header__mobile-cta {
-  margin-block-start: var(--al-theme-space-sm);
+  margin-block-start: var(--al-semantic-space-sm);
 }
 
 .sl-header__mobile-cta al-button {
@@ -459,7 +471,7 @@ al-theme[mode='light'] .sl-announcement {
 
 /* T8 a11y pass — real finding, app-scoped fix. `al-link` (and any plain <a>
  * slotted into `al-text-block`, which applies the same `@include al-link`
- * mixin) colors its text with `--al-theme-color-content-primary-default`,
+ * mixin) colors its text with `--al-semantic-color-content-primary`,
  * which resolves to the southleft brand's FIXED red-500 in EVERY mode (the
  * brand's sparse override has no light/dark split — a token-level gap in
  * `tier-2/brand/southleft/colors.json`, documented here rather than
@@ -474,11 +486,20 @@ al-theme[mode='light'] .sl-announcement {
  * mechanism `.altitude/AI-THEME.md` documents) fixes every current and
  * future light-mode text link without touching the shared token file or
  * any component. Filled PRIMARY buttons are unaffected — those read
- * `--al-theme-color-background-primary-default` (a different token) with
+ * `--al-semantic-color-background-primary` (a different token) with
  * their own separately-chosen ink color, not this one. */
 al-theme[mode='light'] {
-  --al-theme-color-content-primary-default: var(--al-theme-color-content-neutral-default);
-  --al-theme-color-content-primary-strong: var(--al-theme-color-content-neutral-weak);
+  --al-semantic-color-content-primary: var(--al-semantic-color-content);
+  --al-semantic-color-content-primary-strong: var(--al-semantic-color-content-weak);
+}
+
+/* A region pinned dark inside paper mode (the terminals, the playground; issue 115)
+ * inherits the override above, which is a light-scheme fix. Give it the dark
+ * scheme's primary ink back: in dark, content-primary equals background-primary
+ * and content-primary-strong equals background-primary-strong (measured). */
+al-theme[mode='light'] [data-al-color-scheme='dark'] {
+  --al-semantic-color-content-primary: var(--al-semantic-color-background-primary);
+  --al-semantic-color-content-primary-strong: var(--al-semantic-color-background-primary-strong);
 }
 
 /* `al-text-block`'s `::slotted(a)` / `::slotted(code)` styling (its
@@ -491,25 +512,25 @@ al-theme[mode='light'] {
  * `<a>`/`<code>` need their own light-DOM styling instead of inheriting
  * the component's. Same tokens the component itself would have used. */
 .sl-prose a {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
   text-decoration: underline;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-prose a:hover {
-  color: var(--al-theme-color-content-primary-strong);
+  color: var(--al-semantic-color-content-primary-strong);
 }
 
 .sl-prose code {
-  background: var(--al-theme-color-background-neutral-weak);
-  padding-inline: var(--al-theme-space-xs);
-  border-radius: var(--al-theme-border-radius-xs);
+  background: var(--al-semantic-color-background-weak);
+  padding-inline: var(--al-semantic-space-xs);
+  border-radius: var(--al-semantic-border-radius-xs);
 }
 
 /* T12 audit-2 (A1) — v5's real `.section-gap` (global.css) is
  * `padding-block: calc(clamp(6rem, 8vw, 10rem) / 2)`, resolving to 57.6px
  * top+bottom at 1440 (the orchestrator's live measurement). The previous
- * `--al-theme-space-xxl` (32px) was a flat token approximation, 44% short.
+ * `--al-semantic-space-2xl` (32px) was a flat token approximation, 44% short.
  * Reproduced as the literal formula (not a fixed px) so it stays fluid at
  * other viewports the same way v5's does. */
 .sl-section {
@@ -576,7 +597,7 @@ al-text-block {
   margin: 0;
   font-size: var(--sl-text-lead);
   line-height: 1.55;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* Mono "view all" / inline prose links (v5's `.section-rule`-adjacent "all
@@ -586,13 +607,13 @@ al-text-block {
 .sl-mono-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--al-theme-space-xxs);
+  gap: var(--al-semantic-space-2xs);
   font-family: var(--sl-font-mono);
-  color: var(--al-theme-color-content-info-default);
+  color: var(--al-semantic-color-content-info);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 4px;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-mono-link:hover {
@@ -620,7 +641,7 @@ al-text-block {
  * not an omission in the component.
  * -------------------------------------------------------------------- */
 .sl-media-card__meta-accent {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 /* ------------------------------------------------------------------------
@@ -642,12 +663,12 @@ al-text-block {
 al-card[variant='service'] ul[slot='list'] li {
   display: flex;
   align-items: baseline;
-  gap: var(--al-theme-space-xs);
+  gap: var(--al-semantic-space-xs);
 }
 
 al-card[variant='service'] ul[slot='list'] li::before {
   content: '›';
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 /* ------------------------------------------------------------------------
@@ -661,8 +682,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
  * -------------------------------------------------------------------- */
 .sl-pg-grid {
   display: grid;
-  gap: var(--al-theme-space-lg);
-  margin-block-start: var(--al-theme-space-xl);
+  gap: var(--al-semantic-space-lg);
+  margin-block-start: var(--al-semantic-space-xl);
 }
 
 @media (min-width: 64rem) {
@@ -672,14 +693,14 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-editor {
-  border-radius: var(--al-theme-border-radius-md);
+  border-radius: var(--al-semantic-border-radius-md);
 }
 
 .sl-pg-fields {
   display: flex;
   flex-direction: column;
-  gap: var(--al-theme-space-lg);
-  padding: var(--al-theme-space-lg);
+  gap: var(--al-semantic-space-lg);
+  padding: var(--al-semantic-space-lg);
 }
 
 .sl-pg-fieldset {
@@ -692,14 +713,14 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-color-neutral-500);
-  margin-block-end: var(--al-theme-space-xs);
+  color: var(--al-semantic-color-content-weak);
+  margin-block-end: var(--al-semantic-space-xs);
 }
 
 .sl-pg-options {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--al-theme-space-xs);
+  gap: var(--al-semantic-space-xs);
 }
 
 .sl-pg-swatch,
@@ -727,14 +748,14 @@ al-card[variant='service'] ul[slot='list'] li::before {
    * styles and so reported it as a hallucinated token. The inline value still
    * wins, so nothing about the rendered swatches changes.
    */
-  --sw: var(--al-theme-color-background-neutral-strong);
+  --sw: var(--al-semantic-color-background-strong);
 
   inline-size: 2rem;
   block-size: 2rem;
-  border-radius: var(--al-theme-border-radius-role-action);
+  border-radius: var(--al-semantic-border-radius-action);
   background: var(--sw);
   border: 2px solid transparent;
-  transition: transform var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: transform var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-swatch:hover {
@@ -742,13 +763,13 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-swatch:has(input:checked) {
-  border-color: var(--al-color-neutral-100);
+  border-color: var(--al-semantic-color-content);
   outline: 2px solid var(--sl-art-ink-deepest);
   outline-offset: 2px;
 }
 
 .sl-pg-swatch:has(input:focus-visible) {
-  outline: 2px solid var(--al-theme-color-content-info-default);
+  outline: 2px solid var(--al-semantic-color-content-info);
   outline-offset: 3px;
 }
 
@@ -756,34 +777,35 @@ al-card[variant='service'] ul[slot='list'] li::before {
   display: inline-block;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
-  color: var(--al-color-neutral-500);
-  border: 1px solid var(--al-color-neutral-700);
-  border-radius: var(--al-theme-border-radius-role-action);
+  color: var(--al-semantic-color-content-weak);
+  border: 1px solid var(--al-semantic-color-border);
+  border-radius: var(--al-semantic-border-radius-action);
   padding: 0.35rem 0.8rem;
   transition:
-    color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-pill:hover span {
-  color: var(--al-color-neutral-100);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-pg-pill:has(input:checked) span {
   color: var(--sl-art-ink-deepest);
-  background: var(--al-color-neutral-100);
-  border-color: var(--al-color-neutral-100);
+  /* The selected pill is inked: the panel's content colour as its fill. */
+  background: var(--al-semantic-color-content);
+  border-color: var(--al-semantic-color-content);
 }
 
 .sl-pg-pill:has(input:focus-visible) span {
-  outline: 2px solid var(--al-theme-color-content-info-default);
+  outline: 2px solid var(--al-semantic-color-content-info);
   outline-offset: 2px;
 }
 
 .sl-pg-slider input[type='range'] {
   width: 100%;
-  accent-color: var(--al-color-primary-500);
+  accent-color: var(--al-semantic-color-background-primary);
 }
 
 .sl-pg-note {
@@ -800,19 +822,19 @@ al-card[variant='service'] ul[slot='list'] li::before {
   border: 0;
   padding: 0;
   cursor: pointer;
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-reset:hover {
-  color: var(--al-color-neutral-100);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-pg-apply {
-  border-block-start: 1px solid var(--al-color-neutral-800);
-  padding-block-start: var(--al-theme-space);
+  border-block-start: 1px solid var(--al-semantic-color-border-weaker);
+  padding-block-start: var(--al-semantic-space);
   display: flex;
   flex-direction: column;
-  gap: var(--al-theme-space-xs);
+  gap: var(--al-semantic-space-xs);
 }
 
 .sl-pg-apply p {
@@ -826,50 +848,50 @@ al-card[variant='service'] ul[slot='list'] li::before {
   font-family: var(--sl-font-mono);
   font-weight: 500;
   color: var(--sl-art-ink-deepest);
-  background: var(--al-color-neutral-100);
+  /* Light on the dark panel: the button carries data-al-color-scheme="light". */
+  background: var(--al-semantic-color-background-weaker);
   border: 0;
-  border-radius: var(--al-theme-border-radius-role-action);
+  border-radius: var(--al-semantic-border-radius-action);
   padding: 0.55rem 1.2rem;
   cursor: pointer;
-  transition: background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-apply-btn:hover {
-  background: var(--al-color-neutral-300);
+  background: var(--al-semantic-color-background-strong);
 }
 
 /* ---- Stage (local preview) ---- */
 .sl-pg-stage {
-  --pg-accent: var(--al-color-primary-500);
+  --pg-accent: var(--al-semantic-color-background-primary);
   --pg-radius: 4px;
   --pg-space: 1;
   --pg-wdth: 125;
   --pg-bg: var(--sl-art-ink-deepest);
-  --pg-surface: var(--al-color-neutral-850);
-  --pg-fg: var(--al-color-neutral-100);
-  --pg-fg-muted: var(--al-color-neutral-500);
-  --pg-border: var(--al-color-neutral-700);
+  /* The stage carries data-al-color-scheme = its data-pg-mode, so these resolve in
+   * the previewed scheme. */
+  --pg-surface: var(--al-semantic-color-background);
+  --pg-fg: var(--al-semantic-color-content);
+  --pg-fg-muted: var(--al-semantic-color-content-weak);
+  --pg-border: var(--al-semantic-color-border);
 
   display: flex;
   flex-direction: column;
-  gap: var(--al-theme-space-sm);
+  gap: var(--al-semantic-space-sm);
   background: var(--pg-bg);
-  border: var(--al-theme-border-width) solid var(--sl-border-faint);
-  border-radius: var(--al-theme-border-radius-md);
+  border: var(--al-semantic-border-width) solid var(--sl-border-faint);
+  border-radius: var(--al-semantic-border-radius-md);
   padding: clamp(1rem, 3vw, 2rem);
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--pg-border) 30%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--pg-border) 30%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
-  transition: background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-stage[data-pg-mode='light'] {
-  --pg-bg: var(--al-color-neutral-200);
-  --pg-surface: var(--al-color-neutral-100);
-  --pg-fg: var(--al-color-neutral-900);
-  --pg-fg-muted: var(--al-color-neutral-600);
-  --pg-border: var(--al-color-neutral-400);
+  --pg-bg: var(--al-semantic-color-background);
+  --pg-surface: var(--al-semantic-color-background-weaker);
 }
 
 .sl-pg-app {
@@ -879,8 +901,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   border-radius: var(--pg-radius);
   overflow: hidden;
   transition:
-    background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    border-radius var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    border-radius var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-app-bar {
@@ -897,9 +919,9 @@ al-card[variant='service'] ul[slot='list'] li::before {
 .sl-pg-dot {
   inline-size: 8px;
   block-size: 8px;
-  border-radius: var(--al-theme-border-radius-role-action);
+  border-radius: var(--al-semantic-border-radius-action);
   background: var(--pg-accent);
-  transition: background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-badge {
@@ -907,7 +929,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   border: 1px solid var(--pg-border);
   border-radius: calc(var(--pg-radius) / 2);
   padding: 2px 7px;
-  transition: border-radius var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: border-radius var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-app-body {
@@ -916,8 +938,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   flex-direction: column;
   gap: calc(0.9rem * var(--pg-space));
   transition:
-    padding var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    gap var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    padding var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    gap var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-kicker {
@@ -928,16 +950,16 @@ al-card[variant='service'] ul[slot='list'] li::before {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--pg-accent);
-  transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-heading {
   margin: 0;
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: clamp(1.4rem, 2.4vw, 1.9rem);
   line-height: 1.1;
   font-variation-settings: 'wght' 600, 'wdth' var(--pg-wdth);
-  transition: font-variation-settings var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: font-variation-settings var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-copy {
@@ -951,7 +973,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
 .sl-pg-stats {
   display: flex;
   gap: calc(1.5rem * var(--pg-space));
-  transition: gap var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: gap var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-stat {
@@ -960,13 +982,13 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 .sl-pg-stat strong {
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 1.5rem;
   font-variation-settings: 'wght' 600, 'wdth' var(--pg-wdth);
   color: var(--pg-accent);
   transition:
-    color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    font-variation-settings var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    font-variation-settings var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-stat span {
@@ -991,8 +1013,8 @@ al-card[variant='service'] ul[slot='list'] li::before {
   font-size: 0.875rem;
   padding: calc(0.55rem * var(--pg-space)) 0.9rem;
   transition:
-    border-radius var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    padding var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    border-radius var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    padding var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-input:focus-visible {
@@ -1008,9 +1030,9 @@ al-card[variant='service'] ul[slot='list'] li::before {
   cursor: pointer;
   border: 1px solid transparent;
   transition:
-    border-radius var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    padding var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    background-color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    border-radius var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    padding var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    background-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-btn-primary {
@@ -1037,7 +1059,7 @@ al-card[variant='service'] ul[slot='list'] li::before {
   border: 1px solid var(--pg-border);
   border-radius: calc(var(--pg-radius) / 2);
   padding: 2px 8px;
-  transition: border-radius var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+  transition: border-radius var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-readout {
@@ -1049,18 +1071,18 @@ al-card[variant='service'] ul[slot='list'] li::before {
 }
 
 al-theme[mode='light'] .sl-pg-readout {
-  color: var(--al-color-neutral-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-pg-act2 {
-  margin-block-start: var(--al-theme-space-xxl);
+  margin-block-start: var(--al-semantic-space-2xl);
 }
 
 .sl-pg-act2-grid {
   display: grid;
-  gap: var(--al-theme-space-xl);
+  gap: var(--al-semantic-space-xl);
   align-items: center;
-  margin-block-start: var(--al-theme-space-lg);
+  margin-block-start: var(--al-semantic-space-lg);
 }
 
 @media (min-width: 64rem) {
@@ -1070,62 +1092,62 @@ al-theme[mode='light'] .sl-pg-readout {
 }
 
 .sl-pg-act2-copy {
-  margin: var(--al-theme-space-xs) 0 0;
+  margin: var(--al-semantic-space-xs) 0 0;
   line-height: 1.6;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-pg-act2-form-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--al-theme-space-sm);
+  gap: var(--al-semantic-space-sm);
 }
 
 .sl-pg-act2-input {
   flex: 1 1 14rem;
   min-inline-size: 0;
-  border-radius: var(--al-theme-border-radius-sm);
-  border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-  background: var(--al-theme-color-background-neutral-default);
-  padding: var(--al-theme-space-sm) var(--al-theme-space);
+  border-radius: var(--al-semantic-border-radius-sm);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+  background: var(--al-semantic-color-background);
+  padding: var(--al-semantic-space-sm) var(--al-semantic-space);
   font-family: var(--sl-font-mono);
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-pg-act2-input::placeholder {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-pg-act2-input:focus-visible {
-  outline: 2px solid var(--al-theme-color-content-primary-default);
+  outline: 2px solid var(--al-semantic-color-content-primary);
   outline-offset: 2px;
 }
 
 .sl-pg-act2-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--al-theme-space-xs);
-  margin-block-start: var(--al-theme-space);
+  gap: var(--al-semantic-space-xs);
+  margin-block-start: var(--al-semantic-space);
 }
 
 .sl-pg-act2-chip {
   cursor: pointer;
   border: none;
   transition:
-    border-color var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-    color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    border-color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+    color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
 }
 
 .sl-pg-act2-chip:hover {
-  color: var(--al-theme-color-content-neutral-default);
-  border-color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content);
+  border-color: var(--al-semantic-color-content-primary);
 }
 
 .sl-pg-closing {
   max-width: 42rem;
-  margin: var(--al-theme-space-xxl) 0 0;
+  margin: var(--al-semantic-space-2xl) 0 0;
   line-height: 1.6;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1159,41 +1181,41 @@ al-theme[mode='light'] .sl-pg-readout {
   margin: 0;
   height: 100%;
   box-sizing: border-box;
-  padding: var(--al-theme-space-xxl);
-  border: var(--al-theme-border-width) solid var(--sl-border-faint);
-  background: var(--al-theme-color-background-neutral-strong);
-  border-radius: var(--al-theme-border-radius);
+  padding: var(--al-semantic-space-2xl);
+  border: var(--al-semantic-border-width) solid var(--sl-border-faint);
+  background: var(--al-semantic-color-background-strong);
+  border-radius: var(--al-semantic-border-radius);
 }
 
 .sl-quote-card__glyph {
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 3rem;
   line-height: 1;
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .sl-quote-card__quote {
-  margin: var(--al-theme-space-xs) 0 0;
-  font-family: var(--al-font-family-secondary, Agrandir, sans-serif);
+  margin: var(--al-semantic-space-xs) 0 0;
+  font-family: var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif);
   font-size: 1.25rem;
   line-height: 1.35;
   font-variation-settings: 'wght' 450, 'wdth' 105;
-  color: var(--al-theme-color-content-neutral-default);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-quote-card__attribution {
-  margin: var(--al-theme-space-lg) 0 0;
+  margin: var(--al-semantic-space-lg) 0 0;
   font-family: var(--sl-font-mono);
   font-size: 0.75rem;
   color: var(--sl-art-sand-mid);
 }
 
 al-theme[mode='light'] .sl-quote-card__attribution {
-  color: var(--al-color-neutral-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-quote-card__name {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* ------------------------------------------------------------------------
@@ -1208,7 +1230,7 @@ al-theme[mode='light'] .sl-quote-card__attribution {
 .sl-section-rule {
   display: flex;
   align-items: center;
-  gap: var(--al-theme-space);
+  gap: var(--al-semantic-space);
   font-family: var(--sl-font-mono);
   /* T12 audit-2 (A3) — v5's rule label is 12px (its own `--sl-text-caption`
    * preset, not the inherited 16px body size this rule previously left
@@ -1216,7 +1238,7 @@ al-theme[mode='light'] .sl-quote-card__attribution {
    * to 0.96px at 12px, matching the live measurement; the previous 1.28px
    * reading was 0.08em of the WRONG 16px base, not a tracking bug). Color
    * is v5's "subtle" step (`--sl-fg-subtle`, paper-450 dark / paper-600
-   * light) — one step past `--al-theme-color-content-neutral-weak`
+   * light) — one step past `--al-semantic-color-content-weak`
    * (paper-400/600), which has no distinct "subtle" rung of its own in
    * dark mode, so this reaches for the brand primitive directly per mode,
    * the same escape hatch already used for `.sl-terminal`/
@@ -1225,18 +1247,18 @@ al-theme[mode='light'] .sl-quote-card__attribution {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sl-art-sand-mid);
-  margin-block-end: var(--al-theme-space-xl);
+  margin-block-end: var(--al-semantic-space-xl);
 }
 
 al-theme[mode='light'] .sl-section-rule {
-  color: var(--al-color-neutral-600);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-section-rule::before,
 .sl-section-rule::after {
   content: '';
-  block-size: var(--al-theme-border-width);
-  background: var(--al-theme-color-border-neutral-weak);
+  block-size: var(--al-semantic-border-width);
+  background: var(--al-semantic-color-border-weak);
   flex: 1 1 auto;
 }
 
@@ -1253,12 +1275,12 @@ al-theme[mode='light'] .sl-section-rule {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
   margin: 0;
 }
 
 .sl-kicker--accent {
-  color: var(--al-theme-color-content-primary-default);
+  color: var(--al-semantic-color-content-primary);
 }
 
 /* ------------------------------------------------------------------------
@@ -1289,7 +1311,7 @@ al-theme[mode='light'] .sl-section-rule {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-block-end: var(--al-theme-border-width) solid var(--sl-border-faint);
+  border-block-end: var(--al-semantic-border-width) solid var(--sl-border-faint);
 }
 
 /* v5's `.grid-texture` (global.css) — a 72px baseline grid, radially
@@ -1336,7 +1358,7 @@ al-theme[mode='light'] .sl-section-rule {
  * arrangement, so the children keep their own margins. */
 
 .sl-hero__heading {
-  margin-block-start: var(--al-theme-space-md);
+  margin-block-start: var(--al-semantic-space-md);
   /* `ch` is measured against the element's OWN font — al-heading's shadow
    * root applies the display typeface + size on an INNER node, so without
    * this the host (which inherits the page's body sans-serif at its
@@ -1349,18 +1371,11 @@ al-theme[mode='light'] .sl-section-rule {
    * shadow content's own explicit font declaration still wins for what's
    * actually drawn).
    *
-   * Reaches for `--al-typography-preset-display-lg-bold` (the tier-1 primitive
-   * `al-heading`'s `display-lg`+bold variant actually applies inside its
-   * shadow root — heading.scss's `al-theme-typography-display-lg-bold`
-   * mixin) rather than the `--al-theme-typography-display-lg-bold` tier-2
-   * alias: the brand's dark/light `:host` partials re-declare the tier-1
-   * primitive per-brand (Agrandir/7rem for `southleft`) but do not
-   * re-declare the tier-2 alias, which stays pinned to the Altitude
-   * default (IBM Plex Sans/3rem) everywhere — a token-authoring gap in the
-   * library, not touched here (out of this app's scope), but worth
-   * reaching around so the `ch` unit isn't computed against the wrong
-   * font. */
-  font: var(--al-typography-preset-display-lg-bold);
+   * Built from the semantic display-lg role (Agrandir/7rem for `southleft`,
+   * which rebinds it) with the bold weight, the same face `al-heading`'s
+   * display-lg bold variant draws inside its shadow root, so the `ch` unit
+   * is computed against the right font. */
+  font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-display-lg-font-size)/var(--al-semantic-typography-display-lg-line-height) var(--al-semantic-typography-display-lg-font-family);
   max-width: 18ch;
   /* v5 applies `text-wrap: balance` to every h1/h2/h3 sitewide (global.css
    * `@layer base`). It's the real mechanism behind v5's tight 4-line hero
@@ -1390,14 +1405,14 @@ al-theme[mode='light'] .sl-section-rule {
  * hero stack's three steps each use a different rhythm. */
 .sl-hero__grid {
   --al-layout-template: minmax(0, 1fr);
-  --al-layout-gap: var(--al-theme-space-xxl);
-  margin-block-start: var(--al-theme-space-xxl);
+  --al-layout-gap: var(--al-semantic-space-2xl);
+  margin-block-start: var(--al-semantic-space-2xl);
 }
 
 @media (min-width: 64rem) {
   .sl-hero__grid {
     --al-layout-template: minmax(0, 1fr) minmax(0, 0.85fr);
-    /* 80px — the reference's `lg:gap-20`, measured. `--al-theme-space-super`
+    /* 80px — the reference's `lg:gap-20`, measured. `--al-semantic-space-4xl`
      * (the nearest token) is 64px, which shifted the 1fr / 0.85fr split off
      * the reference's 640px / 544px columns by 16px each. */
     --al-layout-gap: 5rem;
@@ -1422,8 +1437,8 @@ al-theme[mode='light'] .sl-section-rule {
 .sl-hero__lead-copy {
   display: block;
   max-width: 42rem; /* max-w-2xl */
-  --al-text-block-font: var(--sl-text-lead) / 1.55 var(--al-font-family-primary, 'IBM Plex Sans', sans-serif);
-  color: var(--al-theme-color-content-neutral-weak);
+  --al-text-block-font: var(--sl-text-lead) / 1.55 var(--al-semantic-typography-font-family-primary, 'IBM Plex Sans', sans-serif);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* These two are `<al-layout>`s now, so their rhythm is `--al-layout-padding`
@@ -1440,10 +1455,10 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-hero__chip-note {
-  margin-block-start: var(--al-theme-space-sm);
+  margin-block-start: var(--al-semantic-space-sm);
   margin-block-end: 0;
   font-family: var(--sl-font-mono);
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* Terminal panel — hidden below `lg`, matching v5's `hidden lg:block`. */
@@ -1472,12 +1487,12 @@ al-theme[mode='light'] .sl-section-rule {
  * mechanism `--sl-*` and `--al-logo-wall-filter` already use. */
 .sl-token-chip {
   --al-chip-font-family: var(--sl-font-mono);
-  --al-chip-color: var(--al-theme-color-content-neutral-weak);
-  --al-chip-border: var(--al-theme-border-width) solid var(--sl-border-faint);
-  --al-chip-border-radius: var(--al-theme-border-radius-xs);
-  --al-chip-padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
+  --al-chip-color: var(--al-semantic-color-content-weak);
+  --al-chip-border: var(--al-semantic-border-width) solid var(--sl-border-faint);
+  --al-chip-border-radius: var(--al-semantic-border-radius-xs);
+  --al-chip-padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
   --al-chip-gap: 0.5em;
-  --al-chip-background: color-mix(in srgb, var(--al-theme-color-background-neutral-default) 65%, transparent);
+  --al-chip-background: color-mix(in srgb, var(--al-semantic-color-background) 65%, transparent);
   /* Decorative, not interactive — the row is aria-hidden. */
   --al-chip-cursor: default;
 }
@@ -1486,27 +1501,23 @@ al-theme[mode='light'] .sl-section-rule {
   display: inline-block;
   inline-size: 0.5rem;
   block-size: 0.5rem;
-  border-radius: var(--al-theme-border-radius-role-action);
-  background: var(--al-theme-color-content-primary-default);
+  border-radius: var(--al-semantic-border-radius-action);
+  background: var(--al-semantic-color-content-primary);
 }
 
 /* ------------------------------------------------------------------------
  * Terminal panel — spec 2026-08-20-southleft-example-app, T12 (round 4).
- * Transcribed from v5's Terminal.astro + global.css `.terminal*`. v5 colors
- * this with the raw ink/paper PRIMITIVES (not the mode-aware semantic
- * tokens) — the terminal always renders as a dark panel regardless of
- * ink/paper site mode, by design (global.css: `.terminal { background:
- * var(--sl-color-ink-950); ... }`) — so this reaches for the same brand
- * PRIMITIVE custom properties (`--al-color-*` ramp stops, plus the app-local
- * `--sl-art-*` tones for the three shades the ramp does not carry), which
- * resolve to the identical value in both modes, rather than the semantic
- * `--al-theme-color-*` tokens used everywhere else in this file.
+ * Transcribed from v5's Terminal.astro + global.css `.terminal*`. The
+ * terminal is a dark panel in both site modes, by design, so its markup
+ * carries `data-al-color-scheme="dark"` and it reads the DARK scheme's semantic
+ * tokens (issue 115; decision/no-inverse-tokens), plus the `--sl-art-*` tones
+ * no role carries (the panel ink, the title sand, the art green and blue).
  * -------------------------------------------------------------------- */
 .sl-terminal {
   background: var(--sl-art-ink-deepest);
-  color: var(--al-color-neutral-200);
-  border: var(--al-theme-border-width) solid var(--al-color-neutral-700);
-  border-radius: var(--al-theme-border-radius-md);
+  color: var(--al-semantic-color-content);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+  border-radius: var(--al-semantic-border-radius-md);
   font-family: var(--sl-font-mono);
   line-height: 1.7;
   overflow: hidden;
@@ -1515,28 +1526,28 @@ al-theme[mode='light'] .sl-section-rule {
 .sl-terminal__bar {
   display: flex;
   align-items: center;
-  gap: var(--al-theme-space-xs);
-  padding: var(--al-theme-space-sm) var(--al-theme-space);
-  border-block-end: var(--al-theme-border-width) solid var(--al-color-neutral-800);
-  background: var(--al-color-neutral-900);
+  gap: var(--al-semantic-space-xs);
+  padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+  border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weaker);
+  background: var(--al-semantic-color-background-weak);
 }
 
 .sl-terminal__dot {
   inline-size: 0.625rem;
   block-size: 0.625rem;
-  border-radius: var(--al-theme-border-radius-role-action);
+  border-radius: var(--al-semantic-border-radius-action);
 }
 
 .sl-terminal__dot--1 {
-  background: var(--al-color-primary-500);
+  background: var(--al-semantic-color-background-primary);
 }
 
 .sl-terminal__dot--2 {
-  background: var(--al-color-neutral-500);
+  background: var(--al-semantic-color-background-secondary-stronger);
 }
 
 .sl-terminal__dot--3 {
-  background: var(--al-color-info-500);
+  background: var(--sl-art-blue);
 }
 
 .sl-terminal__title {
@@ -1545,30 +1556,30 @@ al-theme[mode='light'] .sl-section-rule {
 }
 
 .sl-terminal__body {
-  padding: var(--al-theme-space-md) var(--al-theme-space-lg);
+  padding: var(--al-semantic-space-md) var(--al-semantic-space-lg);
   overflow-x: auto;
   white-space: pre-wrap;
   margin: 0;
 }
 
 .sl-terminal__prompt {
-  color: var(--al-color-primary-500);
+  color: var(--al-semantic-color-content-primary);
 }
 
 .sl-terminal__cmd {
-  color: var(--al-color-neutral-100);
+  color: var(--al-semantic-color-content);
 }
 
 .sl-terminal__out {
-  color: var(--al-color-neutral-500);
+  color: var(--al-semantic-color-content-weak);
 }
 
 .sl-terminal__ok {
-  color: var(--al-color-success-500);
+  color: var(--sl-art-green);
 }
 
 .sl-terminal__key {
-  color: var(--al-color-info-500);
+  color: var(--sl-art-blue);
 }
 
 /* Logo wall — matches v5's `.logo-wall-img` treatment exactly (global.css
@@ -1622,21 +1633,21 @@ al-theme[mode='dark'] .sl-logo-wall {
  * nothing afterwards, silently making generated-theme grid density a no-op.
  *
  * `--al-layout-gap` (added to layout.scss in the same spec) is the supported
- * hook. The obvious alternative — redefining `--al-theme-space` on the grid —
+ * hook. The obvious alternative — redefining `--al-semantic-space` on the grid —
  * would inherit straight through the shadow boundary into everything slotted
  * inside it, retuning the cards' internal spacing as well as the gap between
  * them. `.al-u-grid` is kept as a second selector for the one wrapper that
  * could not be converted (an `<a>` acting as a grid row in work/index.astro). */
 [data-sl-grid-density='airy'] al-layout[variant='grid'],
 [data-sl-grid-density='airy'] .al-u-grid {
-  --al-layout-gap: var(--al-theme-space-xl);
-  grid-gap: var(--al-theme-space-xl);
+  --al-layout-gap: var(--al-semantic-space-xl);
+  grid-gap: var(--al-semantic-space-xl);
 }
 
 [data-sl-grid-density='dense'] al-layout[variant='grid'],
 [data-sl-grid-density='dense'] .al-u-grid {
-  --al-layout-gap: var(--al-theme-space-xs);
-  grid-gap: var(--al-theme-space-xs);
+  --al-layout-gap: var(--al-semantic-space-xs);
+  grid-gap: var(--al-semantic-space-xs);
 }
 
 /* AI direction panel (T6) — al-drawer's own host is `display: contents`
@@ -1652,9 +1663,9 @@ al-theme[mode='dark'] .sl-logo-wall {
  * there, but is no longer painted or in the tab order itself. */
 .sl-ai-fab {
   position: fixed;
-  inset-block-end: var(--al-theme-space-lg);
-  inset-inline-end: var(--al-theme-space-lg);
-  z-index: var(--al-z-index-top, 999);
+  inset-block-end: var(--al-semantic-space-lg);
+  inset-inline-end: var(--al-semantic-space-lg);
+  z-index: var(--al-semantic-z-index-top, 999);
   display: none;
 }
 
@@ -1663,19 +1674,19 @@ al-theme[mode='dark'] .sl-logo-wall {
 }
 
 .sl-ai-status {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 }
 
 /* Live token tree (T7 tools page) */
 .sl-token-search {
   max-width: 28rem;
-  margin-block-end: var(--al-theme-space-lg);
+  margin-block-end: var(--al-semantic-space-lg);
 }
 
 .sl-token-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: var(--al-theme-space-xl);
+  gap: var(--al-semantic-space-xl);
   align-items: start;
 }
 
@@ -1683,19 +1694,19 @@ al-theme[mode='dark'] .sl-logo-wall {
   list-style: none;
   margin: 0;
   padding: 0;
-  margin-block-start: var(--al-theme-space-sm);
+  margin-block-start: var(--al-semantic-space-sm);
   max-block-size: 28rem;
   overflow-y: auto;
-  border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-  border-radius: var(--al-theme-border-radius);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+  border-radius: var(--al-semantic-border-radius);
 }
 
 .sl-token-row {
   display: flex;
   align-items: center;
-  gap: var(--al-theme-space-sm);
-  padding: var(--al-theme-space-xs) var(--al-theme-space-sm);
-  border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+  gap: var(--al-semantic-space-sm);
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
+  border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
 }
 
 .sl-token-row:last-child {
@@ -1706,8 +1717,8 @@ al-theme[mode='dark'] .sl-logo-wall {
   inline-size: 1rem;
   block-size: 1rem;
   flex: 0 0 auto;
-  border-radius: var(--al-theme-border-radius-sm);
-  border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+  border-radius: var(--al-semantic-border-radius-sm);
+  border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 }
 
 .sl-token-name {
@@ -1717,7 +1728,7 @@ al-theme[mode='dark'] .sl-logo-wall {
 }
 
 .sl-token-value {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
   white-space: nowrap;
 }
 
@@ -1726,16 +1737,16 @@ al-theme[mode='dark'] .sl-logo-wall {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--al-theme-space-sm);
+  gap: var(--al-semantic-space-sm);
   flex-wrap: wrap;
 }
 
 .sl-drift-report {
   max-block-size: 24rem;
   overflow: auto;
-  padding: var(--al-theme-space-sm);
-  background: var(--al-theme-color-background-neutral-weak);
-  border-radius: var(--al-theme-border-radius);
+  padding: var(--al-semantic-space-sm);
+  background: var(--al-semantic-color-background-weak);
+  border-radius: var(--al-semantic-border-radius);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1746,12 +1757,12 @@ al-theme[mode='dark'] .sl-logo-wall {
 @media (prefers-reduced-motion: no-preference) {
   .sl-page {
     transition:
-      background-color var(--al-theme-animation-duration-long, 0.4s) var(--al-theme-animation-timing),
-      color var(--al-theme-animation-duration-long, 0.4s) var(--al-theme-animation-timing);
+      background-color var(--al-semantic-animation-duration-long, 0.4s) var(--al-semantic-animation-easing),
+      color var(--al-semantic-animation-duration-long, 0.4s) var(--al-semantic-animation-easing);
   }
 
   .sl-container {
-    transition: max-width var(--al-theme-animation-duration-long, 0.4s) var(--al-theme-animation-timing);
+    transition: max-width var(--al-semantic-animation-duration-long, 0.4s) var(--al-semantic-animation-easing);
   }
 }
 

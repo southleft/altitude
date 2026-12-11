@@ -72,6 +72,12 @@ export interface ALTableColumn {
    * a raw number is written as-is (`1184`).
    */
   isNumeric?: boolean;
+  /**
+   * A column of prose, such as descriptions: its cells wrap onto several lines instead of staying
+   * on one. Every other column keeps its cells on one line, so a wide table scrolls sideways
+   * rather than breaking figures and codes. Pair it with `width` to set how wide the prose runs.
+   */
+  isWrapping?: boolean;
 
   /** How each cell renders its value. Defaults to `'text'`. See `ALTableCellType`. */
   cellType?: ALTableCellType;

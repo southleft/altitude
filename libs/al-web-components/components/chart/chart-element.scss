@@ -21,34 +21,34 @@
   }
 
   .al-c-chart {
-    --al-chart-plot-height: var(--al-theme-layout-height-chart-md);
-    --al-chart-gap: var(--al-theme-space-xs);
-    --al-chart-dot-radius: var(--al-theme-space-xxs);
-    --al-chart-ring: var(--al-theme-border-width-md);
+    --al-chart-plot-height: var(--al-semantic-size-height-chart-md);
+    --al-chart-gap: var(--al-semantic-space-xs);
+    --al-chart-dot-radius: var(--al-semantic-space-2xs);
+    --al-chart-ring: var(--al-semantic-border-width-md);
     /*
      * Filled marks (bars, candle bodies, segments): at most 24px thick, with
      * 4px rounded data ends. No chart-mark size token exists yet; the icon
      * scale carries 24px exactly and does not move with density.
      */
-    --al-chart-bar-size: var(--al-theme-icon-lg);
-    --al-chart-radius: var(--al-theme-border-radius-xs);
+    --al-chart-bar-size: var(--al-semantic-size-icon-lg);
+    --al-chart-radius: var(--al-semantic-border-radius-xs);
     position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--al-theme-space-sm) var(--al-theme-space);
+    gap: var(--al-semantic-space-sm) var(--al-semantic-space);
     inline-size: 100%;
     min-inline-size: 0;
     margin: 0;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-chart--sm {
-    --al-chart-plot-height: var(--al-theme-layout-height-chart-sm);
+    --al-chart-plot-height: var(--al-semantic-size-height-chart-sm);
   }
 
   .al-c-chart--lg {
-    --al-chart-plot-height: var(--al-theme-layout-height-chart-lg);
+    --al-chart-plot-height: var(--al-semantic-size-height-chart-lg);
   }
 
   /**
@@ -61,15 +61,15 @@
   }
 
   .al-c-chart__heading {
-    @include al-theme-typography-heading-sm;
+    @include al-recipe-typography-heading-sm;
     margin: 0;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-chart__description {
-    @include al-theme-typography-body-sm;
-    margin: var(--al-theme-space-xxs) 0 0;
-    color: var(--al-theme-color-content-neutral-weak);
+    @include al-recipe-typography-body-sm;
+    margin: var(--al-semantic-space-2xs) 0 0;
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -86,7 +86,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     min-inline-size: 0;
     margin-inline-start: auto;
 
@@ -101,37 +101,37 @@
    * `.al-c-chart__key` as a swatch. Legend text stays in text ink.
    */
   .al-c-chart__legend {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     display: flex;
     flex: 1 0 100%;
     flex-wrap: wrap;
-    gap: var(--al-theme-space-xxs) var(--al-theme-space);
+    gap: var(--al-semantic-space-2xs) var(--al-semantic-space);
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-chart__legend-item {
     display: inline-flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   .al-c-chart__key {
     display: inline-block;
     flex: none;
-    inline-size: var(--al-theme-space);
-    block-size: var(--al-theme-border-width-md);
-    border-radius: var(--al-theme-border-radius-pill);
+    inline-size: var(--al-semantic-space);
+    block-size: var(--al-semantic-border-width-md);
+    border-radius: var(--al-semantic-border-radius-pill);
     background-color: var(--al-chart-series-color);
   }
 
   .al-c-chart__series--signed.al-c-chart__key {
     background-image: linear-gradient(
       to right,
-      var(--al-theme-color-dataviz-positive) 50%,
-      var(--al-theme-color-dataviz-negative) 50%
+      var(--al-semantic-color-data-viz-positive) 50%,
+      var(--al-semantic-color-data-viz-negative) 50%
     );
   }
 
@@ -142,9 +142,9 @@
    */
   .al-c-chart--swatch-keys .al-c-chart__legend .al-c-chart__key,
   .al-c-chart__legend .al-c-chart__key--swatch {
-    inline-size: var(--al-theme-icon-sm);
-    block-size: var(--al-theme-icon-sm);
-    border-radius: var(--al-theme-border-radius-xs);
+    inline-size: var(--al-semantic-size-icon-sm);
+    block-size: var(--al-semantic-size-icon-sm);
+    border-radius: var(--al-semantic-border-radius-xs);
   }
 
   /*
@@ -154,7 +154,7 @@
    */
   .al-c-chart__legend-detail {
     @include al-tabular-nums;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   /* A figure the plot already prints: read by assistive technology, not repeated on screen. */
@@ -168,47 +168,47 @@
    * two sides of a signed series. Text never takes these colours.
    */
   .al-c-chart__series--slot-1 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-1);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-1);
   }
 
   .al-c-chart__series--slot-2 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-2);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-2);
   }
 
   .al-c-chart__series--slot-3 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-3);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-3);
   }
 
   .al-c-chart__series--slot-4 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-4);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-4);
   }
 
   .al-c-chart__series--slot-5 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-5);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-5);
   }
 
   .al-c-chart__series--slot-6 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-6);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-6);
   }
 
   .al-c-chart__series--slot-7 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-7);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-7);
   }
 
   .al-c-chart__series--slot-8 {
-    --al-chart-series-color: var(--al-theme-color-dataviz-categorical-8);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-categorical-8);
   }
 
   .al-c-chart__series--muted {
-    --al-chart-series-color: var(--al-theme-color-dataviz-muted);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-muted);
   }
 
   .al-c-chart__series--positive {
-    --al-chart-series-color: var(--al-theme-color-dataviz-positive);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-positive);
   }
 
   .al-c-chart__series--negative {
-    --al-chart-series-color: var(--al-theme-color-dataviz-negative);
+    --al-chart-series-color: var(--al-semantic-color-data-viz-negative);
   }
 
   /**
@@ -221,19 +221,19 @@
     flex: 1 0 100%;
     min-inline-size: 0;
     block-size: var(--al-chart-plot-height);
-    border-radius: var(--al-theme-border-radius-sm);
+    border-radius: var(--al-semantic-border-radius-sm);
     touch-action: pan-y;
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
   .al-c-chart__plot--empty {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: grid;
     place-items: center;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-chart__svg {
@@ -249,7 +249,7 @@
    * edge where its background is dropped.
    */
   .al-c-chart__readout {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-motion-transition(transform, hover);
     position: absolute;
     top: var(--al-chart-readout-y, 0);
@@ -258,14 +258,14 @@
     display: grid;
     grid-template-columns: auto auto 1fr;
     align-items: center;
-    gap: var(--al-theme-space-xxxs) var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-3xs) var(--al-semantic-space-xs);
     max-inline-size: 50%;
-    padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
-    border: var(--al-theme-border-width) solid transparent;
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
-    background-color: var(--al-theme-color-background-neutral-strong);
-    box-shadow: var(--al-theme-box-shadow-lg);
-    color: var(--al-theme-color-content-neutral-weak);
+    padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
+    border: var(--al-semantic-border-width) solid transparent;
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
+    background-color: var(--al-semantic-color-background-strong);
+    box-shadow: var(--al-semantic-effect-box-shadow-lg);
+    color: var(--al-semantic-color-content-weak);
     pointer-events: none;
     transform: translateX(calc(var(--al-chart-readout-x, 0px) + var(--al-chart-gap)));
   }
@@ -281,14 +281,14 @@
 
   .al-c-chart__readout-label {
     grid-column: 1 / -1;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-chart__readout-value {
-    @include al-theme-typography-body-xs-bold;
+    @include al-recipe-typography-body-xs-bold;
     @include al-tabular-nums;
     justify-self: end;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-chart__readout-name {
@@ -315,7 +315,7 @@
    * never shorter than the md plot, and its header sticks while it scrolls.
    */
   .al-c-chart__table-view::part(scroll) {
-    max-block-size: max(var(--al-chart-plot-height), var(--al-theme-layout-height-chart-md));
+    max-block-size: max(var(--al-chart-plot-height), var(--al-semantic-size-height-chart-md));
   }
 
   /**
@@ -324,21 +324,21 @@
    * tabular figures, dots ringed in the surface colour.
    */
   .al-c-chart__grid {
-    stroke: var(--al-theme-color-border-neutral-weak);
-    stroke-width: var(--al-theme-border-width);
+    stroke: var(--al-semantic-color-border-weak);
+    stroke-width: var(--al-semantic-border-width);
     shape-rendering: crispEdges;
   }
 
   .al-c-chart__zero {
-    stroke: var(--al-theme-color-border-neutral-strong);
-    stroke-width: var(--al-theme-border-width);
+    stroke: var(--al-semantic-color-border-strong);
+    stroke-width: var(--al-semantic-border-width);
     shape-rendering: crispEdges;
   }
 
   .al-c-chart__tick {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-tabular-nums;
-    fill: var(--al-theme-color-content-neutral-weak);
+    fill: var(--al-semantic-color-content-weak);
   }
 
   /*
@@ -353,8 +353,8 @@
   }
 
   .al-c-chart__crosshair-line {
-    stroke: var(--al-theme-color-border-neutral-strong);
-    stroke-width: var(--al-theme-border-width);
+    stroke: var(--al-semantic-color-border-strong);
+    stroke-width: var(--al-semantic-border-width);
     shape-rendering: crispEdges;
   }
 
@@ -363,7 +363,7 @@
   }
 
   .al-c-chart__ring {
-    fill: var(--al-chart-surface, var(--al-theme-color-background-neutral-default));
+    fill: var(--al-chart-surface, var(--al-semantic-color-background));
   }
 
   /**
@@ -371,7 +371,7 @@
    * widths before drawing them. Never visible, never in the layout.
    */
   .al-c-chart__measure {
-    @include al-theme-typography-body-xs;
+    @include al-recipe-typography-body-xs;
     @include al-tabular-nums;
     position: absolute;
     visibility: hidden;

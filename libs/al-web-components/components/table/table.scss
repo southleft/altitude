@@ -48,32 +48,38 @@
     max-block-size: var(--al-table-max-block-size, none); /* 2 */
     scroll-padding-block-start: var(--_al-table-header-block-size, 0px); /* 4 */
     overflow-x: auto; /* 1 */
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
   /**
    * The generated <table> element
    */
+  /*
+   * min-content, not max-content: a one-line (nowrap) cell's min-content IS
+   * its whole text, so ordinary columns size exactly as before, while an
+   * `isWrapping` column may shrink to fit and wrap. With max-content a prose
+   * column forced the table as wide as its longest sentence.
+   */
   .al-c-table__table {
     width: 100%;
-    min-width: max-content;
+    min-width: min-content;
     border-collapse: collapse;
-    background-color: var(--al-theme-color-background-neutral-default);
+    background-color: var(--al-semantic-color-background);
   }
 
   /**
    * Caption
    */
   .al-c-table__caption {
-    @include al-theme-typography-body-sm-semibold;
+    @include al-recipe-typography-body-sm-semibold;
     text-align: start;
-    padding: var(--al-theme-space-sm) var(--al-theme-space-md);
-    color: var(--al-theme-color-content-neutral-default);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
+    color: var(--al-semantic-color-content);
   }
 
   /**
@@ -84,12 +90,23 @@
    *   resets its centring.
    */
   .al-c-table__cell {
-    @include al-theme-typography-body-sm;
-    padding: var(--al-theme-space-sm) var(--al-theme-space-md);
-    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    color: var(--al-theme-color-content-neutral-default);
+    @include al-recipe-typography-body-sm;
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    color: var(--al-semantic-color-content);
     text-align: start;
     white-space: nowrap;
+  }
+
+  /**
+   * A prose column (`isWrapping`): its cells wrap between words. break-word,
+   * not anywhere: it still breaks a word too long for the column, but keeps
+   * the longest word as the column's minimum width, so the table cannot crush
+   * a column to one character per line.
+   */
+  .al-c-table__cell--wrap {
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 
   /**
@@ -100,24 +117,15 @@
    *    its sort button fills the cell and carries the same padding itself.
    */
   .al-c-table__cell--header {
-    @include al-theme-typography-body-sm-semibold;
+    /* The metadata layer: mono, uppercase, tracked out — the overline type
+     * role, shared with token names and timestamps. */
+    @include al-recipe-typography-overline-sm;
 
-    /**
-     * v2 metadata layer: column headers are mono, uppercase and tracked out —
-     * the same treatment as token names and timestamps. Declared AFTER the
-     * typography include on purpose: that mixin emits the `font` shorthand,
-     * which resets font-family, so a family declared above it is discarded.
-     */
-    font-family: var(--al-font-family-mono);
-    font-size: var(--al-font-size-12);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-
-    color: var(--al-theme-color-content-neutral-faint);
-    background-color: var(--al-theme-color-background-neutral-weak);
+    color: var(--al-semantic-color-content-weaker);
+    background-color: var(--al-semantic-color-background-weak);
     position: sticky; /* 1 */
     inset-block-start: 0;
-    z-index: var(--al-z-index-100);
+    z-index: var(--al-semantic-z-index-raised);
   }
 
   .al-c-table__cell--sortable {
@@ -145,19 +153,19 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     width: 100%;
-    padding: var(--al-theme-space-sm) var(--al-theme-space-md);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
     color: inherit;
     font: inherit;
     cursor: pointer;
 
     &:hover {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
     }
 
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
   }
 
@@ -186,7 +194,7 @@
    * Body rows
    * - Their own stacking context, so nothing in a cell can paint or take
    *   clicks above the pinned header row. A row checkbox's native input is
-   *   `z-index: var(--al-z-index-100)` (checkbox.scss) inside a flex item, the
+   *   `z-index: var(--al-semantic-z-index-raised)` (checkbox.scss) inside a flex item, the
    *   same level as the sticky header cells, and later in tree order: without
    *   this, a row scrolled under the header took the click aimed at "Select
    *   all rows", and its focus ring painted over the header.
@@ -204,14 +212,14 @@
      * AREA around the 18px visible mark (`__custom-check`, `18px`), so the
      * cell is already the size of the control it holds.
      *
-     * It also carried `padding-inline: var(--al-theme-space-md)`. With
+     * It also carried `padding-inline: var(--al-semantic-space-md)`. With
      * border-box that is 40px of padding inside a 40px box: content width ZERO,
      * and the checkbox could only overflow its own cell. The hit area is what
      * provides the visual inset around the mark, so the padding was both
      * redundant and impossible — removed rather than widening the column, which
      * would have doubled it to 80px for no gain.
      */
-    width: 40px;
+    width: var(--al-semantic-size-height);
   }
 
   /**
@@ -219,11 +227,11 @@
    */
   .al-c-table__row {
     &:hover .al-c-table__cell {
-      background-color: var(--al-theme-color-background-neutral-strong);
+      background-color: var(--al-semantic-color-background-strong);
     }
 
     &.al-is-selected .al-c-table__cell {
-      background-color: var(--al-theme-color-background-neutral-bold);
+      background-color: var(--al-semantic-color-background-stronger);
     }
   }
 

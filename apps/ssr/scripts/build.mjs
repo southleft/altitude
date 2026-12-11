@@ -26,10 +26,10 @@ const PILOTS = [
   //
   // There is no `brand` any more. The page renders Southleft because it LINKS
   // Southleft's token bundle (see `pageHtml`), not because an attribute selects
-  // one — al-theme carries no palette. `data-al-mode` is written out beside
-  // `mode` on purpose: the component mirrors it in `updated()`, which is a
+  // one — al-theme carries no palette. `data-al-color-scheme` is written out beside
+  // `color-scheme` on purpose: the component mirrors it in `updated()`, which is a
   // JavaScript lifecycle, and the whole point of the third test is a page with
-  // JavaScript DISABLED. Serializing it makes the bundle's `[data-al-mode]`
+  // JavaScript DISABLED. Serializing it makes the bundle's `[data-al-color-scheme]`
   // block match before a byte of JS runs.
   //
   // The probe paragraph reads bundle-owned custom properties so "renders
@@ -38,9 +38,9 @@ const PILOTS = [
   {
     tag: 'al-theme',
     ssr: true,
-    attrs: `mode="dark" data-al-mode="dark"`,
+    attrs: `color-scheme="dark" data-al-color-scheme="dark"`,
     innerHTML:
-      '<p style="color: var(--al-theme-color-background-primary-default); font: var(--al-typography-preset-body-md)">' +
+      '<p style="color: var(--al-semantic-color-background-primary); font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-md-font-size)/var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-body-md-font-family)">' +
       'Branded with JavaScript disabled.</p>',
   },
 ];
@@ -142,7 +142,7 @@ const pageHtml = (pilot, dsd) => `<!doctype html>
     <link rel="stylesheet" href="../../../libs/al-web-components/dist/css/main.css" />
     <!-- THE PALETTE. It used to live inside al-theme, serialized into the DSD
          template as a :host([brand=southleft]) block; it is a stylesheet now,
-         one file per design system, :root plus [data-al-mode='...']. This link
+         one file per design system, :root plus [data-al-color-scheme='...']. This link
          is what makes the page Southleft, and it is why the no-JS test still
          passes: a linked stylesheet needs no hydration. (No backticks in this
          comment - it sits inside a template literal.) -->

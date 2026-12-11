@@ -32,7 +32,7 @@
       inset-inline-start: 0;
       inset-block-start: 0;
       background-color: transparent;
-      transition: background-color var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+      transition: background-color var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
       pointer-events: none;
     }
 
@@ -40,8 +40,7 @@
      * Active drawer with backdrop
      */
     &.al-is-active::after {
-      background-color: var(--al-theme-color-background-transparent-strong);
-      z-index: var(--al-z-index-500);
+      @include al-recipe-surface-overlay-backdrop;
     }
   }
 
@@ -56,11 +55,10 @@
     flex-direction: column;
     width: var(--al-drawer-container-width, #{320px});
     height: 100vh;
-    background-color: var(--al-theme-color-background-neutral-default);
-    box-shadow: var(--al-theme-box-shadow-xl);
-    transition: transform var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    /* The overlay recipe; square, because the drawer is anchored to an edge. */
+    @include al-recipe-surface-overlay;
+    transition: transform var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     transform: translateX(-100%);
-    z-index: var(--al-z-index-top);
     opacity: 0;
     visibility: hidden;
 
@@ -98,13 +96,13 @@
    * Drawer header container
    */
   .al-c-drawer__header {
-    padding: var(--al-theme-space);
+    padding: var(--al-semantic-space);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
     position: relative;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -116,7 +114,7 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     flex-basis: 100%;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -124,7 +122,7 @@
    * - Flex contents to span the available space
    */
   .al-c-drawer__body {
-    padding: var(--al-theme-space);
+    padding: var(--al-semantic-space);
     flex: 1;
     overflow: auto;
   }
@@ -133,8 +131,8 @@
    * Drawer footer container
    */
   .al-c-drawer__footer {
-    padding: var(--al-theme-space);
-    border-block-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    padding: var(--al-semantic-space);
+    border-block-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
   }
 
   /**
@@ -145,7 +143,7 @@
     z-index: var(--al-drawer-trigger-z-index, 0);
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     cursor: pointer;
     width: var(--al-drawer-trigger-width, max-content);
   }

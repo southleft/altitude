@@ -30,7 +30,7 @@ import styles from './field-note.scss';
  *
  * @slot - The note text. May start with a decorative `al-icon` (for example a warning glyph on an error note); the note lays out its children in a row with a small gap.
  *
- * @cssproperty --al-field-note-color - Text colour. Defaults to `--al-theme-color-content-neutral-weak`; the form components set it to the danger colour on a slotted note while they are in error.
+ * @cssproperty --al-field-note-color - Text colour. Defaults to `--al-semantic-color-content-weak`; the form components set it to the danger colour on a slotted note while they are in error.
  * @cssproperty --al-field-note-margin-inline-start - Inline-start offset, for aligning the note with indented control text. Defaults to `0`.
  */
 export class ALFieldNote extends ALElement {

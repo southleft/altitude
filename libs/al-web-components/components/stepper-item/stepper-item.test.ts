@@ -12,7 +12,7 @@ describe('al-stepper-item', () => {
     // restyle it, and (b) the measured contract carried no radius fact at all, so
     // the generated Figma counter came out square. Same token as al-avatar, with
     // the round radius as the fallback when no shape axis is set.
-    const el = await fixture<ALStepperItem>(html`<al-stepper-item style="--al-theme-border-radius-role-indicator: 3px">Cart</al-stepper-item>`);
+    const el = await fixture<ALStepperItem>(html`<al-stepper-item style="--al-semantic-border-radius-indicator: 3px">Cart</al-stepper-item>`);
     await el.updateComplete;
     expect(getComputedStyle(counter(el)).borderTopLeftRadius).toBe('3px');
   });

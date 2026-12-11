@@ -1,5 +1,5 @@
 /**
- * Foundations data — generated from the library's built token layer
+ * Tokens page data — generated from the library's built token layer
  * (`@southleft/al-web-components/tokens.json`, emitted by Style Dictionary v5 from the
  * DTCG sources in `styles/tokens-dtcg/`).
  *
@@ -14,14 +14,11 @@ import path from 'node:path';
 import { repoRoot } from './repo-root.mjs';
 
 const REPO_ROOT = repoRoot();
-const TOKENS_PATH = path.join(
-  REPO_ROOT,
-  'libs',
-  'al-web-components',
-  'dist',
-  'css',
-  'tokens.json'
-);
+// The token build's own output (`styles/dist/`, written by `build:tokens`), not
+// the package's `dist/css/` copy, which only a full library build refreshes: a
+// token edit shows up after `build:tokens`, which the dev server runs on save
+// (astro.config.mjs, al-docs-tokens).
+const TOKENS_PATH = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'tokens.json');
 
 /** @type {Record<string, string>} */
 export const TOKENS = JSON.parse(fs.readFileSync(TOKENS_PATH, 'utf8'));
@@ -132,7 +129,7 @@ export function shadowScale() {
 
 /*
  * THE FIVE SCALES BELOW restore what `.storybook/components/tokens/` used to
- * show. Foundations already rendered colour, typography, spacing, radius and
+ * show. The Tokens page already rendered colour, typography, spacing, radius and
  * shadow; border-width, breakpoints, layout widths, opacity and z-index had
  * their only visual home in Storybook, which was deleted 2026-08-25. The DATA
  * was never lost — every one of these was already in `llms-tokens.txt` — so
@@ -169,16 +166,6 @@ export function zIndexScale() {
   return group('al-z-index').sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
 }
 
-/** The type ramp — one row per `al-typography-preset-*`. */
-export function typeScale() {
-  return group('al-typography-preset')
-    .map((token) => {
-      const size = /(\d+(?:\.\d+)?)rem/.exec(token.value);
-      return { ...token, px: size ? parseFloat(size[1]) * 16 : 0 };
-    })
-    .sort((a, b) => b.px - a.px || a.name.localeCompare(b.name));
-}
-
 /* --------------------------------------------- per-project values, by mode */
 
 /**
@@ -211,7 +198,7 @@ export function typeScale() {
  * reports `available: false` and falls back to the base bundle in both modes,
  * saying so, rather than borrowing another system's file.
  */
-const PROJECT_CSS_DIR = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'css', 'project');
+const PROJECT_CSS_DIR = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'css', 'project');
 const MAIN_CSS = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'main.css');
 
 /** `--al-x: v;` declarations of one CSS block body, in order. */
@@ -261,11 +248,17 @@ export function projectBundle(project) {
     const blocks = { base: new Map(), light: new Map(), dark: new Map() };
     for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const selector = match[1].trim();
-      const which = /data-al-mode=['"]?light/.test(selector)
+      // Each rule names the scheme/theme attribute and its v2 alias
+      // (`[data-al-color-scheme='light'], [data-al-mode='light']`); either name
+      // identifies the block.
+      const which = /data-al-(?:color-scheme|mode)=['"]?light/.test(selector)
         ? 'light'
-        : /data-al-mode=['"]?dark/.test(selector)
+        : /data-al-(?:color-scheme|mode)=['"]?dark/.test(selector)
           ? 'dark'
-          : /:root|data-al-project/.test(selector)
+          : // An axis rule names :root too (the reduced-motion block is
+            // `:where(:root, [data-al-motion]):not(…)`); it is a mode, not the base.
+            /:root|data-al-(?:theme|project)=/.test(selector) &&
+              !/data-al-(?!theme=|project=|color-scheme|mode)[a-z-]+/.test(selector)
             ? 'base'
             : null;
       if (!which) continue;
@@ -366,13 +359,25 @@ export function tokenValuesFor(project) {
 /* ---------------------------------------------------------- brand overrides */
 
 /**
+ * V3 NAMES ONLY (2026-12-04, issue #110). Through the v3 release the bundles
+ * emit every v2 name (`--al-theme-*`, `--al-color-*` …) beside its successor,
+ * so a brand delta read from all rows listed each difference twice and taught
+ * the v2 spelling. Every emitted name is either a v3 tier name or an entry in
+ * `.altitude/token-rename-map.json` (measured: no third kind), so the prefix is
+ * an exact partition. Tier 3 and Tier 4 are never declared by a bundle, so only
+ * Tier 1 and Tier 2 can appear here.
+ */
+const V3_NAME = /^al-(primitive|semantic)-/;
+const v3Rows = (rows) => rows.filter((row) => V3_NAME.test(row.name));
+
+/**
  * What ONE design system changes about the token layer — the properties whose
  * resolved value, in light or in dark, differs from the REFERENCE system's.
  *
  * The reference is the registry's default project, whose stylesheet is the
  * base bundle (its `:root` block declares the same values as `css/main.css`).
  * Comparing a system against it, mode for mode, answers the question the
- * Foundations page asks — "what does this brand move?" — and nothing else.
+ * Tokens page asks — "what does this brand move?" — and nothing else.
  *
  * This used to read the `:host([brand='<id>'])` partials in
  * `styles/dist-v5/scss/host/`, which nothing loads since the brand attribute
@@ -397,7 +402,7 @@ export function brandOverrides(project, reference) {
       isReference: true,
       reference: null,
       file: own.file,
-      compared: own.count,
+      compared: v3Rows(own.rows).length,
       properties: [],
       reason:
         `This is the reference design system: ${own.file} is the base bundle, plus a light and a dark block. ` +
@@ -406,7 +411,7 @@ export function brandOverrides(project, reference) {
   }
   const theirs = new Map(tokenValuesFor(reference).rows.map((row) => [row.name, row]));
   const differs = (a, b) => normalizeLength(a ?? '') !== normalizeLength(b ?? '');
-  const properties = own.rows
+  const properties = v3Rows(own.rows)
     .map((row) => {
       const ref = theirs.get(row.name);
       const light = differs(row.light.value, ref?.light.value);
@@ -430,7 +435,7 @@ export function brandOverrides(project, reference) {
     isReference: false,
     reference,
     file: own.file,
-    compared: own.count,
+    compared: v3Rows(own.rows).length,
     properties,
     reason: properties.length
       ? null

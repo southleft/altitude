@@ -9,6 +9,9 @@ export default [
     ignores: [
       // OpenPencil runs its own oxlint/tsgo gate (`bun run check` in apps/open-pencil).
       'apps/open-pencil/**',
+      // Retired fixtures; only local leftovers remain (gitignored).
+      'apps/enhance/**',
+      'apps/knapsack/**',
       '**/dist/**',
       '**/dist-vite/**',
       '**/dist-v5/**',

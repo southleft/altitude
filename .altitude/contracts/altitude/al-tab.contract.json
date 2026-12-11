@@ -1038,20 +1038,38 @@
     "state": {
       "active": {
         "background-color": {
-          "code": "--al-theme-color-background-transparent-default",
-          "figma": "theme/color/background/transparent-default"
+          "code": "--al-semantic-color-transparent-none",
+          "figma": "theme/color/transparent/none"
         }
       },
       "disabled": {
         "opacity": {
-          "code": "--al-theme-opacity-disabled",
+          "code": "--al-semantic-opacity-disabled",
           "figma": "theme/opacity/disabled"
+        }
+      },
+      "focus": {
+        "outline-color": {
+          "code": "--al-semantic-color-border-focus-ring",
+          "figma": "theme/color/border/focus-ring"
+        },
+        "outline-offset": {
+          "code": "--al-semantic-border-width-md",
+          "figma": "theme/border/width/md"
+        },
+        "outline-style": {
+          "code": "--al-semantic-border-style",
+          "figma": "theme/border/style/@"
+        },
+        "outline-width": {
+          "code": "--al-semantic-border-width-md",
+          "figma": "theme/border/width/md"
         }
       },
       "hover": {
         "background-color": {
-          "code": "--al-theme-color-background-neutral-default",
-          "figma": "theme/color/background/neutral-default"
+          "code": "--al-semantic-color-background",
+          "figma": "theme/color/background/@"
         }
       }
     }

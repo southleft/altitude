@@ -1,0 +1,595 @@
+{
+  "$description": "Tier 3 — Surface appearance, Surface mode (Mortar's appearance axis). The raised layer fill with an edge, flat. Each mode states the whole surface recipe; data-al-appearance=\"surface\" on any element selects it for every surface inside. Wear it with @include al-recipe-surface.",
+  "$extensions": {
+    "com.figma.collection": "Tier 3 | Appearance",
+    "com.figma.modeName": "Surface",
+    "org.altitude.axis": {
+      "axis": "appearance",
+      "mode": "surface"
+    }
+  },
+  "recipe": {
+    "surface": {
+      "background": {
+        "color": {
+          "$value": "{semantic.color.layer.raised}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.recipe": {
+              "property": "background-color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "0c691791-1866-4a49-807e-50c97c0414c7"
+            }
+          }
+        },
+        "blur": {
+          "$value": "{semantic.effect.background.blur.none}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "backgroundBlur"
+            },
+            "org.altitude.recipe": {
+              "property": "backdrop-filter",
+              "template": "blur({})"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "backdrop-filter",
+                "filter"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "a5c2ea8b-cf08-4cbb-946f-85281326f872"
+            }
+          }
+        },
+        "gradient": {
+          "start": {
+            "$value": "{semantic.color.transparent.none}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "d49f8fd7-4f5b-47ba-b39a-4a12932178c6"
+              }
+            }
+          },
+          "stop": {
+            "$value": "{semantic.color.transparent.none}",
+            "$type": "color",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "color"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "color",
+                  "background-color",
+                  "background",
+                  "border-color",
+                  "border",
+                  "outline-color",
+                  "outline",
+                  "box-shadow",
+                  "fill",
+                  "stroke",
+                  "text-decoration-color",
+                  "caret-color",
+                  "accent-color",
+                  "text-stroke",
+                  "scrollbar-color"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "f7cd5dd6-079a-4cd5-937a-d057930cec88"
+              }
+            }
+          },
+          "angle": {
+            "$value": "{semantic.effect.gradient.angle.@}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "7000e48f-2775-40c5-a6f5-d73412faaf1d"
+              }
+            }
+          },
+          "type": {
+            "$value": "{semantic.effect.gradient.type.linear}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "7e6a19c4-566b-4536-8ea3-04f824a334da"
+              }
+            }
+          },
+          "shape": {
+            "$value": "{semantic.effect.gradient.shape.@}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "2adb733d-f6bc-4bbf-89e4-a36515dd2759"
+              }
+            }
+          },
+          "extent": {
+            "$value": "{semantic.effect.gradient.extent.@}",
+            "$type": "string",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradientKeyword"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "0470cfaa-8194-47a5-9b1c-36f7ebae6a52"
+              }
+            }
+          },
+          "position-x": {
+            "$value": "{semantic.effect.gradient.position.x.@}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "31afd53d-91c3-40f5-abd5-a0d876de975a"
+              }
+            }
+          },
+          "position-y": {
+            "$value": "{semantic.effect.gradient.position.y.@}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "gradient"
+              },
+              "org.altitude.recipe": {
+                "property": false
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "background-image",
+                  "background"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "c6af324e-6993-459a-9c80-40e712577c10"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "color": {
+          "$value": "{semantic.color.border.weaker}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.recipe": {
+              "property": "border-color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "61ade928-4c53-409f-a478-e37bf063c286"
+            }
+          }
+        },
+        "width": {
+          "$value": "{semantic.border.width.@}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderWidth"
+            },
+            "org.altitude.recipe": {
+              "property": "border-width"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-width",
+                "outline-width",
+                "border",
+                "border-top",
+                "border-right",
+                "border-bottom",
+                "border-left",
+                "border-block",
+                "border-block-start",
+                "border-block-end",
+                "border-inline",
+                "border-inline-start",
+                "border-inline-end",
+                "outline"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "2c54cc7a-a9c1-4813-9afb-0a56b8678510"
+            }
+          }
+        },
+        "style": {
+          "$value": "{semantic.border.style.@}",
+          "$type": "strokeStyle",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderStyle"
+            },
+            "org.altitude.recipe": {
+              "property": "border-style"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-style",
+                "outline-style",
+                "border",
+                "outline"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "a8baa139-9677-4a34-ba42-4b28f5a4d7c2"
+            }
+          }
+        },
+        "radius": {
+          "$value": "{semantic.border.radius.surface}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "borderRadius"
+            },
+            "org.altitude.recipe": {
+              "property": "border-radius",
+              "fallback": "{semantic.border.radius.@}"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "border-radius"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "92ca9677-873b-4899-881b-d7ce032f983e"
+            }
+          }
+        }
+      },
+      "effect": {
+        "box-shadow": {
+          "$value": "{semantic.effect.box-shadow.none}",
+          "$type": "shadow",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "boxShadow"
+            },
+            "org.altitude.recipe": {
+              "property": "box-shadow",
+              "template": "{}, {recipe.surface.effect.box-shadow-inset}"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "box-shadow"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "728a102b-f98c-4887-a3cd-2ca6f112dab9"
+            }
+          }
+        },
+        "box-shadow-inset": {
+          "$value": "{semantic.effect.box-shadow.inset.none}",
+          "$type": "shadow",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "boxShadow"
+            },
+            "org.altitude.recipe": {
+              "property": false
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "box-shadow"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "a11a3f3f-fbae-46fc-9814-e7eb4b09de43"
+            }
+          }
+        }
+      },
+      "padding": {
+        "block": {
+          "$value": "{semantic.space.card.padding-block}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "spacing"
+            },
+            "org.altitude.recipe": {
+              "property": "padding-block"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "margin",
+                "padding",
+                "gap",
+                "row-gap",
+                "column-gap",
+                "grid-gap",
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "inset"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "67c8882b-7618-466f-b780-dc2e6afd3b07"
+            }
+          }
+        },
+        "inline": {
+          "$value": "{semantic.space.card.padding-inline}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "spacing"
+            },
+            "org.altitude.recipe": {
+              "property": "padding-inline"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the surface, switched by the appearance axis (data-al-appearance: default, outlined, surface, elevated, gradient, gradient-radial, glass; Mortar's). Each mode states the whole surface: fill, gradient, backdrop blur, edge, radius, shadows and inset. Wear it with @include al-recipe-surface; assign a slot to restyle every wearer; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "margin",
+                "padding",
+                "gap",
+                "row-gap",
+                "column-gap",
+                "grid-gap",
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "inset"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "b1c3c8c0-f120-4174-a694-3dea4425050a"
+            }
+          }
+        }
+      }
+    }
+  }
+}

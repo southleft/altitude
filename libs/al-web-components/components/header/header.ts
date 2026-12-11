@@ -33,9 +33,9 @@ import styles from './header.scss';
  *
  * @slot - The header content. Slot one `al-layout` and arrange the brand, navigation and actions inside it.
  *
- * @cssproperty --al-header-min-height - Minimum bar height. Defaults to `--al-theme-layout-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.
- * @cssproperty --al-header-padding - Inline/block padding around the content. Defaults to `--al-theme-space`.
- * @cssproperty --al-header-background - Bar background. Defaults to `--al-theme-color-background-neutral-default`.
+ * @cssproperty --al-header-min-height - Minimum bar height. Defaults to `--al-semantic-size-height-header`. A MINIMUM, not a fixed height, so a wrapping header grows instead of clipping.
+ * @cssproperty --al-header-padding - Inline/block padding around the content. Defaults to `--al-semantic-space`.
+ * @cssproperty --al-header-background - Bar background. Defaults to `--al-semantic-color-background`.
  * @cssproperty --al-header-border-block-end - Hairline rule under the bar. Defaults to `none`. Use instead of `elevated` when a translucent bar should read as a rule rather than a lift.
  * @cssproperty --al-header-backdrop-filter - Filter applied to what scrolls behind the bar, e.g. `blur(12px)`. Defaults to `none`. Pair with a translucent `--al-header-background`.
  */
@@ -57,7 +57,7 @@ export class ALHeader extends ALElement {
 
   /**
    * Casts a shadow under the bar to separate it from the content beneath.
-   * Uses `--al-theme-box-shadow-md`. Off by default; usually paired with
+   * Uses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with
    * `sticky`.
    */
   @property({ type: Boolean, reflect: true })

@@ -1,0 +1,37 @@
+{
+  "$comment": "Tier 4 component tokens (TOK-20, #107; .altitude/COMPONENT-TOKENS.md). `enabled` is \"*\" (every components/<name>/<name>.scss in this library; rolled out in TOK-21, #108) or a list. `components.<name>.parts` / `.states` rename what the BEM-derived grammar would call a part or state. Names are generated: never write a hook in source.",
+  "enabled": "*",
+  "components": {
+    "input": {
+      "parts": {
+        "input": "field",
+        "input-placeholder": "field-placeholder"
+      }
+    },
+    "checkbox": {
+      "parts": {
+        "checkbox": "box"
+      }
+    },
+    "radio": {
+      "parts": {
+        "radio": "box"
+      }
+    },
+    "command-palette": {
+      "states": {
+        "highlighted": "active"
+      }
+    },
+    "time-selector-list": {
+      "states": {
+        "selected": "active"
+      }
+    },
+    "table": {
+      "parts": {
+        "table": "grid"
+      }
+    }
+  }
+}

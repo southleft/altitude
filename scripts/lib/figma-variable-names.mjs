@@ -5,7 +5,7 @@
  *   code path (dotted)          Figma name                      emitted name
  *   theme.space.@               theme/space/@                   var(--al-theme-space)
  *   font-size.14                typography/font-size/14         var(--al-font-size-14)
- *   breakpoint.md               breakpoint/md                   $al-breakpoint-md   (SCSS only)
+ *   semantic.size.breakpoint.md theme/size/breakpoint/md        $al-breakpoint-md   (SCSS only)
  *   font-weight.italic          typography/font-weight/italic   (none: filtered from emission)
  *   theme.typography.body.md.regular  typography/body/md/regular (TEXT STYLE)  var(--al-theme-typography-body-md)
  *   theme.box-shadow.xl         theme/box-shadow/xl (EFFECT STYLE)          var(--al-theme-box-shadow-xl)
@@ -14,7 +14,7 @@
  * The Figma-prefix table below used to live in three places that could only
  * agree by luck: `scripts/figma-atoms/token-map.mjs` (ALIASES, the generator's
  * binding map), `scripts/audit-figma-vs-code.mjs` (its inverse) and a regex in
- * `scripts/figma-atoms/sync-token-metadata.mjs`. The variable sync plan
+ * a since-deleted metadata sync script. The variable sync plan
  * (`scripts/figma-parity/build-variable-sync-plan.mjs`) and the drift check's
  * figma_export_tokens adapter read it from here, and the plan CROSS-CHECKS it
  * against token-map.mjs on every run, so a fourth copy cannot drift silently.
@@ -49,15 +49,33 @@
  * scripts/figma-atoms/token-map.mjs ALIASES — the plan checks that it does.
  */
 export const FIGMA_NAME_PREFIXES = Object.freeze([
-  Object.freeze(['font-size.', 'typography/font-size/']),
-  Object.freeze(['line-height.', 'typography/line-height/']),
-  Object.freeze(['font-family.', 'typography/font-family/']),
-  Object.freeze(['font-weight.', 'typography/font-weight/']),
-  Object.freeze(['letter-spacing.', 'typography/letter-spacing/']),
-  Object.freeze(['text-decoration.', 'typography/text-decoration/']),
   Object.freeze(['color.brand.paper.', 'color/neutral/paper/']),
   Object.freeze(['color.brand.ink.', 'color/neutral/ink/']),
   Object.freeze(['theme.border.radius.role-', 'theme/border/radius/role/']),
+  // v3 primitives (.altitude/TOKEN-ARCHITECTURE.md): the `primitive.` root is
+  // the collection's job ("Tier 1 | …"), not part of the variable name. Listed
+  // per family, never as a bare `primitive.` -> `` rule, so the inverse below
+  // cannot claim every unprefixed Figma name. After the v2 rows on purpose.
+  // v3 semantics keep the live file's `theme/` folder, which is what tells a
+  // semantic variable from a primitive in the same collection (`theme/border/
+  // radius/round` vs `border/radius/round`). Only names whose STRUCTURE changed
+  // rename (`theme/color/background/primary-default` -> `.../primary/@`); the
+  // shadow effect styles keep `theme/box-shadow/*` outright.
+  Object.freeze(['semantic.effect.', 'theme/']),
+  Object.freeze(['semantic.', 'theme/']),
+  Object.freeze(['primitive.color.brand.', 'color/brand/']),
+  Object.freeze(['primitive.color.utility.', 'color/utility/']),
+  Object.freeze(['primitive.color.neutral.', 'color/neutral/']),
+  Object.freeze(['primitive.color.transparent', 'color/transparent']),
+  Object.freeze(['primitive.color.data-viz.', 'color/data-viz/']),
+  Object.freeze(['primitive.space.', 'space/']),
+  Object.freeze(['primitive.size.', 'size/']),
+  Object.freeze(['primitive.border.', 'border/']),
+  Object.freeze(['primitive.opacity.', 'opacity/']),
+  Object.freeze(['primitive.z-index.', 'z-index/']),
+  Object.freeze(['primitive.typography.', 'typography/']),
+  Object.freeze(['primitive.animation.', 'animation/']),
+  Object.freeze(['primitive.effect.', 'effect/']),
 ]);
 
 /** `theme.space.@` -> `theme/space/@`; `font-size.14` -> `typography/font-size/14`. */
@@ -69,11 +87,13 @@ export function figmaNameForPath(codePath) {
 }
 
 /** Inverse of figmaNameForPath: `typography/font-size/14` -> `font-size.14`. */
-export function pathForFigmaName(name) {
-  for (const [code, figma] of FIGMA_NAME_PREFIXES) {
-    if (name.startsWith(figma)) return code + name.slice(figma.length).replace(/\//g, '.');
-  }
-  return name.replace(/\//g, '.');
+export function pathForFigmaName(name, known = null) {
+  // Every row whose Figma prefix matches is a candidate, in table order. With
+  // `known` (the real code paths), the first candidate that exists wins: v3
+  // reuses folder names across tiers, so `space/xs` and `space/8` share one.
+  const candidates = FIGMA_NAME_PREFIXES.filter(([, figma]) => name.startsWith(figma)).map(([code, figma]) => code + name.slice(figma.length).replace(/\//g, '.'));
+  candidates.push(name.replace(/\//g, '.'));
+  return (known && candidates.find((p) => known.has(p))) ?? candidates[0];
 }
 
 /**
@@ -95,6 +115,10 @@ export function textStyleNameForPath(codePath) {
  */
 export function effectStyleNamesForPath(codePath) {
   const name = figmaNameForPath(codePath);
+  // v3 semantic.effect.box-shadow.<rung> -> effect/box-shadow/<rung>, renamed
+  // in place from the v2 style names.
+  const v3 = /^semantic\.effect\.box-shadow\.(.+)$/.exec(codePath);
+  if (v3) return { name, legacy: [`box-shadow/${v3[1]}`] };
   const legacy = name.replace(/^theme\//, '');
   return { name, legacy: legacy === name ? [] : [legacy] };
 }
@@ -144,10 +168,14 @@ export function emittedNameForPath(codePath, { cssType } = {}) {
     };
   }
   if (base.includes('breakpoint')) {
+    // semantic.size.breakpoint.<step> is emitted under its v2 Sass name
+    // ($al-breakpoint-md; `2xl` was `xxl`), the name components read.
+    const step = codePath.split('.').at(-1);
+    const sass = codePath.startsWith('semantic.size.breakpoint.') ? `al-breakpoint-${step === '2xl' ? 'xxl' : step}` : base;
     return {
       kind: 'scss',
-      name: `$${base}`,
-      syntax: `$${base}`,
+      name: `$${sass}`,
+      syntax: `$${sass}`,
       reason: 'breakpoints are emitted as Sass variables only (al-scss-vars); a media query cannot read a custom property',
     };
   }

@@ -11,22 +11,22 @@
   .al-c-testimonial {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-md);
+    gap: var(--al-semantic-space-md);
     margin: 0;
-    padding-inline-start: var(--al-theme-space-md);
-    border-inline-start: var(--al-theme-border-width-md) solid var(--al-theme-color-border-neutral-default);
+    padding-inline-start: var(--al-semantic-space-md);
+    border-inline-start: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border);
   }
 
   .al-c-testimonial__quote {
-    @include al-theme-typography-heading-sm;
+    @include al-recipe-typography-heading-sm;
     margin: 0;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-testimonial__attribution {
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-sm);
+    gap: var(--al-semantic-space-sm);
   }
 
   .al-c-testimonial__avatar {
@@ -39,12 +39,12 @@
   }
 
   .al-c-testimonial__name {
-    @include al-theme-typography-body-md-semibold;
-    color: var(--al-theme-color-content-neutral-default);
+    @include al-recipe-typography-body-md-semibold;
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-testimonial__role {
-    @include al-theme-typography-body-sm;
-    color: var(--al-theme-color-content-neutral-weak);
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content-weak);
   }
 }

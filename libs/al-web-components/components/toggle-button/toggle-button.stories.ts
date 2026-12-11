@@ -208,7 +208,7 @@ const selectOnly = (e: CustomEvent) => {
 
 export const Segmented = () => html`
   <div role="group" aria-label="Chart range" @onToggleButtonSelect=${selectOnly}>
-    <al-layout direction="row" gap="none">
+    <al-layout direction="row" gap="xs">
       <al-toggle-button variant="background" ?isSelected=${true}>1D</al-toggle-button>
       <al-toggle-button variant="background">1W</al-toggle-button>
       <al-toggle-button variant="background">1M</al-toggle-button>

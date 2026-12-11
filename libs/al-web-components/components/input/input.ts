@@ -499,6 +499,9 @@ export class ALInput extends ALElement {
             ?readonly="${this.isReadonly}"
             ?required="${this.isRequired}"
             ?disabled="${this.isDisabled}"
+            ?data-disabled=${this.isDisabled}
+            ?data-readonly=${this.isReadonly}
+            ?data-invalid=${this.isError}
             autocomplete="${ifDefined(this.renderedAutocomplete)}"
             aria-describedby="${ifDefined(this.describedBy)}"
             aria-invalid=${this.isError ? 'true' : nothing}

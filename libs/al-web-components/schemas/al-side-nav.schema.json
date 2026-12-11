@@ -57,7 +57,7 @@
     "cssParts": [],
     "cssProperties": [
       {
-        "description": "Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-theme-space-super`).",
+        "description": "Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-semantic-space-4xl`).",
         "name": "--al-side-nav-width"
       },
       {
@@ -69,12 +69,72 @@
         "name": "--al-side-nav-inset-block-start"
       },
       {
-        "description": "The nav's surface, docked and off-canvas. Defaults to `--al-theme-color-background-neutral-default`.",
+        "description": "The nav's surface, docked and off-canvas. Defaults to `--al-semantic-color-background`.",
         "name": "--al-side-nav-background"
       },
       {
-        "description": "The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-theme-color-border-neutral-default`; set `none` to drop it.",
+        "description": "The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-semantic-color-border`; set `none` to drop it.",
         "name": "--al-side-nav-border-inline-end"
+      },
+      {
+        "name": "--al-component-side-nav-backdrop-background",
+        "description": "Generated hook: background-color of the backdrop part. Unset, it renders var(--al-semantic-color-transparent-backdrop)."
+      },
+      {
+        "name": "--al-component-side-nav-bar-border-radius",
+        "description": "Generated hook: border-radius of the bar part. Unset, it renders var(--al-semantic-border-radius-control, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-side-nav-bar-outline-color-focus",
+        "description": "Generated hook: outline-color of the bar part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-side-nav-bar-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the bar part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-side-nav-bar-outline-width-focus",
+        "description": "Generated hook: outline-width of the bar part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-side-nav-bar-padding",
+        "description": "Generated hook: padding of the bar part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-side-nav-body-padding-block",
+        "description": "Generated hook: padding-block of the body part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-side-nav-body-padding-inline",
+        "description": "Generated hook: padding-inline of the body part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-side-nav-footer-padding-block",
+        "description": "Generated hook: padding-block of the footer part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-side-nav-footer-padding-inline",
+        "description": "Generated hook: padding-inline of the footer part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-side-nav-header-gap",
+        "description": "Generated hook: gap of the header part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-side-nav-header-padding-block",
+        "description": "Generated hook: padding-block of the header part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-side-nav-header-padding-inline",
+        "description": "Generated hook: padding-inline of the header part. Unset, it renders calc(var(--al-semantic-space-sm) * 2) var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-side-nav-panel-background",
+        "description": "Generated hook: background-color of the panel part. Unset, it renders var(--al-semantic-color-transparent-none)."
+      },
+      {
+        "name": "--al-component-side-nav-panel-shadow",
+        "description": "Generated hook: box-shadow of the panel part. Unset, it renders var(--al-semantic-effect-box-shadow-xl)."
       }
     ]
   },

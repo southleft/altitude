@@ -11,34 +11,34 @@
 @layer al.component {
   .al-c-button {
     /*
-     * v2 canvas: controls are 14px/1 semibold and take their height from the
+     * v2 canvas: controls are 14px semibold and take their height from the
      * control scale, NOT from padding + line-height. Deriving height from the
      * type scale is what let the outline variant render 42px against the 40px
      * of every other variant — its 1px border had nothing to subtract from.
+     * Each size wears its own preset (body-xs / body-sm / body-md semibold).
      */
-    @include al-theme-typography-body-sm-semibold;
-    line-height: 1;
+    @include al-recipe-typography-body-sm-semibold;
     box-sizing: border-box;
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     margin: 0;
     border: none;
-    border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius));
+    border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius));
     text-decoration: none;
     cursor: pointer;
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     position: relative;
     width: var(--al-button-width, auto);
-    --al-icon-height: #{var(--al-theme-icon-lg)};
-    --al-icon-width: #{var(--al-theme-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
 
     /**
      * Focus outline for A11y
      */
     &:focus-visible {
-      @include al-focus;
+      @include al-recipe-focus-ring;
     }
 
     /**
@@ -46,7 +46,7 @@
     */
     &:disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -61,14 +61,14 @@
    * variant, so existing markup renders exactly as before.
    */
   .al-c-button--primary {
-    background-color: var(--al-theme-color-background-primary-default);
-    color: var(--al-theme-color-content-primary-weak);
+    background-color: var(--al-semantic-color-background-primary);
+    color: var(--al-semantic-color-content-on-primary);
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-primary-strong);
+      background-color: var(--al-semantic-color-background-primary-strong);
     }
   }
 
@@ -82,14 +82,14 @@
      * made secondary read as a second primary and left the secondary colour
      * role unused by any control.
      */
-    background-color: var(--al-theme-color-background-secondary-default);
-    color: var(--al-theme-color-content-secondary-weak);
+    background-color: var(--al-semantic-color-background-secondary);
+    color: var(--al-semantic-color-content-on-secondary);
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-secondary-strong);
+      background-color: var(--al-semantic-color-background-secondary-strong);
     }
   }
 
@@ -97,17 +97,17 @@
    * Tertiary button
    */
   .al-c-button--tertiary {
-    background-color: var(--al-theme-color-background-transparent-default);
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-transparent-none);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    color: var(--al-semantic-color-content);
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-transparent-default);
-      border-color: var(--al-theme-color-border-neutral-weak);
-      color: var(--al-theme-color-content-neutral-weak);
+      background-color: var(--al-semantic-color-transparent-none);
+      border-color: var(--al-semantic-color-border-weak);
+      color: var(--al-semantic-color-content-weak);
     }
   }
 
@@ -115,15 +115,15 @@
    * Bare button
    */
   .al-c-button--bare {
-    background-color: var(--al-theme-color-background-transparent-default);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-transparent-none);
+    color: var(--al-semantic-color-content);
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-transparent-default);
-      color: var(--al-theme-color-content-neutral-weak);
+      background-color: var(--al-semantic-color-transparent-none);
+      color: var(--al-semantic-color-content-weak);
     }
   }
 
@@ -136,14 +136,14 @@
    * destructive confirm is now a primary button with destructive copy.
    */
   .al-c-button--neutral {
-    background-color: var(--al-theme-color-background-neutral-strong);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-background-strong);
+    color: var(--al-semantic-color-content);
 
     /**
      * Hover state
      */
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-neutral-bold);
+      background-color: var(--al-semantic-color-background-stronger);
     }
   }
 
@@ -168,24 +168,24 @@
    */
   .al-c-button.al-is-pressed,
   .al-c-button.al-is-mixed {
-    background-color: var(--al-theme-color-background-primary-faint);
-    color: var(--al-theme-color-content-neutral-default);
+    background-color: var(--al-semantic-color-background-primary-weaker);
+    color: var(--al-semantic-color-content);
 
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-primary-weak);
-      color: var(--al-theme-color-content-neutral-default);
+      background-color: var(--al-semantic-color-background-primary-weak);
+      color: var(--al-semantic-color-content);
     }
   }
 
   .al-c-button.al-is-pressed {
-    box-shadow: inset 0 0 0 var(--al-theme-border-width) var(--al-theme-color-border-primary-default);
+    box-shadow: inset 0 0 0 var(--al-semantic-border-width) var(--al-semantic-color-border-primary);
 
     /*
      * Holds on hover too: this rule (0,3,0) ties with the tertiary hover rule
      * above and wins by coming later, so no hover restatement is needed.
      */
     &.al-c-button--tertiary {
-      border-color: var(--al-theme-color-border-primary-default);
+      border-color: var(--al-semantic-color-border-primary);
       box-shadow: none;
     }
   }
@@ -203,21 +203,21 @@
    * `size="md"` AND for an omitted size, so existing markup is unchanged.
    */
   .al-c-button--md {
-    min-height: var(--al-button-height, var(--al-theme-size-control));
-    padding: var(--al-button-padding, 0 #{var(--al-theme-space)});
-    font-size: var(--al-font-size-14);
+    min-height: var(--al-button-height, var(--al-semantic-size-height));
+    padding: var(--al-button-padding, 0 #{var(--al-semantic-space)});
+    @include al-recipe-typography-body-sm-semibold;
   }
 
   .al-c-button--sm {
-    min-height: var(--al-button-height, var(--al-theme-size-control-sm));
-    padding: var(--al-button-padding, 0 #{var(--al-theme-space-sm)});
-    font-size: var(--al-font-size-12);
+    min-height: var(--al-button-height, var(--al-semantic-size-height-sm));
+    padding: var(--al-button-padding, 0 #{var(--al-semantic-space-sm)});
+    @include al-recipe-typography-body-xs-semibold;
   }
 
   .al-c-button--lg {
-    min-height: var(--al-button-height, var(--al-theme-size-control-lg));
-    padding: var(--al-button-padding, 0 #{var(--al-theme-space-md)});
-    font-size: var(--al-font-size-16);
+    min-height: var(--al-button-height, var(--al-semantic-size-height-lg));
+    padding: var(--al-button-padding, 0 #{var(--al-semantic-space-md)});
+    @include al-recipe-typography-body-md-semibold;
   }
 
   /**
@@ -225,14 +225,14 @@
    * default 6px action radius. One radius token flip, nothing else moves.
    */
   .al-c-button--pill {
-    border-radius: var(--al-theme-border-radius-pill);
+    border-radius: var(--al-semantic-border-radius-pill);
   }
 
   /**
    * Icon only button
    */
   .al-c-button--icon-only {
-    padding: var(--al-button-padding, #{var(--al-theme-space-xs)} #{var(--al-theme-space-xs)});
+    padding: var(--al-button-padding, #{var(--al-semantic-space-xs)} #{var(--al-semantic-space-xs)});
   }
 
   /**
@@ -261,17 +261,20 @@
   .al-c-menu-item-button {
     position: relative;
     height: var(--al-menu-item-height);
-    width: var(--al-theme-size-control);
+    width: var(--al-semantic-size-height);
     border-radius: 0;
     line-height: 1;
-    color: var(--al-theme-color-content-neutral-weak);
-    background: var(--al-theme-color-background-transparent-default);
+    /* The shared menu item treatment and its states. <al-menu-item> reflects
+     * `data-selected` here, so the states take the recipe's standard
+     * selectors. Disabled stays out: the button dims itself (`&:disabled`). */
+    @include al-recipe-surface-overlay-panel-item((), (highlighted: null, disabled: null));
+    color: var(--al-semantic-color-content-weak);
 
     /**
      * Menu item buton focus outline with rounded borders
      */
     &::before {
-      @include al-focus;
+      @include al-recipe-focus-ring;
       display: block;
       position: absolute;
       content: '';
@@ -282,7 +285,7 @@
       visibility: hidden;
       opacity: 0;
       background: transparent;
-      border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius-xs));
+      border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius-xs));
       z-index: 1;
       pointer-events: none;
     }
@@ -292,7 +295,7 @@
      * - The chevron icon that visually displays whether the menu item is expanded
      */
     .al-c-button__icon {
-      transition: transform var(--al-theme-animation-duration-role-fast, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+      transition: transform var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
       transform: rotate(0deg);
     }
 
@@ -300,8 +303,7 @@
      * Menu item button hover state
      */
     &:hover:not(:active, :disabled) {
-      color: var(--al-theme-color-content-neutral-weak);
-      background: var(--al-theme-color-background-neutral-strong);
+      color: var(--al-semantic-color-content-weak);
 
       /**
        * Show focus outline with rounded borders on focus-visible
@@ -324,22 +326,6 @@
       &::before {
         visibility: visible;
         opacity: 1;
-      }
-    }
-
-    /**
-     * Menu item button selected state
-     */
-    &.al-is-selected {
-      color: var(--al-theme-color-content-primary-weak);
-      background: var(--al-theme-color-background-primary-default);
-
-      /**
-       * Menu item button hover state on a selected menu item
-       */
-      &:hover:not(:active, .al-is-disabled) {
-        color: var(--al-theme-color-content-primary-weak);
-        background: var(--al-theme-color-background-primary-strong);
       }
     }
 

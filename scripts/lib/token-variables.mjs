@@ -11,7 +11,7 @@
  *
  * Modes. A token authored in tier-{2,3}/theme/{light,dark}/ has a value per
  * mode (`light`, `dark`); every other file is single-valued (`default`).
- * tier-2/axis/** (the <al-theme> density/contrast/motion/shape mode files)
+ * tier-02-semantic/<axis>/** (the <al-theme> density/contrast/motion/shape mode files)
  * restates paths per AXIS mode, which no Figma collection carries yet, so
  * those are indexed separately in `axis` and never mixed into `byPath`.
  * tier-2/brand/<brand>/** is project-scoped override data (Southleft's file,
@@ -20,7 +20,10 @@
  * it in a second place is how two tools come to disagree. A consumer that
  * needs a brand's values must read the BUILT brand bundle instead.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
+import { themeOfFile, schemeOfFile, axisOfFile, DEFAULT_THEME } from '../../libs/al-web-components/styles/token-layout.mjs';
+import { compatTypography } from '../../libs/al-web-components/styles/compat-typography.mjs';
 import { join, relative, sep } from 'node:path';
 
 import { authoredType, dtcgType, isTokenLeaf } from './dtcg-token.mjs';
@@ -48,10 +51,15 @@ function flatten(node, prefix, out) {
 /** Which tier and code mode a token file contributes, from its path under tokens-dtcg/. */
 export function fileContext(rel) {
   const parts = rel.split('/');
-  const tier = Number(parts[0].replace('tier-', '')) || null;
-  if (parts[1] === 'axis') return { kind: 'axis', tier, axis: parts[2], mode: parts[3]?.replace(/\.json$/, '') };
-  if (parts[1] === 'brand') return { kind: 'brand', tier, brand: parts[2], mode: parts[3] === 'mode' ? parts[4] : 'default' };
-  if (parts[1] === 'theme') return { kind: 'base', tier, mode: parts[2] };
+  // v2 `tier-1/`, v3 `tier-01-primitive/` (.altitude/TOKEN-ARCHITECTURE.md).
+  const tier = Number(/^tier-0?(\d+)/.exec(parts[0])?.[1]) || null;
+  const axis = axisOfFile(rel);
+  if (axis) return { kind: 'axis', tier, ...axis };
+  const theme = themeOfFile(rel);
+  // The default theme is the foundation itself, not a brand.
+  if (theme) return theme === DEFAULT_THEME ? { kind: 'base', tier, mode: 'default' } : { kind: 'brand', tier, brand: theme, mode: 'default' };
+  const scheme = schemeOfFile(rel);
+  if (scheme) return { kind: 'base', tier, mode: scheme };
   return { kind: 'base', tier, mode: 'default' };
 }
 
@@ -77,7 +85,22 @@ export function loadTokenIndex({ tokensDir }) {
       continue;
     }
     const tree = JSON.parse(readFileSync(file, 'utf8'));
-    for (const [path, leaf] of flatten(tree, '', [])) {
+    addTree(tree, rel, ctx);
+  }
+  // The v2 typography presets are synthesised from the recipe tier at build
+  // time (styles/compat-typography.mjs), not authored; the text styles in
+  // Figma follow them, so the index reads the same set. Presets are tier 1,
+  // their theme.typography aliases tier 2, as when they were files.
+  if (existsSync(join(tokensDir, 'tier-03-recipe/typography.json'))) {
+    const compat = compatTypography({ dtcgDir: tokensDir });
+    addTree({ typography: compat.typography }, 'compat:typography.preset', { kind: 'base', tier: 1, mode: 'default' });
+    addTree({ theme: compat.theme }, 'compat:theme.typography', { kind: 'base', tier: 2, mode: 'default' });
+  }
+  function addTree(tree, rel, ctx) {
+    // Leaves are read in the pre-2025.10 form the Figma rules were written for
+    // (CSS text, composed colours as alias + COMPOSE_COLOR), through the same
+    // shared function the token build uses.
+    for (const [path, leaf] of flatten(tree, '', []).map(([p, l]) => [p, legacyLeaf(l)])) {
       if (ctx.kind === 'axis') {
         if (!axis.has(path)) axis.set(path, []);
         axis.get(path).push({ axis: ctx.axis, mode: ctx.mode, file: rel });
@@ -149,10 +172,11 @@ export function primaryLeaf(entry) {
  */
 export const NOT_CREATED_IN_FIGMA = Object.freeze([
   Object.freeze({ prefix: 'z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
-  Object.freeze({ prefix: 'breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
-  Object.freeze({ prefix: 'color.neutral-light', why: 'LEGACY v1 ramp: no tier-2 token references it; its usage text says use color.neutral.*' }),
-  Object.freeze({ prefix: 'color.neutral-dark', why: 'LEGACY v1 ramp: no tier-2 token references it; its usage text says use color.neutral.*' }),
-  Object.freeze({ prefix: 'font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
+  Object.freeze({ prefix: 'primitive.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
+  Object.freeze({ prefix: 'semantic.z-index', why: 'code-only (.altitude/FIGMA-SYNC.md rule 3): stacking order has no Figma property' }),
+  Object.freeze({ prefix: 'recipe', why: 'Tier 3 belongs in the "Tier 3 | Recipe" and "Tier 3 | Appearance" collections (Mortar\'s names; the plan\'s targetLayout) the live file does not have yet, and the apply snippet refuses to create collections; created with the live dry run (#113)' }),
+  Object.freeze({ prefix: 'semantic.size.breakpoint', why: 'code-only (FIGMA-SYNC.md rule 3): a viewport width, not a design value; Sass-only in code' }),
+  Object.freeze({ prefix: 'primitive.typography.font-family.plex', why: 'kept only so the Southleft brand can keep IBM Plex Sans ("not a face for new work"); not an Altitude face' }),
 ]);
 
 /** Why a token is never created in Figma, or null. */

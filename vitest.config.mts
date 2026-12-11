@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { rewriteScssImports } from './libs/al-web-components/vite-plugins/rewrite-scss-imports.mjs';
+import { componentTokenPlugins } from './libs/al-web-components/vite-plugins/component-tokens.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -102,7 +103,7 @@ export default defineConfig({
       {
         plugins: [rewriteScssImports()],
         esbuild: litEsbuild,
-        css: { preprocessorOptions: { scss: { api: 'modern-compiler' } } },
+        css: { postcss: { plugins: componentTokenPlugins() }, preprocessorOptions: { scss: { api: 'modern-compiler' } } },
         test: {
           name: 'wc',
           root: resolve(root, 'libs/al-web-components'),

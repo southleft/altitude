@@ -46,12 +46,10 @@ for (const k of keys) {
 function roleMatrix(prefix) {
   const m = {};
   for (const k of keys) {
-    if (!k.startsWith(prefix)) continue;
-    const tail = k.slice(prefix.length);
-    const parts = tail.split('-');
-    const role = parts[0];
-    const suffix = parts.slice(1).join('-') || '(none)';
-    (m[role] = m[role] || new Set()).add(suffix);
+    if (!k.startsWith(prefix) && k !== prefix.slice(0, -1)) continue;
+    const p = parseTokenName(k);
+    if (!p?.role) continue;
+    (m[p.role] = m[p.role] || new Set()).add(p.emphasis === '@' ? '(none: the @ default)' : p.emphasis);
   }
   const out = {};
   for (const [role, set] of Object.entries(m)) out[role] = [...set].sort();
@@ -79,19 +77,23 @@ function sortStops(stops) {
 // Anything stated here is now computed from tokens.json, the same way the
 // role x suffix matrix below already was.
 
-const fontSizeStops = sortStops(stopsUnder('al-font-size-'));
-const fontWeightNames = sortStops(stopsUnder('al-font-weight-'));
+// v3: the type atoms are a t-shirt ladder with an unsuffixed `@` default.
+const TSHIRT = ['3xs', '2xs', 'xs', 'sm', '@', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'];
+const fontSizeStops = TSHIRT.filter((r) => keys.includes(r === '@' ? 'al-semantic-typography-font-size' : `al-semantic-typography-font-size-${r}`));
+const fontWeightNames = sortStops(stopsUnder('al-semantic-typography-font-weight-'));
 
 /** Weight words a model is likely to reach for; only the ABSENT ones are warned about. */
 const COMMON_WEIGHT_WORDS = ['thin', 'extralight', 'light', 'regular', 'medium', 'semibold', 'bold', 'extrabold', 'heavy', 'black'];
 const absentWeights = COMMON_WEIGHT_WORDS.filter((w) => !fontWeightNames.includes(w));
 
-/** Top-level primitive prefixes actually present (everything that is not --al-theme-*). */
-const primitivePrefixes = [
-  ...new Set(keys.filter((k) => !k.startsWith('al-theme-')).map((k) => k.split('-').slice(0, 2).join('-'))),
-]
-  .sort()
-  .map((p) => `--${p}-*`);
+// The v2 names still emitted beside their successors until the v3 release
+// (.altitude/token-rename-map.json): never write one; each maps to what to use.
+const renameMap = JSON.parse(readFileSync(resolve(ROOT, '.altitude/token-rename-map.json'), 'utf8')).entries;
+const legacyNames = {};
+for (const [name, e] of Object.entries(renameMap)) {
+  legacyNames[name] = e.new ?? (e.status === 'private' && e.path ? `a primitive (${e.path}); read the semantic token for its role` : e.use ?? e.reason ?? e.status);
+}
+const isLegacy = (k) => `--${k}` in renameMap;
 
 /**
  * Hand-maintained "do not invent" list, FILTERED against the live token set.
@@ -101,10 +103,19 @@ const primitivePrefixes = [
  * parenthetical explanation; only the leading `--al-...` token is matched on.
  */
 const CANDIDATE_NON_EXISTENT = [
-  '--al-theme-focus-ring-*',
-  '--al-theme-transition-duration-* (use --al-animation-duration-*)',
-  '--al-theme-color-content-neutral-bold',
-  '--al-theme-color-content-default-weaker',
+  // v3 names a model is likely to reach for, by the grammar's own rules.
+  '--al-semantic-color-*-default (the default rung has no suffix: --al-semantic-color-content)',
+  '--al-semantic-color-*-neutral* (the neutral ladder has no role segment: --al-semantic-color-border-strong)',
+  '--al-semantic-color-*-inverse* (no inverse role: apply the opposite colour scheme)',
+  '--al-semantic-color-*-tertiary* (no tertiary colour role)',
+  '--al-semantic-color-*-error* (the role is danger)',
+  '--al-semantic-color-*-faint (the ladder is weakest … strongest)',
+  '--al-semantic-color-*-bold (the ladder is weakest … strongest)',
+  '--al-recipe-* read with var() (recipes are assigned, never read: wear the mixin)',
+  // v2 names that no longer exist at all (removed, with the reason in token-rename-map.json).
+  ...Object.entries(renameMap)
+    .filter(([, e]) => e.status === 'removed')
+    .map(([name, e]) => `${name} (${e.use ? `use ${e.use}` : e.reason ?? 'removed'})`),
   // REMOVED 2026-09-02: `--al-font-weight-{semibold,medium}` and
   // `--al-theme-border-radius-pill` all SHIP today. They sat here asserting the
   // opposite, and the MCP served that. The filter below is the standing guard —
@@ -114,11 +125,12 @@ const CANDIDATE_NON_EXISTENT = [
 
 const existsNow = [];
 const notExistDoNotInvent = CANDIDATE_NON_EXISTENT.filter((entry) => {
-  const name = entry.match(/^--[a-z0-9-]+\*?/)?.[0] ?? entry;
-  const bare = name.replace(/^--/, '');
-  const exists = bare.endsWith('*')
-    ? keys.some((k) => k.startsWith(bare.slice(0, -1)))
-    : keys.includes(bare);
+  if (/read with var\(\)/.test(entry)) return true; // a usage rule, not a name
+  const name = entry.match(/^--[a-z0-9*-]+/)?.[0] ?? entry;
+  const re = new RegExp(`^${name.replace(/^--/, '').replace(/\*/g, '[a-z0-9-]*')}$`);
+  // A legacy v2 name still emitted beside its successor does not "exist" for
+  // this purpose: legacyNames says what to use instead.
+  const exists = keys.some((k) => re.test(k) && !isLegacy(k));
   if (exists) existsNow.push(name);
   return !exists;
 });
@@ -179,7 +191,7 @@ function tokenMetadataIndex() {
   const index = {};
   const walk = (node, segs, tier) => {
     if (isTokenLeaf(node)) {
-      const name = `al-${segs.join('-')}`;
+      const name = `al-${segs.filter((x) => x !== '@').join('-')}`;
       const entry = (index[name] ??= {});
       entry.cssType ??= authoredType(node) ?? null;
       entry.dtcgType ??= dtcgType(node) ?? null;
@@ -209,7 +221,7 @@ function tokenMetadataIndex() {
       }
     }
   };
-  for (const [dir, tier] of [['tier-1', 1], ['tier-2', 2], ['tier-3', 3]]) visit(join(DTCG_DIR, dir), tier);
+  for (const [dir, tier] of [['tier-01-primitive', 1], ['tier-02-semantic', 2], ['tier-03-recipe', 3], ['tier-1', 1], ['tier-2', 2], ['tier-3', 3]]) visit(join(DTCG_DIR, dir), tier);
   return index;
 }
 
@@ -256,7 +268,8 @@ const collapsedLadders = {};
 for (const id of scopeIds) {
   const colours = {};
   for (const [name, value] of Object.entries(scopes[id])) {
-    if (parseTokenName(name)?.family === 'color') colours[name] = value;
+    const p = parseTokenName(name);
+    if (p?.family === 'color' && p.layer === 'semantic') colours[name] = value;
   }
   paletteScopes[id] = colours;
   collapsedLadders[id] = findCollapsedLadders(colours);
@@ -333,21 +346,29 @@ const digest = {
   total: keys.length,
   conventions: {
     cssVariablePrefix: '--al-',
+    tiers: {
+      primitive: '--al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref)',
+      semantic: '--al-semantic-* — what a value is FOR; the names to use. The `@` default has no suffix (--al-semantic-space, --al-semantic-color-content)',
+      recipe: '--al-recipe-* — roles several components wear together (.altitude/RECIPES.md); never declared, assign one to restyle every wearer, never read it',
+      component: '--al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component',
+    },
+    legacy:
+      'v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.',
     fontSizeNamingScheme:
-      `numeric — --al-font-size-{${fontSizeStops.join(',')}} ` +
-      `(${fontSizeStops.length} stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl)`,
+      `t-shirt — --al-semantic-typography-font-size[-{${fontSizeStops.filter((r) => r !== '@').join(',')}}] ` +
+      `(the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-recipe-typography-<role>-<size>)`,
     fontSizeStops,
     fontWeights:
-      `--al-font-weight-{${fontWeightNames.join(',')}} ONLY` +
+      `--al-semantic-typography-font-weight-{${fontWeightNames.join(',')}} ONLY` +
       (absentWeights.length ? ` (no ${absentWeights.map((w) => `-${w}`).join(', ')})` : ''),
     fontWeightNames,
-    themeTokensPrefix:
-      '--al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives)',
-    primitiveTokensPrefix: primitivePrefixes.join(', '),
-    contentColorSuffixesByRole: roleMatrix('al-theme-color-content-'),
-    backgroundColorSuffixesByRole: roleMatrix('al-theme-color-background-'),
-    borderColorSuffixesByRole: roleMatrix('al-theme-color-border-'),
+    themeTokensPrefix: '--al-semantic-* (var() chains to the --al-primitive-* ramps; recipes and component hooks sit on top)',
+    primitiveTokensPrefix: '--al-primitive-* (emitted, never read)',
+    contentColorSuffixesByRole: roleMatrix('al-semantic-color-content-'),
+    backgroundColorSuffixesByRole: roleMatrix('al-semantic-color-background-'),
+    borderColorSuffixesByRole: roleMatrix('al-semantic-color-border-'),
     notExistDoNotInvent,
+    legacyNames,
     /**
      * The emphasis ladder, and the warning that it is not always a ladder.
      *
@@ -356,13 +377,13 @@ const digest = {
      * show.
      */
     emphasisLadder:
-      'weakest → strongest: faint → weak → default → strong → bold. NOT every role ships every rung, ' +
+      'weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest. NOT every role ships every rung, ' +
       'and NOT every rung that ships resolves to a different value — see palette.collapsedLadders, ' +
       'which lists every ladder where two steps are the same colour in a given brand+mode.',
-    inkNamingWarning:
-      'content.<role>-weak is the INK PAINTED ON background.<role>-default (button labels, badge labels; ' +
-      '26 call sites), NOT a muted tint of the hue. Use it as a foreground for its own fill, never as ' +
-      'body text. palette.inkContrast carries the measured ratio for every such pair.',
+    inkNaming:
+      '--al-semantic-color-content-on-<role> is the ink painted on --al-semantic-color-background-<role> ' +
+      '(button and badge labels). palette.inkContrast carries the measured ratio for every such pair. ' +
+      '(In v2 that ink was the misleadingly named content.<role>-weak.)',
     descriptions:
       'Every token in `groups` carries a `description` DERIVED at build time by ' +
       'scripts/lib/token-describe.mjs — surface, role, emphasis step, the value it resolves to in each ' +

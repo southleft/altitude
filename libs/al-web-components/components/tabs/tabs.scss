@@ -15,14 +15,14 @@
     position: relative;
     display: flex;
     width: 100%;
-    border-bottom: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    border-bottom: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     /**
      * Adding margin to account for the prev/next arrows when scrollable
      */
     .al-is-scrollable & {
-      width: calc(100% - #{84px});
-      margin: 0 42px;
+      width: calc(100% - 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)));
+      margin: 0 calc(var(--al-semantic-size-height) + var(--al-semantic-border-width-md));
       border: none;
 
       /**
@@ -31,12 +31,12 @@
       &::after {
         content: "";
         display: block;
-        height: var(--al-theme-border-width);
-        width: calc(100% + #{84px});
-        background-color: var(--al-theme-color-border-neutral-default);
+        height: var(--al-semantic-border-width);
+        width: calc(100% + 2 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)));
+        background-color: var(--al-semantic-color-border);
         position: absolute;
         inset-block-end: 0;
-        inset-inline-start: -42px;
+        inset-inline-start: calc(-1 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)));
         z-index: -1;
       }
     }
@@ -77,21 +77,21 @@
     inset-block-start: 0;
     inset-block-end: 0;
     margin: auto;
-    --al-focus-outline-offset: calc(#{var(--al-theme-border-width-md)} * -1);
+    --al-recipe-focus-ring-offset: calc(-1 * var(--al-semantic-border-width-md));
   }
 
   /**
    * Tabs previous arrow
    */
   .al-c-tabs__arrow--prev {
-    inset-inline-start: -42px;
+    inset-inline-start: calc(-1 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)));
   }
 
   /**
    * Tabs next arrow
    */
   .al-c-tabs__arrow--next {
-    inset-inline-end: -42px;
+    inset-inline-end: calc(-1 * (var(--al-semantic-size-height) + var(--al-semantic-border-width-md)));
   }
 
   /**

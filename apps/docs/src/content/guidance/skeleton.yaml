@@ -70,10 +70,10 @@ accessibility:
     readers skip it entirely. The loading state must be carried by
     `aria-busy` on the region and by an announcement you provide.
   - >-
-    The pulse is a fixed 1.25-second infinite animation. It does not read the
-    `--al-theme-animation-duration` tokens, so neither `<al-theme
-    motion="reduced">` nor the operating system's reduced-motion setting stops
-    it. Keep skeletons short-lived.
+    The pulse is a 1.2-second infinite animation
+    (`--al-semantic-animation-duration-cinematic`). The motion axis does not
+    move that token, so neither `<al-theme motion="reduced">` nor the operating
+    system's reduced-motion setting stops it. Keep skeletons short-lived.
 
 content:
   - >-
@@ -102,9 +102,9 @@ sources:
       A non-numeric size is removed rather than applied, which is why
       `width="50%"` falls back to full width.
   - path: libs/al-web-components/components/skeleton/skeleton.scss
-    contains: 'animation: pulse 1.25s linear infinite'
+    contains: 'animation: pulse var(--al-semantic-animation-duration-cinematic) linear infinite'
     note: >-
-      The hard-coded pulse, with no motion token and no reduced-motion rule.
+      The pulse reads `--al-semantic-animation-duration-cinematic`, which the motion axis does not move, and has no reduced-motion rule.
   - path: libs/al-web-components/components/skeleton/skeleton.stories.ts
     contains: al-layout owns
     note: >-

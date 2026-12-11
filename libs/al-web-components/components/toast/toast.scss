@@ -14,17 +14,14 @@
    */
   .al-c-toast {
     /* v2 canvas: 13px medium on the ink surface. */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-medium);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-medium;
     position: relative;
     display: none;
-    z-index: var(--al-z-index-500);
+    z-index: var(--al-semantic-z-index-toast);
     width: 100%;
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius-md));
-    background-color: var(--al-theme-color-background-neutral-default);
-    box-shadow: var(--al-theme-box-shadow-md);
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-md));
+    background-color: var(--al-semantic-color-background);
+    box-shadow: var(--al-semantic-effect-box-shadow-md);
 
     /**
      * Display the toast when it is active
@@ -34,10 +31,11 @@
     }
 
     /**
-     * Add extra padding to fit the close button
+     * Reserve the close button's footprint: a control-height button at the
+     * space-2xs inset (`__close-button`).
      */
     &.al-is-dismissible {
-      padding-inline-end: 44px;
+      padding-inline-end: calc(var(--al-semantic-space-2xs) + var(--al-semantic-size-height));
     }
 
     /*
@@ -45,13 +43,6 @@
      */
     &.al-has-description {
       align-items: flex-start;
-    }
-
-    /*
-     * Add extra padding to fit the controls
-     */
-    &.al-has-controls {
-      padding-inline-start: 144px;
     }
   }
 
@@ -63,11 +54,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding-block-start: var(--al-theme-space);
-    padding-inline-end: var(--al-theme-space-lg);
-    padding-block-end: var(--al-theme-space);
-    padding-inline-start: var(--al-theme-space-lg);
-    gap: var(--al-theme-space);
+    padding-block-start: var(--al-semantic-space);
+    padding-inline-end: var(--al-semantic-space-lg);
+    padding-block-end: var(--al-semantic-space);
+    padding-inline-start: var(--al-semantic-space-lg);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -75,9 +66,9 @@
    * - Default, success, warning, or danger
    */
   .al-c-toast__icon {
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
-    --al-icon-fill: var(--al-theme-color-content-info-default);
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-fill: var(--al-semantic-color-content-info);
 
     align-self: flex-start;
 
@@ -85,21 +76,21 @@
      * Icon within success toast
      */
     .al-c-toast--success & {
-      --al-icon-fill: var(--al-theme-color-content-success-default);
+      --al-icon-fill: var(--al-semantic-color-content-success);
     }
 
     /**
      * Icon within warning toast
      */
     .al-c-toast--warning & {
-      --al-icon-fill: var(--al-theme-color-content-warning-default);
+      --al-icon-fill: var(--al-semantic-color-content-warning);
     }
 
     /**
      * Icon within danger toast
      */
     .al-c-toast--danger & {
-      --al-icon-fill: var(--al-theme-color-content-danger-default);
+      --al-icon-fill: var(--al-semantic-color-content-danger);
     }
   }
 
@@ -113,15 +104,15 @@
     flex-direction: column;
     justify-content: center;
     flex: 1;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
    * Toast description
    */
   .al-c-toast__description {
-    @include al-theme-typography-body-sm;
-    color: var(--al-theme-color-content-neutral-weak);
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -131,7 +122,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     align-self: center;
   }
 
@@ -141,9 +132,9 @@
    */
   .al-c-toast__close-button {
     position: absolute;
-    inset-inline-end: var(--al-theme-space-xxs);
-    inset-block-start: var(--al-theme-space-xxs);
-    --al-focus-outline-offset: calc(#{var(--al-theme-border-width-md)} * -1);
+    inset-inline-end: var(--al-semantic-space-2xs);
+    inset-block-start: var(--al-semantic-space-2xs);
+    --al-recipe-focus-ring-offset: calc(-1 * var(--al-semantic-border-width-md));
   }
 
   /**
@@ -151,7 +142,7 @@
    * - The X icon in the header to close the toast
    */
   .al-c-toast__icon-close {
-    --al-icon-width: #{var(--al-theme-icon)};
-    --al-icon-height: #{var(--al-theme-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
   }
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTheme } from './engine';
 import { MODE_SEMANTICS, ROLE_STOPS } from './ramps';
 import tokens from '../styles/dist/tokens.json';
+import { v3NamesFor } from './v3-names';
 import axes from '../styles/dist/axes.json';
 
 /**
@@ -31,7 +32,7 @@ import axes from '../styles/dist/axes.json';
 /**
  * The ONE documented exception. These nine role-axis properties deliberately
  * carry no tier-2 `:root` default — the `<al-theme shape>` / `<al-theme motion>`
- * host rules generated from `styles/tokens-dtcg/tier-2/axis/` declare them, and
+ * host rules generated from `styles/tokens-dtcg/tier-02-semantic/<axis>/` declare them, and
  * every consuming component reads them as `var(--…-role-x, var(--…-legacy))`
  * (`.altitude/AXES.md` §2.3). They are still verified below: each one must be
  * declared by a rule in `styles/dist/axes.json` (the manifest of those rules),
@@ -47,7 +48,7 @@ const CSS_ONLY_ROLE_PROPERTIES = [
   '--al-theme-animation-duration-role-slow',
   '--al-theme-animation-timing-role-standard',
   '--al-theme-animation-timing-role-emphasized',
-];
+].flatMap((n) => [n, ...v3NamesFor(n)]); // and their v3 successors, emitted by the same rules
 
 const PROMPTS = [
   'ocean editorial',

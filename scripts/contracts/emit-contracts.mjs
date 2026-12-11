@@ -56,6 +56,8 @@ import { CSS_TO_TOKEN } from '../figma-atoms/token-map.mjs';
 import { PLAN } from '../figma-atoms/plan.mjs';
 import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
+import { recipeSlots, cssVar } from '../tokens/lib/recipes.mjs';
+import { recipeFiles } from '../../libs/al-web-components/styles/token-layout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..');
@@ -315,6 +317,12 @@ function conditionalTokenBinding(value) {
 function directDeclBindings(rule) {
   const out = {};
   rule.each((node) => {
+    // A recipe mixin (`@include al-recipe-…`) is declarations by another name:
+    // read its slots' semantic targets, as the browser resolves them unassigned.
+    if (node.type === 'atrule' && node.name === 'include') {
+      for (const [prop, binding] of Object.entries(recipeIncludeBindings(node.params))) out[prop] = binding;
+      return;
+    }
     if (node.type !== 'decl') return;
     if (node.prop === 'border') {
       const split = splitBorderShorthand(node.value);
@@ -330,6 +338,32 @@ function directDeclBindings(rule) {
     if (binding) out[node.prop] = binding;
   });
   return Object.keys(out).length ? sortedMap(out) : null;
+}
+
+/** `al-recipe-<mixin>[(…)]` -> { cssProp: tokenBinding } from the recipe source (.altitude/RECIPES.md). */
+let RECIPE_SLOTS;
+let RECIPE_UNITS;
+function recipeIncludeBindings(params) {
+  const mixin = String(params).trim().split('(')[0].trim();
+  if (!mixin.startsWith('al-recipe-')) return {};
+  if (!RECIPE_SLOTS) {
+    const dtcg = join(REPO_ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+    const files = Object.fromEntries(recipeFiles(dtcg).map((f) => [f, JSON.parse(readFileSync(join(dtcg, f), 'utf8'))]));
+    ({ slots: RECIPE_SLOTS, units: RECIPE_UNITS } = recipeSlots(files));
+  }
+  // A variant wears its base unit first (`extends`); a unit's states nest in
+  // their own selectors, so only its base slots are this rule's declarations.
+  const unitsOf = (name) => {
+    const unit = RECIPE_UNITS.find((u) => u.mixin === name);
+    return unit?.extends ? [...unitsOf(unit.extends), name] : [name];
+  };
+  const chain = unitsOf(mixin);
+  const out = {};
+  for (const slot of RECIPE_SLOTS.filter((x) => chain.includes(x.mixin) && !x.state && !x.negate)) {
+    const suffix = slot.targets.map((t) => cssVar(t).slice('--al-'.length)).find((x) => CSS_TO_TOKEN[x]);
+    if (suffix) out[slot.property] = { code: `--al-${suffix}`, figma: CSS_TO_TOKEN[suffix].figma };
+  }
+  return out;
 }
 
 function sortedMap(obj) {

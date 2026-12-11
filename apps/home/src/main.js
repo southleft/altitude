@@ -8,7 +8,7 @@
 import '@southleft/al-web-components/css/main.css';
 // The design system's own token bundle. `css/main.css` carries the reset, the
 // cascade layers, the base element styles and the utilities; the PALETTE lives
-// here, one file per system, `:root` plus `[data-al-mode='...']`. Nothing sets
+// here, one file per system, `:root` plus `[data-al-color-scheme='...']`. Nothing sets
 // `brand` any more -- this page is Altitude because it loaded Altitude's tokens.
 import '@southleft/al-web-components/project/altitude.css';
 import './home.scss';

@@ -52,6 +52,7 @@
  *
  * Zero dependencies, offline, no network, no build.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,9 +180,33 @@ function entriesOf(dir) {
  * authored on Windows and gated on Linux CI, so `Readme.md` must fail HERE.
  * Returns 'file' | 'dir' | null.
  */
+/**
+ * Every path git would check out or commit (tracked, plus untracked files that
+ * are not ignored), with each parent directory. CI resolves anchors on a clean
+ * checkout, so a gitignored or empty-directory leftover on a laptop
+ * (`apps/knapsack`, the old `styles/tokens/` folders) must not count as
+ * present here either. Null when git is unavailable: then the disk decides.
+ */
+const GIT_PATHS = (() => {
+  try {
+    const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const set = new Set();
+    for (const f of out.split('\0').filter(Boolean)) {
+      const parts = f.split('/');
+      for (let i = 1; i <= parts.length; i++) set.add(parts.slice(0, i).join('/'));
+    }
+    return set;
+  } catch {
+    return null;
+  }
+})();
+
+const GIT_PATHS_LOWER = GIT_PATHS && new Set([...GIT_PATHS].map((p) => p.toLowerCase()));
+
 function existsExact(absPath) {
   const rel = relative(REPO_ROOT, absPath);
   if (rel.startsWith('..')) return null; // outside the repo: not our business
+  if (GIT_PATHS && rel && !GIT_PATHS.has(rel.split(sep).join('/'))) return null;
   let cur = REPO_ROOT;
   const segments = rel.split(sep).filter(Boolean);
   if (segments.length === 0) return 'dir';
@@ -649,7 +674,11 @@ function resolveAnchor(a, docAbs) {
         // legitimately say `SKILL.md` / `references/foo.md` about themselves.
         const near = existsExact(join(docDir, p));
         if (!near) {
-          const insensitive = existsSync(join(REPO_ROOT, p)) || existsSync(join(docDir, p));
+          // On disk under another case, AND a path git knows under that case
+          // (a gitignored leftover is just missing).
+          const lower = (abs) => relative(REPO_ROOT, abs).split(sep).join('/').toLowerCase();
+          const known = (abs) => existsSync(abs) && (!GIT_PATHS_LOWER || GIT_PATHS_LOWER.has(lower(abs)));
+          const insensitive = known(join(REPO_ROOT, p)) || known(join(docDir, p));
           return insensitive
             ? `path exists but the case does not match — fails on Linux CI`
             : `no such file or directory`;

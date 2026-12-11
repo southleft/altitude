@@ -10,36 +10,34 @@
 
 @layer al.component {
   .al-c-avatar {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
 
     display: flex;
     position: relative;
     justify-content: center;
     align-items: center;
     text-align: center;
-    width: #{var(--al-theme-icon-xxxl)};
-    height: #{var(--al-theme-icon-xxxl)};
-    line-height: #{var(--al-theme-icon-xxxl)};
-    border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
-    background: var(--al-theme-color-background-neutral-bold);
-    color: var(--al-theme-color-content-neutral-default);
+    width: #{var(--al-semantic-size-icon-3xl)};
+    height: #{var(--al-semantic-size-icon-3xl)};
+    border-radius: var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round));
+    background: var(--al-semantic-color-background-stronger);
+    color: var(--al-semantic-color-content);
 
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
   }
 
   /**
    * Avatar small
    */
   .al-c-avatar--sm {
-    @include al-theme-typography-body-xs-semibold;
+    @include al-recipe-typography-body-xs-semibold;
 
-    width: #{var(--al-theme-icon-xl)};
-    height: #{var(--al-theme-icon-xl)};
-    line-height: #{var(--al-theme-icon-xl)};
+    width: #{var(--al-semantic-size-icon-xl)};
+    height: #{var(--al-semantic-size-icon-xl)};
 
-    --al-icon-width: #{var(--al-theme-icon-md)};
-    --al-icon-height: #{var(--al-theme-icon-md)};
+    --al-icon-width: #{var(--al-semantic-size-icon-md)};
+    --al-icon-height: #{var(--al-semantic-size-icon-md)};
   }
 
   /**
@@ -47,7 +45,7 @@
    */
   .al-c-avatar__badge {
     --al-badge-transform: none;
-    --al-badge-border-width: var(--al-theme-border-width-md);
+    --al-badge-border-width: var(--al-semantic-border-width-md);
   }
 
   .al-c-avatar__status {
@@ -64,6 +62,6 @@
     width: 100%;
     height: 100%;
     background-size: cover;
-    border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
+    border-radius: var(--al-semantic-border-radius-indicator, var(--al-semantic-border-radius-round));
   }
 }

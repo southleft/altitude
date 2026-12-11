@@ -141,11 +141,17 @@ for (const p of projects) {
   }
 }
 
-// R9 — brand has a tier-2 brand token set
+// R9 — a brand other than the base has a v3 brand token set. The base
+// system (`altitude`) IS the unbranded tree and has no brand folder; every
+// other brand restates tier-1 ramps and/or rebinds tier-2 tokens under
+// tier-01-primitive/theme/theme.<brand>.json (one file per brand, a Mortar theme).
+const BASE_BRAND = 'altitude';
 for (const p of projects) {
-  const brandDir = join(p.resolved.libraryRoot, 'styles', 'tokens-dtcg', 'tier-2', 'brand', p.brand);
-  if (!existsSync(brandDir)) {
-    fail('R9', `project "${p.id}" brand "${p.brand}" has no token set at styles/tokens-dtcg/tier-2/brand/${p.brand}`);
+  if (p.brand === BASE_BRAND) continue;
+  const dtcg = join(p.resolved.libraryRoot, 'styles', 'tokens-dtcg');
+  const dirs = [join(dtcg, 'tier-01-primitive', 'theme', `theme.${p.brand}.json`)];
+  if (!dirs.some((d) => existsSync(d))) {
+    fail('R9', `project "${p.id}" brand "${p.brand}" has no token set at styles/tokens-dtcg/tier-01-primitive/theme/theme.${p.brand}.json`);
   }
 }
 

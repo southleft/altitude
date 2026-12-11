@@ -52,6 +52,7 @@
     "./styles/*": "./dist/styles/*",
     "./tokens.json": "./dist/css/tokens.json",
     "./axes.json": "./dist/css/axes.json",
+    "./resolver/*": "./styles/resolver/*",
     "./tokens.d.ts": "./dist/css/tokens.d.ts",
     "./aliases.json": "./dist/css/aliases.json",
     "./tokens-dtcg/*": "./styles/tokens-dtcg/*",
@@ -107,6 +108,7 @@
     "custom-elements.json",
     "schemas",
     "styles/tokens-dtcg",
+    "styles/resolver",
     "LICENSE"
   ],
   "//sideEffects": "Two sets of paths, and BOTH are load-bearing. The `./dist/**` entries are for consumers of the PUBLISHED package. The `./components/**` / `./directives/**` entries are for anything that bundles this package FROM SOURCE — which is what `story-fixture/` does, and what both Storybooks did before they were deleted (2026-08-25). Without them, Rollup treats every bare `import './button'` as side-effect-free and DROPS IT, so `customElements.define` never runs and a production build renders every component as unstyled text (dev is unaffected: Vite does not tree-shake). Measured on the Storybook build before the fix: 2 surviving `customElements.define` calls in the whole preview bundle. The `.storybook/auto-registry.ts` entry went with the directory; `story-fixture/iframe.html` sets `window.alAutoRegistry` inline in <head> instead, which is the documented registration path and not subject to tree-shaking at all. NOTE the glob shapes: `./components/*/*.ts` and `./components/icon/icons/*.ts` are enumerated rather than a blanket `./components/**` precisely so `components/icon/phosphor/**` (1,512 generated glyph modules) stays side-effect-free and tree-shakeable, which is the same split `vite.config.mjs` maintains for the built chunks.",

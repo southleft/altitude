@@ -1,6 +1,6 @@
 # Altitude Design System
 
-> 76 Lit 3 web components with React 19 wrappers, 656 design
+> 77 Lit 3 web components with React 19 wrappers, 1505 design
 > tokens across three tiers, and 2 design systems driven off one library. Published as
 > `altitude-web-components` and `altitude-react`.
 
@@ -16,7 +16,7 @@ The full machine documentation lives on the docs site, one subject per file, and
 is regenerated from the library on every build.
 
 - [https://altitude.pages.dev/docs/llms.txt](https://altitude.pages.dev/docs/llms.txt): the map — rules, counts, component index.
-- [https://altitude.pages.dev/docs/llms-tokens.txt](https://altitude.pages.dev/docs/llms-tokens.txt): all 656 tokens with resolved values. **The set is closed.**
+- [https://altitude.pages.dev/docs/llms-tokens.txt](https://altitude.pages.dev/docs/llms-tokens.txt): all 1505 tokens with resolved values. **The set is closed.**
 - [https://altitude.pages.dev/docs/llms-components.txt](https://altitude.pages.dev/docs/llms-components.txt): every element's complete API — attributes, slots, events, CSS parts, methods.
 - [https://altitude.pages.dev/docs/llms-a11y.txt](https://altitude.pages.dev/docs/llms-a11y.txt): what was machine-measured, and what was never recorded.
 - [https://altitude.pages.dev/docs/llms-full.txt](https://altitude.pages.dev/docs/llms-full.txt): all of the above concatenated.
@@ -33,14 +33,14 @@ You MUST follow these. Each names a failure mode observed in generated code.
    density or contrast setting.
 2. You must ONLY use CSS custom property names from that file. An unknown
    `--al-*` name is not an error; CSS falls back silently, so an invented token
-   ships a page that renders and is wrong. There are 656 real ones in
-   238 families.
+   ships a page that renders and is wrong. There are 1505 real ones in
+   357 families.
 3. You must not invent an element, attribute, slot or event. The manifest is the
    whole set. An element or attribute the manifest marks deprecated still works;
    use the replacement it names.
 4. You must set up theming in this order, on every page:
    1. Set the page's colour mode on the root element first:
-      `<html data-al-mode="light">` (or `"dark"`). Every design system's
+      `<html data-al-color-scheme="light">` (or `"dark"`). Every design system's
       stylesheet declares DARK on `:root`, and the page body is painted from
       the root, so without it a light page renders on a dark body — whatever
       an `<al-theme mode>` inside says.
@@ -49,10 +49,10 @@ You MUST follow these. Each names a failure mode observed in generated code.
       order — both declare `:root`, and the later one wins. A design system IS
       that stylesheet: there is NO `brand` attribute, and no attribute can choose a
       system after the fact.
-   3. Render components inside `<al-theme mode="light">`. The host sets mode,
+   3. Render components inside `<al-theme color-scheme="light">`. The host sets mode,
       density, contrast, motion and shape for its subtree; nest another only to
       change an axis for one region (a nested host inherits the mode). One design
-      system per page: the stylesheets' `[data-al-mode]` blocks are not scoped by
+      system per page: the stylesheets' `[data-al-color-scheme]` blocks are not scoped by
       system, so with two loaded each subtree renders some of the other system's
       mode colours.
 5. You must arrange sibling components with `<al-layout>` and its props — not
@@ -76,10 +76,14 @@ You MUST follow these. Each names a failure mode observed in generated code.
 From `.altitude/ai-readiness/tokens-digest.json`; each has been observed being
 invented because it looks like it should exist.
 
-- `--al-theme-focus-ring-*`
-- `--al-theme-transition-duration-* (use --al-animation-duration-*)`
-- `--al-theme-color-content-neutral-bold`
-- `--al-theme-color-content-default-weaker`
+- `--al-semantic-color-*-default (the default rung has no suffix: --al-semantic-color-content)`
+- `--al-semantic-color-*-inverse* (no inverse role: apply the opposite colour scheme)`
+- `--al-semantic-color-*-tertiary* (no tertiary colour role)`
+- `--al-semantic-color-*-error* (the role is danger)`
+- `--al-semantic-color-*-faint (the ladder is weakest … strongest)`
+- `--al-semantic-color-*-bold (the ladder is weakest … strongest)`
+- `--al-recipe-* read with var() (recipes are assigned, never read: wear the mixin)`
+- `124 removed v2 names (alpha primitives, inverse, tertiary, …): each is in the tokens digest's notExistDoNotInvent with what to use instead`
 
 ## Install
 
@@ -94,7 +98,7 @@ this repository (`pnpm --filter @southleft/al-web-components build`) and link th
 - Web components: `altitude-web-components` (workspace `@southleft/al-web-components` in `libs/al-web-components`), v2.0.0
 - React 19 wrappers: `altitude-react` (workspace `@southleft/al-react` in `libs/al-react`), v2.0.0
 
-Not in `altitude-web-components@2.0.0`, available from the next release: `al-bar-chart`, `al-candlestick-chart`, `al-delta`, `al-line-chart`, `al-meter`, `al-segmented-bar`, `al-side-nav`, `al-side-nav-item`, `al-sparkline`
+Not in `altitude-web-components@2.0.0`, available from the next release: `al-bar-chart`, `al-candlestick-chart`, `al-delta`, `al-line-chart`, `al-meter`, `al-segmented-bar`, `al-side-nav`, `al-side-nav-item`, `al-sparkline`, `al-toggle-button-group`
 (marked † below). Installing `altitude-web-components@2.0.0` and importing one of these fails to resolve;
 use them from this repository until the next version is published.
 
@@ -105,7 +109,7 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
 
 ```html
 <!doctype html>
-<html lang="en" data-al-mode="light">
+<html lang="en" data-al-color-scheme="light">
   <head>
     <link rel="stylesheet" href="altitude-web-components/css/main.css" />
     <link rel="stylesheet" href="altitude-web-components/project/altitude.css" />
@@ -116,7 +120,7 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
     </script>
   </head>
   <body>
-    <al-theme mode="light">
+    <al-theme color-scheme="light">
       <al-button>Continue</al-button>
     </al-theme>
   </body>
@@ -124,17 +128,17 @@ without one point them at `node_modules/altitude-web-components/dist/css/main.cs
 ```
 
 The same in React — the stylesheets are imported once in the entry module, and
-`data-al-mode` still goes on `<html>` in `index.html`:
+`data-al-color-scheme` still goes on `<html>` in `index.html`:
 
 ```jsx
 import 'altitude-web-components/css/main.css';
 import 'altitude-web-components/project/altitude.css';
 import { ALTheme, ALButton } from 'altitude-react';
 
-// index.html: <html lang="en" data-al-mode="light">
+// index.html: <html lang="en" data-al-color-scheme="light">
 export function App() {
   return (
-    <ALTheme mode="light">
+    <ALTheme colorScheme="light">
       <ALButton>Continue</ALButton>
     </ALTheme>
   );
@@ -165,12 +169,12 @@ registerAltitude({ mode: 'versioned', suffix: '2-0-0' }, [[ALButton.el, ALButton
 // the element is now defined as al-button-2-0-0; write that tag in your markup
 ```
 
-## Components (76)
+## Components (77)
 
 Each has a page at `https://altitude.pages.dev/docs/components/<name>` and a Markdown twin at the same
 URL plus `.md`.
 
-`al-accordion`, `al-accordion-panel`, `al-alert`, `al-avatar`, `al-badge`, `al-banner`, `al-bar-chart`†, `al-breadcrumbs`, `al-breadcrumbs-item`, `al-button`, `al-calendar`, `al-candlestick-chart`†, `al-card`, `al-checkbox`, `al-checkbox-group`, `al-chip`, `al-combobox`, `al-command-palette`, `al-date-picker`, `al-date-time-picker`, `al-delta`†, `al-dialog`, `al-divider`, `al-drawer`, `al-dropdown-panel`, `al-empty-state`, `al-field-note`, `al-file-upload`, `al-focus-trap`, `al-footer`, `al-header`, `al-heading`, `al-icon`, `al-input`, `al-input-stepper`, `al-layout`, `al-line-chart`†, `al-link`, `al-list`, `al-list-item`, `al-logo`, `al-menu`, `al-menu-item`, `al-meter`†, `al-pagination`, `al-pagination-item`, `al-popover`, `al-progress`, `al-radio`, `al-radio-group`, `al-range`, `al-search`, `al-segmented-bar`†, `al-select`, `al-side-nav`†, `al-side-nav-item`†, `al-skeleton`, `al-sparkline`†, `al-spinner`, `al-stat`, `al-stepper`, `al-stepper-item`, `al-tab`, `al-tab-panel`, `al-table`, `al-tabs`, `al-testimonial`, `al-text-block`, `al-textarea`, `al-theme`, `al-theme-switcher`, `al-time-selector-list`, `al-toast`, `al-toggle`, `al-toggle-button`, `al-tooltip`
+`al-accordion`, `al-accordion-panel`, `al-alert`, `al-avatar`, `al-badge`, `al-banner`, `al-bar-chart`†, `al-breadcrumbs`, `al-breadcrumbs-item`, `al-button`, `al-calendar`, `al-candlestick-chart`†, `al-card`, `al-checkbox`, `al-checkbox-group`, `al-chip`, `al-combobox`, `al-command-palette`, `al-date-picker`, `al-date-time-picker`, `al-delta`†, `al-dialog`, `al-divider`, `al-drawer`, `al-dropdown-panel`, `al-empty-state`, `al-field-note`, `al-file-upload`, `al-focus-trap`, `al-footer`, `al-header`, `al-heading`, `al-icon`, `al-input`, `al-input-stepper`, `al-layout`, `al-line-chart`†, `al-link`, `al-list`, `al-list-item`, `al-logo`, `al-menu`, `al-menu-item`, `al-meter`†, `al-pagination`, `al-pagination-item`, `al-popover`, `al-progress`, `al-radio`, `al-radio-group`, `al-range`, `al-search`, `al-segmented-bar`†, `al-select`, `al-side-nav`†, `al-side-nav-item`†, `al-skeleton`, `al-sparkline`†, `al-spinner`, `al-stat`, `al-stepper`, `al-stepper-item`, `al-tab`, `al-tab-panel`, `al-table`, `al-tabs`, `al-testimonial`, `al-text-block`, `al-textarea`, `al-theme`, `al-theme-switcher`, `al-time-selector-list`, `al-toast`, `al-toggle`, `al-toggle-button`, `al-toggle-button-group`†, `al-tooltip`
 
 † Not in `altitude-web-components@2.0.0`; available from the next release.
 
@@ -214,24 +218,28 @@ Measured on rendered pages and asserted against source when this file is built.
 - **`hidden` hides any component.** Every `al-*` host honours the `hidden`
   attribute (`hidden="until-found"` is left to the browser).
 
-## Tokens (656)
+## Tokens (1505)
 
 - Prefix: `--al-`.
-- Semantic layer: --al-theme-* (single layer of indirection over the --al-color-* / --al-font-size-* primitives).
-- Primitive layer: --al-animation-*, --al-border-*, --al-box-*, --al-breakpoint-*, --al-color-*, --al-font-*, --al-letter-*, --al-line-*, --al-opacity-*, --al-text-*, --al-typography-*, --al-z-*.
-- Font sizes: numeric — --al-font-size-{10,12,14,16,20,24,28,32,36,48,56,64,72,112} (14 stops; NOT t-shirt sizes like -sm/-md/-lg/-2xl).
-- Font weights: --al-font-weight-{bold,medium,regular,semibold} ONLY (no -thin, -extralight, -light, -extrabold, -heavy, -black).
+- Primitive: --al-primitive-* — raw values in complete ramps; emitted so a theme can write them, never read by component or app CSS (stylelint altitude/primitive-ref).
+- Semantic: --al-semantic-* — what a value is FOR; the names to use. The `@` default has no suffix (--al-semantic-space, --al-semantic-color-content).
+- Recipe: --al-recipe-* — roles several components wear together (.altitude/RECIPES.md); never declared, assign one to restyle every wearer, never read it.
+- Component: --al-component-* — generated per-component overrides (.altitude/component-tokens.json); set one to change one component.
+- Legacy: v2 names (--al-theme-*, --al-color-*, --al-font-*, --al-typography-preset-* …) are still emitted beside their successors until the v3 release. Never write one; `legacyNames` maps each to what to use.
+- Font sizes: t-shirt — --al-semantic-typography-font-size[-{2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl}] (the unsuffixed name is the @ default; a whole text style is a typography preset mixin, al-recipe-typography-<role>-<size>).
+- Font weights: --al-semantic-typography-font-weight-{black,bold,extrabold,extralight,light,medium,regular,semibold,thin} ONLY (no -heavy).
+- Colour emphasis: weakest → weaker → weak → @ (the default, no suffix) → strong → stronger → strongest. --al-semantic-color-content-on-<role> is the ink painted on --al-semantic-color-background-<role> (button and badge labels). palette.inkContrast carries the measured ratio for every such pair. (In v2 that ink was the misleadingly named content.<role>-weak.)
 - The colour families are NOT free-form: each role has a fixed suffix set, listed
   in the digest and rendered in full at https://altitude.pages.dev/docs/llms-tokens.txt.
 - A token's NAME is the same in every design system and mode; only its value
-  changes, through the stylesheet the page loads and `data-al-mode`.
+  changes, through the stylesheet the page loads and `data-al-color-scheme`.
 
 ## Accessibility
 
 axe-core 4.12.1 against the static story fixture build (`libs/al-web-components/story-fixture`), story by story:
-648 stories, 76 components measured, 2 structural violations,
+648 stories, 76 components measured, 0 structural violations,
 15 contrast violations (`color-contrast` is reported but not gated), as of
-2026-12-01. Screen-reader and keyboard rows need a human and read
+2026-12-03. Screen-reader and keyboard rows need a human and read
 NOT RECORDED until one runs them — a missing result is never a pass.
 
 - [The report](/.altitude/a11y/report.json): per-story axe results
@@ -244,8 +252,8 @@ exist and to be tracked before this file is written.
 
 - [Custom Elements Manifest](/libs/al-web-components/custom-elements.json): every element, generated by @custom-elements-manifest/analyzer; coverage gated by `scripts/check-cem-coverage.js`
 - [CEM digest](/.altitude/ai-readiness/cem-digest.json): the same graph flattened per tag — attributes, slots, events, enum values, plus a `doNotFlag` array of sanctioned patterns a reviewer must not report as violations. `al-stat-card` and `al-tag` in it are AI-readiness eval stubs (`status: "eval-fixture"`), NOT components — do not use or build them
-- [Tokens digest](/.altitude/ai-readiness/tokens-digest.json): all 656 names grouped into 238 families, with the role/suffix matrix and the do-not-invent list
-- [Token source](/libs/al-web-components/styles/tokens-dtcg): the hand-authored DTCG tree everything else is built from; each token carries a standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS surface it is authored for
+- [Tokens digest](/.altitude/ai-readiness/tokens-digest.json): all 1505 names grouped into 357 families, with the role/suffix matrix and the do-not-invent list
+- [Token source](/libs/al-web-components/styles/tokens-dtcg): the hand-authored DTCG 2025.10 tree everything else is built from (object values: read them with `cli/lib/token-value.mjs`); each token carries a standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS surface it is authored for
 - [Design-system registry](/.altitude/ds-projects.json): the 2 systems this one library drives (altitude, southleft), each with its own stylesheet, Figma file and documented scope
 - [Usage validator](/libs/al-web-components/cli/validate.mjs): the `altitude-validate` bin; its codes and fixes are `cli/repair-map.json` and `cli/REPAIR.md`
 
@@ -262,9 +270,12 @@ import aliases from 'altitude-web-components/aliases.json';   // the frozen alia
 ```ts
 import type {} from 'altitude-web-components/tokens.d.ts';    // the token-name union
 ```
+`altitude-web-components/resolver/<project>.resolver.json` is each design system as a DTCG 2025.10
+resolver (sets primitive, semantic, recipe; modifiers color, density, motion,
+shape), generated and proven equal to the CSS.
 
 `altitude-web-components/tokens-dtcg/*` exports the token source itself: `styles/tokens-dtcg/`
-is tracked, hand-authored DTCG and ships in the package. Each token carries the
+is tracked, hand-authored DTCG 2025.10 and ships in the package. Each token carries the
 standard `$type` plus an `org.altitude.token.cssType` extension naming the CSS
 surface it was authored for — `$type` alone is coarser than the token's intent.
 

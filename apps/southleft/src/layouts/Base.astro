@@ -8,7 +8,7 @@
 /*
  * The design system's own token bundle, replacing `css/main.css`'s base
  * palette. One file per system, `:root` for the default mode and
- * `[data-al-mode='…']` for the other — the shape the Figma file uses, where a
+ * `[data-al-color-scheme='…']` for the other — the shape the Figma file uses, where a
  * file IS a system and one collection carries both modes.
  *
  * `main.css` still supplies the reset, the cascade layers, the base element
@@ -120,7 +120,7 @@ const ldNodes = [organizationLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : 
         })();
       </script>
     )}
-    <al-theme id="sl-theme" mode={theme} contrast="more">
+    <al-theme id="sl-theme" color-scheme={theme}>
       <script is:inline>
         // Persisted ink/paper preference (localStorage) wins over the
         // per-page default set above — runs before the theme host upgrades,
@@ -129,7 +129,7 @@ const ldNodes = [organizationLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : 
           try {
             var stored = localStorage.getItem('sl-mode');
             if (stored === 'light' || stored === 'dark') {
-              document.getElementById('sl-theme').setAttribute('mode', stored);
+              document.getElementById('sl-theme').setAttribute('color-scheme', stored);
             }
           } catch (e) {
             /* localStorage unavailable (privacy mode, SSR preview) — page default stands. */
@@ -162,7 +162,7 @@ const ldNodes = [organizationLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : 
         const themeHost = document.getElementById('sl-theme');
         if (!themeHost) return;
         const next = themeHost.getAttribute('mode') === 'dark' ? 'light' : 'dark';
-        themeHost.setAttribute('mode', next);
+        themeHost.setAttribute('color-scheme', next);
         trigger.setAttribute('data-sl-mode', next);
         trigger.label = describeMode(next);
         trigger.setAttribute('title', describeMode(next));

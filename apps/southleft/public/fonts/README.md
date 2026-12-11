@@ -38,7 +38,7 @@ through the app-level `--sl-font-mono` custom property
 (`src/styles/layout.css`, set once on `.sl-page`, inherited by every mono
 surface: `.sl-section-rule`, `.sl-kicker`, `.sl-token-chip`, `.sl-terminal*`,
 `.sl-header__mobile-nav-index`, `.sl-media-card__meta`, `.sl-tag-chip`, and
-the try-the-system panel) — not the generic Altitude `--al-font-family-mono`
+the try-the-system panel) — not the generic Altitude `--al-semantic-typography-font-family-mono`
 token, since `southleft`'s brand recipe doesn't override that token with IBM
 Plex Mono (a token-authoring gap documented, not fixed here — see
 `layout.css`'s `--sl-font-mono` comment).

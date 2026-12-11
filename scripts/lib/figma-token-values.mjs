@@ -41,8 +41,8 @@ export const REM_PX = 16;
  * ahead of the motion work that will use them (decision 2026-09-05).
  */
 export const MOTION_AS = Object.freeze({
-  FLOAT_MS: Object.freeze(['animation.duration', 'theme.animation.duration']),
-  STRING_VERBATIM: Object.freeze(['animation.timing', 'theme.animation.timing']),
+  FLOAT_MS: Object.freeze(['animation.duration', 'theme.animation.duration', 'primitive.animation.duration']),
+  STRING_VERBATIM: Object.freeze(['animation.timing', 'theme.animation.timing', 'primitive.animation.easing']),
 });
 
 /** Authored `cssType` (see scripts/lib/dtcg-token.mjs) → Figma resolvedType.
@@ -65,6 +65,12 @@ export const FIGMA_TYPE = Object.freeze({
   fontWeights: 'STRING',
   textDecoration: 'STRING',
   textCase: 'STRING',
+  borderStyle: 'STRING',
+  fontStyle: 'STRING',
+  backgroundBlur: 'FLOAT',
+  transform: 'FLOAT',
+  gradient: 'FLOAT',
+  gradientKeyword: 'STRING',
 });
 
 /** Real tokens, but styles rather than variables. */
@@ -110,6 +116,11 @@ export function toFigmaValue(raw, figmaType, path, warnings) {
     // seconds branch and is multiplied to 200000.
     if (s.endsWith('ms')) return parseFloat(s);
     if (/[\d.]s$/.test(s)) return parseFloat(s) * 1000;
+    if (s.endsWith('deg')) {
+      // An angle: Figma FLOAT is unitless, as for '%'. Recorded so it is not a silent loss.
+      warnings.push(`${path}: 'deg' unit dropped — Figma FLOAT is unitless (${s} → ${parseFloat(s)})`);
+      return parseFloat(s);
+    }
     if (s.endsWith('%')) {
       // Figma stores letterSpacing/percent-ish values as a bare number; the unit
       // does not survive as a variable. Recorded so it is not a silent loss.

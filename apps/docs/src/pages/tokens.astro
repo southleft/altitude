@@ -1,0 +1,14 @@
+---
+/**
+ * ROUTE ONLY — Tokens for the registry’s DEFAULT project.
+ *
+ * The body is `src/components/pages/TokensPage.astro`, shared with the
+ * `src/pages/[project]/` routes. This file exists to bind ONE design-system
+ * context to it; it holds no markup and no project name, so a new entry in
+ * `.altitude/ds-projects.json` produces a whole site without touching it.
+ */
+import TokensPage from '../components/pages/TokensPage.astro';
+import { DEFAULT_CONTEXT } from '../lib/context.mjs';
+---
+
+<TokensPage context={DEFAULT_CONTEXT} />

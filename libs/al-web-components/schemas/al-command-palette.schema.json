@@ -43,6 +43,218 @@
       {
         "description": "Maximum width of the palette panel. Defaults to `560px`; on small screens the panel fills the viewport.",
         "name": "--al-command-palette-width"
+      },
+      {
+        "name": "--al-component-command-palette-after-background-active",
+        "description": "Generated hook: background-color of the after part when active. Unset, it renders var(--al-recipe-surface-overlay-backdrop-background-color, var(--al-recipe-overlay-backdrop-background-color, var(--al-semantic-color-transparent-backdrop)))."
+      },
+      {
+        "name": "--al-component-command-palette-container-background",
+        "description": "Generated hook: background-color of the container part. Unset, it renders var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background)))."
+      },
+      {
+        "name": "--al-component-command-palette-container-border-radius",
+        "description": "Generated hook: border-radius of the container part. Unset, it renders var(--al-recipe-surface-overlay-rounded-border-radius, var(--al-recipe-overlay-rounded-border-radius, var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))))."
+      },
+      {
+        "name": "--al-component-command-palette-container-max-width",
+        "description": "Generated hook: max-width of the container part. Unset, it renders var(--al-command-palette-width, 560px)."
+      },
+      {
+        "name": "--al-component-command-palette-container-shadow",
+        "description": "Generated hook: box-shadow of the container part. Unset, it renders var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl)))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-color",
+        "description": "Generated hook: color of the empty part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-empty-font-family",
+        "description": "Generated hook: font-family of the empty part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-font-size",
+        "description": "Generated hook: font-size of the empty part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-font-weight",
+        "description": "Generated hook: font-weight of the empty part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-letter-spacing",
+        "description": "Generated hook: letter-spacing of the empty part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-line-height",
+        "description": "Generated hook: line-height of the empty part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-command-palette-empty-padding",
+        "description": "Generated hook: padding of the empty part. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-footer-color",
+        "description": "Generated hook: color of the footer part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-footer-font-family",
+        "description": "Generated hook: font-family of the footer part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-command-palette-footer-font-size",
+        "description": "Generated hook: font-size of the footer part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-command-palette-footer-font-weight",
+        "description": "Generated hook: font-weight of the footer part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-command-palette-footer-gap",
+        "description": "Generated hook: gap of the footer part. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-footer-letter-spacing",
+        "description": "Generated hook: letter-spacing of the footer part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-command-palette-footer-line-height",
+        "description": "Generated hook: line-height of the footer part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-command-palette-footer-padding",
+        "description": "Generated hook: padding of the footer part. Unset, it renders var(--al-semantic-space-xs) var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-group-color",
+        "description": "Generated hook: color of the group part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-group-font-family",
+        "description": "Generated hook: font-family of the group part. Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-command-palette-group-font-size",
+        "description": "Generated hook: font-size of the group part. Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-command-palette-group-font-weight",
+        "description": "Generated hook: font-weight of the group part. Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-command-palette-group-letter-spacing",
+        "description": "Generated hook: letter-spacing of the group part. Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-command-palette-group-line-height",
+        "description": "Generated hook: line-height of the group part. Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-command-palette-group-padding",
+        "description": "Generated hook: padding of the group part. Unset, it renders var(--al-semantic-space-xs) var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-input-color",
+        "description": "Generated hook: color of the input part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-command-palette-input-font-family",
+        "description": "Generated hook: font-family of the input part. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-command-palette-input-font-size",
+        "description": "Generated hook: font-size of the input part. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-command-palette-input-font-weight",
+        "description": "Generated hook: font-weight of the input part. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-command-palette-input-letter-spacing",
+        "description": "Generated hook: letter-spacing of the input part. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-command-palette-input-line-height",
+        "description": "Generated hook: line-height of the input part. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-command-palette-input-placeholder-color",
+        "description": "Generated hook: color of the input-placeholder part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-list-padding",
+        "description": "Generated hook: padding of the list part. Unset, it renders var(--al-semantic-space-2xs) 0."
+      },
+      {
+        "name": "--al-component-command-palette-option-background",
+        "description": "Generated hook: background-color of the option part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-background-color, var(--al-recipe-dropdown-panel-item-background-color, var(--al-semantic-color-transparent-none)))."
+      },
+      {
+        "name": "--al-component-command-palette-option-background-active",
+        "description": "Generated hook: background-color of the option part when active. Unset, it renders var(--al-recipe-surface-overlay-panel-item-state-highlighted-background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong)))."
+      },
+      {
+        "name": "--al-component-command-palette-option-color",
+        "description": "Generated hook: color of the option part. Unset, it renders var(--al-recipe-surface-overlay-panel-item-content-color, var(--al-recipe-dropdown-panel-item-color, var(--al-semantic-color-content)))."
+      },
+      {
+        "name": "--al-component-command-palette-option-font-family",
+        "description": "Generated hook: font-family of the option part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-command-palette-option-font-size",
+        "description": "Generated hook: font-size of the option part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-command-palette-option-font-weight",
+        "description": "Generated hook: font-weight of the option part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-command-palette-option-gap",
+        "description": "Generated hook: gap of the option part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-command-palette-option-icon-color",
+        "description": "Generated hook: color of the option-icon part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-option-letter-spacing",
+        "description": "Generated hook: letter-spacing of the option part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-command-palette-option-line-height",
+        "description": "Generated hook: line-height of the option part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-command-palette-option-padding",
+        "description": "Generated hook: padding of the option part. Unset, it renders var(--al-semantic-space-sm) var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-search-gap",
+        "description": "Generated hook: gap of the search part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-command-palette-search-icon-color",
+        "description": "Generated hook: color of the search-icon part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-command-palette-search-padding",
+        "description": "Generated hook: padding of the search part. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-command-palette-trigger-gap",
+        "description": "Generated hook: gap of the trigger part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-command-palette-trigger-outline-color-focus",
+        "description": "Generated hook: outline-color of the trigger part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-command-palette-trigger-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the trigger part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-command-palette-trigger-outline-width-focus",
+        "description": "Generated hook: outline-width of the trigger part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
       }
     ]
   },

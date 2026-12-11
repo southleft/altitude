@@ -41,7 +41,7 @@ advisory unless `--strict`. Errors: `ERR_UNKNOWN_COMPONENT`,
 `ERR_UNKNOWN_SLOT`, `ERR_PHANTOM_TOKEN`, `ERR_MISSING_THEME_HOST`,
 `ERR_A11Y_NAME`. Warnings: `WARN_RAW_VALUE`, `WARN_HANDROLLED_LAYOUT`,
 `WARN_MIXED_REGISTRATION`, `WARN_DEPRECATED`, `WARN_ROOT_MODE` (a light page on
-the dark default root — no `data-al-mode` on `<html>`),
+the dark default root — no `data-al-color-scheme` on `<html>`),
 `WARN_MISSING_PROJECT_STYLESHEET` (a page that loads no `project/<id>.css`).
 Codes are append-only; a code's meaning never changes. Full recipes:
 `libs/al-web-components/cli/repair-map.json` and `cli/REPAIR.md`.

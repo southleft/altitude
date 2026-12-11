@@ -41,7 +41,7 @@ import styles from './menu-item.scss';
  * @fires {CustomEvent<{ value: string; selected: boolean; item: HTMLElement }>} onMenuItemSelect - Fired when an enabled, unselected item is activated (click, or Enter or Space on its control). Bubbles and is composed, so bind it on the `<al-menu>`. `e.detail.value` is the item's `value`, `e.detail.selected` its new selected state (always true), `e.detail.item` the element itself.
  * @fires {CustomEvent<{ expanded: boolean; item: HTMLElement }>} onMenuItemExpand - Fired when a group header's expand/collapse button is activated. `e.detail.expanded` is the new `isExpanded`; `<al-menu>` listens for it to show or hide the group's items.
  *
- * @cssproperty --al-menu-item-height - Height of the item. Defaults to `var(--al-theme-size-control-sm)`.
+ * @cssproperty --al-menu-item-height - Height of the item. Defaults to `var(--al-semantic-size-height-sm)`.
  */
 export class ALMenuItem extends ALElement {
   static el = 'al-menu-item';
@@ -293,7 +293,7 @@ export class ALMenuItem extends ALElement {
    * Set the appropriate classes for link
    * 1. Add classes once the element loads
    * 2. Add class if the menu item is a header
-   * 3. Toggle selected class based on isSelected property
+   * 3. Toggle the selected class and `data-selected` based on isSelected property
    * @internal
    */
   setLinkClasses() {
@@ -324,13 +324,15 @@ export class ALMenuItem extends ALElement {
       } else {
         this.menuItemLinkEl.classList.remove('al-is-selected');
       }
+      /* The menu item recipe's selected state (link.scss); the class stays for focus-trap. */
+      this.menuItemLinkEl.toggleAttribute('data-selected', this.isSelected === true);
     }
   }
 
   /**
    * Set the appropriate classes for the control button
    * 1. Add classes once the element loads
-   * 2. Toggle selected class based on isSelected property
+   * 2. Toggle the selected class and `data-selected` based on isSelected property
    * @internal
    */
   setControlClasses() {
@@ -343,6 +345,8 @@ export class ALMenuItem extends ALElement {
       } else {
         this.menuItemControlEl.classList.remove('al-is-selected');
       }
+      /* The menu item recipe's selected state (button.scss); the class stays for focus-trap. */
+      this.menuItemControlEl.toggleAttribute('data-selected', this.isSelected === true);
     }
   }
 

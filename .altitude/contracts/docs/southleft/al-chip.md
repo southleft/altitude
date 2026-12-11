@@ -141,50 +141,62 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 #### `danger`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| border-radius | `--al-theme-border-radius-pill` | `theme/border/radius/pill` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
-| font-size | `--al-font-size-12` | `typography/font-size/12` |
-| font-weight | `--al-font-weight-medium` | `typography/font-weight/medium` |
-| gap | `--al-theme-space-xs` | `theme/space/xs` |
-| min-height | `--al-theme-size-control-sm` | `theme/size/control-sm` |
+| background | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
+| border-radius | `--al-semantic-border-radius-pill` | `theme/border/radius/pill` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
+| font-weight | `--al-semantic-typography-font-weight-medium` | `theme/typography/font-weight/medium` |
+| gap | `--al-semantic-space-xs` | `theme/space/xs` |
+| letter-spacing | `--al-semantic-typography-letter-spacing-normal` | `theme/typography/letter-spacing/normal` |
+| min-height | `--al-semantic-size-height-sm` | `theme/size/height/sm` |
 
 #### `neutral`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-neutral-strong` | `theme/color/background/neutral-strong` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 #### `primary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-primary-default` | `theme/color/background/primary-default` |
-| color | `--al-theme-color-content-primary-weak` | `theme/color/content/primary-weak` |
+| background-color | `--al-semantic-color-background-primary` | `theme/color/background/primary/@` |
+| color | `--al-semantic-color-content-on-primary` | `theme/color/content/on/primary/@` |
 
 #### `secondary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-secondary-default` | `theme/color/background/secondary-default` |
-| color | `--al-theme-color-content-secondary-weak` | `theme/color/content/secondary-weak` |
+| background-color | `--al-semantic-color-background-secondary` | `theme/color/background/secondary/@` |
+| color | `--al-semantic-color-content-on-secondary` | `theme/color/content/on/secondary/@` |
 
 #### `tertiary`
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-theme-color-background-transparent-default` | `theme/color/background/transparent-default` |
-| border-color | `--al-theme-color-border-neutral-default` | `theme/color/border/neutral-default` |
-| border-width | `--al-theme-border-width` | `theme/border/width/@` |
-| color | `--al-theme-color-content-neutral-default` | `theme/color/content/neutral-default` |
+| background-color | `--al-semantic-color-transparent-none` | `theme/color/transparent/none` |
+| border-color | `--al-semantic-color-border` | `theme/color/border/@` |
+| border-width | `--al-semantic-border-width` | `theme/border/width/@` |
+| color | `--al-semantic-color-content` | `theme/color/content/@` |
+
+### Per-state, variant-agnostic (`state`)
+
+#### `focus`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| --al-recipe-focus-ring-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-color | `--al-semantic-color-border-focus-ring` | `theme/color/border/focus-ring` |
+| outline-offset | `--al-semantic-border-width-md` | `theme/border/width/md` |
+| outline-style | `--al-semantic-border-style` | `theme/border/style/@` |
+| outline-width | `--al-semantic-border-width-md` | `theme/border/width/md` |
 
 ## Code
 

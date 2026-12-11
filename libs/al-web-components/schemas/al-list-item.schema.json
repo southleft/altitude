@@ -45,15 +45,15 @@
         "name": "--al-list-item-link-hover-background"
       },
       {
-        "description": "Width of the row's interactive area. Defaults to `calc(100% - var(--al-theme-space-xxs))`.",
+        "description": "Width of the row's interactive area. Defaults to `calc(100% - var(--al-semantic-space-2xs))`.",
         "name": "--al-list-item-link-width"
       },
       {
-        "description": "Inline-start margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+        "description": "Inline-start margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.",
         "name": "--al-list-item-link-margin-inline-start"
       },
       {
-        "description": "Inline-end margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.",
+        "description": "Inline-end margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.",
         "name": "--al-list-item-link-margin-inline-end"
       },
       {
@@ -61,11 +61,11 @@
         "name": "--al-list-item-link-marign-inline-start"
       },
       {
-        "description": "Top padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "description": "Top padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
         "name": "--al-list-item-link-padding-block-start"
       },
       {
-        "description": "Bottom padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "description": "Bottom padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
         "name": "--al-list-item-link-padding-block-end"
       },
       {
@@ -73,8 +73,100 @@
         "name": "--al-list-item-link-padding-inline-start"
       },
       {
-        "description": "Trailing padding of the row. Defaults to `var(--al-theme-space-xs)`.",
+        "description": "Trailing padding of the row. Defaults to `var(--al-semantic-space-xs)`.",
         "name": "--al-list-item-link-padding-inline-end"
+      },
+      {
+        "name": "--al-component-list-item-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-list-item-link-hover-background, var(--al-semantic-color-background))."
+      },
+      {
+        "name": "--al-component-list-item-body-gap",
+        "description": "Generated hook: gap of the body part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-list-item-dropdown-panel-min-width",
+        "description": "Generated hook: min-width of the dropdown-panel part. Unset, it renders var(--al-semantic-size-max-width-3xs)."
+      },
+      {
+        "name": "--al-component-list-item-icon-gap",
+        "description": "Generated hook: gap of the icon part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-list-item-link-background-active",
+        "description": "Generated hook: background-color of the link part when active. Unset, it renders var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)))."
+      },
+      {
+        "name": "--al-component-list-item-link-background-current",
+        "description": "Generated hook: background-color of the link part when current. Unset, it renders var(--al-list-item-link-hover-background, var(--al-semantic-color-background-primary))."
+      },
+      {
+        "name": "--al-component-list-item-link-background-hover",
+        "description": "Generated hook: background-color of the link part when hover. Unset, it renders var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)))."
+      },
+      {
+        "name": "--al-component-list-item-link-color-current",
+        "description": "Generated hook: color of the link part when current. Unset, it renders var(--al-semantic-color-content-on-primary)."
+      },
+      {
+        "name": "--al-component-list-item-link-color-error",
+        "description": "Generated hook: color of the link part when error. Unset, it renders var(--al-semantic-color-content-danger)."
+      },
+      {
+        "name": "--al-component-list-item-link-font-family",
+        "description": "Generated hook: font-family of the link part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-list-item-link-font-size",
+        "description": "Generated hook: font-size of the link part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-list-item-link-font-weight",
+        "description": "Generated hook: font-weight of the link part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-list-item-link-letter-spacing",
+        "description": "Generated hook: letter-spacing of the link part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-list-item-link-line-height",
+        "description": "Generated hook: line-height of the link part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-list-item-link-opacity-disabled",
+        "description": "Generated hook: opacity of the link part when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-list-item-link-outline-color-focus",
+        "description": "Generated hook: outline-color of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-list-item-link-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-list-item-link-outline-width-focus",
+        "description": "Generated hook: outline-width of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-list-item-link-padding-block-end",
+        "description": "Generated hook: padding-block-end of the link part. Unset, it renders var(--al-list-item-link-padding-block-end, var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-list-item-link-padding-block-start",
+        "description": "Generated hook: padding-block-start of the link part. Unset, it renders var(--al-list-item-link-padding-block-start, var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-list-item-link-padding-inline-end",
+        "description": "Generated hook: padding-inline-end of the link part. Unset, it renders var(--al-list-item-link-padding-inline-end, var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-list-item-link-padding-inline-start",
+        "description": "Generated hook: padding-inline-start of the link part. Unset, it renders var(--al-list-item-link-padding-inline-start, var(--al-semantic-space-xs))."
+      },
+      {
+        "name": "--al-component-list-item-link-width",
+        "description": "Generated hook: width of the link part. Unset, it renders var(--al-list-item-link-width, calc(100% - var(--al-semantic-space-2xs)))."
       }
     ]
   },

@@ -339,7 +339,12 @@ export class ALRadio extends ALElement {
               aria-describedby="${ifDefined(this.ariaDescribedBy)}"
               tabindex=${ifDefined(this._isTabStop ? undefined : '-1')}
             />
-            <span class="al-c-radio__custom-radio"></span>
+            <span
+              class="al-c-radio__custom-radio"
+              ?data-checked=${this.isChecked === true}
+              ?data-invalid=${this.isError === true}
+              ?data-disabled=${this.isDisabled === true}
+            ></span>
             <span class="al-c-radio__ripple"></span>
           </div>
           <label class="al-c-radio__label" for="${this.fieldId}">

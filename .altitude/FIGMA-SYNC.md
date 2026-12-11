@@ -59,11 +59,11 @@ live before matching on them; never trust a doc's spelling.**
 | Axis (conceptual) | Modes | Altitude source |
 |---|---|---|
 | Primitives (tier 1) | Default | `tokens-dtcg/tier-1/*.json` |
-| Semantic (tier 2) | Default | `tokens-dtcg/tier-2/*.json` (borders, spacing, shadows, typography, …) |
-| Theme | Light, Dark | `tokens-dtcg/tier-2/theme/{light,dark}/` |
-| Brand | Altitude, Southleft | `tokens-dtcg/tier-2/brand/<brand>/` (sparse overrides) |
-| Composed (tier 3) | Light, Dark | `tokens-dtcg/tier-3/theme/{light,dark}/` |
-| Density / Shape / Motion / Contrast | one collection per axis, one mode per value | `tokens-dtcg/tier-2/axis/<axis>/<mode>.json` (token files since 2026-10-06; resolved per mode in `styles/dist-v5/axes.json`, see `.altitude/AXES.md` §2). Not yet pushed to Figma by `build-figma-payload.mjs` |
+| Semantic (tier 2) | Default | `tokens-dtcg/tier-02-semantic/*.json` (borders, spacing, shadows, typography, …) |
+| Theme | Light, Dark | `tokens-dtcg/tier-02-semantic/color-scheme/{light,dark}.json` |
+| Brand | Altitude, Southleft | `tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json` — one override file per brand (ramps plus overlays), as Mortar's theme files; Altitude is the base and has none |
+| Recipes (tier 3) | Default | `tokens-dtcg/tier-03-recipe/*.json` (the "Tier 3 \| Recipes" collection, created with #113) |
+| Density / Shape / Motion / Contrast | one collection per axis, one mode per value | `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json` (token files since 2026-10-06; resolved per mode in `styles/dist-v5/axes.json`, see `.altitude/AXES.md` §2). Not yet pushed to Figma by `build-figma-payload.mjs` |
 
 Axes are **orthogonal** — a variant combination (Southleft + Dark + Compact)
 is a runtime composition, never a duplicated token file, in either tool.
@@ -83,9 +83,9 @@ and values, not judgment:
 3. **Some concepts are code-only** (e.g. cascade layers, `styleModifier`
    utilities, versioned-tag registry). They have no Figma representation and
    are excluded from sync entirely.
-4. **Adding a token set is a directory operation, not a manifest edit.**
-   `tokens-config.v5.mjs` globs the tier directories, so a new file under
-   `tokens-dtcg/tier-2/brand/<brand>/` is picked up on the next `build:tokens`.
+4. **Adding a token set is a file operation, not a manifest edit.**
+   `tokens-config.v5.mjs` globs the tier directories, and reads every
+   `tokens-dtcg/tier-01-primitive/theme/theme.<brand>.json`, so a new file is picked up on the next `build:tokens`.
    The only ordering that exists lives in that config's `include`/`source`
    split — there is no `tokenSetOrder` manifest any more.
 
@@ -99,7 +99,24 @@ is never a single attribute flip — both brands build in both modes (the 2×2
 syncing or generating in Figma, apply the full recipe; when documenting a
 brand, state its recipe explicitly.
 
-## The sync loop
+## Renames during the v3 token restructure
+
+While tokens move to the four-tier architecture (`.altitude/TOKEN-ARCHITECTURE.md`,
+epic #112), a moved token keeps its live Figma variable. The variable sync plan
+gives it `renameFrom`: the name the file holds today, read from the FROZEN
+`.altitude/token-sync/v2-variable-names.json` (v2 CSS name -> live Figma name,
+captured once before the first move) joined with `.altitude/token-rename-map.json`.
+The apply snippet renames that variable IN PLACE, in its planned collection,
+before it would create anything: same variable id, so every binding, alias and
+style that points at it survives. Never across collections, never onto an
+existing name, never from a name the plan still wants; each is a named miss.
+
+Translucent colours are DTCG 2025.10 composed colours in the source (`components`
+by `$ref` plus a literal `alpha`); the sync reads them through
+`legacyLeaf()` (`libs/al-web-components/cli/lib/token-value.mjs`) as Figma's
+COMPOSE_COLOR and writes an alias plus an opacity, `{ color, opacity }`: the shape
+figma-console-mcp exports as `composedColor` and the drift adapter reads back.
+
 
 1. **Read** — `figma_export_tokens` (format `dtcg`, ONE file: no
    `splitByMode` / `splitByCollection`) / `figma_get_variables` against the

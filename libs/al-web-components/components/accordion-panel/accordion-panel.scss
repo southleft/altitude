@@ -10,7 +10,7 @@
 @layer al.component {
   .al-c-accordion-panel {
     width: 100%;
-    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     &.al-is-last {
       border-color: transparent;
@@ -29,22 +29,22 @@
     justify-content: space-between;
     appearance: none;
     border: none;
-    padding: var(--al-theme-space);
-    gap: var(--al-theme-space);
+    padding: var(--al-semantic-space);
+    gap: var(--al-semantic-space);
     width: 100%;
     cursor: pointer;
     overflow-x: hidden; /* 1 */
     color: inherit;
-    background: var(--al-theme-color-background-transparent-default);
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    background: var(--al-semantic-color-transparent-none);
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     &:hover:not(:active, :disabled) {
-      background-color: var(--al-theme-color-background-neutral-default);
+      background-color: var(--al-semantic-color-background);
     }
 
     &:disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
@@ -52,17 +52,17 @@
    * Accordion panel title
    */
   .al-c-accordion__title {
-    @include al-theme-typography-body-sm-semibold;
+    @include al-recipe-typography-body-sm-semibold;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
    * Accordion icon
    */
   .al-c-accordion-panel__icon {
-    transition: transform var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: transform var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Accordion icon animation
@@ -74,30 +74,43 @@
 
   /**
    * Accordion panel body
-   * - Visibility set to hidden so user can't tab inside panel content while closed
+   * 1. Hidden while closed, so nothing inside it takes focus.
+   * 2. The open/close animation runs on the grid row (0fr <-> 1fr), so an open
+   *    panel is exactly as tall as its content. It used to animate max-height
+   *    to 100vh, which cut off nothing but let a panel taller than the screen
+   *    spill over the panels below it.
+   * 3. The one column may shrink below its content's width, so wide content
+   *    (a table) scrolls inside itself instead of widening the panel.
    */
   .al-c-accordion-panel__body {
     margin: 0;
-    overflow: auto;
+    display: grid;
+    grid-template-rows: 0fr; /* 2 */
+    grid-template-columns: minmax(0, 1fr); /* 3 */
     visibility: hidden; /* 1 */
-    max-height: 0;
-    transition: max-height var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), visibility var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    transition: grid-template-rows var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), visibility var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
-    /**
-     * Accordion panel body within active accordion panel
-     * - Visibility set to visible so user can tab within panel content when panel is open
-     */
     .al-is-active & {
-      max-height: 100vh;
+      grid-template-rows: 1fr;
       visibility: visible;
-      overflow: visible;
     }
   }
 
   /**
-   * Accordion panel body inner
+   * Accordion panel body inner: the row's only child, clipped while the row
+   * animates.
    */
   .al-c-accordion-panel__body-inner {
-    padding: var(--al-theme-space);
+    min-block-size: 0;
+    overflow: hidden;
+
+    .al-is-active & {
+      overflow: visible;
+    }
+  }
+
+  /* The padding sits one level in, so a closed (0fr) row collapses to zero. */
+  .al-c-accordion-panel__body-content {
+    padding: var(--al-semantic-space);
   }
 }

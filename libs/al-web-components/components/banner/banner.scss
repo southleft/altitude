@@ -21,9 +21,9 @@
     display: block; /* 1 */
     inline-size: 100%;
     box-sizing: border-box;
-    padding: var(--al-theme-space-sm) var(--al-theme-space);
-    background-color: var(--al-theme-color-background-neutral-default);
-    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default);
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+    background-color: var(--al-semantic-color-background);
+    border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
 
     &.al-is-dismissed {
       display: none;
@@ -42,9 +42,9 @@
      * 24x24. At 16px the leading mark read a size smaller than the dismiss
      * control beside it.
      */
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
-    --al-icon-fill: var(--al-banner-icon-fill, var(--al-theme-color-content-info-default)); /* 1 */
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-fill: var(--al-banner-icon-fill, var(--al-semantic-color-content-info)); /* 1 */
 
     display: flex;
     align-items: center;
@@ -59,10 +59,10 @@
    *    one row, message left, CTA hard right.
    */
   .al-c-banner__content {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     flex: 1 1 auto; /* 1 */
     min-inline-size: 0; /* 1 */
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .al-c-banner__link {

@@ -140,7 +140,7 @@ most often:
 | Rule | Why |
 |---|---|
 | Typography must be overridden at **tier-1** (`typography.preset.N.*`), in a file named `typography-primitives.json`. | Components resolve typography through Sass mixins to `--al-typography-preset-N` and **never** read `--al-theme-typography-*`. All 28 of those tier-2 properties have zero consumers, so a `theme.typography.*` override in a brand file is silently inert. |
-| Never override `theme.space.{sm,md,lg}`. | `components/theme/theme.scss:20-34` hardcodes them inside `:host([density=…])`, which outranks a brand bundle's `:root`. Use `xxxs`/`xxs`/`xs`/`@` — the four highest-traffic spacing tokens, none of which the density axis owns. |
+| Never override a `semantic.space.*` rung or a control height in a brand. | The density axis owns the whole ladder and restates it under `[data-al-density=…]` (`.altitude/AXES.md` §2.4), so a brand rebind is dead inside any density region. Restate the tier-1 `primitive.space` ramp instead; density moves along it. |
 | Never override `theme.border.radius.sm`. | Zero component consumers. |
 | `letterSpacing` and `textDecoration` are not brand levers. | `formatTypographyValue` (`tokens-config.v5.mjs:45-49`) emits only `weight size/line-height family` and drops the rest. |
 | Every brand value is a `{…}` reference, never a literal. | If the primitive you need does not exist, add it to `tokens-dtcg/tier-1/*.json` **additively**. |

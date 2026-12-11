@@ -12,7 +12,7 @@
           "name": "SLCard",
           "cssProperties": [
             {
-              "description": "The card's padding. Defaults to `--al-theme-space`; the brand's 40px step under `service`, `--al-theme-space-xl` under `tool`, and under `article`/`work` it moves off the surface and onto the content column.",
+              "description": "The card's padding. Defaults to `--al-semantic-space`; the brand's 40px step under `service`, `--al-semantic-space-xl` under `tool`, and under `article`/`work` it moves off the surface and onto the content column.",
               "name": "--al-card-padding"
             },
             {
@@ -22,6 +22,162 @@
             {
               "description": "Lines the excerpt is clamped to. Defaults to `3`, or `2` under `work`.",
               "name": "--al-card-line-clamp"
+            },
+            {
+              "name": "--al-component-card-actions-gap",
+              "description": "Generated hook: gap of the actions part. Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-card-actions-start-gap",
+              "description": "Generated hook: gap of the actions-start part. Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-card-background",
+              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-background)."
+            },
+            {
+              "name": "--al-component-card-body-gap",
+              "description": "Generated hook: gap of the body part. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-card-border-radius",
+              "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius-lg))."
+            },
+            {
+              "name": "--al-component-card-color",
+              "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-card-command-color",
+              "description": "Generated hook: color of the command part. Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-card-command-prefix-color",
+              "description": "Generated hook: color of the command-prefix part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-excerpt-color",
+              "description": "Generated hook: color of the excerpt part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-excerpt-font-size",
+              "description": "Generated hook: font-size of the excerpt part. Unset, it renders var(--al-semantic-typography-font-size-sm)."
+            },
+            {
+              "name": "--al-component-card-gap",
+              "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-card-header-gap",
+              "description": "Generated hook: gap of the header part. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-card-inline-gap",
+              "description": "Generated hook: gap of the component (inline). Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-card-linked-outline-color-focus",
+              "description": "Generated hook: outline-color of the component (linked) when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+            },
+            {
+              "name": "--al-component-card-linked-outline-offset-focus",
+              "description": "Generated hook: outline-offset of the component (linked) when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-card-linked-outline-width-focus",
+              "description": "Generated hook: outline-width of the component (linked) when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-card-media-body-gap",
+              "description": "Generated hook: gap of the body part (media). Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-card-media-border-color-hover",
+              "description": "Generated hook: border-color of the component (media) when hover. Unset, it renders var(--al-semantic-color-border-weak)."
+            },
+            {
+              "name": "--al-component-card-media-border-radius",
+              "description": "Generated hook: border-radius of the component (media). Unset, it renders var(--al-semantic-border-radius)."
+            },
+            {
+              "name": "--al-component-card-media-content-gap",
+              "description": "Generated hook: gap of the content part (media). Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-card-media-content-padding",
+              "description": "Generated hook: padding of the content part (media). Unset, it renders var(--al-card-media-padding, var(--al-semantic-space-lg))."
+            },
+            {
+              "name": "--al-component-card-media-fallback-color",
+              "description": "Generated hook: color of the fallback part (media). Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-media-footer-color",
+              "description": "Generated hook: color of the footer part (media). Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-card-media-footer-padding-block-start",
+              "description": "Generated hook: padding-block-start of the footer part (media). Unset, it renders var(--al-semantic-space-lg)."
+            },
+            {
+              "name": "--al-component-card-media-meta-color",
+              "description": "Generated hook: color of the meta part (media). Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-padding",
+              "description": "Generated hook: padding of the component. Unset, it renders var(--al-card-padding, var(--al-semantic-space))."
+            },
+            {
+              "name": "--al-component-card-service-body-color",
+              "description": "Generated hook: color of the body part (service). Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-service-border-color-hover",
+              "description": "Generated hook: border-color of the component (service) when hover. Unset, it renders var(--al-semantic-color-border-weak)."
+            },
+            {
+              "name": "--al-component-card-service-border-radius",
+              "description": "Generated hook: border-radius of the component (service). Unset, it renders var(--al-semantic-border-radius)."
+            },
+            {
+              "name": "--al-component-card-service-cue-color",
+              "description": "Generated hook: color of the cue part (service). Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-card-service-header-gap",
+              "description": "Generated hook: gap of the header part (service). Unset, it renders var(--al-semantic-space-lg)."
+            },
+            {
+              "name": "--al-component-card-shadow",
+              "description": "Generated hook: box-shadow of the component. Unset, it renders var(--al-semantic-effect-box-shadow)."
+            },
+            {
+              "name": "--al-component-card-tool-body-color",
+              "description": "Generated hook: color of the body part (tool). Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-card-tool-body-gap",
+              "description": "Generated hook: gap of the body part (tool). Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-card-tool-border-color-hover",
+              "description": "Generated hook: border-color of the component (tool) when hover. Unset, it renders var(--al-semantic-color-border-weak)."
+            },
+            {
+              "name": "--al-component-card-tool-border-radius",
+              "description": "Generated hook: border-radius of the component (tool). Unset, it renders var(--al-semantic-border-radius)."
+            },
+            {
+              "name": "--al-component-card-tool-footer-color",
+              "description": "Generated hook: color of the footer part (tool). Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-card-tool-footer-padding-block-start",
+              "description": "Generated hook: padding-block-start of the footer part (tool). Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-card-tool-gap",
+              "description": "Generated hook: gap of the component (tool). Unset, it renders var(--al-semantic-space-sm)."
             }
           ],
           "cssParts": [
@@ -497,6 +653,18 @@
             {
               "description": "Measure the lead is capped to. Defaults to `32rem`.",
               "name": "--al-cta-band-dek-max-width"
+            },
+            {
+              "name": "--al-component-cta-band-dek-color",
+              "description": "Generated hook: color of the dek part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-cta-band-inner-padding-block",
+              "description": "Generated hook: padding-block of the inner part. Unset, it renders var(--al-cta-band-padding-block, 6rem)."
+            },
+            {
+              "name": "--al-component-cta-band-kicker-color",
+              "description": "Generated hook: color of the kicker part. Unset, it renders var(--al-semantic-color-content-primary)."
             }
           ],
           "cssParts": [
@@ -686,6 +854,46 @@
             {
               "description": "Border along the footer's top edge.",
               "name": "--al-footer-border-block-start"
+            },
+            {
+              "name": "--al-component-footer-bar-color",
+              "description": "Generated hook: color of the bar part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-footer-bar-gap",
+              "description": "Generated hook: gap of the bar part. Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-footer-bar-padding-block-start",
+              "description": "Generated hook: padding-block-start of the bar part. Unset, it renders var(--al-semantic-space-lg)."
+            },
+            {
+              "name": "--al-component-footer-brand-gap",
+              "description": "Generated hook: gap of the brand part. Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-footer-cite-color",
+              "description": "Generated hook: color of the cite part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-footer-color",
+              "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-footer-gap",
+              "description": "Generated hook: gap of the component. Unset, it renders var(--al-footer-gap, var(--al-semantic-space-lg))."
+            },
+            {
+              "name": "--al-component-footer-padding-block",
+              "description": "Generated hook: padding-block of the component. Unset, it renders var(--al-footer-padding-block, 3.5rem)."
+            },
+            {
+              "name": "--al-component-footer-quote-color",
+              "description": "Generated hook: color of the quote part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-footer-quote-padding-block-start",
+              "description": "Generated hook: padding-block-start of the quote part. Unset, it renders var(--al-semantic-space-xl)."
             }
           ],
           "cssParts": [
@@ -854,6 +1062,50 @@
             {
               "description": "Backdrop treatment behind the bar.",
               "name": "--al-header-backdrop-filter"
+            },
+            {
+              "name": "--al-component-header-background",
+              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-header-background, color-mix(in srgb, var(--al-semantic-color-background-weak) 85%, transparent))."
+            },
+            {
+              "name": "--al-component-header-menu-button-border-color-hover",
+              "description": "Generated hook: border-color of the menu-button part when hover. Unset, it renders var(--al-semantic-color-border-weak)."
+            },
+            {
+              "name": "--al-component-header-menu-button-border-radius",
+              "description": "Generated hook: border-radius of the menu-button part. Unset, it renders var(--al-semantic-border-radius-action)."
+            },
+            {
+              "name": "--al-component-header-menu-button-color",
+              "description": "Generated hook: color of the menu-button part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-header-menu-button-color-hover",
+              "description": "Generated hook: color of the menu-button part when hover. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-header-menu-button-outline-color-focus",
+              "description": "Generated hook: outline-color of the menu-button part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+            },
+            {
+              "name": "--al-component-header-menu-button-outline-offset-focus",
+              "description": "Generated hook: outline-offset of the menu-button part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-header-menu-button-outline-width-focus",
+              "description": "Generated hook: outline-width of the menu-button part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-header-padding",
+              "description": "Generated hook: padding of the component. Unset, it renders var(--al-header-padding, 0)."
+            },
+            {
+              "name": "--al-component-header-panel-padding-block",
+              "description": "Generated hook: padding-block of the panel part. Unset, it renders var(--al-semantic-space-lg)."
+            },
+            {
+              "name": "--al-component-header-shadow-elevated",
+              "description": "Generated hook: box-shadow of the component when elevated. Unset, it renders var(--al-semantic-effect-box-shadow-md)."
             }
           ],
           "cssParts": [
@@ -1044,6 +1296,34 @@
             {
               "description": "Density of the glyph field, `0`–`1`. `0` silences it entirely. Defaults to `1`.",
               "name": "--sl-artifacts"
+            },
+            {
+              "name": "--al-component-hero-heading-font-family",
+              "description": "Generated hook: font-family of the heading part. Unset, it renders var(--al-recipe-typography-display-lg-font-family, var(--al-semantic-typography-display-lg-font-family))."
+            },
+            {
+              "name": "--al-component-hero-heading-font-size",
+              "description": "Generated hook: font-size of the heading part. Unset, it renders var(--al-recipe-typography-display-lg-font-size, var(--al-semantic-typography-display-lg-font-size))."
+            },
+            {
+              "name": "--al-component-hero-heading-font-weight",
+              "description": "Generated hook: font-weight of the heading part. Unset, it renders var(--al-recipe-typography-display-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-hero-heading-letter-spacing",
+              "description": "Generated hook: letter-spacing of the heading part. Unset, it renders var(--al-recipe-typography-display-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-hero-heading-line-height",
+              "description": "Generated hook: line-height of the heading part. Unset, it renders var(--al-recipe-typography-display-lg-line-height, var(--al-semantic-typography-display-lg-line-height))."
+            },
+            {
+              "name": "--al-component-hero-kicker-color",
+              "description": "Generated hook: color of the kicker part. Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-hero-lead-color",
+              "description": "Generated hook: color of the lead part. Unset, it renders var(--al-semantic-color-content-weak)."
             }
           ],
           "cssParts": [
@@ -1452,6 +1732,30 @@
             {
               "description": "The band's vertical rhythm. Defaults to `clamp(1.25rem, 3vw, 2.5rem)`.",
               "name": "--al-marquee-padding-block"
+            },
+            {
+              "name": "--al-component-marquee-item-font-family",
+              "description": "Generated hook: font-family of the item part. Unset, it renders var(--al-semantic-typography-font-family-secondary, Agrandir, sans-serif)."
+            },
+            {
+              "name": "--al-component-marquee-item-font-size",
+              "description": "Generated hook: font-size of the item part. Unset, it renders var(--al-marquee-font-size, clamp(2.5rem, 6vw, 5rem))."
+            },
+            {
+              "name": "--al-component-marquee-mono-item-color",
+              "description": "Generated hook: color of the item part (mono). Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-marquee-padding-block",
+              "description": "Generated hook: padding-block of the component. Unset, it renders var(--al-marquee-padding-block, clamp(1.25rem, 3vw, 2.5rem))."
+            },
+            {
+              "name": "--al-component-marquee-solid-item-color",
+              "description": "Generated hook: color of the item part (solid). Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-marquee-track-gap",
+              "description": "Generated hook: gap of the track part. Unset, it renders var(--al-marquee-gap, 3rem)."
             }
           ],
           "cssParts": [
@@ -1589,8 +1893,20 @@
               "name": "--al-page-hero-padding-inline"
             },
             {
-              "description": "Gap between the stacked items. Defaults to `--al-theme-space-md`.",
+              "description": "Gap between the stacked items. Defaults to `--al-semantic-space-md`.",
               "name": "--al-page-hero-gap"
+            },
+            {
+              "name": "--al-component-page-hero-dek-color",
+              "description": "Generated hook: color of the dek part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-page-hero-padding-block",
+              "description": "Generated hook: padding-block of the component. Unset, it renders var(--al-page-hero-padding-block, clamp(3rem, 6vw, 5rem))."
+            },
+            {
+              "name": "--al-component-page-hero-padding-inline",
+              "description": "Generated hook: padding-inline of the component. Unset, it renders var(--al-page-hero-padding-inline, clamp(1.25rem, 4vw, 3rem))."
             }
           ],
           "cssParts": [
@@ -1783,8 +2099,48 @@
           "name": "SLSectionHeader",
           "cssProperties": [
             {
-              "description": "Space between the header and the section body. Defaults to `--al-theme-space-xl`.",
+              "description": "Space between the header and the section body. Defaults to `--al-semantic-space-xl`.",
               "name": "--al-section-header-margin-block-end"
+            },
+            {
+              "name": "--al-component-section-header-dek-color",
+              "description": "Generated hook: color of the dek part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-section-header-kicker-color",
+              "description": "Generated hook: color of the kicker part. Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-section-header-link-color",
+              "description": "Generated hook: color of the link part. Unset, it renders var(--al-semantic-color-content-info)."
+            },
+            {
+              "name": "--al-component-section-header-link-gap",
+              "description": "Generated hook: gap of the link part. Unset, it renders var(--al-semantic-space-2xs)."
+            },
+            {
+              "name": "--al-component-section-header-link-outline-color-focus",
+              "description": "Generated hook: outline-color of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+            },
+            {
+              "name": "--al-component-section-header-link-outline-offset-focus",
+              "description": "Generated hook: outline-offset of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-section-header-link-outline-width-focus",
+              "description": "Generated hook: outline-width of the link part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+            },
+            {
+              "name": "--al-component-section-header-rule-before-block-size",
+              "description": "Generated hook: block-size of the rule-before part. Unset, it renders var(--al-semantic-border-width)."
+            },
+            {
+              "name": "--al-component-section-header-rule-color",
+              "description": "Generated hook: color of the rule part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-section-header-rule-gap",
+              "description": "Generated hook: gap of the rule part. Unset, it renders var(--al-semantic-space)."
             }
           ],
           "cssParts": [

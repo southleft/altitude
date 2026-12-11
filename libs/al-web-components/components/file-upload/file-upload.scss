@@ -11,13 +11,13 @@
   .al-c-file-upload {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
 
     /**
      * File upload disabled state
      */
     &.al-is-disabled {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
       pointer-events: none;
     }
   }
@@ -33,28 +33,28 @@
    * Content inside of file upload area
    */
   .al-c-file-upload__body {
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--al-theme-space-xs);
-    padding: var(--al-theme-space-md) var(--al-theme-space-lg) var(--al-theme-space-sm) var(--al-theme-space-lg);
+    gap: var(--al-semantic-space-xs);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-lg) var(--al-semantic-space-sm) var(--al-semantic-space-lg);
     text-align: center;
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
-    color: var(--al-theme-color-content-neutral-default);
-    background-color: var(--al-theme-color-background-transparent-default);
-    border: var(--al-theme-border-width) dashed var(--al-theme-color-border-neutral-strong); /* drop zone boundary, 3:1 (WCAG 1.4.11) */
-    transition: background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), border-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-transparent-none);
+    border: var(--al-semantic-border-width) dashed var(--al-semantic-color-border-strong); /* drop zone boundary, 3:1 (WCAG 1.4.11) */
+    transition: background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), border-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Dragging state
      */
     &:hover:not(:active, .al-is-disabled),
     .al-is-dragging & {
-      border-color: var(--al-theme-color-border-primary-default);
-      background-color: var(--al-theme-color-background-neutral-default);
+      border-color: var(--al-semantic-color-border-primary);
+      background-color: var(--al-semantic-color-background);
     }
   }
 
@@ -65,7 +65,7 @@
    * (WCAG 2.4.7 Focus Visible).
    */
   .al-c-file-upload__body:has(.al-c-file-upload__input:focus-visible) {
-    @include al-focus;
+    @include al-recipe-focus-ring;
   }
 
   /**
@@ -92,7 +92,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space);
+    gap: var(--al-semantic-space);
   }
 
   /**
@@ -101,24 +101,24 @@
   .al-c-file-upload__item {
     display: flex;
     flex-direction: column;
-    border-radius: var(--al-theme-border-radius-role-surface, var(--al-theme-border-radius));
+    border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     overflow: hidden;
-    --al-icon-width: #{var(--al-theme-icon-lg)};
-    --al-icon-height: #{var(--al-theme-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
   }
 
   /**
    * Uploaded list item body
    */
   .al-c-file-upload__item-body {
-    @include al-theme-typography-body-md;
+    @include al-recipe-typography-body-md;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--al-theme-space-xs);
-    padding: 0 var(--al-theme-space-xxs) 0 var(--al-theme-space-sm);
-    color: var(--al-theme-color-content-neutral-default);
-    background-color: var(--al-theme-color-background-neutral-default);
+    gap: var(--al-semantic-space-xs);
+    padding: 0 var(--al-semantic-space-2xs) 0 var(--al-semantic-space-sm);
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-background);
   }
 
   /**
@@ -128,7 +128,7 @@
   .al-c-file-upload__item-second {
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   /**
@@ -143,7 +143,7 @@
    */
   .al-c-file-upload__item-second {
     justify-content: flex-end;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -157,7 +157,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -165,7 +165,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

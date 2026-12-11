@@ -18,8 +18,8 @@
    */
   .al-c-spinner {
     display: inline-block;
-    height: var(--al-theme-icon-lg);
-    width: var(--al-theme-icon-lg);
+    height: var(--al-semantic-size-icon-lg);
+    width: var(--al-semantic-size-icon-lg);
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
@@ -38,8 +38,8 @@
    * Spinner SVG paths
    */
   [class^='al-c-spinner__path'] {
-    fill: var(--al-theme-color-content-neutral-default);
-    animation: fadeInOut 0.8s linear infinite;
+    fill: var(--al-semantic-color-content);
+    animation: fadeInOut var(--al-semantic-animation-duration-loop) linear infinite;
     opacity: 0;
     will-change: opacity;
 
@@ -47,7 +47,7 @@
      * Inverted loader
      */
     .al-c-spinner--inverted & {
-      fill: var(--al-theme-color-background-neutral-default);
+      fill: var(--al-semantic-color-background);
     }
   }
 
@@ -59,31 +59,31 @@
   }
 
   .al-c-spinner__path--2 {
-    animation-delay: 0.1s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 1 / 8);
   }
 
   .al-c-spinner__path--3 {
-    animation-delay: 0.2s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 2 / 8);
   }
 
   .al-c-spinner__path--4 {
-    animation-delay: 0.3s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 3 / 8);
   }
 
   .al-c-spinner__path--5 {
-    animation-delay: 0.4s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 4 / 8);
   }
 
   .al-c-spinner__path--6 {
-    animation-delay: 0.5s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 5 / 8);
   }
 
   .al-c-spinner__path--7 {
-    animation-delay: 0.6s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 6 / 8);
   }
 
   .al-c-spinner__path--8 {
-    animation-delay: 0.7s;
+    animation-delay: calc(var(--al-semantic-animation-duration-loop) * 7 / 8);
   }
 
   /**
@@ -111,7 +111,7 @@
    * Small loader
    */
   .al-c-spinner--small {
-    height: var(--al-theme-icon);
-    width: var(--al-theme-icon);
+    height: var(--al-semantic-size-icon);
+    width: var(--al-semantic-size-icon);
   }
 }

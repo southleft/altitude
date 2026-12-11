@@ -400,7 +400,12 @@ export class ALInputStepper extends ALElement {
     return html`
       <div class="${componentClassNames}">
         <label class="al-c-input-stepper__label" for="${this.fieldId}">${this.label}</label>
-        <div class="al-c-input-stepper__body">
+        <div
+          class="al-c-input-stepper__body"
+          ?data-invalid=${this.isError}
+          ?data-disabled=${this.isDisabled}
+          ?data-readonly=${this.isReadonly}
+        >
           <${this.buttonEl}
             class="al-c-input-stepper__button al-c-input-stepper__button--left"
             variant="bare"

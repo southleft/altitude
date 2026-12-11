@@ -9,8 +9,9 @@
  * Order is the reading order, and it is argued, not arbitrary:
  *   Overview, then Get started — the one page a newcomer must read before any
  *   component works (registration, the stylesheet, the theme host).
- *   Foundations, Motion, Icons, Utilities — shared layers every component
- *   reads, not components of their own. Icons in particular: the glyphs are
+ *   Tokens, Motion, Icons, Utilities — shared layers every component reads,
+ *   not components of their own. Tokens holds all four tiers, recipes
+ *   included (the Recipes page folded into it, 2026-12-09). Icons in particular: the glyphs are
  *   the PAYLOAD of `<al-icon>`, which is why they are one entry here.
  *   Components, then Patterns — the catalog, then whole compositions of it.
  *   Maturity, Migration — the STATE of the catalog; neither means anything
@@ -19,7 +20,7 @@
 export const INDEX = [
   { id: 'overview', label: 'Overview', path: '/' },
   { id: 'get-started', label: 'Get started', path: '/get-started' },
-  { id: 'foundations', label: 'Foundations', path: '/foundations' },
+  { id: 'tokens', label: 'Tokens', path: '/tokens' },
   { id: 'motion', label: 'Motion', path: '/motion' },
   { id: 'icons', label: 'Icons', path: '/icons' },
   { id: 'utilities', label: 'Utilities', path: '/utilities' },

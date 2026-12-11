@@ -11,7 +11,7 @@
   .al-c-checkbox {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   /**
@@ -22,7 +22,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -31,7 +31,7 @@
    */
   .al-c-checkbox__label {
     @include al-label;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     cursor: pointer;
   }
 
@@ -44,9 +44,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: var(--al-theme-size-control);
-    height: var(--al-theme-size-control);
-    background-color: var(--al-theme-color-background-transparent-default);
+    width: var(--al-semantic-size-height);
+    height: var(--al-semantic-size-height);
+    background-color: var(--al-semantic-color-transparent-none);
   }
 
   /**
@@ -60,8 +60,8 @@
     width: 100%;
     height: 100%;
     cursor: pointer;
-    z-index: var(--al-z-index-100);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-lg));
+    z-index: var(--al-semantic-z-index-raised);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-lg));
 
     /**
      * Disabled state
@@ -74,7 +74,7 @@
      * Focused state
      */
     &:focus-visible {
-      @include al-focus-inset;
+      @include al-recipe-focus-ring-inset;
     }
   }
 
@@ -90,16 +90,16 @@
     width: 100%;
     height: 100%;
     transform: scale(0);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-round));
-    transition: all var(--al-theme-animation-duration-role-slow, var(--al-theme-animation-duration-long)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-    background-color: var(--al-theme-color-background-transparent-default);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius-round));
+    transition: all var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
+    background-color: var(--al-semantic-color-transparent-none);
 
     /**
      * Ripple on native input hover
      */
     .al-c-checkbox__input:hover:not(:active, :disabled) + * + & {
       transform: scale(1);
-      background-color: var(--al-theme-color-background-neutral-strong);
+      @include al-recipe-form-control-selection-halo;
     }
   }
 
@@ -112,47 +112,39 @@
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 18px;
-    height: 18px;
+    width: var(--al-semantic-size-icon-md);
+    height: var(--al-semantic-size-icon-md);
     overflow: hidden;
-    background-color: var(--al-theme-color-background-transparent-default);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius-xs));
-    /* Control boundary: border-neutral-strong meets 3:1 (WCAG 1.4.11); 2px (border-width-md)
-     * matches the Figma library and keeps an 18px control legible for low-vision users. */
-    border: var(--al-theme-border-width-md) solid var(--al-theme-color-border-neutral-strong);
-    transition: all var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
-
-    /**
-     * Custom checkbox on native input checked and indeterminate
-     */
-    .al-c-checkbox__input:checked + &,
-    .al-is-indeterminate & {
-      background-color: var(--al-theme-color-content-primary-weak);
-      border-color: var(--al-theme-color-border-primary-default);
-    }
-
-    /**
-     * Custom checkbox with error
+    /* The checkbox selection recipe (forms.json § selection), box and states.
+     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11); 2px
+     * (border-width-md) matches the Figma library and keeps an 18px control
+     * legible for low-vision users.
      *
-     * The error edge must stay visible when the box is CHECKED as well
-     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #3). The checked rule above is
-     * (0,3,0) and beat a plain `.al-is-error &` (0,2,0), so a checked box in
-     * error drew the primary edge and looked valid. The second selector
-     * restates the checked case at (0,4,0). Indeterminate is (0,2,0) and
-     * already lost to the plain rule by source order. The fill and the glyph
-     * stay primary: only the edge carries the error, as it does unchecked.
-     */
-    .al-is-error &,
-    .al-is-error .al-c-checkbox__input:checked + & {
-      border-color: var(--al-theme-color-border-danger-default);
-    }
-
-    /**
-     * Custom checkbox with disabled
-     */
-    .al-c-checkbox__input:disabled + & {
-      opacity: var(--al-theme-opacity-disabled);
-    }
+     * The box reflects `data-checked`, `data-indeterminate`, `data-invalid`
+     * and `data-disabled` (checkbox.ts). Invalid takes the standard selector.
+     *
+     * Selected and disabled stay on the native input's selectors for now:
+     * their Tier 4 hooks are named from them (the custom-check border-color
+     * hook covers resting and checked; the opacity hook is the disabled
+     * opacity), and the attribute selectors would rename them, a public API
+     * change waiting on an owner call (lore log
+     * 2026-12-08-rebaseline-on-mortar, phase 4).
+     *
+     * Invalid: the error edge must stay visible when the box is CHECKED as well
+     * (WCAG 1.4.1 / 3.3.1; decision 2026-11-29 #3). The checked selector is
+     * (0,3,0), so the invalid rule restates the checked case at (0,3,0) and
+     * wins by order. Indeterminate is (0,2,0) and loses to `[data-invalid]` by
+     * order too. The fill and the glyph stay primary: only the edge carries the
+     * error, as it does unchecked. */
+    @include al-recipe-form-control-selection-checkbox(
+      (),
+      (
+        selected: '.al-c-checkbox__input:checked + &, .al-is-indeterminate &',
+        invalid: '&[data-invalid], .al-c-checkbox__input:checked + &[data-invalid]',
+        disabled: '.al-c-checkbox__input:disabled + &',
+      )
+    );
+    transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
 
     /**
      * Custom checkbox with disabled and checked
@@ -175,13 +167,18 @@
       height: 100%;
       mask-repeat: no-repeat;
       mask-position: center center;
-      mask-size: 18px 18px;
+      mask-size: var(--al-semantic-size-icon-md) var(--al-semantic-size-icon-md);
       mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm14.88,6.38l-7,7c-.49.49-1.28.49-1.77,0l-3-3c-.49-.49-.49-1.28,0-1.77.49-.49,1.28-.49,1.77,0l2.12,2.12,6.12-6.12c.49-.49,1.28-.49,1.77,0,.49.49.49,1.28,0,1.77Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center center;
-      -webkit-mask-size: 18px 18px;
+      -webkit-mask-size: var(--al-semantic-size-icon-md) var(--al-semantic-size-icon-md);
       -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm14.88,6.38l-7,7c-.49.49-1.28.49-1.77,0l-3-3c-.49-.49-.49-1.28,0-1.77.49-.49,1.28-.49,1.77,0l2.12,2.12,6.12-6.12c.49-.49,1.28-.49,1.77,0,.49.49.49,1.28,0,1.77Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
-      background-color: var(--al-theme-color-border-primary-default);
+      /* On the native input's selectors for now, as the box's selected and
+       * disabled states are (its hook name; see above). */
+      @include al-recipe-form-control-selection-indicator(
+        (),
+        (disabled: '.al-c-checkbox__input:checked:disabled + &, .al-is-indeterminate .al-c-checkbox__input:disabled + &')
+      );
       opacity: 0;
 
       /**
@@ -199,14 +196,6 @@
         mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm12.91,10.25H4.91c-.69,0-1.25-.56-1.25-1.25s.56-1.25,1.25-1.25h8c.69,0,1.25.56,1.25,1.25s-.56,1.25-1.25,1.25Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
         -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"%3E%3Cpath d="m0,0v18h18V0H0Zm12.91,10.25H4.91c-.69,0-1.25-.56-1.25-1.25s.56-1.25,1.25-1.25h8c.69,0,1.25.56,1.25,1.25s-.56,1.25-1.25,1.25Z" fill="white" stroke-width="0"/%3E%3C/svg%3E');
       }
-
-      /**
-       * Custom check when native input is checked and disabled
-       */
-      .al-c-checkbox__input:checked:disabled + &,
-      .al-is-indeterminate .al-c-checkbox__input:disabled + & {
-        background-color: var(--al-theme-color-content-neutral-default);
-      }
     }
   }
 
@@ -216,7 +205,7 @@
    */
   slot[name="field-note"],
   slot[name="error"] {
-    --al-field-note-margin-inline-start: #{var(--al-theme-space-xs)};
+    --al-field-note-margin-inline-start: #{var(--al-semantic-space-xs)};
   }
 
   /**
@@ -230,7 +219,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -238,7 +227,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

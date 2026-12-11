@@ -45,8 +45,8 @@ import styles from './date-time-picker.scss';
  * @fires {CustomEvent<{ value: string }>} onDateTimePickerDateChange - Fired when the user picks a day. `value` is the field's new text: the date, plus the time when one is already picked.
  * @fires {CustomEvent<{ value: string }>} onDateTimePickerTimeChange - Fired when the user picks a time. `value` is the field's new text: the date plus the time, or the time alone when no day is picked yet.
  *
- * @cssproperty --al-date-time-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-theme-space-xxxs`. Set it on the al-date-time-picker element.
- * @cssproperty --al-date-time-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-theme-space-xs`. Set it on the al-date-time-picker element.
+ * @cssproperty --al-date-time-picker-popup-offset-bottom - Gap between the field and a popup that opens below it. Defaults to `--al-semantic-space-3xs`. Set it on the al-date-time-picker element.
+ * @cssproperty --al-date-time-picker-popup-offset-top - Gap between the field and a popup that flips above it for lack of room. Defaults to `--al-semantic-space-xs`. Set it on the al-date-time-picker element.
  */
 export class ALDateTimePicker extends ALElement {
   static el = 'al-date-time-picker';

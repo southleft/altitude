@@ -90,7 +90,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           class="sl-footer__logo"
           aria-label="Southleft home"></al-logo>
 
-        <p class="sl-footer__blurb al-u-theme-typography-body-sm">
+        <p class="sl-footer__blurb al-u-recipe-typography-body-sm">
           Design systems consulting, engineering, and AI integration — from the team behind Figma
           Console MCP and Story UI. Founded in 2012 · rooted in New Orleans.
         </p>
@@ -104,9 +104,9 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
              same split `.sl-header__bar` and PageHero.astro document. -->
         <div class="sl-footer__chips">
           <al-layout direction="row" wrap gap="sm">
-            <span class="sl-token-chip al-u-theme-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot"></span>--sl-color-red-500</span>
-            <span class="sl-token-chip al-u-theme-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot sl-token-chip__dot--blue"></span>--sl-color-blue-500</span>
-            <a href={withBase('/tokens.json')} class="sl-token-chip sl-footer__chip-link al-u-theme-typography-body-xs">tokens.json ↗</a>
+            <span class="sl-token-chip al-u-recipe-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot"></span>--sl-color-red-500</span>
+            <span class="sl-token-chip al-u-recipe-typography-body-xs" aria-hidden="true"><span class="sl-token-chip__dot sl-token-chip__dot--blue"></span>--sl-color-blue-500</span>
+            <a href={withBase('/tokens.json')} class="sl-token-chip sl-footer__chip-link al-u-recipe-typography-body-xs">tokens.json ↗</a>
           </al-layout>
         </div>
 
@@ -114,7 +114,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           <al-layout direction="row" wrap gap="sm">
             {
               STATE_CHIPS.map((chip) => (
-                <span class="sl-token-chip al-u-theme-typography-body-xs">
+                <span class="sl-token-chip al-u-recipe-typography-body-xs">
                   {chip.label} {chip.value} {chip.key && <kbd class="sl-footer__kbd">{chip.key}</kbd>}
                 </span>
               ))
@@ -122,7 +122,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
           </al-layout>
         </div>
 
-        <p class="sl-footer__note al-u-theme-typography-body-xs">
+        <p class="sl-footer__note al-u-recipe-typography-body-xs">
           // this site annotates itself — try inspect mode, or derive your own theme
         </p>
       </div>
@@ -130,7 +130,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
       <!-- Column B — sitemap -->
   <nav slot="columns" class="sl-footer__col" aria-label="Footer">
         <h2 class="sl-kicker">&lt;sitemap&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           {
             SITEMAP.map((item) => (
               <li>
@@ -146,7 +146,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
       <!-- Column C — elsewhere + legacy -->
   <div slot="columns" class="sl-footer__col">
         <h2 class="sl-kicker">&lt;elsewhere&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           {
             ELSEWHERE.map((item) => (
               <li>
@@ -162,7 +162,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
         </ul>
 
         <h2 class="sl-kicker sl-footer__kicker--legacy">&lt;legacy&gt;</h2>
-        <ul class="sl-footer__links al-u-theme-typography-body-sm">
+        <ul class="sl-footer__links al-u-recipe-typography-body-sm">
           <li>
             <a href={withBase('/northright')} class="sl-footer__link">Northright websites</a>
           </li>
@@ -205,15 +205,15 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
      * time on this element, so descendants inherit 32px as a literal and the
      * restore on `.sl-footer__cols > *` tracks the token instead of repeating a
      * number that would drift the day the scale moves. */
-    --sl-space-xxl-default: var(--al-theme-space-xxl);
+    --sl-space-xxl-default: var(--al-semantic-space-2xl);
     --al-footer-background: var(--sl-art-ink-deepest);
-    --al-footer-border-block-start: var(--al-theme-border-width) solid var(--sl-border-faint);
+    --al-footer-border-block-start: var(--al-semantic-border-width) solid var(--sl-border-faint);
     /* v5 `py-14 md:py-20` */
     --al-footer-padding-block: 3.5rem;
   }
 
   :global(al-theme[mode='light']) .sl-footer {
-    --al-footer-background: var(--al-color-neutral-300);
+    --al-footer-background: var(--al-semantic-color-background-strong);
   }
 
   @media (min-width: 48rem) {
@@ -229,7 +229,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
    * the component's default collapse.
    *
    * The gap needs 48px rising to 80px at `lg`; `al-layout`'s scale tops out at
-   * `gap="xl"` = `--al-theme-space-xxl` = 32px. Custom properties inherit
+   * `gap="xl"` = `--al-semantic-space-2xl` = 32px. Custom properties inherit
    * through the shadow boundary, so retuning that token ON THIS ELEMENT
    * retunes this one grid's gap — and restoring it on the direct children
    * keeps the override from leaking into anything inside the columns.
@@ -243,11 +243,11 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
    * -------------------------------------------------------------------- */
   .sl-footer__cols {
     --al-layout-template: 1fr;
-    --al-theme-space-xxl: 3rem; /* 48px — no stop between xxl (32px) and super (64px) */
+    --al-semantic-space-2xl: 3rem; /* 48px — no stop between xxl (32px) and super (64px) */
   }
 
   .sl-footer__cols > * {
-    --al-theme-space-xxl: var(--sl-space-xxl-default);
+    --al-semantic-space-2xl: var(--sl-space-xxl-default);
     min-width: 0;
   }
 
@@ -260,7 +260,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
   @media (min-width: 64rem) {
     .sl-footer__cols {
       /* v5 `lg:gap-20` — 80px, past the end of the `--al-theme-space-*` scale. */
-      --al-theme-space-xxl: 5rem;
+      --al-semantic-space-2xl: 5rem;
     }
   }
 
@@ -275,7 +275,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
   .sl-footer__blurb {
     margin: 1.25rem 0 0;
     line-height: 1.625;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .sl-footer__cta {
@@ -286,7 +286,7 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
     /* v5's footer CTA is `size="sm"`; al-button has no size prop, so scope its
      * padding down through the documented hook (same recipe as
      * `.sl-header__cta` in layout.css). */
-    --al-button-padding: var(--al-theme-space-xs) var(--al-theme-space);
+    --al-button-padding: var(--al-semantic-space-xs) var(--al-semantic-space);
   }
 
   .sl-footer__chips {
@@ -299,29 +299,29 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
 
   .sl-token-chip__dot--blue {
     /* Labelled `--sl-color-blue-500`; the southleft brand ships no blue ramp of
-     * its own, so this is the shared brand primitive. */
-    background: var(--al-color-primary-500);
+     * its own, so this is the brand primary. */
+    background: var(--al-semantic-color-background-primary);
   }
 
   .sl-footer__chip-link {
     text-decoration: none;
-    transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   .sl-footer__chip-link:hover {
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .sl-footer__kbd {
     font-family: inherit;
     font-size: inherit;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .sl-footer__note {
     margin: 0.75rem 0 0;
     font-family: var(--sl-font-mono);
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /* ---------------------------------------------------------- Columns B / C */
@@ -340,17 +340,17 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
   }
 
   .sl-footer__link {
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
     text-decoration: none;
-    transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+    transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   .sl-footer__link:hover {
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   .sl-footer__link:focus-visible {
-    outline: 2px solid var(--al-theme-color-content-info-default);
+    outline: 2px solid var(--al-semantic-color-content-info);
     outline-offset: 2px;
   }
 
@@ -358,11 +358,11 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
   .sl-footer__quote {
     margin: 3.5rem 0 0;
     max-width: 42rem;
-    border-inline-start: 2px solid var(--al-theme-color-border-primary-default);
+    border-inline-start: 2px solid var(--al-semantic-color-border-primary);
     padding-inline-start: 1.25rem;
     font-style: italic;
     line-height: 1.625;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .sl-footer__cite {
@@ -379,8 +379,8 @@ const STATE_CHIPS: { label: string; value: string; key?: string }[] = [
     gap: 0.75rem;
     margin-block-start: 3rem;
     padding-block-start: 1.5rem;
-    border-block-start: var(--al-theme-border-width) solid var(--sl-border-faint);
-    color: var(--al-theme-color-content-neutral-weak);
+    border-block-start: var(--al-semantic-border-width) solid var(--sl-border-faint);
+    color: var(--al-semantic-color-content-weak);
   }
 
   @media (min-width: 40rem) {

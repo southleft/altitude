@@ -53,9 +53,9 @@ $al-motion-uses: (
 /// fallback every wired component writes by hand. `slow` falls back to
 /// `-long`, not to the base duration.
 $al-motion-legacy-duration: (
-  fast: --al-theme-animation-duration,
-  base: --al-theme-animation-duration,
-  slow: --al-theme-animation-duration-long,
+  fast: --al-semantic-animation-duration,
+  base: --al-semantic-animation-duration,
+  slow: --al-semantic-animation-duration-long,
 );
 
 /**
@@ -94,7 +94,7 @@ $al-motion-legacy-duration: (
   }
   $legacy: map.get($al-motion-legacy-duration, $role);
   $duration: var(--al-theme-animation-duration-role-#{$role}, var(#{$legacy}));
-  $easing: var(--al-theme-animation-timing-role-#{$timing}, var(--al-theme-animation-timing));
+  $easing: var(--al-theme-animation-timing-role-#{$timing}, var(--al-semantic-animation-easing));
 
   $parts: ();
   @each $property in $properties {
@@ -147,8 +147,8 @@ $al-motion-legacy-duration: (
      * the padding with a matching negative margin so surrounding layout is
      * completely unchanged.
      */
-    padding-block: 0.12em;
-    margin-block: -0.12em;
+    padding-block: 0.12em; /* literal-ok: descender room, relative to the font */
+    margin-block: -0.12em; /* literal-ok: cancels the padding above */
   }
 
   [data-al-motion-line] {

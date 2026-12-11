@@ -1,0 +1,1066 @@
+---
+/**
+ * Tokens (was Foundations) — the canvas's `data-screen-label="Foundations"` screen,
+ * rendered for ONE design system in the shape of Figma's Variables panel and
+ * the Studio's token tree (figma.southleft-llc.workers.dev).
+ *
+ *   toolbar   sticky: the tier switch (Primitives, Semantics, Recipes,
+ *             Component hooks — a segmented control of al-toggle-buttons) and
+ *             one filter over every tier
+ *   index     sticky, beside the tables: the open tier's families and groups,
+ *             following the scroll
+ *   tables    one <TokenTable> per group, with ONE COLUMN PER MODE of its
+ *             collection, as Figma lists a collection's modes
+ *
+ * The semantic tier is organised by COLLECTION, not by family, because a
+ * collection is what decides the columns: Color scheme (light · dark), then
+ * one per theme axis (Contrast, Density, Shape, Motion — each `data-al-<axis>`
+ * mode a column, `tier-02-semantic/<axis>/<axis>.<mode>.json`), then the fixed
+ * families nothing varies. Recipe slots and component hooks are read in a
+ * colour scheme too, so their tables are Light | Dark, a value the scheme does
+ * not change spanning both. Every example draws the live token under its
+ * column's attribute (TokenTable.astro), and the page's current mode is the
+ * highlighted column; it follows the scheme switch and the settings drawer.
+ *
+ * Every row is read at build time: the DTCG source tree (which tokens exist,
+ * their dotted path with the `@` default, which scheme or axis owns them) and
+ * this design system's built stylesheet (what each resolves to), both through
+ * `lib/token-tiers.mjs`; nothing here names a token, a ramp or a family.
+ *
+ * Only v3 names are shown. The v2 names the bundles still emit beside them
+ * until the v3 release are in `llms-tokens.txt`'s legacy appendix, marked
+ * "do not use" — never on this page.
+ */
+import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
+import TokenTable from '../TokenTable.astro';
+import type { Cell, Column, Row } from '../../lib/token-table';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { brandOverrides, breakpointScale } from '../../lib/tokens.mjs';
+import {
+  tierSummary,
+  primitiveTiers,
+  semanticTiers,
+  typeRoles,
+  recipeTiers,
+  componentTokenSummary,
+  componentTokensFor,
+  componentLocals,
+  cssVarOf,
+  exampleKind,
+  exampleKindOfProperty,
+  renameOf,
+} from '../../lib/token-tiers.mjs';
+import { DEFAULT_PROJECT } from '../../lib/projects.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { project, site, href, registry } = context;
+
+const tiers = tierSummary(context);
+const overrides = brandOverrides(project, DEFAULT_PROJECT);
+const primitives = primitiveTiers(project);
+const semantics = semanticTiers(project);
+const types = typeRoles(project);
+const recipes = recipeTiers(project);
+const hooks = componentTokenSummary(registry);
+const inScope = new Set(registry.components.map((c: any) => c.slug));
+
+/**
+ * Breakpoints are VALUES ONLY: a custom property cannot be read in a media
+ * query, so no stylesheet emits one and the stylesheet has no value for the
+ * semantic row. The value and the Sass name come from the built token layer.
+ */
+const breakpoints = new Map(
+  breakpointScale().map((row: any) => [renameOf(row.key)?.path ?? row.name, { value: row.value, sass: `$${row.key}` }])
+);
+
+/* ---- the columns: a collection's modes ---- */
+
+/** Each theme axis's modes in reading order, and the one a page gets when nothing sets it. */
+const AXES: Record<string, { modes: string[]; default: string }> = {
+  contrast: { modes: ['weak', 'default', 'strong'], default: 'default' },
+  density: { modes: ['compact', 'default', 'comfortable'], default: 'default' },
+  'text-size': { modes: ['small', 'default', 'large'], default: 'default' },
+  shape: { modes: ['sharp', 'default', 'pill'], default: 'default' },
+  motion: { modes: ['reduced', 'default', 'expressive'], default: 'default' },
+};
+/** `date-picker` → `Date-picker`: only the first letter, so a hyphenated name stays readable. */
+const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const VALUE: Column[] = [{ key: 'value', label: 'Value' }];
+const SCHEME: Column[] = [
+  { key: 'light', label: 'Light', axis: 'mode', mode: 'light' },
+  { key: 'dark', label: 'Dark', axis: 'mode', mode: 'dark' },
+];
+const axisColumns = (axis: string): Column[] => AXES[axis].modes.map((mode) => ({ key: mode, label: title(mode), axis, mode }));
+
+/** The CSS an example draws: the live token, with the built value for a mode that leaves it unset. */
+const liveOf = (cssVar: string, value: string) => `var(${cssVar}, ${value})`;
+/** An alias as shown: a composite (a shadow) or a literal has none. */
+const aliasOr = (alias?: string | null, value?: string | null) => (!alias || alias === 'composite' || alias === value ? null : alias);
+
+/* ---- what a var() chain lands on (recipe slots, component hooks, contrast) ---- */
+
+/**
+ * Every emitted primitive and semantic token by its CSS name, with its value
+ * per scheme and its dotted path, so a hook's authored `var()` chain reads as
+ * the value it lands on and the token it lands on.
+ */
+const known = new Map<string, { path: string; light: string; dark: string }>();
+for (const family of primitives)
+  for (const ramp of family.ramps)
+    for (const step of ramp.steps) if (step.value) known.set(step.cssVar, { path: `${ramp.ramp}.${step.step}`, light: step.value, dark: step.value });
+for (const family of semantics)
+  for (const group of family.groups)
+    for (const token of group.tokens) if (token.light) known.set(token.cssVar, { path: token.path, light: token.light, dark: token.dark ?? token.light });
+
+/** The end of the top-level `var(` group starting at `open`, or -1. */
+const closeOf = (text: string, open: number) => {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
+};
+
+/**
+ * A CSS value as it resolves on this page in one scheme: `var(--a, fallback)`
+ * is `--a` when this bundle declares it, else its fallback; a compound value
+ * resolves each `var()` in it, and a component's own variable (`--al-toggle-width`)
+ * reads its default from `locals`. `alias` is the token a lone `var()` lands on.
+ * Null only when nothing declares a variable and it has no fallback.
+ */
+const resolveCss = (
+  text: string,
+  scheme: 'light' | 'dark',
+  locals: Map<string, string> = new Map(),
+  depth = 0
+): { value: string; alias: string | null } | null => {
+  if (depth > 8) return null;
+  const t = text.trim();
+  if (!t.includes('var(')) return { value: t, alias: null };
+  if (t.startsWith('var(') && closeOf(t, 3) === t.length - 1) {
+    const inner = t.slice(4, -1);
+    const name = /^\s*(--[\w-]+)/.exec(inner)?.[1] ?? '';
+    const hit = known.get(name);
+    if (hit) return { value: hit[scheme], alias: hit.path };
+    if (locals.has(name)) return resolveCss(locals.get(name)!, scheme, locals, depth + 1);
+    const comma = inner.indexOf(',');
+    return comma === -1 ? null : resolveCss(inner.slice(comma + 1), scheme, locals, depth + 1);
+  }
+  let out = '';
+  for (let i = 0; i < t.length; ) {
+    const at = t.indexOf('var(', i);
+    if (at === -1) {
+      out += t.slice(i);
+      break;
+    }
+    const end = closeOf(t, at + 3);
+    const part = end === -1 ? null : resolveCss(t.slice(at, end + 1), scheme, locals, depth + 1);
+    if (!part) return null;
+    out += t.slice(i, at) + part.value;
+    i = end + 1;
+  }
+  return { value: out, alias: null };
+};
+
+/** Light and dark as two cells, or one spanning cell when the scheme does not change it. */
+const schemeCells = (light: Cell, dark: Cell): Pick<Row, 'cells' | 'all'> =>
+  light.value === dark.value && light.alias === dark.alias ? { all: light } : { cells: { light, dark } };
+
+/* ---- rows ---- */
+
+const primitiveRows = (ramp: any): Row[] =>
+  ramp.steps.map((step: any) => {
+    const path = `${ramp.ramp}.${step.step}`;
+    const value = step.value ?? step.source;
+    return {
+      name: step.cssVar,
+      path,
+      all: { value, live: step.value ? liveOf(step.cssVar, value) : value },
+      notes: step.value ? [] : ['Sass and JSON only: no custom property (DTCG has no type for it)'],
+      kind: exampleKind(path),
+    };
+  });
+
+/** A token of the Color scheme collection: Light | Dark, always both, as Figma lists a collection's modes. */
+const schemeRow = (t: any): Row => ({
+  name: t.cssVar,
+  path: t.path,
+  cells: {
+    light: { value: t.light, alias: aliasOr(t.aliases.light ?? t.aliases.base, t.light), live: liveOf(t.cssVar, t.light) },
+    dark: { value: t.dark, alias: aliasOr(t.aliases.dark ?? t.aliases.base, t.dark), live: liveOf(t.cssVar, t.dark) },
+  },
+  notes: t.axes.map((a: any) => `Also in ${title(a.axis)}`),
+  kind: exampleKind(t.path),
+});
+
+/**
+ * A token of a theme-axis collection: one cell per mode. Contrast is relative
+ * to the colour scheme (its modes alias other background rungs, and its
+ * default IS the scheme's value), so its cells carry both schemes' text.
+ */
+const axisRow = (t: any, axis: string): Row => {
+  const owned = t.axes.find((a: any) => a.axis === axis);
+  const cells: Record<string, Cell> = {};
+  for (const mode of AXES[axis].modes) {
+    const m = owned?.modes.find((x: any) => x.mode === mode);
+    if (axis === 'contrast') {
+      const light = m ? (known.get(cssVarOf(m.alias))?.light ?? m.value) : t.light;
+      const dark = m ? (known.get(cssVarOf(m.alias))?.dark ?? m.value) : t.dark;
+      const alias = m ? m.alias : null;
+      if (!light) continue;
+      cells[mode] = {
+        value: light,
+        alias,
+        live: liveOf(t.cssVar, light),
+        schemes: {
+          light: { value: light, alias: alias ?? aliasOr(t.aliases.light, light) },
+          dark: { value: dark, alias: alias ?? aliasOr(t.aliases.dark, dark) },
+        },
+      };
+    } else if (m) {
+      cells[mode] = { value: m.value, alias: aliasOr(m.alias, m.value), live: liveOf(t.cssVar, m.value) };
+    }
+  }
+  return {
+    name: t.cssVar,
+    path: t.path,
+    cells,
+    notes: t.axisOnly ? [`No :root value: the ${axis} axis sets it`] : [],
+    kind: exampleKind(t.path),
+  };
+};
+
+/** A token nothing varies: one value. */
+const fixedRow = (t: any): Row => {
+  const breakpoint = breakpoints.get(t.path);
+  const value = t.light ?? breakpoint?.value ?? '—';
+  return {
+    name: breakpoint ? breakpoint.sass : t.cssVar,
+    path: t.path,
+    all: { value, alias: aliasOr(t.aliases.base ?? t.aliases.light, value), live: breakpoint ? value : liveOf(t.cssVar, value) },
+    kind: exampleKind(t.path),
+  };
+};
+
+const typeRoleRows: Row[] = types.map((row: any) => ({
+  name: row.path,
+  all: { value: `${row.values['font-family']?.split(',')[0] ?? '—'} · ${row.values['font-size']} / ${row.values['line-height']}` },
+  style: `font-family:${row.values['font-family']};font-size:min(${row.values['font-size']}, 28px);line-height:1.2`,
+  sampleText: `Design at ${site.name.toLowerCase()}`,
+}));
+
+const slotRows = (mixin: any): Row[] =>
+  mixin.slots.map((slot: any) => {
+    // An axis role token (radius.control) has no :root value by design: show
+    // the first target that resolves, and say which one is read before it.
+    const at = slot.targets.findIndex((t: any) => t.light);
+    const target = slot.targets[at];
+    const cell = (value: string): Cell => ({ value, alias: target.path, live: liveOf(target.cssVar, value) });
+    return {
+      name: slot.cssVar,
+      path: `${slot.state ? `${slot.state} state: ` : ''}sets ${slot.property}${slot.negate ? ' (negated)' : ''}`,
+      ...(target ? schemeCells(cell(target.light), cell(target.dark ?? target.light)) : {}),
+      notes: [
+        ...slot.targets.slice(0, Math.max(at, 0)).map((t: any) => `Reads ${t.path} first, when an axis sets it`),
+        ...(slot.formerly ? [`Formerly ${slot.formerly}, still read until v4`] : []),
+      ],
+      kind: exampleKindOfProperty(slot.property),
+    };
+  });
+
+const hookRows = (list: any[], locals: Map<string, string>): Row[] =>
+  list.map((hook: any) => {
+    const [first, ...rest] = hook.fallbacks as string[];
+    const cell = (scheme: 'light' | 'dark'): Cell => {
+      const hit = first ? resolveCss(first, scheme, locals) : null;
+      if (!hit) return { value: first ?? '—' };
+      return { value: hit.value, alias: hit.alias, live: hit.alias ? liveOf(cssVarOf(hit.alias), hit.value) : hit.value };
+    };
+    return {
+      name: hook.name,
+      path: ['sets ' + hook.property, ...hook.variants, ...hook.states].join(' · '),
+      ...schemeCells(cell('light'), cell('dark')),
+      notes: rest.map((raw) => `Also: ${resolveCss(raw, 'light', locals)?.value ?? raw}`),
+      kind: exampleKindOfProperty(hook.property),
+    };
+  });
+
+/* ---- the tree: tier → family (a heading, an index entry) → group (a sub-heading) → tables ---- */
+
+interface Group {
+  id: string;
+  label: string;
+  /** The index entry, when the label is too long for it. */
+  short?: string;
+  meta?: string;
+  note?: string;
+  tables: { label?: string; rows: Row[]; columns?: Column[] }[];
+}
+interface Family {
+  id: string;
+  label: string;
+  /** A heading in the index above this family, where a new kind of family starts. */
+  kicker?: string;
+  meta?: string;
+  note?: string;
+  link?: { href: string; text: string };
+  columns: Column[];
+  groups: Group[];
+}
+const count = (groups: Group[]) => groups.reduce((n, g) => n + g.tables.reduce((m, t) => m + t.rows.length, 0), 0);
+
+/* Tier 1 */
+
+const colorPrimitives = primitives.find((f: any) => f.family === 'color');
+const otherPrimitives = primitives.filter((f: any) => f.family !== 'color');
+/** Colour primitives split into their sub-families (brand, neutral, utility…), as the Studio tree does. */
+const colorSubfamilies = (() => {
+  const out = new Map<string, any[]>();
+  for (const ramp of colorPrimitives?.ramps ?? []) {
+    // A loose leaf directly under primitive.color (transparent) is its own sub-family.
+    const sub = ramp.ramp.split('.')[2] ?? ramp.steps.map((step: any) => step.step).join(' · ');
+    if (!out.has(sub)) out.set(sub, []);
+    out.get(sub)!.push(ramp);
+  }
+  return [...out.entries()].map(([sub, ramps]) => ({ sub, ramps }));
+})();
+const rampLabel = (ramp: any) => {
+  const segs = ramp.ramp.split('.');
+  return segs.slice(3).join('.') || segs[2] || ramp.steps.map((step: any) => step.step).join(' · ');
+};
+
+const tier1: Family[] = [
+  ...(colorPrimitives
+    ? [
+        {
+          id: 'primitive-color',
+          label: 'color',
+          columns: VALUE,
+          groups: colorSubfamilies.map((sub) => ({
+            id: `primitive-color-${sub.sub}`,
+            label: sub.sub,
+            meta: plural(sub.ramps.length, 'ramp'),
+            tables: sub.ramps.map((ramp: any) => ({ label: `${rampLabel(ramp)} — ${ramp.prefix}`, rows: primitiveRows(ramp) })),
+          })),
+        },
+      ]
+    : []),
+  ...otherPrimitives.map((family: any) => ({
+    id: `primitive-${family.family}`,
+    label: family.family,
+    columns: VALUE,
+    groups: family.ramps.map((ramp: any) => ({
+      id: `primitive-${ramp.ramp.split('.').slice(1).join('-')}`,
+      label: ramp.ramp.split('.').slice(2).join('.'),
+      meta: ramp.prefix,
+      tables: [{ rows: primitiveRows(ramp) }],
+    })),
+  })),
+];
+
+/* Tier 2: by collection */
+
+const semanticEntries = semantics.flatMap((f: any) => f.groups.flatMap((g: any) => g.tokens.map((t: any) => ({ t, family: f.family, group: g.group }))));
+/** Entries grouped by `family.group` (a token directly under its family is in the family's own group). */
+const byGroup = (entries: any[], idPrefix: string, labelOf: (e: any) => string, rowOf: (t: any) => Row): Group[] => {
+  const groups = new Map<string, any[]>();
+  for (const e of entries) {
+    const key = labelOf(e);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(e);
+  }
+  return [...groups.entries()].map(([label, list]) => ({
+    id: `${idPrefix}-${label.replace(/\W+/g, '-')}`,
+    label,
+    meta: list[0].group === 'scale' ? `semantic.${list[0].family}.*` : `semantic.${list[0].family}.${list[0].group}.*`,
+    tables: [{ rows: list.map((e) => rowOf(e.t)) }],
+  }));
+};
+const familyGroup = (e: any) => (e.group === 'scale' ? e.family : `${e.family}.${e.group}`);
+
+const inScheme = (e: any) => e.family === 'color' || e.t.byScheme;
+const schemeEntries = semanticEntries.filter(inScheme);
+const fixedEntries = semanticEntries.filter((e: any) => !inScheme(e) && e.t.axes.length === 0);
+
+const tier2: Family[] = [
+  {
+    id: 'semantic-scheme',
+    label: 'Color scheme',
+    kicker: 'Collections with modes',
+    meta: 'light · dark',
+    note: 'Every colour role, and the shadows the scheme retunes. Each column is drawn in that scheme, whatever this page is in.',
+    columns: SCHEME,
+    groups: byGroup(schemeEntries, 'semantic-scheme', (e) => (e.family === 'color' ? e.group : familyGroup(e)), schemeRow),
+  },
+  ...Object.keys(AXES)
+    .map((axis) => ({ axis, entries: semanticEntries.filter((e: any) => e.t.axes.some((a: any) => a.axis === axis)) }))
+    .filter(({ entries }) => entries.length > 0)
+    .map(({ axis, entries }) => ({
+      id: `semantic-${axis}`,
+      label: title(axis),
+      meta: `${AXES[axis].modes.join(' · ')} · data-al-${axis}`,
+      note:
+        axis === 'contrast'
+          ? 'Contrast slides the surface window one rung. It is relative to the colour scheme, so these values are the ones in the scheme this page is in.'
+          : `Set data-al-${axis} on any element; unset inherits, and default resets.`,
+      columns: axisColumns(axis),
+      groups: byGroup(entries, `semantic-${axis}`, familyGroup, (t) => axisRow(t, axis)),
+    })),
+  ...(() => {
+    const families = new Map<string, any[]>();
+    for (const e of fixedEntries) {
+      if (!families.has(e.family)) families.set(e.family, []);
+      families.get(e.family)!.push(e);
+    }
+    return [...families.entries()].map(([family, entries], i) => ({
+      id: `semantic-${family}`,
+      label: family,
+      kicker: i === 0 ? 'Fixed values' : undefined,
+      columns: VALUE,
+      groups: [
+        ...(family === 'typography' && types.length > 0
+          ? [{ id: 'semantic-typography-roles', label: 'type roles', meta: 'specimens', tables: [{ rows: typeRoleRows }] }]
+          : []),
+        ...byGroup(entries, `semantic-${family}`, (e) => (e.group === 'scale' ? family : e.group), fixedRow).map((g) =>
+          family === 'size' && g.label === 'breakpoint'
+            ? {
+                ...g,
+                note: 'Values only, not CSS custom properties: a custom property cannot be read in a media query, so no stylesheet emits one. Use the value in the query itself (Sass $al-breakpoint-*, or the JSON).',
+              }
+            : g
+        ),
+      ],
+    }));
+  })(),
+];
+
+/* Tier 3 */
+
+/**
+ * A recipe axis (the appearance axis, `tier-03-recipe/appearance/`) is its own
+ * collection with one column per mode, as Figma's Tier 3 | Appearance: each
+ * cell is the slot's target in that mode, drawn live under
+ * `data-al-appearance="<mode>"` (the default column reads the slot's fallback).
+ * A part (gradient stop, inset shadow) sets no property of its own; its row
+ * says which composed value reads it.
+ */
+const recipeAxisColumns = (recipe: any): Column[] =>
+  recipe.axis.modes.map((m: any) => ({ key: m.mode, label: m.label, axis: recipe.axis.name, mode: m.mode }));
+const recipeAxisRows = (recipe: any, mixin: any): Row[] =>
+  mixin.slots.map((slot: any) => {
+    const cells: Record<string, Cell> = {};
+    for (const m of recipe.axis.modes) {
+      const targets = m.bySlot[slot.path] ?? [];
+      const t = targets.find((x: any) => x.light) ?? targets[0];
+      if (!t) continue;
+      const value = t.light ?? t.dark ?? '—';
+      cells[m.mode] = { value, alias: t.path, live: liveOf(slot.cssVar, `var(${t.cssVar}, ${value})`) };
+    }
+    return {
+      name: slot.cssVar,
+      path: slot.property ? `sets ${slot.property}` : /gradient/.test(slot.path) ? 'part of the derived background-image' : 'part of a composed value (box-shadow)',
+      cells,
+      notes: [],
+      kind: slot.property ? exampleKindOfProperty(slot.property) : exampleKind(recipe.axis.modes[0].bySlot[slot.path]?.[0]?.path ?? ''),
+    };
+  });
+
+const tier3: Family[] = recipes.map((recipe: any) => recipe.axis ? ({
+  id: `recipe-${recipe.name}`,
+  label: title(recipe.name),
+  kicker: 'Collections with modes',
+  meta: `${recipe.axis.modes.map((m: any) => m.mode).join(' · ')} · data-al-${recipe.axis.name}`,
+  note: `Set data-al-${recipe.axis.name} on any element; every surface inside wears that mode (default is the recipe itself, and resets a region). Worn by ${plural(recipe.wearers.filter((slug: string) => inScope.has(slug)).length, 'component')}.`,
+  columns: recipeAxisColumns(recipe),
+  groups: recipe.mixins.map((mixin: any) => ({
+    id: `recipe-${recipe.name}-${mixin.mixin}`,
+    label: `@include ${mixin.mixin}`,
+    short: mixin.mixin.replace(/^al-recipe-/, ''),
+    tables: [{ rows: recipeAxisRows(recipe, mixin) }],
+  })),
+}) : ({
+  id: `recipe-${recipe.name}`,
+  label: recipe.name,
+  meta: `worn by ${plural(recipe.wearers.filter((slug: string) => inScope.has(slug)).length, 'component')}`,
+  note: recipe.usage ?? undefined,
+  columns: SCHEME,
+  groups: recipe.mixins.map((mixin: any) => ({
+    id: `recipe-${recipe.name}-${mixin.mixin}`,
+    label: `@include ${mixin.mixin}`,
+    // One mixin per unit, its states nested. Under forms, `al-recipe-form-control-selection-checkbox`
+    // → `selection-checkbox`; the recipe's first unit → its own name.
+    short: mixin.mixin.replace(`${recipe.mixins[0].mixin}-`, '').replace(/^al-recipe-/, ''),
+    ...(mixin.extends ? { note: `Wears @include ${mixin.extends} first, then these.` } : {}),
+    tables: [{ rows: slotRows(mixin) }],
+  })),
+}));
+// Collections with modes first, as Tier 2 lists them; the fixed recipes after.
+tier3.sort((a, b) => Number(Boolean(b.kicker)) - Number(Boolean(a.kicker)));
+const firstFixed = tier3.find((f) => !f.kicker);
+if (firstFixed && tier3[0] !== firstFixed) firstFixed.kicker = 'Recipes';
+
+/* Tier 4: each component's hooks, grouped by the element they style (root first), as the Studio groups them */
+
+const tier4: Family[] = hooks.components.map((row: any) => {
+  const locals = componentLocals(row.component);
+  const groups = new Map<string, any[]>();
+  for (const hook of componentTokensFor(row.component)) {
+    const key = hook.part ?? 'root element';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(hook);
+  }
+  return {
+    id: `hooks-${row.component.slug}`,
+    label: row.component.slug,
+    link: { href: `${href(`/components/${row.component.slug}`)}#section-component-tokens`, text: `${row.component.slug} page →` },
+    columns: SCHEME,
+    groups: [...groups.entries()].map(([part, list]) => ({
+      id: `hooks-${row.component.slug}-${part.replace(/\W+/g, '-')}`,
+      label: part,
+      tables: [{ rows: hookRows(list, locals) }],
+    })),
+  };
+});
+
+/** `nested`: the index lists each family's groups too (the hook tier's 70 components would drown it). */
+const tierViews = [
+  { id: 'tier-1', label: 'Primitives', count: tiers[0].count, families: tier1, nested: true },
+  { id: 'tier-2', label: 'Semantics', count: tiers[1].count, families: tier2, nested: true },
+  { id: 'tier-3', label: 'Recipes', count: tiers[2].count, families: tier3, nested: true },
+  { id: 'tier-4', label: 'Component hooks', count: hooks.total, families: tier4, nested: false },
+];
+const axisDefaults = JSON.stringify({
+  ...Object.fromEntries(Object.entries(AXES).map(([axis, a]) => [axis, a.default])),
+  ...Object.fromEntries(recipes.filter((r: any) => r.axis).map((r: any) => [r.axis.name, r.axis.default])),
+});
+---
+
+<Shell
+  context={context}
+  title="Tokens"
+  description={`The ${site.fullName} token layer in four tiers — ${tiers.map((t: any) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} tokens.`}
+  active="tokens"
+>
+  <div class="page" data-axis-defaults={axisDefaults}>
+    <div class="micro">{indexEyebrow('tokens')}</div>
+    <al-heading tagName="h1" variant="display-md" isBold>Tokens</al-heading>
+    <p class="t-body-md foundations-lede">
+      The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
+      recipe slot to restyle every component that wears it; set a component hook to override one
+      component. Tables list one column per mode, drawn live from this design system's stylesheet,{' '}
+      <code class="mono">project/{project.id}.css</code>; the column you are viewing in is marked
+      current. Click a token name to copy it.
+    </p>
+
+    <!-- EXEMPT: the sticky bar is intrinsic to this page's own toolbar (its
+         position and backdrop); the arrangement inside it is al-layout. -->
+    <div class="token-toolbar">
+      <al-layout direction="row" gap="md" align="center" wrap>
+        <al-toggle-button-group label="Token tier" class="tier-switch" value={tierViews[0]?.id} data-tier-group>
+          <al-layout direction="row" gap="xs">
+            {
+              tierViews.map((tier) => (
+                <al-toggle-button variant="background" data-tier-button={tier.id} value={tier.id}>
+                  {tier.label}
+                  <span class="tier-count" data-tier-count>
+                    {tier.count}
+                  </span>
+                </al-toggle-button>
+              ))
+            }
+          </al-layout>
+        </al-toggle-button-group>
+        <al-input
+          class="tree-search"
+          id="token-search"
+          label="Filter tokens"
+          hideLabel
+          autoComplete="off"
+          placeholder={`Filter ${tiers.reduce((n: number, t: any) => n + t.count, 0)} tokens by name, path or value…`}
+        ></al-input>
+        <span class="micro tree-status" data-search-status aria-live="polite"></span>
+      </al-layout>
+    </div>
+    <p class="empty-note" data-search-empty hidden>NO TOKEN MATCHES THAT FILTER.</p>
+
+    {
+      tierViews.map((tier, i) => (
+        <section class="tier-view" data-tier={tier.id} aria-label={tier.label} hidden={i > 0 || undefined}>
+          <div class="tier-intro">
+            {tier.id === 'tier-1' && (
+              <p class="t-body-md foundations-lede" data-never-read>
+                Raw values in complete ramps, emitted as <code class="mono">--al-primitive-*</code> so the
+                runtime theme engine can re-theme a page by writing them. <strong>Never read one.</strong>{' '}
+                No component or app stylesheet may write <code class="mono">var(--al-primitive-…)</code>{' '}
+                (<code class="mono">altitude/primitive-ref</code> fails it): read the semantic token that
+                aliases it. A dimension ramp is keyed by its value (<code class="mono">primitive.space.16</code>{' '}
+                is 16px); a colour ramp by its step.
+              </p>
+            )}
+            {tier.id === 'tier-2' && (
+              <p class="t-body-md foundations-lede">
+                Roles, not values: what a value is <em>for</em>. Read these in component and app CSS. They
+                are grouped as Figma groups variables, by <strong>collection</strong>: the colour scheme and
+                each theme axis is a collection whose modes are the columns; the rest have one value. Each
+                ladder's default is the unnamed <code class="mono">@</code> member, dropped from the CSS
+                name — <code class="mono">semantic.space.@</code> is <code class="mono">--al-semantic-space</code>.
+              </p>
+            )}
+            {tier.id === 'tier-3' && (
+              <p class="t-body-md foundations-lede">
+                A recipe names the semantic roles several components wear together. Components
+                wear it through a generated SCSS mixin; a page <strong>assigns</strong> a slot
+                (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and
+                every wearer in that subtree follows. Never read a slot and never declare one on{' '}
+                <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
+                falls back to the semantic token, resolved where it is worn. Pages and apps assign slots;
+                brands and themes change primitives, and the recipes follow.
+              </p>
+            )}
+            {tier.id === 'tier-4' && (
+              <p class="t-body-md foundations-lede" data-hook-components={hooks.components.length}>
+                The build wraps each component declaration that reads a token in a hook named from its BEM
+                selector:{' '}
+                <code class="mono">--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</code>.
+                No stylesheet sets one, so unset it renders the authored value exactly, shown here as the
+                value it lands on. Set one on <code class="mono">:root</code>, an ancestor or the element to
+                override that one component; prefer a semantic change (a brand) or a recipe slot (every
+                wearer) when either fits. A name not listed here does nothing.
+              </p>
+            )}
+          </div>
+
+          {tier.id === 'tier-4' && !hooks.available ? (
+            <p class="empty-note">THE TIER 4 MANIFEST (.altitude/component-tokens.json) IS NOT IN THIS CHECKOUT.</p>
+          ) : (
+            <al-layout variant="grid" gap="2xl" class="tier-body">
+              <nav class="tier-index" aria-label={`${tier.label} index`}>
+                <ul>
+                  {tier.families.map((family) => (
+                    <Fragment>
+                      {family.kicker && (
+                        <li class="tier-index__kicker micro" aria-hidden="true">
+                          {family.kicker}
+                        </li>
+                      )}
+                      <li data-index-for={family.id}>
+                        <a href={`#${family.id}`} data-spy={family.id}>
+                          <span>{title(family.label)}</span>
+                          <span class="tier-index__count">{count(family.groups)}</span>
+                        </a>
+                        {tier.nested && family.groups.length > 1 && (
+                          <ul>
+                            {family.groups.map((group) => (
+                              <li data-index-for={group.id}>
+                                <a href={`#${group.id}`} data-spy={group.id}>
+                                  <span>{group.short ?? group.label}</span>
+                                  <span class="tier-index__count">{count([group])}</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    </Fragment>
+                  ))}
+                  {tier.id === 'tier-1' && (
+                    <li data-index-for="primitive-brand">
+                      <a href="#primitive-brand" data-spy="primitive-brand">
+                        <span>Brand overrides</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </nav>
+
+              <div class="tier-content">
+                {tier.families.map((family) => (
+                  <section class="token-family" id={family.id} data-family>
+                    <header class="token-family__head">
+                      <al-heading tagName="h2" variant="sm" isBold>
+                        {title(family.label)}
+                      </al-heading>
+                      <span class="micro token-family__meta">
+                        {plural(count(family.groups), 'token')}
+                        {family.meta && ` · ${family.meta}`}
+                      </span>
+                    </header>
+                    {family.note && <p class="t-body-sm foundations-note">{family.note}</p>}
+                    {family.groups.map((group) => (
+                      <section class="token-group" id={group.id} data-group>
+                        {group.label && (family.groups.length > 1 || group.label !== family.label) && (
+                          <h3 class="micro token-group__head">
+                            {group.label}
+                            <span class="token-group__meta">
+                              {count([group])}
+                              {group.meta && ` · ${group.meta}`}
+                            </span>
+                          </h3>
+                        )}
+                        {group.note && (
+                          <p class="t-body-sm foundations-note" data-value-only>
+                            {group.note}
+                          </p>
+                        )}
+                        {group.tables.map((table) => (
+                          <TokenTable label={table.label} rows={table.rows} columns={table.columns ?? family.columns} />
+                        ))}
+                      </section>
+                    ))}
+                    {family.link && (
+                      <al-link variant="sm" href={family.link.href}>
+                        {family.link.text}
+                      </al-link>
+                    )}
+                  </section>
+                ))}
+
+                {tier.id === 'tier-1' && (
+                  <section class="token-family" id="primitive-brand" data-family data-family-static>
+                    <header class="token-family__head">
+                      <al-heading tagName="h2" variant="sm" isBold>
+                        Brand overrides — {project.brand}
+                      </al-heading>
+                      <span class="micro token-family__meta">
+                        {overrides.isReference ? 'reference system' : `${overrides.properties.length} of ${overrides.compared} tokens differ`}
+                      </span>
+                    </header>
+                    <p class="t-body-md foundations-lede" data-brand-overrides={overrides.properties.length}>
+                      {overrides.reason ??
+                        `A brand is one theme file, tier-01-primitive/theme/theme.${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`}
+                    </p>
+                    {overrides.properties.length > 0 && (
+                      <DocsTable
+                        caption="Tokens this design system resolves differently"
+                        columns={[
+                          { key: 'name', label: 'Property', isWrapping: true },
+                          { key: 'modes', label: 'Differs in' },
+                          { key: 'value', label: 'This system (light / dark)', isWrapping: true },
+                          { key: 'base', label: 'Reference (light / dark)', isWrapping: true },
+                        ]}
+                        rows={overrides.properties.map((property: any) => ({
+                          name: property.name,
+                          modes: property.modes.join(' + '),
+                          value: property.value,
+                          base: property.base ?? '—',
+                        }))}
+                      />
+                    )}
+                  </section>
+                )}
+              </div>
+            </al-layout>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</Shell>
+
+<style>
+  .foundations-note {
+    margin: 0 0 var(--al-semantic-space-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .foundations-lede {
+    margin: 0 0 var(--al-semantic-space-2xl);
+    max-width: var(--al-semantic-size-max-width-sm);
+  }
+
+  /* ---- the sticky toolbar: tier switch + filter ---- */
+  .token-toolbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--al-semantic-space-sm));
+    padding: var(--al-semantic-space-sm);
+    background: var(--al-semantic-color-background-weak, var(--al-semantic-color-background));
+    border-block-end: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  .tree-search {
+    display: block;
+    flex: 1 1 240px;
+    max-width: 360px;
+  }
+
+  .tree-status {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .tier-count {
+    margin-inline-start: var(--al-semantic-space-2xs);
+    opacity: 0.7;
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+  }
+
+  .tier-view[hidden] {
+    display: none;
+  }
+
+  .tier-intro {
+    padding-block-start: var(--al-semantic-space-xl);
+  }
+
+  /* ---- the index: sticky under the toolbar, beside the tables ---- */
+  .tier-index {
+    position: sticky;
+    inset-block-start: calc(var(--toolbar-h, 64px) + var(--al-semantic-space-sm));
+    align-self: start;
+    max-block-size: calc(100vh - var(--toolbar-h, 64px) - 2 * var(--al-semantic-space-sm));
+    overflow-y: auto;
+  }
+
+  .tier-index ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tier-index ul ul {
+    margin-block-end: var(--al-semantic-space-2xs);
+  }
+
+  .tier-index__kicker {
+    padding: var(--al-semantic-space-sm) var(--al-semantic-space-xs) var(--al-semantic-space-3xs);
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .tier-index__kicker:first-child {
+    padding-block-start: 0;
+  }
+
+  .tier-index a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--al-semantic-space-xs);
+    padding: 2px var(--al-semantic-space-xs);
+    border-inline-start: var(--al-semantic-border-width-md) solid transparent;
+    color: var(--al-semantic-color-content);
+    font-size: var(--al-semantic-typography-font-size-sm);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .tier-index ul ul a {
+    padding-inline-start: var(--al-semantic-space-lg);
+    color: var(--al-semantic-color-content-weak);
+    font-size: var(--al-semantic-typography-font-size-xs);
+  }
+
+  .tier-index a:hover {
+    background: var(--al-semantic-color-background-weak);
+    color: var(--al-semantic-color-content);
+  }
+
+  /* The family or group being read (scroll-spy). */
+  .tier-index a[aria-current='location'] {
+    border-inline-start-color: var(--al-semantic-color-content-primary);
+    color: var(--al-semantic-color-content);
+    font-weight: var(--al-semantic-typography-font-weight-medium);
+  }
+
+  .tier-index__count {
+    color: var(--al-semantic-color-content-weak);
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: var(--al-semantic-typography-font-size-2xs);
+    font-weight: normal;
+  }
+
+  .tier-index li[hidden] {
+    display: none;
+  }
+
+  /* ---- families and groups: headings over tables, nothing nested ---- */
+  .token-family,
+  .token-group {
+    scroll-margin-block-start: calc(var(--toolbar-h, 64px) + var(--al-semantic-space-md));
+  }
+
+  .token-family {
+    margin-block-end: var(--al-semantic-space-4xl);
+  }
+
+  /* EXEMPT: a heading and its one-line meta on a baseline — intrinsic to this header, not section arrangement. */
+  .token-family__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
+    padding-block-end: var(--al-semantic-space-xs);
+    margin-block-end: var(--al-semantic-space-sm);
+    border-block-end: 1px solid var(--al-semantic-color-border-strong);
+  }
+
+  .token-family__meta,
+  .token-group__meta {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .token-group__meta {
+    margin-inline-start: var(--al-semantic-space-sm);
+  }
+
+  .token-group__head {
+    margin: var(--al-semantic-space-xl) 0 var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content);
+  }
+
+  .token-group:first-of-type .token-group__head {
+    margin-block-start: var(--al-semantic-space-sm);
+  }
+
+  .token-family[hidden],
+  .token-group[hidden] {
+    display: none;
+  }
+
+  /* The index beside the tables while both fit; below that the tables take the width. */
+  .tier-body {
+    --al-layout-template: 180px minmax(0, 1fr);
+  }
+
+  @media (max-width: 1199px) {
+    .tier-body {
+      --al-layout-template: minmax(0, 1fr);
+    }
+
+    .tier-index {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Tabs = HTMLElement & { isSelected: boolean };
+  const page = document.querySelector<HTMLElement>('[data-axis-defaults]');
+  const toolbar = document.querySelector<HTMLElement>('.token-toolbar');
+  const views = Array.from(document.querySelectorAll<HTMLElement>('[data-tier]'));
+  const buttons = Array.from(document.querySelectorAll<Tabs>('[data-tier-button]'));
+  const counts = Array.from(document.querySelectorAll<HTMLElement>('[data-tier-count]'));
+  const idleCounts = counts.map((c) => c.textContent ?? '');
+  const status = document.querySelector<HTMLElement>('[data-search-status]');
+  const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+
+  // The index and the anchors sit under the sticky toolbar, however tall it wraps.
+  const measure = () => document.documentElement.style.setProperty('--toolbar-h', `${toolbar?.offsetHeight ?? 64}px`);
+  measure();
+  if (toolbar) new ResizeObserver(measure).observe(toolbar);
+
+  /* ---- the tier switch ---- */
+  let active = 0;
+  const show = (index: number) => {
+    active = index;
+    views.forEach((view, i) => (view.hidden = i !== index));
+    if (group && buttons[index]) group.value = buttons[index].dataset.tierButton ?? '';
+    spy();
+  };
+  // <al-toggle-button-group> owns the selection; the page owns which tier shows.
+  const group = document.querySelector<HTMLElement & { value: string }>('[data-tier-group]');
+  group?.addEventListener('onToggleButtonGroupChange', (e) => {
+    const index = buttons.findIndex((b) => b.dataset.tierButton === (e as CustomEvent<{ value: string }>).detail.value);
+    if (index !== -1) show(index);
+  });
+
+  /* ---- the filter ---- */
+  await customElements.whenDefined('al-input');
+  const input = document.getElementById('token-search') as (HTMLElement & { value: string }) | null;
+  const filter = (query: string) => {
+    let shown = 0;
+    const perTier = views.map((view) => {
+      let n = 0;
+      for (const row of view.querySelectorAll<HTMLElement>('[data-q]')) {
+        row.hidden = query !== '' && !(row.dataset.q ?? '').includes(query);
+        if (!row.hidden) n += 1;
+      }
+      for (const section of view.querySelectorAll<HTMLElement>('[data-group], [data-family]')) {
+        const visible = section.matches('[data-family-static]') ? false : section.querySelector('[data-q]:not([hidden])') !== null;
+        section.hidden = query !== '' && !visible;
+        const entry = view.querySelector<HTMLElement>(`[data-index-for="${section.id}"]`);
+        if (entry) entry.hidden = section.hidden;
+      }
+      shown += n;
+      return n;
+    });
+    counts.forEach((c, i) => (c.textContent = query ? String(perTier[i]) : idleCounts[i]));
+    if (query && perTier[active] === 0) {
+      const first = perTier.findIndex((n) => n > 0);
+      if (first !== -1) show(first);
+    }
+    if (status) status.textContent = query ? `${shown} MATCHING` : '';
+    if (empty) empty.hidden = query === '' || shown > 0;
+  };
+  input?.addEventListener('onInputChange', () => filter((input.value ?? '').trim().toLowerCase()));
+
+  /* ---- the current mode's column ---- */
+  // The scheme is `data-al-color-scheme` on <html>; an axis is the shell's
+  // <al-theme data-brand-host> attribute, or its default when unset.
+  const host = document.querySelector<HTMLElement>('[data-brand-host]');
+  const defaults: Record<string, string> = JSON.parse(page?.dataset.axisDefaults ?? '{}');
+  const currentOf = (axis: string) =>
+    axis === 'mode'
+      ? document.documentElement.dataset.alColorScheme ?? 'light'
+      : host?.getAttribute(`data-al-${axis}`) ?? host?.getAttribute(axis) ?? defaults[axis] ?? 'default';
+  const markCurrent = () => {
+    const current: Record<string, string> = {};
+    for (const el of document.querySelectorAll<HTMLElement>('.tt [data-col-axis]')) {
+      const axis = el.dataset.colAxis!;
+      current[axis] ??= currentOf(axis);
+      el.classList.toggle('is-current', el.dataset.colMode === current[axis]);
+    }
+    document.querySelectorAll('.tt--modal').forEach((t) => t.classList.add('has-current'));
+  };
+  markCurrent();
+  const watch = new MutationObserver(markCurrent);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-al-color-scheme'] });
+  if (host) watch.observe(host, { attributes: true });
+
+  /* ---- the index follows the scroll ---- */
+  let observer: IntersectionObserver | undefined;
+  function spy() {
+    observer?.disconnect();
+    const view = views[active];
+    if (!view) return;
+    const links = new Map(Array.from(view.querySelectorAll<HTMLAnchorElement>('[data-spy]')).map((a) => [a.dataset.spy!, a]));
+    const visible = new Set<string>();
+    const update = () => {
+      // The topmost visible group wins, else its family.
+      const sections = Array.from(view.querySelectorAll<HTMLElement>('[data-group], [data-family]')).filter((s) => visible.has(s.id));
+      const group = sections.find((s) => s.matches('[data-group]') && links.has(s.id));
+      const family = (group?.closest('[data-family]') as HTMLElement | null) ?? sections.find((s) => s.matches('[data-family]')) ?? null;
+      links.forEach((a, id) => (id === group?.id || id === family?.id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? visible.add((e.target as HTMLElement).id) : visible.delete((e.target as HTMLElement).id);
+        update();
+      },
+      { rootMargin: `-${(toolbar?.offsetHeight ?? 64) + 8}px 0px -60% 0px` }
+    );
+    view.querySelectorAll('[data-group], [data-family]').forEach((s) => observer!.observe(s));
+  }
+  spy();
+
+  /* ---- deep links: open the tier that holds the target first ---- */
+  const reveal = (id: string) => {
+    const target = id ? document.getElementById(id) : null;
+    const view = target?.closest<HTMLElement>('[data-tier]');
+    if (!target || !view) return;
+    const index = views.indexOf(view);
+    if (index !== -1 && index !== active) show(index);
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', () => reveal(decodeURIComponent(location.hash.slice(1))));
+  if (location.hash) reveal(decodeURIComponent(location.hash.slice(1)));
+</script>

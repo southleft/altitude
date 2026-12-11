@@ -6,7 +6,7 @@
  *
  *   Tier 1  raw durations, easings and travel distances
  *           → the built token layer (`tokens.mjs` → `dist/css/tokens.json`),
- *             the same source Foundations reads.
+ *             the same source the Tokens page reads.
  *   Tier 2  the `<al-theme motion>` axis
  *           → PARSED OUT OF `components/theme/theme.scss`. The role tokens
  *             (`--al-theme-animation-*-role-*`) deliberately have NO `:root`
@@ -94,11 +94,11 @@ export function travelDistances() {
 
 /**
  * The generated axis manifest (`styles/tokens-config.v5.mjs` writes it from
- * `styles/tokens-dtcg/tier-2/axis/<axis>/<mode>.json`; the library build copies
- * it beside `tokens.json`). It records the exact host rules `<al-theme>` emits
- * for every axis, which is what this page tabulates.
+ * `styles/tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`; the library build copies
+ * it beside `tokens.json`). It records the exact `[data-al-<axis>]` rules the
+ * project bundles carry for every axis, which is what this page tabulates.
  */
-const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css', 'axes.json');
+const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'styles', 'dist', 'axes.json');
 
 /**
  * The `<al-theme motion>` axis as a MATRIX: every animation property the axis
@@ -108,8 +108,8 @@ const AXES_JSON = path.join(REPO_ROOT, 'libs', 'al-web-components', 'dist', 'css
  * names the COMPLETE token set (a partial block silently inherits from an outer
  * `<al-theme>`, which broke three nesting cases), and a hand-written table here
  * would be the first thing to fall out of step with that rule. `os-reduce` is
- * the accessibility-first media-query rule, which is why its selector is
- * `:not([motion='full'])` rather than a value of its own.
+ * the media-query rule (Mortar's: the OS setting wins over every mode), which
+ * is why it selects `:root, [data-al-motion]` rather than a value of its own.
  *
  * The `default` column is the UNSET axis: the legacy tier-2 pair resolves to its
  * `:root` value, while the role tokens are genuinely absent, so a component's
@@ -131,8 +131,10 @@ export function motionAxis() {
       declarations.set(property, { raw, value: raw === 'initial' ? 'initial' : resolve(raw) });
     }
     return {
-      id: rule.media ? 'os-reduce' : rule.mode,
-      label: rule.media ? 'OS reduce' : rule.mode,
+      // The attribute value a rule selects (`full`, the deprecated alias, shares
+      // the `default` mode), so two rules for one mode stay two columns.
+      id: rule.media ? 'os-reduce' : /data-al-motion='([a-z-]+)'/.exec(rule.selector)?.[1] ?? rule.mode,
+      label: rule.media ? 'OS reduce' : /data-al-motion='([a-z-]+)'/.exec(rule.selector)?.[1] ?? rule.mode,
       selector: rule.selector,
       declarations,
       /** True when the rule sits inside `@media (prefers-reduced-motion: reduce)`. */
@@ -187,7 +189,7 @@ export function themeMotionTokens() {
  * system's own stylesheet and reports what it finds. A system that starts
  * overriding motion makes the page say so, instead of making the page wrong.
  *
- * Reuses `brandOverrides()` — the same comparison Foundations uses for its
+ * Reuses `brandOverrides()` — the same comparison the Tokens page uses for its
  * brand delta table — rather than re-reading the stylesheet here.
  *
  * @param {object} project a docs project record

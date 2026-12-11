@@ -14,31 +14,35 @@
      * semibold, on the 6px action radius. It was a 12px-radius, 14px-regular
      * control, which read as a small card rather than as one segment of a row.
      */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-bold);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-bold;
     box-sizing: border-box;
-    min-height: var(--al-toggle-button-height, var(--al-theme-size-control-sm));
+    min-height: var(--al-toggle-button-height, var(--al-semantic-size-height-sm));
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 var(--al-theme-space-sm);
-    background: var(--al-theme-color-background-transparent-default);
+    padding: 0 var(--al-semantic-space-sm);
+    background: var(--al-semantic-color-transparent-none);
     border: none;
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
     text-decoration: none;
     cursor: pointer;
-    &:focus-visible { @include al-focus; }
+    &:focus-visible { @include al-recipe-focus-ring; }
   }
 
   /**
    * Toggle Button - Background variant
    */
   .al-c-toggle-button--background {
-    background-color: var(--al-theme-color-background-neutral-default);
+    background-color: var(--al-semantic-color-background);
     /* v2: structure from a hairline, not elevation. */
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
+    /*
+     * The inline padding moves onto the content (below), which carries the
+     * hover and selected fills. On the host it sat between the border and the
+     * fill, so a selected segment showed its fill inset by space-sm on each
+     * side but flush top and bottom (measured on the docs site 2026-12-10).
+     */
+    padding: 0;
   }
 
   /**
@@ -48,20 +52,20 @@
     display: flex;
     align-items: center;
     justify-content: var(--al-toggle-button-justify-content, center);
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
     /*
      * The inner box is what actually sets the segment height; the 40px here
      * was overriding the host's control-scale minimum. 32px still clears the
      * 24x24 of WCAG 2.2 SC 2.5.8 for the icon-only usages.
      */
-    height: var(--al-toggle-button-height, var(--al-theme-size-control-sm));
-    min-width: var(--al-toggle-button-height, var(--al-theme-size-control-sm));
+    height: var(--al-toggle-button-height, var(--al-semantic-size-height-sm));
+    min-width: var(--al-toggle-button-height, var(--al-semantic-size-height-sm));
     width: var(--al-toggle-button-content-width, auto);
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-transparent-default);
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
-    padding: var(--al-theme-space-xs);
-    transition: color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing)), background-color var(--al-theme-animation-duration-role-base, var(--al-theme-animation-duration)) var(--al-theme-animation-timing-role-standard, var(--al-theme-animation-timing));
+    color: var(--al-semantic-color-content);
+    background: var(--al-semantic-color-transparent-none);
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
+    padding: var(--al-semantic-space-xs);
+    transition: color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing)), background-color var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));
     white-space: nowrap;
     position: relative;
 
@@ -73,20 +77,38 @@
     }
 
     /**
+     * Background variant: the fill reaches the border, and the text keeps the
+     * inset the host's padding gave it (space-sm, plus the content's own
+     * space-xs unless small), so nothing moves but the extent of the fill.
+     */
+    .al-c-toggle-button--background & {
+      padding-inline: calc(var(--al-semantic-space-sm) + var(--al-semantic-space-xs));
+    }
+
+    .al-c-toggle-button--background.al-c-toggle-button--small & {
+      padding-inline: var(--al-semantic-space-sm);
+      // The minimum width the host's padding used to add around it, so an
+      // icon-only or very short segment keeps its size.
+      min-width: calc(var(--al-toggle-button-height, var(--al-semantic-size-height-sm)) + 2 * var(--al-semantic-space-sm));
+    }
+
+    /**
      * Hover state
      * - If parent is hovered, then change the background color of the content
      */
     &:hover:not(:active, .al-is-selected &) {
-      background: var(--al-theme-color-background-neutral-strong);
+      background: var(--al-semantic-color-background-strong);
     }
 
     /**
-     * Selected state
-     * - If parent has selected state, then change the background & color of the content
+     * Selected state: the primary fill and its ink, as Mortar's toggle group
+     * marks the chosen option. It used to be a background-weak fill, which
+     * read as a recessed well only while the light ladder ran backwards
+     * (weak darker than @); on the one-way ladder it read as disabled.
      */
     .al-is-selected & {
-      color: var(--al-theme-color-content-neutral-weak);
-      background: var(--al-theme-color-background-neutral-weak);
+      color: var(--al-semantic-color-content-on-primary);
+      background: var(--al-semantic-color-background-primary);
     }
 
     /**
@@ -119,10 +141,10 @@
    */
   ::slotted(al-popover) {
     --al-popover-trigger-z-index: 1;
-    --al-popover-shift: #{calc(#{var(--al-theme-space-sm)} * -1)};
+    --al-popover-shift: #{calc(#{var(--al-semantic-space-sm)} * -1)};
 
     .al-c-toggle-button--background & {
-      --al-popover-offset: #{var(--al-theme-space-lg)};
+      --al-popover-offset: #{var(--al-semantic-space-lg)};
     }
   }
 }

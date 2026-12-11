@@ -127,8 +127,8 @@ describe('al-segmented-bar', () => {
   it('draws the thin form as an 8px rounded bar in a 24px target, with the shares in the legend', async () => {
     const el = await stock();
     const g = geometry(el);
-    expect(g.thickness).toBe(await tokenLength('--al-theme-space-xs'));
-    expect(slider(el).getBoundingClientRect().height).toBe(await tokenLength('--al-theme-icon-lg'));
+    expect(g.thickness).toBe(await tokenLength('--al-semantic-space-xs'));
+    expect(slider(el).getBoundingClientRect().height).toBe(await tokenLength('--al-semantic-size-icon-lg'));
     const paths = segments(el).map((p) => p.getAttribute('d')!);
     expect(paths[0]).toContain('A');
     expect(paths[1]).not.toContain('A');
@@ -136,13 +136,13 @@ describe('al-segmented-bar', () => {
     expect(root(el).querySelectorAll('.al-c-segmented-bar__segments .al-c-segmented-bar__share')).toHaveLength(0);
     expect(legend(el)).toEqual(['Austin 38%', 'Reno 29%', 'Columbus 25%', 'Savannah 8%']);
     // Parts take the categorical slots in order; the legend keys them with swatches.
-    expect(getComputedStyle(segments(el)[1]).fill).toBe(await tokenColor('--al-theme-color-dataviz-categorical-2'));
+    expect(getComputedStyle(segments(el)[1]).fill).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-2'));
   });
 
   it('prints each share inside its tall block in an ink that reaches the large-text contrast, and leaves the legend free of repeats', async () => {
     const el = await allocation();
     const g = geometry(el);
-    expect(g.thickness).toBe(await tokenLength('--al-theme-space-xl'));
+    expect(g.thickness).toBe(await tokenLength('--al-semantic-space-xl'));
     const contrasts = printedContrasts(el);
     expect(contrasts).toHaveLength(4);
     for (const c of contrasts) expect(c).toBeGreaterThanOrEqual(3);
@@ -167,17 +167,18 @@ describe('al-segmented-bar', () => {
     let theme!: HTMLElement;
     const el = await allocation({}, 640, (chart) => {
       theme = document.createElement('al-theme');
-      theme.setAttribute('mode', 'dark');
+      theme.setAttribute('color-scheme', 'dark');
       theme.append(chart);
       return theme;
     });
     const darkInks = geometry(el).segments.map((s) => s.label?.ink);
     // The unit-test page carries only the dark token bundle, so switching to light is simulated
-    // the way the light bundle does it for the two inks: content-neutral turns dark and
-    // content-inverse light. The mode attribute is what tells the chart to measure again.
-    theme.style.setProperty('--al-theme-color-content-neutral-default', 'var(--al-color-neutral-800)');
-    theme.style.setProperty('--al-theme-color-content-inverse-default', 'var(--al-color-neutral-100)');
-    theme.setAttribute('mode', 'light');
+    // the way the light bundle does it for the two inks: content turns dark and
+    // content-on-secondary (the opposite ink) light. The mode attribute is what tells the chart
+    // to measure again.
+    theme.style.setProperty('--al-semantic-color-content', 'var(--al-primitive-color-neutral-light-800)');
+    theme.style.setProperty('--al-semantic-color-content-on-secondary', 'var(--al-primitive-color-neutral-light-0)');
+    theme.setAttribute('color-scheme', 'light');
     await frame();
     await settle(el);
     await frame();
@@ -206,8 +207,8 @@ describe('al-segmented-bar', () => {
     const many = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((label, i) => ({ label, value: 10 - i }));
     const el = await mount({ data: [...many.slice(0, 6), { label: 'Other', value: 3, isMuted: true }, { label: 'Pinned', value: 2, colorSlot: 8 }] });
     const fills = segments(el).map((s) => getComputedStyle(s).fill);
-    expect(fills[6]).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
-    expect(fills[7]).toBe(await tokenColor('--al-theme-color-dataviz-categorical-8'));
+    expect(fills[6]).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
+    expect(fills[7]).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-8'));
     expect(warn.mock.calls.some(([m]) => String(m).includes('8 parts are hard to tell apart'))).toBe(true);
   });
 

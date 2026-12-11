@@ -60,13 +60,13 @@ describe('al-sparkline', () => {
 
   it('draws no trend in the muted colour with the latest point in the accent colour', async () => {
     const el = await mount({ label: 'Value', values: VALUES });
-    expect(getComputedStyle(line(el)!).stroke).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
-    expect(getComputedStyle(point(el)!).backgroundColor).toBe(await tokenColor('--al-theme-color-dataviz-categorical-1'));
+    expect(getComputedStyle(line(el)!).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
+    expect(getComputedStyle(point(el)!).backgroundColor).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-1'));
   });
 
   it('colours by trend, positive for up and negative for down, and isPolarityInverted swaps only the colour', async () => {
-    const positive = await tokenColor('--al-theme-color-dataviz-positive');
-    const negative = await tokenColor('--al-theme-color-dataviz-negative');
+    const positive = await tokenColor('--al-semantic-color-data-viz-positive');
+    const negative = await tokenColor('--al-semantic-color-data-viz-negative');
     const cases: Array<[Attrs, string]> = [
       [{ trend: 'up' }, positive],
       [{ trend: 'down' }, negative],
@@ -82,7 +82,7 @@ describe('al-sparkline', () => {
 
   it('never infers the trend from the values', async () => {
     const el = await mount({ label: 'Value', values: [1, 2, 3, 4] });
-    expect(getComputedStyle(line(el)!).stroke).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
+    expect(getComputedStyle(line(el)!).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
   });
 
   it('draws null as a gap, never as zero, and puts the latest point on the last value', async () => {
@@ -101,10 +101,10 @@ describe('al-sparkline', () => {
 
   it('takes its height from size and the width of its container', async () => {
     const sm = await mount({ label: 'Value', values: VALUES });
-    expect(img(sm).getBoundingClientRect().height).toBe(await tokenHeight('--al-theme-layout-height-sparkline-sm'));
+    expect(img(sm).getBoundingClientRect().height).toBe(await tokenHeight('--al-semantic-size-height-sparkline-sm'));
     expect(img(sm).getBoundingClientRect().width).toBe(240);
     const md = await mount({ label: 'Value', values: VALUES, size: 'md' });
-    expect(img(md).getBoundingClientRect().height).toBe(await tokenHeight('--al-theme-layout-height-sparkline-md'));
+    expect(img(md).getBoundingClientRect().height).toBe(await tokenHeight('--al-semantic-size-height-sparkline-md'));
   });
 
   it('fills the area under the line with hasArea', async () => {

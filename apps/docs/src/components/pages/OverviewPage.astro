@@ -18,6 +18,7 @@ import Logo from '../Logo.astro';
 import { A11Y_REPORT } from '../../lib/a11y.mjs';
 import { PARITY_STATUS, totalsForProject } from '../../lib/parity.mjs';
 import { brandOverrides } from '../../lib/tokens.mjs';
+import { tierSummary } from '../../lib/token-tiers.mjs';
 import { SITE } from '../../lib/site.mjs';
 import { DEFAULT_CONTEXT } from '../../lib/context.mjs';
 import { COMPONENT_COUNT } from '../../lib/registry.mjs';
@@ -49,9 +50,12 @@ const examplesOf = (tier) =>
     .map((component) => component.name)
     .join(', ');
 
+/** The token layer's tiers (v3: primitive, semantic, recipe, component), counted, not typed. */
+const tierCount = tierSummary(context).length;
+
 const stats = [
   { value: registry.count, label: 'COMPONENTS' },
-  { value: 3, label: 'TOKEN TIERS' },
+  { value: tierCount, label: 'TOKEN TIERS' },
   { value: 2, label: 'THEMES' },
   { value: registry.stats.icons, label: 'ICON GLYPHS' },
 ];
@@ -64,7 +68,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   <div class="topbar">
     <span>{site.fullName.toUpperCase()}</span>
     <span class="micro--blue"
-      >{registry.count} COMPONENTS — 2 THEMES — 3 TOKEN TIERS</span
+      >{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</span
     >
     <span>BY {SITE.vendor}</span>
   </div>
@@ -88,18 +92,18 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" noCollapse class="hero__grid">
       <div>
         <div class="micro--lg">/// DOCUMENTATION SITE</div>
-        <h1 class="t-display-lg">
+        <al-heading tagName="h1" variant="display-lg" isBold class="hero-title">
           Design at {site.name.toLowerCase()}<span class="accent">.</span>
-        </h1>
-        <p class="t-body-lg hero__lede">
+        </al-heading>
+        <p class="t-lead hero__lede">
           {registry.count} production components, three tiers of design tokens, light and dark themes.
           Built on Lit web components with React wrappers, organized by atomic design.
         </p>
         <div class="hero__actions">
           <al-layout direction="row" wrap class="hero__actions-row">
-            <a class="btn" href={href('/components')}>Browse components</a>
-            <a class="btn btn--outline" href={href('/foundations')}>Foundations</a>
-            <a class="btn btn--outline" href={href('/motion')}>Motion</a>
+            <al-button variant="primary" href={href('/components')}>Browse components</al-button>
+            <al-button variant="tertiary" href={href('/tokens')}>Tokens</al-button>
+            <al-button variant="tertiary" href={href('/motion')}>Motion</al-button>
           </al-layout>
         </div>
       </div>
@@ -142,12 +146,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     registry.scope.scoped && (
       <div class="stack-56">
         <div class="micro--lg sect-kicker">/// SCOPE</div>
-        <h2 class="t-display-md sect-title">
+        <al-heading tagName="h2" variant="lg" isBold class="sect-title">
           {registry.count} of {COMPONENT_COUNT}.
-        </h2>
+        </al-heading>
         <p class="t-body-md sect-lede">
           {site.fullName} is built on the same component library as{' '}
-          <a href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</a>, and documents the{' '}
+          <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</al-link>, and documents the{' '}
           {registry.count} components it actually ships. The list is declared in the design-system
           registry and re-derived from this brand's own site source by a CI gate, so a component
           earns a page here by being used — not by being available.
@@ -158,13 +162,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   <div class="stack-56">
     <div class="micro--lg sect-kicker">/// ATOMIC BY DESIGN</div>
-    <h2 class="t-display-md sect-title sect-title--roomy">
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title sect-title--roomy">
       Atoms make molecules. Molecules make organisms.
-    </h2>
+    </al-heading>
     <al-layout variant="grid" noCollapse class="tier-cards">
       {
         registry.tiers.map((tier, i) => (
-          <a class="hard-card" href={`${href('/components')}#${tier.id}`}>
+          <a class="card-link" href={`${href('/components')}#${tier.id}`}>
+<al-card>
             <div class="tier-cards__head">
               <span class="micro">{String(i + 1).padStart(2, '0')}</span>
               <span class="micro micro--blue">{tier.count} COMPONENTS</span>
@@ -175,7 +180,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
               {TIER_COPY[tier.id]} — {examplesOf(tier)}
               {tier.count > 4 ? ' and more' : ''}.
             </p>
-          </a>
+          </al-card>
+</a>
         ))
       }
     </al-layout>
@@ -191,7 +197,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   -->
   <div class="stack-56">
     <div class="micro--lg sect-kicker">/// SYSTEM STATUS</div>
-    <h2 class="t-display-md sect-title">Measured, not asserted.</h2>
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title">Measured, not asserted.</al-heading>
     <p class="t-body-md sect-lede sect-lede--roomy">
       Every number below is generated at build time from the artifact that produced it — the Figma
       parity manifests and an axe-core run over the component library's stories. Where something has
@@ -310,7 +316,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   <div class="split">
     <al-layout variant="grid" gap="none" noCollapse class="split__grid">
-      <a class="split__cell" href={href('/foundations')}>
+      <a class="split__cell" href={href('/tokens')}>
         <div class="micro">01 — FOUNDATIONS</div>
         <div class="split__swatches">
           <span class="swatch--accent"></span>
@@ -324,7 +330,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       </a>
       <a class="split__cell split__cell--second" href={href('/get-started')}>
         <div class="micro">02 — GET STARTED</div>
-        <pre class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
+        <pre data-al-color-scheme="dark" class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
         <div class="t-heading-sm">Stylesheets, registration, theme host <span class="accent">→</span></div>
       </a>
     </al-layout>
@@ -338,13 +344,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         keeps its link back to the reference system. */}
     {
       project.isDefault ? (
-        <a href={href('/llms.txt')} class="site-foot__link">
+        <al-link href={href('/llms.txt')} class="site-foot__link">
           LLMS.TXT →
-        </a>
+        </al-link>
       ) : (
-        <a href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
+        <al-link href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
           {DEFAULT_CONTEXT.site.name.toUpperCase()} →
-        </a>
+        </al-link>
       )
     }
   </div>
@@ -361,7 +367,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
    */
   .status-grid {
     --al-layout-template: repeat(auto-fit, minmax(260px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .status-card {
@@ -370,7 +376,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .status-card__rows {
-    margin: 22px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     display: grid;
     gap: 0;
   }
@@ -379,71 +385,71 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    padding: 9px 0;
-    border-top: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space-sm);
+    padding: var(--al-semantic-space-xs) 0;
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .status-card__rows dt {
-    font: 500 9px/1.4 var(--mono);
-    letter-spacing: 0.12em;
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__rows dd {
     margin: 0;
-    font: 500 15px/1 var(--mono);
+    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size)/1 var(--al-semantic-typography-font-family-mono);
   }
 
   .status-card__foot {
-    margin: 18px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-md) 0 0;
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__foot code {
-    font: 400 11px/1 var(--mono);
+    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
   }
 
   .hero {
-    padding: 72px 64px;
-    border-bottom: 1px solid var(--line);
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-4xl);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .hero__grid {
     --al-layout-template: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    --al-layout-gap: 56px;
+    --al-layout-gap: var(--al-semantic-space-4xl);
   }
 
   .hero__lede {
-    margin: 24px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     max-width: 520px;
   }
 
   /* The wrapper owns the margin a display:contents layout host cannot;
    * the row's own 12px gap is the al-layout inside it. */
   .hero__actions {
-    margin-top: 32px;
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__actions-row {
-    --al-layout-gap: 12px;
+    --al-layout-gap: var(--al-semantic-space-sm);
   }
 
   .hero__plate {
     position: relative;
     width: 100%;
-    border: 1px dashed var(--al-border);
-    background: var(--bg);
-    box-shadow: 10px 10px 0 var(--blue);
-    padding: 56px 40px;
+    border: 1px dashed var(--al-semantic-color-border);
+    background: var(--al-semantic-color-background-weak);
+    box-shadow: 10px 10px 0 var(--al-semantic-color-content-primary);
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-3xl);
   }
 
   .hero__plate-label {
     position: absolute;
-    font: 400 9px/1 var(--mono);
-    letter-spacing: 0.14em;
-    color: var(--fg-weak);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .hero__plate-label--tl {
@@ -459,14 +465,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   .hero__measure {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 32px;
+    gap: var(--al-semantic-space-xs);
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__measure > span:first-child,
   .hero__measure > span:last-child {
     flex: 1;
-    border-top: 1px solid var(--fg);
+    border-top: 1px solid var(--al-semantic-color-content);
   }
 
   .hero__plate :global(.hero__mark) {
@@ -477,42 +483,42 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .accent {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .accent-hover {
-    color: var(--blue-hover);
+    color: var(--al-semantic-color-content-primary-strong);
   }
 
   .sect-kicker {
-    margin-bottom: 14px;
+    margin-bottom: var(--al-semantic-space);
   }
 
   .sect-title {
-    margin-bottom: 12px;
-    max-width: 640px;
+    margin-bottom: var(--al-semantic-space-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-title--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .sect-lede {
     margin: 0;
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-lede--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .tier-cards {
     --al-layout-template: repeat(auto-fit, minmax(240px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .tier-cards__copy {
-    margin: 6px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .tier-cards__head {
@@ -525,14 +531,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .tier-cards__glyph::before {
     content: '';
     width: 16px;
     height: 16px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -541,18 +547,18 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     content: '';
     width: 16px;
     height: 16px;
-    border: 1.5px solid var(--fg);
+    border: 1.5px solid var(--al-semantic-color-content);
     display: block;
   }
 
   .tier-cards__glyph[data-tier='organisms']::before {
     box-shadow:
-      24px 0 0 var(--fg),
-      -24px 0 0 var(--blue);
+      24px 0 0 var(--al-semantic-color-content),
+      -24px 0 0 var(--al-semantic-color-content-primary);
   }
 
   .split {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__grid {
@@ -560,33 +566,33 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__code {
-    margin: 20px 0;
+    margin: var(--al-semantic-space-md) 0;
   }
 
   .site-foot__link {
-    letter-spacing: 0.12em;
+    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
   }
 
   .split__cell {
-    padding: 36px 40px;
+    padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
     color: inherit;
     display: block;
-    transition: background 0.15s;
+    transition: background var(--al-semantic-animation-duration-fast);
   }
 
   .split__cell:hover {
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     color: inherit;
   }
 
   .split__cell--second {
-    border-left: 1px solid var(--line-weak);
+    border-left: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .split__swatches {
     display: flex;
-    gap: 4px;
-    margin: 20px 0;
+    gap: var(--al-semantic-space-2xs);
+    margin: var(--al-semantic-space-md) 0;
     align-items: center;
   }
 
@@ -596,28 +602,28 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .swatch--accent {
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .swatch--accent-hover {
-    background: var(--blue-hover);
+    background: var(--al-semantic-color-content-primary-strong);
   }
 
   .swatch--accent-soft {
-    background: var(--blue-soft);
+    background: var(--al-semantic-color-background-primary-weaker);
   }
 
   .swatch--ink {
-    background: var(--fg);
+    background: var(--al-semantic-color-content);
   }
 
   .swatch--line {
-    border: 1px solid var(--line);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__aa {
-    font: 700 26px/1 var(--sans);
-    margin-left: 12px;
+    font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
+    margin-left: var(--al-semantic-space-sm);
     width: auto !important;
     height: auto !important;
   }
@@ -630,12 +636,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     }
 
     .hero {
-      padding: 40px 20px;
+      padding: var(--al-semantic-space-3xl) var(--al-semantic-space-md);
     }
 
     .split__cell--second {
       border-left: none;
-      border-top: 1px solid var(--line-weak);
+      border-top: 1px solid var(--al-semantic-color-border-weak);
     }
   }
 </style>

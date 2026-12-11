@@ -3,13 +3,17 @@
 //  - dist/css/tokens.json + dist/css/aliases.json — the flat, fully-resolved
 //    `--al-*` -> value map Style Dictionary v5 ships (the "default" build:
 //    altitude brand, light mode).
-//  - styles/tokens-dtcg/{tier-1,tier-2,tier-3}/** — the DTCG source tree
+//  - styles/tokens-dtcg/{tier-01-primitive,tier-02-semantic,tier-03-recipe}/** — the DTCG source tree
 //    those flat files are built from, which is the only place tier / brand /
 //    mode metadata lives (a token's CSS custom-property NAME is stable
 //    across brand/mode; only its VALUE changes, via a different directory).
 //
 // Both are read-only inputs. This module never writes to either.
 
+import { legacyLeaf } from '../../../al-web-components/cli/lib/token-value.mjs';
+import { brandParts, brandOfFile } from '../../../al-web-components/styles/brand-model.mjs';
+import { SCHEME_DIR, THEME_DIR, schemeOfFile } from '../../../al-web-components/styles/token-layout.mjs';
+import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATHS, HINTS, requireFile } from './paths.mjs';
@@ -34,7 +38,8 @@ export function loadFlatTokens() {
 /** Recursively flatten a DTCG token tree into {name, value, type} leaves. */
 function flattenDtcg(node, pathSegs, out) {
   if (node && typeof node === 'object' && '$value' in node) {
-    out.push({ name: `al-${pathSegs.join('-')}`, value: node.$value, type: node.$type });
+    // The CSS text an agent writes, not the DTCG 2025.10 object the source holds.
+    out.push({ name: nameFromSegments(pathSegs), value: legacyLeaf(node).$value, type: node.$type });
     return;
   }
   if (!node || typeof node !== 'object') return;
@@ -62,7 +67,7 @@ function jsonFilesIn(dir) {
  * Every .json under `dir`, at any depth, paired with the path segments between
  * `dir` and the file.
  *
- * `jsonFilesIn` above is deliberately flat and stays that way — tier-1/tier-2
+ * `jsonFilesIn` above is deliberately flat and stays that way — the tier
  * roots are single-level. A BRAND directory is not: a brand may carry its own
  * mode overrides at `<brand>/mode/<mode>/*.json`, and reading it flat silently
  * dropped every one of them. Measured before this fix: southleft's 18 mode
@@ -88,29 +93,57 @@ export function loadDtcgIndex() {
   const root = PATHS.tokensDtcgDir;
   const records = [];
 
-  for (const f of jsonFilesIn(join(root, 'tier-1'))) records.push(...flattenFile(f, 1, {}));
-  for (const f of jsonFilesIn(join(root, 'tier-2'))) records.push(...flattenFile(f, 2, {}));
+  // The v2 roots (tier-1/, tier-2/, tier-3/) were removed 2026-12-07; a v2 name
+  // is answered as the token it moved to (rename map, below).
 
-  const brandDir = join(root, 'tier-2', 'brand');
-  if (existsSync(brandDir)) {
-    for (const brand of readdirSync(brandDir)) {
-      // Recursive: a brand may nest per-mode overrides under `mode/<mode>/`.
-      // The segments between the brand root and the file tell us which.
-      for (const { file, segments } of jsonFilesUnder(join(brandDir, brand))) {
-        const modeIdx = segments.indexOf('mode');
-        const mode = modeIdx >= 0 ? segments[modeIdx + 1] : undefined;
-        records.push(...flattenFile(file, 2, mode ? { brand, mode } : { brand }));
+  // v3 tiers (.altitude/TOKEN-ARCHITECTURE.md): primitives are tier 1, a
+  // brand restates them (tier 1 + brand), semantics are tier 2 with one file
+  // per colour scheme. Axis mode files stay out, as above.
+  for (const f of jsonFilesIn(join(root, 'tier-01-primitive'))) records.push(...flattenFile(f, 1, {}));
+  for (const f of jsonFilesIn(join(root, 'tier-02-semantic'))) records.push(...flattenFile(f, 2, {}));
+  for (const f of jsonFilesIn(join(root, SCHEME_DIR))) records.push(...flattenFile(f, 2, { mode: schemeOfFile(f) }));
+  // A brand is one file, tier-01-primitive/theme/theme.<brand>.json (a Mortar
+  // theme; the default theme is the foundation itself, so it is skipped), split by brandParts(): a token's tier is its root key, a per-scheme
+  // overlay (semantic.color-scheme.<scheme>.*) carries that scheme as its mode.
+  for (const f of jsonFilesIn(join(root, THEME_DIR))) {
+    const brand = brandOfFile(f);
+    if (!brand) continue;
+    const { flat, overlays } = brandParts(JSON.parse(readFileSync(f, 'utf8')));
+    const record = ({ path, token }, extra) => ({
+      name: nameFromSegments(path),
+      value: legacyLeaf(token).$value,
+      type: token.$type,
+      tier: path[0] === 'primitive' ? 1 : 2,
+      ...extra,
+    });
+    for (const e of flat) records.push(record(e, { brand }));
+    for (const [mode, list] of Object.entries(overlays)) for (const e of list) records.push(record(e, { brand, mode }));
+  }
+
+  // Tier 3: recipe slots. Never declared in CSS; each names the semantic token
+  // a wearer falls back to (.altitude/RECIPES.md).
+  for (const f of jsonFilesIn(join(root, 'tier-03-recipe'))) records.push(...flattenFile(f, 3, {}).map((r) => ({ ...r, kind: 'recipe-slot' })));
+  // Tier 4: generated component hooks, from the build's manifest. Undefined
+  // until a consumer sets one; `value` is what the component renders unset.
+  if (existsSync(PATHS.componentTokens)) {
+    for (const [component, { hooks }] of Object.entries(JSON.parse(readFileSync(PATHS.componentTokens, 'utf8')).components)) {
+      for (const h of hooks) {
+        records.push({ name: h.name.slice(2), value: h.fallbacks[0], type: 'component-hook', tier: 4, kind: 'component-hook', component, property: h.property, part: h.part ?? null, variants: h.variants ?? [], states: h.states ?? [] });
       }
     }
   }
 
-  for (const tier of [2, 3]) {
-    const themeDir = join(root, tier === 2 ? 'tier-2' : 'tier-3', 'theme');
-    if (!existsSync(themeDir)) continue;
-    for (const mode of readdirSync(themeDir)) {
-      for (const f of jsonFilesIn(join(themeDir, mode))) {
-        records.push(...flattenFile(f, tier, { mode }));
-      }
+  // A v2 name is answered as the token it moved to (same value, same scope).
+  const successors = v2Successors();
+  if (successors.size) {
+    const byName = new Map();
+    for (const r of records) {
+      if (!byName.has(r.name)) byName.set(r.name, []);
+      byName.get(r.name).push(r);
+    }
+    for (const [oldName, newName] of successors) {
+      if (byName.has(oldName)) continue;
+      for (const r of byName.get(newName) ?? []) records.push({ ...r, name: oldName, successor: newName });
     }
   }
 
@@ -120,8 +153,8 @@ export function loadDtcgIndex() {
 
 /** "{a.b.c}" -> "al-a-b-c" (a whole-string DTCG alias reference). */
 function refToName(value) {
-  const m = /^\{([\w.-]+)\}$/.exec(String(value));
-  return m ? `al-${m[1].replace(/\./g, '-')}` : null;
+  const m = /^\{([\w.@-]+)\}$/.exec(String(value));
+  return m ? nameFromSegments(m[1].split('.')) : null;
 }
 
 /** Best-effort alias resolution within a (brand, mode) scope, depth-capped. */
@@ -142,9 +175,12 @@ function buildScopeMap(records, { brand, mode }) {
   for (const r of records) {
     if (r.tier === 2 && !r.brand && !r.mode) map.set(r.name, r.value);
   }
-  if (brand) for (const r of records) if (r.tier === 2 && r.brand === brand) map.set(r.name, r.value);
-  if (mode) for (const r of records) if (r.tier === 2 && r.mode === mode) map.set(r.name, r.value);
+  if (brand) for (const r of records) if (r.tier === 1 && r.brand === brand && !r.mode) map.set(r.name, r.value);
+  if (brand) for (const r of records) if (r.tier === 2 && r.brand === brand && !r.mode) map.set(r.name, r.value);
+  if (mode) for (const r of records) if (r.tier === 2 && r.mode === mode && !r.brand) map.set(r.name, r.value);
+  if (brand && mode) for (const r of records) if (r.tier === 2 && r.brand === brand && r.mode === mode) map.set(r.name, r.value);
   if (mode) for (const r of records) if (r.tier === 3 && r.mode === mode) map.set(r.name, r.value);
+  for (const r of records) if (r.kind === 'recipe-slot') map.set(r.name, r.value);
   return map;
 }
 
@@ -183,8 +219,12 @@ export function queryTokens({ tier, brand, mode, name, limit = 200 } = {}) {
       brand: r.brand ?? null,
       mode: r.mode ?? null,
       rawValue: r.value,
-      resolvedValue: resolved.unresolved ? null : resolved.value,
+      resolvedValue: r.kind === 'component-hook' ? null : resolved.unresolved ? null : resolved.value,
       type: r.type ?? null,
+      ...(r.kind === 'recipe-slot' ? { use: 'assign on :root or a subtree to restyle every wearer; never read it with var()' } : {}),
+      ...(r.kind === 'component-hook'
+        ? { component: r.component, property: r.property, part: r.part, variants: r.variants, states: r.states, use: 'set on :root, an ancestor or the element to override this component; unset, it renders rawValue' }
+        : {}),
     };
   });
   return { count: out.length, totalMatched: filtered.length, tokens: out };

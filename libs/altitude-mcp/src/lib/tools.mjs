@@ -274,7 +274,7 @@ export const TOOLS = [
         'object attribute that is not valid JSON, a boolean attribute written ="false" (which most ' +
         'components read as TRUE), and a deprecated element or attribute. On a whole page ' +
         'it also checks the theming setup: an <al-theme> host, the design-system stylesheet ' +
-        '(project/<id>.css) and data-al-mode on <html>. Pass inline `markup`, or a `path` to a file or ' +
+        '(project/<id>.css) and data-al-color-scheme on <html>. Pass inline `markup`, or a `path` to a file or ' +
         'directory to scan. Each violation carries a stable `code`, a `severity` and a concrete `fix`: ' +
         'repair every ERR_* until `errorCount` is 0, then read the WARN_* entries — not a gate, but most ' +
         'name a defect the browser will show. Run this on anything you generated from an attribute table ' +
@@ -303,16 +303,18 @@ export const TOOLS = [
         'the SAME value as, and the measured contrast pair where one exists — so it cannot go stale ' +
         'against the build. If you know what you need but not which token it is, call ' +
         'altitude_resolve_token instead: this tool is a substring filter and will not choose between ' +
-        'weak, default, strong and bold for you. ' +
+        'weak, @ (the unsuffixed default), strong and stronger for you. ' +
         'With no filters you get the resolved default build: the altitude system in DARK mode, because ' +
-        'dark is what every design system\'s stylesheet declares on :root (light is the [data-al-mode=' +
-        '"light"] block). Add `tier` (1|2|3), `brand` or `mode` to query the source tree instead and see ' +
+        'dark is what every design system\'s stylesheet declares on :root (light is the [data-al-color-scheme=' +
+        '"light"] block). Add `tier` (1 primitive, never read; 2 semantic, what to use; 3 recipe slots, ' +
+        'assign never read; 4 generated --al-component-* hooks with component/part/variants/states), `brand` or ' +
+        '`mode` to query the source tree instead and see ' +
         'raw plus resolved values per brand/mode — pass mode: "light" for light values. A token\'s ' +
         'custom-property NAME never changes across those, only its value. `name` ' +
         'is a substring filter in every case. Never write a --al-* name that does not appear here: CSS ' +
         'resolves an unknown custom property silently, so an invented token renders and is wrong.',
       inputSchema: {
-        tier: z.union([z.string(), z.number()]).optional().describe('1, 2, or 3 (or "tier-1" etc).'),
+        tier: z.union([z.string(), z.number()]).optional().describe('1 primitive, 2 semantic, 3 recipe slots, 4 component hooks (or "tier-1" etc).'),
         brand: z
           .enum(['altitude', 'southleft'])
           .optional()
@@ -352,18 +354,20 @@ export const TOOLS = [
         'ask about one mode instead of both. ' +
         'The answer carries the resolved value in each mode, the reason that token won, and the near ' +
         'misses it beat — so the choice is checkable rather than trusted. ' +
-        'This exists because the emphasis ladder does not always step: in the light bundle ' +
-        'background-neutral-weak and background-neutral-strong are THE SAME colour, and there are 35 ' +
-        'such collapses across the four brand+mode bundles. Asking for "stronger" walks past a rung ' +
-        'that would have rendered an identical pixel and tells you it did. ' +
+        'Names are v3 (--al-semantic-color-<surface>[-<role>][-<step>]; the neutral ladder has no role ' +
+        'segment and the @ default has no suffix). When a recipe slot wears the token, `recipes` lists ' +
+        'it: prefer assigning that slot to restyle every wearer. ' +
+        'This exists because the emphasis ladder does not always step: some rungs resolve to the same ' +
+        'colour in some brand+mode bundles. Asking for a direction walks past a rung that would have ' +
+        'rendered an identical pixel and tells you it did. ' +
         'Pass `report: true` with no other argument to list every collapsed ladder, per brand and mode.',
       inputSchema: {
         role: z
           .string()
           .optional()
           .describe(
-            'What the colour MEANS: neutral, primary, secondary, tertiary, info, success, warning, ' +
-            'danger, inverse, disabled. Common synonyms are accepted (error -> danger, accent -> ' +
+            'What the colour MEANS: neutral, primary, secondary, info, success, warning, danger, ' +
+            'disabled, and on-<role> for the ink on a role\'s fill. Common synonyms are accepted (error -> danger, accent -> ' +
             'primary, grey -> neutral). Required unless `report` is true.',
           ),
         surface: z
@@ -378,9 +382,9 @@ export const TOOLS = [
           .string()
           .optional()
           .describe(
-            'Either a rung — faint, weak, default, strong, bold — or a DIRECTION to walk from the ' +
-            'default: stronger, weaker, strongest, weakest (softer/louder/subtler also work). A ' +
-            'direction is the safer ask: it steps over rungs that resolve to the same value.',
+            'Either a rung — weakest, weaker, weak, @ (or "default"), strong, stronger, strongest — or ' +
+            'a DIRECTION to walk from the default: louder, softer, subtler, heavier. A direction is the ' +
+            'safer ask: it steps over rungs that resolve to the same value.',
           ),
         state: z
           .string()

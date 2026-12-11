@@ -114,7 +114,7 @@ const testimonials = [
        bespoke full-width centered mono link, not `al-banner` (which forces
        an icon + left alignment + underlined link — round 5, T12). See
        src/styles/layout.css `.sl-announcement` for the token treatment. -->
-  <a href={withBase('/insights/business/better-together-southleft-x-baseline-and-a-new-ceo')} class="sl-announcement al-u-theme-typography-body-xs">
+  <a href={withBase('/insights/business/better-together-southleft-x-baseline-and-a-new-ceo')} class="sl-announcement al-u-recipe-typography-body-xs">
     <span class="sl-announcement__new">new →</span> Better together: Southleft × Baseline, and a new CEO
   </a>
 
@@ -137,7 +137,7 @@ const testimonials = [
          this section. -->
     <al-layout variant="constrained" class="sl-measure sl-hero__inner">
       <al-layout gap="none" class="sl-hero__stack">
-        <p class="sl-kicker sl-kicker--accent al-u-theme-typography-body-xs">&lt;southleft&gt;</p>
+        <p class="sl-kicker sl-kicker--accent al-u-recipe-typography-body-xs">&lt;southleft&gt;</p>
         <al-heading tagName="h1" variant="display-lg" isBold={true} class="sl-hero__heading">
           AI-powered design systems. Built by the people building the tools.
         </al-heading>
@@ -163,18 +163,18 @@ const testimonials = [
                 <al-chip class="sl-token-chip">--sl-font-display: Agrandir</al-chip>
                 <al-chip class="sl-token-chip">--sl-ease-out: cubic-bezier(.22,1,.36,1)</al-chip>
               </al-layout>
-              <p class="sl-hero__chip-note al-u-theme-typography-body-xs">// loose tokens — drag them around</p>
+              <p class="sl-hero__chip-note al-u-recipe-typography-body-xs">// loose tokens — drag them around</p>
             </al-layout>
           </al-layout>
           <div class="al-u-grid__item sl-hero__terminal">
-            <div class="sl-terminal">
+            <div class="sl-terminal" data-al-color-scheme="dark">
             <div class="sl-terminal__bar" aria-hidden="true">
               <span class="sl-terminal__dot sl-terminal__dot--1"></span>
               <span class="sl-terminal__dot sl-terminal__dot--2"></span>
               <span class="sl-terminal__dot sl-terminal__dot--3"></span>
-              <span class="sl-terminal__title al-u-theme-typography-body-xs">southleft — mcp</span>
+              <span class="sl-terminal__title al-u-recipe-typography-body-xs">southleft — mcp</span>
             </div>
-            <pre class="sl-terminal__body al-u-theme-typography-body-sm"><span class="sl-terminal__prompt">$</span> <span class="sl-terminal__cmd">npx story-ui init</span>
+            <pre class="sl-terminal__body al-u-recipe-typography-body-sm"><span class="sl-terminal__prompt">$</span> <span class="sl-terminal__cmd">npx story-ui init</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">design system detected</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">tokens parsed · 214 components indexed</span>
 <span class="sl-terminal__ok">✓</span> <span class="sl-terminal__out">MCP server connected</span>
@@ -198,7 +198,7 @@ const testimonials = [
   <!-- 01 / Proof strip -->
   <section class="sl-container sl-section" data-section-id="logos">
     <al-section-header index="01" label="trusted-by" kicker=""></al-section-header>
-    <p class="sl-measure-md al-u-theme-typography-body-sm" style="margin-top: 2rem; color: var(--al-theme-color-content-neutral-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
+    <p class="sl-measure-md al-u-recipe-typography-body-sm" style="margin-top: 2rem; color: var(--al-semantic-color-content-weak);">Trusted since 2012 by teams who care what's under the hood.</p>
     <al-logo-wall class="sl-logo-wall" style="margin-top: 3rem;">
       {logos.map((logo) => <img src={withBase(`/logos/${logo.file}`)} alt={logo.name} loading="lazy" />)}
     </al-logo-wall>
@@ -210,7 +210,7 @@ const testimonials = [
       <div class="al-u-grid__item col:12 col:7@lg">
         <div class="sl-section-rule" aria-hidden="true"><span>02 / the-shift</span></div>
         <p class="sl-kicker sl-kicker--accent" style="margin-top: 2rem;">&lt;why-now&gt;</p>
-        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-theme-space-sm);">AI doesn't replace your design system. It exposes it.</al-heading>
+        <al-heading tagName="h2" variant="lg" isBold={true} style="margin-top: var(--al-semantic-space-sm);">AI doesn't replace your design system. It exposes it.</al-heading>
       </div>
       <div class="al-u-grid__item col:12 col:5@lg">
         <p class="sl-section-header__dek" style="max-width: 42rem;">
@@ -218,7 +218,7 @@ const testimonials = [
           documentation — become force multipliers for AI-assisted teams. Systems without it
           become bottlenecks. We published a framework for getting from one to the other.
         </p>
-        <a href={withBase('/insights/design-systems/context-based-design-systems-a-new-model-for-the-ai-driven-product-lifecycle')} class="sl-mono-link" style="margin-top: var(--al-theme-space-lg);">
+        <a href={withBase('/insights/design-systems/context-based-design-systems-a-new-model-for-the-ai-driven-product-lifecycle')} class="sl-mono-link" style="margin-top: var(--al-semantic-space-lg);">
           Read: Context-Based Design Systems →
         </a>
       </div>
@@ -233,7 +233,7 @@ const testimonials = [
       heading="What we do"
       dek="AI + design systems is our main practice — audits, workshops, embedded engineering, and ongoing research at the edge of MCP, agents, and generative UI."
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {services.map((s) => (
         <div class="al-u-grid__item col:12 col:6@md">
           <al-card variant="service" fill href={withBase(s.href)}>
@@ -261,7 +261,7 @@ const testimonials = [
       heading="We publish our homework"
       dek="If we recommend a workflow, it's because we've already built and shipped it. Open-source, in production, used by real teams."
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {tools.map((t) => (
         <div class="al-u-grid__item col:12 col:6@md col:4@lg">
           <al-card
@@ -295,7 +295,7 @@ const testimonials = [
       linkHref="/work"
       linkLabel="all case studies →"
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {featuredWork.map((w) => (
         <div class="al-u-grid__item col:12 col:4@md">
           <WorkCard project={w} />
@@ -312,7 +312,7 @@ const testimonials = [
        itself is untouched for any other consumer. -->
   <section class="sl-container sl-section" data-section-id="testimonials">
     <al-section-header index="07" label="quotes-from-folks" kicker=""></al-section-header>
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.5);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.5);"><al-layout variant="grid" noCollapse>
       {testimonials.map((t) => (
         <div class="al-u-grid__item col:12 col:6@md">
           <figure class="sl-quote-card">
@@ -341,7 +341,7 @@ const testimonials = [
       linkHref="/insights"
       linkLabel="all insights →"
     />
-    <div style="margin-top: calc(var(--al-theme-space-xxl) * 1.75);"><al-layout variant="grid" noCollapse>
+    <div style="margin-top: calc(var(--al-semantic-space-2xl) * 1.75);"><al-layout variant="grid" noCollapse>
       {posts.map((p) => (
         <div class="al-u-grid__item col:12 col:4@md">
           <ArticleCard post={p} />

@@ -34,12 +34,14 @@
  */
 'use strict';
 
+import { canonicalPath } from '../libs/al-web-components/styles/brand-model.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   FAMILY_USAGE_RULES,
+  SUBTREE_USAGE_RULES,
   KNOWN_LIFECYCLE,
   TYPE_CSS_PROPERTIES,
   otherTypeCssProperties,
@@ -152,13 +154,26 @@ function cssPropertiesFor(type, pathStr) {
   return TYPE_CSS_PROPERTIES[type] ?? [];
 }
 
+/** The longest ruled prefix of `family`, as its key (the dead-rule report needs the key, not the text). */
+function prefixRuleKey(family) {
+  const segs = family.split('.');
+  for (let i = segs.length - 1; i > 1; i -= 1) {
+    const key = segs.slice(0, i).join('.');
+    if (FAMILY_USAGE_RULES[key]) return key;
+  }
+  return undefined;
+}
+
 // ---------------------------------------------------------------- main walk
 
 function annotate(node, segs, ctx) {
   if (Array.isArray(node) || node === null || typeof node !== 'object') return;
   if (isTokenLeaf(node)) {
-    const pathStr = segs.join('.');
-    const family = segs.slice(0, -1).join('.');
+    // A brand file's per-scheme overlay (`semantic.color-scheme.<scheme>.…`)
+    // re-binds the canonical path, whose family rule applies (brand-model.mjs).
+    const canon = canonicalPath(segs);
+    const pathStr = canon.join('.');
+    const family = canon.slice(0, -1).join('.');
 
     const existing = node.$extensions ?? {};
     const uuid = existing['com.adobe.id']?.uuid ?? crypto.randomUUID();
@@ -178,10 +193,14 @@ function annotate(node, segs, ctx) {
     // during the tokens/ -> tokens-dtcg/ flip; authored by hand thereafter.
     // Vocabulary: the keys of TYPE_CSS_PROPERTIES in lib/token-metadata-rules.mjs.
     const cssType = existing['org.altitude.token']?.cssType;
-    if (cssType) ext['org.altitude.token'] = { cssType };
+    // `cssUnit` is authored too: the CSS unit of a `number` the DTCG 2025.10
+    // Format has no unit for (`%` tracking and radius; lore
+    // decision/percent-tracking-is-a-number). Dropping it would emit `1` for `1%`.
+    const cssUnit = existing['org.altitude.token']?.cssUnit;
+    if (cssType) ext['org.altitude.token'] = { cssType, ...(cssUnit ? { cssUnit } : {}) };
 
     // AXIS EMISSION INTENT — identity data too, carried verbatim. Only tokens
-    // under `tier-2/axis/<axis>/<mode>.json` carry it: `{ "css": "initial" }`
+    // under `tier-02-semantic/<axis>/<axis>.<mode>.json` carry it: `{ "css": "initial" }`
     // or `{ "css": "omit" }` tells the axis emitter in tokens-config.v5.mjs to
     // write the guaranteed-invalid value, or nothing, instead of `$value`
     // (`.altitude/AXES.md` §2). It cannot be derived from anything else, so a
@@ -189,14 +208,34 @@ function annotate(node, segs, ctx) {
     const axis = existing['org.altitude.axis'];
     if (axis) ext['org.altitude.axis'] = axis;
 
-    const usage = FAMILY_USAGE_RULES[family];
+    // AUTHORED tier-1 / tier-2 intent from the v3 token architecture
+    // (.altitude/TOKEN-ARCHITECTURE.md), carried verbatim for the same reason:
+    //   org.altitude.ramp     { generated: true } marks a ramp rung whose value
+    //                         scripts/tokens/gen-color-ramps.mjs derives
+    //   org.altitude.brand    { reason } on a brand's tier-2 rebind; required
+    //                         by check:token-tiers (brand-rebind)
+    //   org.altitude.recipe   { property, fallback, negate } on a Tier 3 slot;
+    //                         the generated mixins change if it is dropped
+    for (const key of ['org.altitude.ramp', 'org.altitude.brand', 'org.altitude.recipe']) {
+      if (existing[key]) ext[key] = existing[key];
+    }
+
+    // Exact family first. A recipe (which nests parts and states) and the type
+    // scale (semantic.typography.<role>.<size>) are covered by one rule on
+    // their root, the longest ruled prefix.
+    const ruleKey = FAMILY_USAGE_RULES[family]
+      ? family
+      : /^(recipe|semantic\.typography)\./.test(family) || SUBTREE_USAGE_RULES.some((r) => family.startsWith(`${r}.`))
+        ? prefixRuleKey(family)
+        : undefined;
+    const usage = ruleKey && FAMILY_USAGE_RULES[ruleKey];
     // A family with no rule gets NO usage string and used to be dropped without
     // a word. That silence is what let the 2026-08 token rename leave 19
     // families / 184 tokens undocumented for a week. Collected here, failed on
     // in main().
     if (usage) {
       ext['org.primer.llm'] = { usage };
-      ctx.matchedFamilies.add(family);
+      ctx.matchedFamilies.add(ruleKey);
     } else {
       ctx.unmatchedFamilies.set(family, (ctx.unmatchedFamilies.get(family) ?? 0) + 1);
     }

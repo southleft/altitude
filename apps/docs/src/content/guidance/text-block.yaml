@@ -42,8 +42,9 @@ dos:
     level to a fixed size (`<h1>` display-lg down to `<h6>` heading-sm), and
     the first child loses its top spacing.
   - >-
-    Set lead copy with `--al-text-block-font` and a typography token, for
-    example `var(--al-theme-typography-body-lg)`. Setting `font-size` on the
+    Set lead copy with `--al-text-block-font`, building the shorthand from the
+    role tokens, for example `var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height)
+    var(--al-semantic-typography-body-lg-font-family)`. Setting `font-size` on the
     host does nothing, because the block's `font` shorthand wins.
   - >-
     Use `maxWidth="sm"` for reading text that would otherwise run the full
@@ -63,8 +64,8 @@ donts:
     link styling your page provides.
   - >-
     Don't rely on the block for text colour. It sets type, not colour, so its
-    paragraphs inherit the colour around them; under `<al-theme mode="light">`
-    with no `data-al-mode` on `<html>`, that is the default dark mode's light
+    paragraphs inherit the colour around them; under `<al-theme color-scheme="light">`
+    with no `data-al-color-scheme` on `<html>`, that is the default dark mode's light
     text.
   - >-
     Don't use it for a short label or a one-line caption. Plain text or a
@@ -102,7 +103,7 @@ sources:
       The class's own when-not-to-use: a single heading, a short label, or a
       layout of components.
   - path: libs/al-web-components/components/text-block/text-block.scss
-    contains: 'font: var(--al-text-block-font'
+    contains: 'al-recipe-typography-body-md($font: --al-text-block-font)'
     note: >-
       The `font` shorthand and the custom property that is the only way to set
       lead copy.

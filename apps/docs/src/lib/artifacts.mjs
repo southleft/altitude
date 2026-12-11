@@ -8,7 +8,19 @@
  * new project in `.altitude/ds-projects.json` gets both without a serializer
  * being written for it.
  */
-import { TOKEN_COUNT, tokenValuesFor } from './tokens.mjs';
+import { breakpointScale, tokenValuesFor } from './tokens.mjs';
+import {
+  aliasText,
+  axisText,
+  colorGrammar,
+  groupPath,
+  legacyNames,
+  primitiveTiers,
+  recipeTiers,
+  renameOf,
+  semanticTiers,
+  tierSummary,
+} from './token-tiers.mjs';
 import {
   parityForProject,
   parityDisplay,
@@ -18,13 +30,13 @@ import {
   PARITY_FAILURES,
 } from './parity.mjs';
 import { A11Y_REPORT, a11yFor } from './a11y.mjs';
-import { TOKEN_CONVENTIONS, TOKENS_DIGEST, DO_NOT_INVENT, allDoNotFlag, evalFixtureTags } from './digests.mjs';
+import { TOKENS_DIGEST, DO_NOT_INVENT, allDoNotFlag, evalFixtureTags } from './digests.mjs';
 import { codeConnectFor } from './contracts.mjs';
 import { patternsFor } from './patterns.mjs';
 import { REACT_PACKAGE } from './registration.mjs';
 import {
   overviewMarkdown,
-  foundationsMarkdown,
+  tokensMarkdown,
   motionMarkdown,
   iconsMarkdown,
   utilitiesMarkdown,
@@ -139,7 +151,7 @@ code, and each is machine-checkable.
    }. If it is not there, it does not exist.
 4. You must load \`${project.npmPackage}/css/main.css\` and then this system's
    stylesheet, \`${project.npmPackage}/project/${project.id}.css\`, and render
-   components inside \`<al-theme mode="light|dark">\`. There is NO \`brand\`
+   components inside \`<al-theme color-scheme="light|dark">\`. There is NO \`brand\`
    attribute — a design system is the bundle the page loads, one file carrying
    both modes. Without that stylesheet the page falls back to the base bundle,
    and no attribute can correct it afterwards.
@@ -308,7 +320,7 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 - Custom elements declared in the manifest${registry.layer ? 's (shared library + brand layer)' : ''}: ${registry.stats.cemTags}
 - Documented properties: ${registry.stats.documentedProps} of ${registry.stats.totalProps}
 - Components with a React wrapper: ${registry.stats.withReact}
-- Design tokens: ${TOKEN_COUNT}
+- Design tokens: ${tierSummary(context).map((t) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} (tiers 1–4)
 - Patterns: ${patterns.length}
 - Runtime: Lit 3.3 web components; React 19 wrappers via @lit/react
 
@@ -316,7 +328,7 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 
 - [Overview](${url}/): what this design system is, in numbers
 - [Get started](${url}/get-started): install, the two stylesheets, the three registration paths, the theme host — and the full registration model
-- [Foundations](${url}/foundations): color ramps, type presets, spacing, radius, elevation — read from the token layer, plus what this system changes from the reference one
+- [Tokens](${url}/tokens): the token layer in four tiers — primitive ramps (never read), semantic tokens by family with the \`@\` default, recipes (each with the mixin that wears it and every slot with its semantic fallback), component tokens — plus what this system changes from the reference one
 - [Motion](${url}/motion): the ${MOTION_TOKEN_COUNT} motion tokens, the \`<al-theme motion>\` axis matrix, and the ${CHOREOGRAPHY_COUNT} choreography tokens over ${PRESET_COUNT} keyframe presets
 - [Icons](${url}/icons): the ${ICON_COUNT} glyph names \`<al-icon name>\` accepts — a closed set, and the payload of one component rather than components of their own
 - [Utilities](${url}/utilities): the ${utilityCount()} CSS utility classes for light-DOM markup — the grid, the gap scale, the type ramp
@@ -352,9 +364,13 @@ ${patterns.length ? patterns.map((pattern) => `- ${patternLine(pattern, context)
  * site published dark-mode colours for the mode a page starts in, and
  * Southleft's table was byte-identical to Altitude's.
  *
- * The naming CONVENTIONS above the table come from the committed token digest,
- * the only place the role/suffix matrix and the do-not-invent list are written
- * down. Families are DERIVED by splitting names, never listed.
+ * The naming CONVENTIONS above the table came from the committed token digest
+ * and grouped names by splitting them on `-`. Since the v3 tiers (2026-12-04,
+ * issue #110) the file is organised BY TIER from `token-tiers.mjs`: the colour
+ * role/variant matrix is derived from the DTCG scheme files (the digest still
+ * describes the v2 `--al-theme-*` grammar), Tier 2 comes first because it is
+ * the only tier an agent reads, and every v2 name the bundles still emit is
+ * moved to a "do not write" appendix with its successor from the rename map.
  *
  * `rules: false` omits the rules block (for `llms-full.txt`, which carries it once).
  */
@@ -362,121 +378,147 @@ export function llmsTokens(context, { rules = true } = {}) {
   const { site, project } = context;
   const url = site.url;
   const values = tokenValuesFor(project);
-
-  const families = new Map();
-  for (const row of values.rows) {
-    // `al-theme-color-content-primary-strong` → `al-theme-color-content`. Four
-    // segments is the level at which groups read the way a designer names them
-    // (one group per role ramp), and it degrades correctly for the short names
-    // (`al-space-4` → `al-space`).
-    const parts = row.name.split('-');
-    const family = parts.slice(0, Math.min(4, Math.max(2, parts.length - 1))).join('-');
-    if (!families.has(family)) families.set(family, []);
-    families.get(family).push(row);
-  }
-
-  const matrix = (label, byRole) =>
-    byRole
-      ? [
-          `### ${label}`,
-          '',
-          '| Role | Suffixes that exist |',
-          '| --- | --- |',
-          ...Object.entries(byRole).map(
-            ([role, suffixes]) => `| \`${role}\` | ${suffixes.map((x) => `\`${x}\``).join(', ')} |`,
-          ),
-          '',
-        ]
-      : [];
+  const tiers = tierSummary(context);
+  const semantics = semanticTiers(project);
+  const primitives = primitiveTiers(project);
+  const recipes = recipeTiers(project);
+  const grammar = colorGrammar(project);
+  const legacy = legacyNames();
+  const breakpoints = breakpointScale();
 
   const cell = (text) => String(text ?? '—').replace(/\|/g, '\\|');
-  const declared = (row) => {
-    const light = row.light.raw === row.light.value ? null : row.light.raw;
-    const dark = row.dark.raw === row.dark.value ? null : row.dark.raw;
-    if (!light && !dark) return '—';
-    if (light === dark || !dark) return `\`${light ?? dark}\``;
-    if (!light) return `dark: \`${dark}\``;
-    return `light: \`${light}\`; dark: \`${dark}\``;
-  };
 
   return [
     `# ${site.title} — design tokens`,
     '',
-    `The COMPLETE set: ${values.count} token names in ${families.size} families (grouped by their first four name ` +
-      `segments), with the value each resolves to under \`${values.file}\` in LIGHT and in DARK mode. Read at build ` +
-      'time from the stylesheet this design system publishes (emitted by Style Dictionary v5 from the DTCG sources ' +
-      'in `styles/tokens-dtcg/`). Nothing below is transcribed by hand.',
+    `The COMPLETE set of v3 token names, by tier: ${tiers.map((t) => `${t.count} ${t.label.toLowerCase()}`).join(', ')}. ` +
+      `Values are what each resolves to under \`${values.file}\` in LIGHT and in DARK mode, read at build time from the ` +
+      'stylesheet this design system publishes (emitted by Style Dictionary v5 from the DTCG sources in ' +
+      '`styles/tokens-dtcg/`). Nothing below is transcribed by hand.',
     '',
     ...(values.available
       ? []
       : [`NOTE: ${values.reason} Both columns therefore show the base bundle's single \`:root\` value.`, '']),
-    `- Light is what a page gets inside \`<al-theme mode="light">\` — and inside an \`<al-theme>\` with no mode set anywhere, which renders light.`,
-    `- Dark is \`<al-theme mode="dark">\` (or \`data-al-mode="dark"\` on any ancestor).${
+    `- Light is what a page gets inside \`<al-theme color-scheme="light">\` — and inside an \`<al-theme>\` with no mode set anywhere, which renders light.`,
+    `- Dark is \`<al-theme color-scheme="dark">\` (or \`data-al-color-scheme="dark"\` on any ancestor).${
       values.rootMode
-        ? ` The stylesheet's own \`:root\` block carries the ${values.rootMode.toUpperCase()} values, so a page with no theme host and no \`data-al-mode\` at all renders ${values.rootMode}.`
+        ? ` The stylesheet's own \`:root\` block carries the ${values.rootMode.toUpperCase()} values, so a page with no theme host and no \`data-al-color-scheme\` at all renders ${values.rootMode}.`
         : ''
     }`,
-    ...(values.valueOnly.length
-      ? [
-          `- ${values.valueOnly.length} names are VALUES ONLY — not CSS custom properties (marked "value only" below): ` +
-            'a custom property cannot be read inside a media query, so these exist in tokens.json and as SCSS variables, ' +
-            'and `var(--…)` with them resolves to nothing.',
-        ]
-      : []),
     '',
-    'You must ONLY use tokens listed in this document. Do not make up values, and do',
-    'not invent names that merely follow the pattern — the set is closed. Write them',
-    'as `var(--al-…)`; the value columns are for choosing between tokens, never for',
-    'pasting.',
+    'You must ONLY use tokens listed in this document, and READ only Tier 2 (`--al-semantic-*`). Do not make up values,',
+    'and do not invent names that merely follow the pattern — the set is closed. Write them as `var(--al-semantic-…)`;',
+    'the value columns are for choosing between tokens, never for pasting. Never read a `--al-primitive-*` (Tier 1)',
+    'or a `--al-recipe-*` (Tier 3) name. You may ASSIGN a recipe slot or a component token (Tier 4, listed per',
+    `component in ${url}/llms-components.txt) to restyle; never write a v2 name (the last section).`,
     '',
     ...(rules ? [rulesBlock(context, { self: `${url}/llms-tokens.txt` }), ''] : []),
-    '## Naming conventions',
+    '## The four tiers',
     '',
-    ...(TOKEN_CONVENTIONS
-      ? [
-          `- CSS variable prefix: \`${TOKEN_CONVENTIONS.cssVariablePrefix}\``,
-          `- Semantic layer: ${TOKEN_CONVENTIONS.themeTokensPrefix}`,
-          `- Primitive layer: ${TOKEN_CONVENTIONS.primitiveTokensPrefix}`,
-          `- Font sizes: ${TOKEN_CONVENTIONS.fontSizeNamingScheme}`,
-          `- Font weights: ${TOKEN_CONVENTIONS.fontWeights}`,
-          '',
-          'The colour families are not free-form: a role has the suffixes listed here and',
-          'no others. A name built by pairing a role with a suffix from another row does',
-          'not exist.',
-          '',
-          ...matrix(
-            'Content colours — `--al-theme-color-content-<role>[-<suffix>]`',
-            TOKEN_CONVENTIONS.contentColorSuffixesByRole,
-          ),
-          ...matrix(
-            'Background colours — `--al-theme-color-background-<role>[-<suffix>]`',
-            TOKEN_CONVENTIONS.backgroundColorSuffixesByRole,
-          ),
-          ...matrix(
-            'Border colours — `--al-theme-color-border-<role>[-<suffix>]`',
-            TOKEN_CONVENTIONS.borderColorSuffixesByRole,
-          ),
-        ]
-      : [TOKENS_DIGEST.reason, '']),
-    '## Every token',
+    '| Tier | Root | CSS name | Tokens | Rule |',
+    '| --- | --- | --- | --- | --- |',
+    ...tiers.map((t) => `| ${t.tier} ${t.label} | \`${t.root}\` | \`${t.prefix}\` | ${t.count} | ${cell(t.rule)} |`),
     '',
-    ...[...families.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .flatMap(([family, tokens]) => [
-        `### \`--${family}-*\` (${tokens.length})`,
+    '## Naming grammar',
+    '',
+    '- `@` is the unnamed default of a ladder and is DROPPED from the CSS name: `semantic.space.@` is `--al-semantic-space`,',
+    '  `semantic.color.background.primary.@` is `--al-semantic-color-background-primary`. Never write `-default`.',
+    '- Sized ladders use t-shirt rungs around `@`: `3xs 2xs xs sm @ md lg xl 2xl 3xl 4xl`. Doubled letters (`xxs`, `xxl`) do not exist.',
+    '- Colour is `semantic.color.<property>[.<role>].<variant>`; variant is emphasis `weakest · weaker · weak · @ · strong · stronger · strongest`.',
+    '  Without a role the token is on the neutral ladder. Ink on a filled role is `semantic.color.content.on.<role>`.',
+    '  Hover and pressed are the `semantic.color.interaction.*` films laid over any fill, never a step on the ladder.',
+    '',
+    'The colour families are not free-form: a role has the variants listed here and no others.',
+    '',
+    ...grammar.flatMap(({ property, roles }) => [
+      `### \`--al-semantic-color-${property}[-<role>][-<variant>]\``,
+      '',
+      '| Role | Variants that exist (`@` = no suffix) |',
+      '| --- | --- |',
+      ...roles.map(({ role, variants }) => `| \`${role}\` | ${variants.map((v) => `\`${v}\``).join(', ')} |`),
+      '',
+    ]),
+    `## Tier 2 — semantic (${tiers[1].count}) — READ THESE`,
+    '',
+    ...semantics.flatMap((family) =>
+      family.groups.flatMap((group) => [
+        `### \`${groupPath(family.family, group.group)}\` (${group.tokens.length})`,
         '',
-        '| Token | Light | Dark | Declared as |',
-        '| --- | --- | --- | --- |',
-        ...tokens
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-          .map(
-            (t) =>
-              `| \`--${t.name}\`${t.cssProperty ? '' : ' (value only)'} | ${cell(t.light.value)} | ${
-                t.dark.value === t.light.value ? '= light' : cell(t.dark.value)
-              } | ${cell(declared(t))} |`,
-          ),
+        '| Token | Path | Light | Dark | Aliases |',
+        '| --- | --- | --- | --- | --- |',
+        ...group.tokens.map(
+          (t) =>
+            `| \`${t.cssVar}\` | \`${t.path}\` | ${cell(t.light ?? (t.axisOnly ? `no :root value; ${axisText(t)}` : '—'))} | ${
+              t.byScheme ? cell(t.dark) : t.light ? '= light' : '—'
+            } | ${cell(aliasText(t) + (t.axes.length && !t.axisOnly ? `; retuned by ${axisText(t)}` : ''))} |`,
+        ),
         '',
       ]),
+    ),
+    ...(breakpoints.length
+      ? [
+          '### Breakpoints (VALUES ONLY — not custom properties)',
+          '',
+          'A custom property cannot be read in a media query, so none is emitted; write the value in the query.',
+          '',
+          '| Step | Value |',
+          '| --- | --- |',
+          ...breakpoints.map((row) => `| \`${renameOf(row.key)?.path ?? row.name}\` | ${cell(row.value)} |`),
+          '',
+        ]
+      : []),
+    `## Tier 3 — recipe slots (${tiers[2].count}) — ASSIGN, NEVER READ`,
+    '',
+    'Components wear a recipe through its generated SCSS mixin. A page restyles every wearer by assigning a slot on',
+    '`:root` or a subtree (`.my-form { --al-recipe-form-control-border-radius: 0; }`). Unassigned, each wearer falls',
+    `back to the semantic token listed. Full detail: ${url}/tokens.md`,
+    '',
+    '| Slot | Sets | Mixin | Falls back to |',
+    '| --- | --- | --- | --- |',
+    ...recipes.flatMap((recipe) =>
+      recipe.mixins.flatMap((mixin) =>
+        mixin.slots.map(
+          (slot) =>
+            `| \`${slot.cssVar}\` | \`${slot.property}\`${slot.negate ? ' (negated)' : ''} | \`${mixin.mixin}\` | ${slot.targets
+              .map((t) => `\`${t.cssVar}\``)
+              .join(', then ')} |`,
+        ),
+      ),
+    ),
+    '',
+    `## Tier 4 — component tokens (${tiers[3].count})`,
+    '',
+    '`--al-component-<component>[-<variant>][-<part>]-<property>[-<state>]`, generated from each component\'s stylesheet,',
+    'never set by any stylesheet. Set one on `:root`, an ancestor or the element to override that one component. Every',
+    `hook is listed under "Component tokens" on its component's page and in ${url}/llms-components.txt; a name not listed`,
+    'there does nothing.',
+    '',
+    `## Tier 1 — primitives (${tiers[0].count}) — EMITTED, NEVER READ`,
+    '',
+    'Listed so you can recognise them, not use them: `var(--al-primitive-…)` in component or app CSS is a lint error',
+    '(`altitude/primitive-ref`). Read the semantic token that aliases the value instead.',
+    '',
+    '| Ramp | Steps (step value) |',
+    '| --- | --- |',
+    ...primitives.flatMap((family) =>
+      family.ramps.map(
+        (ramp) => `| \`${ramp.prefix}\` | ${cell(ramp.steps.map((s) => `${s.step} ${s.value ?? '(not emitted)'}`).join(' · '))} |`,
+      ),
+    ),
+    '',
+    `## Legacy v2 names (${legacy.length}) — DO NOT WRITE`,
+    '',
+    'The bundles still emit these beside their successors until the v3 release, so existing pages keep rendering. New',
+    'code must not read or write them (`altitude/legacy-token` fails both). "Use instead" is the successor; `private`',
+    'names were primitives (read the semantic role instead); `restructured` names were typography shorthands (wear the',
+    'typography recipe); `removed` names have no successor.',
+    '',
+    '| v2 name | Status | Use instead | Note |',
+    '| --- | --- | --- | --- |',
+    ...legacy.map(
+      (entry) =>
+        `| \`${entry.name}\` | ${entry.status} | ${entry.new ? `\`${entry.new}\`` : entry.status === 'private' && entry.path ? `— (now \`${entry.path}\`, never read)` : '—'} | ${cell(entry.note ?? '')} |`,
+    ),
   ].join('\n');
 }
 
@@ -610,7 +652,7 @@ export async function llmsFull(context, guidanceEntries = []) {
     await patternsIndexMarkdown(context),
     ...patterns.map((pattern) => patternMarkdown(pattern, context)),
     overviewMarkdown(context),
-    foundationsMarkdown(context),
+    tokensMarkdown(context),
     motionMarkdown(context),
     // Maturity and the migration guide sit ahead of the two lookup lists
     // because both change what an agent WRITES rather than what it looks up:

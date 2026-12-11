@@ -118,6 +118,7 @@ import {
   textStyleNameForPath,
 } from '../lib/figma-variable-names.mjs';
 import { aliasTarget, figmaSpecFor, isStyleToken, loadTokenIndex, notCreatedReason, primaryLeaf } from '../lib/token-variables.mjs';
+import { axisOfFile, schemeOfFile, themeOfFile } from '../../libs/al-web-components/styles/token-layout.mjs';
 import { fnv1a, renderApplySnippet, renderInventorySnippet } from './variable-sync-snippet.mjs';
 
 const GENERATOR = 'scripts/figma-parity/build-variable-sync-plan.mjs';
@@ -152,10 +153,76 @@ export const LIVE_LAYOUT = Object.freeze({
       Object.freeze({ prefix: 'color/', collection: 'Tier 1 | Colors' }),
       Object.freeze({ prefix: '', collection: 'Tier 1 | Primitive' }),
     ]),
+    pathPlacement: Object.freeze([
+      Object.freeze({ prefix: 'semantic.color.', collection: 'Tier 2 | Theme' }),
+      Object.freeze({ prefix: 'semantic.animation.', collection: 'Tier 2 | Theme' }),
+    ]),
     /** Code mode -> Figma mode. A single-valued token takes every mode of its collection. */
     modes: Object.freeze({ light: 'Light', dark: 'Dark' }),
   }),
 });
+
+// ── the target layout (#113) ───────────────────────────────────────────────
+//
+// What the file's collections WILL be once the live dry run (#113) moves it to
+// Mortar's layout: read from every source file's $extensions
+// ["com.figma.collection"] / ["com.figma.modeName"] (check:token-tiers
+// figma-collection holds them to .altitude/token-grammar.json). One collection
+// per folder, one mode per file: Tier 2 | Color Scheme (Light, Dark), one per
+// axis (Density, Contrast, Motion, Shape, Text Size), Tier 3 | Recipe and
+// Tier 3 | Appearance (seven modes). The apply snippet still writes the LIVE
+// layout above: it refuses to create collections, so the move is the dry run's.
+// Each planned variable records `targetCollection`; recipe slots and axis
+// tokens, which the live layout cannot hold, are counted here per collection.
+export function targetLayout(tokensDir) {
+  const walk = (dir) => readdirSync(dir).sort().flatMap((n) => {
+    const full = join(dir, n);
+    return statSync(full).isDirectory() ? walk(full) : n.endsWith('.json') ? [full] : [];
+  });
+  const collections = new Map();
+  const pathCollection = new Map();
+  const pathRank = new Map();
+  const errors = [];
+  // A path lives in ONE collection. A collection with modes holds it over a
+  // single-mode one (a scheme or axis restates a semantic path per mode); a
+  // theme only decides a path no base file defines.
+  const RANK = (rel) => (schemeOfFile(rel) || axisOfFile(rel) ? 0 : themeOfFile(rel) ? 2 : 1);
+  for (const file of walk(tokensDir)) {
+    const rel = relative(tokensDir, file).split(sep).join('/');
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    const name = json.$extensions?.['com.figma.collection'];
+    const mode = json.$extensions?.['com.figma.modeName'];
+    if (!name || !mode) {
+      errors.push(`${rel}: no com.figma.collection / com.figma.modeName`);
+      continue;
+    }
+    if (!collections.has(name)) collections.set(name, { name, modes: [], files: 0, tokens: new Set() });
+    const c = collections.get(name);
+    c.files += 1;
+    if (!c.modes.includes(mode)) c.modes.push(mode);
+    const leaves = (node, segs) => {
+      for (const [k, v] of Object.entries(node ?? {})) {
+        if (k.startsWith('$') || !v || typeof v !== 'object') continue;
+        if ('$value' in v) {
+          const p = [...segs, k].join('.');
+          c.tokens.add(p);
+          const rank = RANK(rel);
+          if (!pathCollection.has(p) || rank < pathRank.get(p)) {
+            pathCollection.set(p, name);
+            pathRank.set(p, rank);
+          }
+        } else leaves(v, [...segs, k]);
+      }
+    };
+    leaves(json, []);
+  }
+  const DEFAULT_FIRST = (modes) => [...modes.filter((m) => m === 'Default'), ...modes.filter((m) => m !== 'Default')];
+  return {
+    collections: [...collections.values()].map((c) => ({ name: c.name, modes: DEFAULT_FIRST(c.modes), files: c.files, tokens: c.tokens.size })),
+    pathCollection,
+    errors,
+  };
+}
 
 // ── Figma-only variables ─────────────────────────────────────────────────
 //
@@ -192,6 +259,15 @@ export const FIGMA_ONLY = Object.freeze({
 // new family must be given a surface, never a silent ALL_SCOPES.
 export const SCOPE_RULES = Object.freeze([
   { tier: 1, scopes: [], why: 'tier-1 primitive: consumed through a tier-2 alias, never bound directly' },
+  // v3 semantic colour (.altitude/TOKEN-ARCHITECTURE.md § Colour). Same surfaces as v2.
+  { prefix: 'semantic.color.background', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Legal CSS surface: background-color, background' },
+  { prefix: 'semantic.color.layer', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Mortar layers are surface fills: background-color, background' },
+  { prefix: 'semantic.color.content', scopes: ['TEXT_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'Legal CSS surface: color, fill, stroke (text and icon glyphs)' },
+  { prefix: 'semantic.color.border', scopes: ['STROKE_COLOR'], why: 'Legal CSS surface: border-color, border, outline-color (focus-ring included)' },
+  { prefix: 'semantic.color.shadow', scopes: ['EFFECT_COLOR'], why: 'shadow tints the box-shadow composites embed' },
+  { prefix: 'semantic.color.transparent', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'translucent fills: washes and the modal backdrop' },
+  { prefix: 'semantic.color.interaction', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'hover / pressed films laid over a fill' },
+  { prefix: 'semantic.color.data-viz', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'chart mark colour only (bars, areas, lines, points); labels use content tokens' },
   { prefix: 'theme.color.background', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'Legal CSS surface: background-color, background' },
   { prefix: 'theme.color.header', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'an app-header surface background (tier-3 alias of a background role)' },
   { prefix: 'theme.color.body', scopes: ['FRAME_FILL', 'SHAPE_FILL'], why: 'the page canvas background (tier-3 alias of a background role)' },
@@ -201,6 +277,31 @@ export const SCOPE_RULES = Object.freeze([
   { prefix: 'theme.color.inverse', scopes: ['TEXT_FILL', 'FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'Legal CSS surface: color, background-color, border-color' },
   { prefix: 'theme.color.shadow', scopes: ['EFFECT_COLOR'], why: 'shadow tints the box-shadow composites embed' },
   { prefix: 'theme.color.dataviz', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'STROKE_COLOR'], why: 'chart mark colour only (bars, areas, lines, points); labels use content tokens' },
+  { prefix: 'semantic.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
+  { prefix: 'semantic.size', scopes: ['WIDTH_HEIGHT'], why: 'control and icon heights, max-widths, chart plot heights: width, height' },
+  { prefix: 'semantic.border.radius', scopes: ['CORNER_RADIUS'], why: 'Legal CSS surface: border-radius' },
+  { prefix: 'semantic.border.width', scopes: ['STROKE_FLOAT'], why: 'Legal CSS surface: border-width, outline-width' },
+  { prefix: 'semantic.border.style', scopes: [], why: 'border / outline style: no Figma property binds a variable to stroke style' },
+  { prefix: 'semantic.opacity', scopes: ['OPACITY'], why: 'Legal CSS surface: opacity' },
+  { prefix: 'semantic.animation', scopes: [], why: 'durations and easings: no Figma property can bind a variable to a transition' },
+  { prefix: 'semantic.z-index', scopes: [], why: 'stacking order: code-only, never created in Figma (NOT_CREATED_IN_FIGMA)' },
+  { prefix: 'semantic.effect.background.blur', scopes: ['EFFECT_FLOAT'], why: 'backdrop blur radius: a background-blur effect\'s radius' },
+  { prefix: 'semantic.effect.gradient', scopes: [], why: 'gradient angle, stop position and keywords: no Figma property binds a variable to a gradient paint' },
+  { prefix: 'semantic.transform', scopes: [], why: 'scale, translate, rotate, skew: no Figma property binds a variable to a transform' },
+  { prefix: 'semantic.typography.font-family', scopes: ['FONT_FAMILY'], why: 'Legal CSS surface: font-family' },
+  { prefix: 'semantic.typography.letter-spacing', scopes: ['LETTER_SPACING'], why: 'Legal CSS surface: letter-spacing' },
+  { prefix: 'semantic.typography.body', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the body type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.heading', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the heading type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.overline', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the overline (metadata) role: family, size and line-height' },
+  { prefix: 'semantic.typography.display', byLeaf: { 'font-family': ['FONT_FAMILY'], 'font-size': ['FONT_SIZE'], 'line-height': ['LINE_HEIGHT'] }, why: 'the display type scale: family, size and line-height of each size' },
+  { prefix: 'semantic.typography.font-size', scopes: ['FONT_SIZE'], why: 'Legal CSS surface: font-size' },
+  { prefix: 'semantic.typography.line-height', scopes: ['LINE_HEIGHT'], why: 'Legal CSS surface: line-height' },
+  { prefix: 'semantic.typography.font-weight', scopes: ['FONT_STYLE'], why: 'Legal CSS surface: font-weight (Figma holds the style name, e.g. "Bold")' },
+  // Tier 3 recipes (.altitude/RECIPES.md): a slot binds where its CSS property does.
+  { prefix: 'recipe.focus-ring.color', scopes: ['STROKE_COLOR'], why: 'outline-color' },
+  { prefix: 'recipe.focus-ring.style', scopes: [], why: 'outline-style: no Figma property binds a variable to stroke style' },
+  { prefix: 'recipe.focus-ring', scopes: ['STROKE_FLOAT'], why: 'outline-width, outline-offset' },
+  { prefix: 'recipe', scopes: [], why: 'not created yet (#113); scopes follow each slot property when the collection lands' },
   { prefix: 'theme.space', scopes: ['GAP'], why: 'Legal CSS surface: margin, padding, gap' },
   { prefix: 'theme.size', scopes: ['WIDTH_HEIGHT'], why: 'control heights: width, height' },
   { prefix: 'theme.layout', scopes: ['WIDTH_HEIGHT'], why: 'Legal CSS surface: max-width (and chart plot heights)' },
@@ -226,6 +327,7 @@ const VALID_SCOPES = Object.freeze({
 /** Values a Figma FLOAT cannot carry honestly (scripts/build-figma-payload.mjs WRONG_AS_FLOAT). */
 const NO_VALUE_SYNC = Object.freeze({
   'border.radius.round': '50% is a pill; as a bare Figma FLOAT it would read as a 50px radius',
+  'primitive.border.radius.round': '50% is a pill; as a bare Figma FLOAT it would read as a 50px radius',
 });
 
 /**
@@ -254,10 +356,17 @@ const rel = (p) => {
 
 function scopeRuleFor(entry) {
   if (entry.tier === 1) return SCOPE_RULES[0];
-  return SCOPE_RULES.find((r) => r.prefix && under(entry.path, r.prefix)) ?? null;
+  const rule = SCOPE_RULES.find((r) => r.prefix && under(entry.path, r.prefix)) ?? null;
+  // A rule over a scale whose leaves differ in kind (the type roles) scopes by leaf.
+  if (rule?.byLeaf) return { ...rule, scopes: rule.byLeaf[entry.path.split('.').at(-1)] ?? [] };
+  return rule;
 }
 
-function collectionFor(layout, name) {
+function collectionFor(layout, name, path) {
+  // v3 semantic colour shares the `color/` folder name with the primitives, so
+  // it is placed by CODE path first (per-scheme values need the Light/Dark collection).
+  const byPath = (layout.pathPlacement ?? []).find((p) => path.startsWith(p.prefix));
+  if (byPath) return byPath.collection;
   return layout.placement.find((p) => name.startsWith(p.prefix)).collection;
 }
 
@@ -287,7 +396,41 @@ export function fullDescription(plan, item, kind = 'variable') {
  * Build the plan. Pure: reads only the token tree and this file's rules.
  * @returns {{ plan: object, errors: string[], warnings: string[] }}
  */
+/**
+ * RENAMES (TOK-25, #113). A token the v3 restructure moved keeps its live
+ * Figma variable: `renameFrom` lists the name the file holds today, found by
+ * joining .altitude/token-rename-map.json (v2 CSS name -> successor) with the
+ * frozen .altitude/token-sync/v2-variable-names.json (v2 CSS name -> live
+ * Figma name). The apply snippet renames that variable in place (same id, so
+ * every binding survives) before it would create anything.
+ */
+function renameIndex(projectId) {
+  const read = (rel) => (existsSync(join(ROOT, rel)) ? JSON.parse(readFileSync(join(ROOT, rel), 'utf8')) : null);
+  const map = read('.altitude/token-rename-map.json');
+  const v2 = read('.altitude/token-sync/v2-variable-names.json');
+  const byPath = new Map();
+  const byCss = new Map();
+  if (!map || !v2 || v2.project !== projectId) return { byPath, byCss };
+  const add = (m, key, oldCss) => {
+    const figma = v2.names[oldCss];
+    if (!figma) return;
+    if (!m.has(key)) m.set(key, new Set());
+    m.get(key).add(figma);
+  };
+  for (const [oldCss, e] of Object.entries(map.entries)) {
+    if (e.status === 'private' && e.path) add(byPath, e.path, oldCss);
+    if (e.status === 'renamed' && e.new) add(byCss, e.new, oldCss);
+  }
+  // Live variables that never had a CSS name, keyed by v3 path.
+  for (const [path, figma] of Object.entries(v2.byPath ?? {})) {
+    if (!byPath.has(path)) byPath.set(path, new Set());
+    byPath.get(path).add(figma);
+  }
+  return { byPath, byCss };
+}
+
 export function buildPlan({ project = resolveProject('altitude'), tokensDir = TOKENS_DIR } = {}) {
+  const renames = renameIndex(project.id);
   const layout = LIVE_LAYOUT[project.id];
   if (!layout) throw Object.assign(new Error(`no LIVE_LAYOUT for project "${project.id}" — the plan only knows the Altitude file's collections`), { code: 2 });
   const errors = [];
@@ -296,6 +439,8 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
   errors.push(...loadErrors);
 
   const collByName = new Map(layout.collections.map((c) => [c.name, c]));
+  const target = targetLayout(tokensDir);
+  errors.push(...target.errors);
   const descriptions = {};
   const addDesc = (text) => {
     if (!text) return null;
@@ -318,7 +463,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
 
     if (isStyleToken(entry)) {
       // Tier-2 composites are the file's styles; tier-1 composites are what they alias.
-      if (entry.tier === 2 && entry.cssType === 'boxShadow' && under(entry.path, 'theme.box-shadow')) {
+      if (entry.tier === 2 && entry.cssType === 'boxShadow' && (under(entry.path, 'theme.box-shadow') || under(entry.path, 'semantic.effect.box-shadow'))) {
         const { name, legacy } = effectStyleNamesForPath(entry.path);
         const description = addDesc(figmaTokenDescription(entry.path, leaf));
         styles.effect.push({ name, path: entry.path, renameFrom: legacy, css: emitted.syntax, description });
@@ -345,7 +490,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
     }
 
     const name = figmaNameForPath(entry.path);
-    const collection = collectionFor(layout, name);
+    const collection = collectionFor(layout, name, entry.path);
     const coll = collByName.get(collection);
 
     // Values per FIGMA mode, in Figma units; aliases by Figma name.
@@ -362,6 +507,19 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
         }
         // An alias carries no number, so aliasing a NO_VALUE_SYNC target is fine.
         v = { alias: figmaNameForPath(target) };
+        // COMPOSE_COLOR (the Workiva convention): the alias plus an opacity, as
+        // Figma holds it ({ color, opacity }). An alphaReference to an opacity
+        // variable is carried as an alias, else the 0-100 number.
+        const expression = entry.leaves[codeMode]?.$extensions?.['com.figma.expression'];
+        if (expression?.function === 'COMPOSE_COLOR') {
+          const alphaRef = aliasTarget(expression.alphaReference);
+          v = {
+            compose: {
+              color: v,
+              opacity: alphaRef && variablePaths.has(alphaRef) ? { alias: figmaNameForPath(alphaRef) } : expression.alpha,
+            },
+          };
+        }
       }
       const figmaModes = codeMode === 'default' ? coll.modes : [layout.modes[codeMode]];
       if (!figmaModes.every((m) => coll.modes.includes(m))) {
@@ -391,6 +549,7 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       name,
       path: entry.path,
       collection,
+      targetCollection: target.pathCollection.get(entry.path) ?? null,
       resolvedType: spec.resolvedType,
       codeSyntax: { WEB: emitted.syntax },
       scopes: [...rule.scopes],
@@ -400,6 +559,19 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
       createIfMissing,
       source: entry.files.slice().sort().join(', '),
     };
+    // Placed by CODE path (pathPlacement): the plan, not the live neighbours,
+    // decides the collection, because v3 reuses folder names across tiers.
+    if ((layout.pathPlacement ?? []).some((p) => entry.path.startsWith(p.prefix))) v.placedByPath = true;
+    // The rename map keys a successor by its CSS name; a Sass-only token
+    // (a breakpoint, emitted as $al-breakpoint-*) is found by that name too.
+    const cssOfPath = `--al-${entry.path.split('.').filter((seg) => seg !== '@').join('-')}`;
+    const from = new Set([
+      ...(renames.byPath.get(entry.path) ?? []),
+      ...(emitted.name ? renames.byCss.get(emitted.name) ?? [] : []),
+      ...(renames.byCss.get(cssOfPath) ?? []),
+    ]);
+    from.delete(name);
+    if (from.size) v.renameFrom = [...from].sort();
     const note = codeNote(emitted);
     if (note) v.codeNote = note;
     if (emitted.kind === 'none') v.hiddenFromPublishing = true;
@@ -451,12 +623,16 @@ export function buildPlan({ project = resolveProject('altitude'), tokensDir = TO
     generator: GENERATOR,
     project: project.id,
     figma: { fileKey: project.figma.fileKey, fileName: project.figma.fileName },
+    targetLayout: {
+      $comment: 'Mortar\'s collections, read from every source file\'s com.figma.collection / com.figma.modeName: where #113\'s live dry run moves the file. Each variable\'s targetCollection names its place; the apply snippet still writes `layout` (the live file) and creates no collection.',
+      collections: target.collections,
+    },
     layout: {
       collections: layout.collections.map((c) => ({ name: c.name, modes: [...c.modes], defaultMode: c.defaultMode })),
       placement: layout.placement.map((p) => ({ ...p })),
       modes: { ...layout.modes },
     },
-    scopeRules: SCOPE_RULES.map((r) => ({ ...(r.tier ? { tier: r.tier } : { prefix: r.prefix }), scopes: [...r.scopes], why: r.why })),
+    scopeRules: SCOPE_RULES.map((r) => ({ ...(r.tier ? { tier: r.tier } : { prefix: r.prefix }), ...(r.byLeaf ? { byLeaf: r.byLeaf } : { scopes: [...r.scopes] }), why: r.why })),
     summary: {
       variables: variables.length,
       byCollection,
@@ -520,6 +696,10 @@ export function builtNames(root = ROOT) {
   ];
   const names = new Set();
   for (const f of sources) for (const n of declaredNames(readFileSync(f, 'utf8'))) names.add(n);
+  // Recipe slots are never declared (.altitude/RECIPES.md): a slot exists when
+  // the generated mixins read it.
+  const recipes = join(lib, 'styles/core/mixins/_recipes.scss');
+  if (existsSync(recipes)) for (const m of readFileSync(recipes, 'utf8').matchAll(/var\((--al-recipe-[a-z0-9-]+)/g)) names.add(m[1]);
   return { names, sources: sources.map(rel) };
 }
 
@@ -575,6 +755,15 @@ export function crossCheckContracts(plan, root = ROOT) {
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.contract.json')).sort()) {
     walk(JSON.parse(readFileSync(join(dir, f), 'utf8')));
   }
+  // A contract written before a token moved names the v2 CSS name; the rename
+  // map says which v3 name that is (the token is still emitted under both).
+  const mapFile = join(root, '.altitude/token-rename-map.json');
+  const successor = existsSync(mapFile) ? JSON.parse(readFileSync(mapFile, 'utf8')).entries : {};
+  const cssOfPath = (p) => `--al-${p.split('.').filter((s) => s !== '@').join('-')}`;
+  const sameToken = (contractCss, planCss) => {
+    const e = successor[contractCss];
+    return contractCss === planCss || e?.new === planCss || (e?.status === 'private' && !!e.path && cssOfPath(e.path) === planCss);
+  };
   const disagree = [];
   const unknown = [];
   for (const { code, figma } of pairs.values()) {
@@ -582,7 +771,7 @@ export function crossCheckContracts(plan, root = ROOT) {
       unknown.push(`${code} => ${figma}`);
       continue;
     }
-    if (want.get(figma) !== code) disagree.push(`${figma}: contract ${code}, plan ${want.get(figma)}`);
+    if (!sameToken(code, want.get(figma))) disagree.push(`${figma}: contract ${code}, plan ${want.get(figma)}`);
   }
   return { compared: pairs.size, disagree: disagree.sort(), unknownFigmaNames: unknown.sort() };
 }
@@ -633,7 +822,9 @@ export function normalizeLive(raw, file) {
       const valuesByMode = {};
       for (const m of coll?.modes ?? []) {
         const val = v.valuesByMode?.[m.id];
-        valuesByMode[m.name] = val && val.type === 'VARIABLE_ALIAS' ? { alias: nameById.get(val.id) ?? val.id } : val;
+        const one = (x) => (x && x.type === 'VARIABLE_ALIAS' ? { alias: nameById.get(x.id) ?? x.id } : x);
+        // A composed colour ({ color, opacity }) normalises both halves the same way.
+        valuesByMode[m.name] = val && typeof val === 'object' && 'color' in val && 'opacity' in val ? { compose: { color: one(val.color), opacity: one(val.opacity) } } : one(val);
       }
       out.variableList.push({
         name: v.name, id: v.id, collection: coll?.name ?? null, collectionId: v.variableCollectionId ?? null, resolvedType: v.resolvedType, scopes: v.scopes,
@@ -838,6 +1029,11 @@ export function diffAgainstLive(plan, live) {
 }
 
 function sameLiveValue(type, got, want) {
+  if (want && typeof want === 'object' && 'compose' in want) {
+    const g = got && typeof got === 'object' ? got.compose : null;
+    return !!g && sameLiveValue('COLOR', g.color, want.compose.color) && sameLiveValue('FLOAT', g.opacity, want.compose.opacity);
+  }
+  if (got && typeof got === 'object' && 'compose' in got) return false;
   // Aliases are `{ alias }` on both sides; an RGBA object has its own `a` (alpha) key.
   if (want && typeof want === 'object' && 'alias' in want) return !!got && typeof got === 'object' && got.alias === want.alias;
   if (got && typeof got === 'object' && 'alias' in got) return false;

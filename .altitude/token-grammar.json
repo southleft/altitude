@@ -1,0 +1,859 @@
+{
+  "$comment": "The token architecture as data. Hand-authored; read by scripts/tokens/build-rename-map.mjs and (TOK-02) scripts/tokens/validate-token-tiers.mjs. Prose and reasons: .altitude/TOKEN-ARCHITECTURE.md. Change a list here and the validator changes with it; do not restate these lists elsewhere.",
+  "version": 1,
+  "prefix": "al",
+  "tiers": {
+    "primitive": {
+      "tier": 1,
+      "root": "primitive",
+      "cssPrefix": "--al-primitive-",
+      "public": true,
+      "references": [],
+      "rawValues": true,
+      "emitted": true,
+      "readable": false,
+      "note": "Emitted as --al-primitive-* so the runtime theme engine can write them and semantic tokens can be var() chains to them; never read by component or app CSS (tier lint)."
+    },
+    "semantic": {
+      "tier": 2,
+      "root": "semantic",
+      "cssPrefix": "--al-semantic-",
+      "public": true,
+      "references": [
+        "primitive"
+      ],
+      "rawValues": false,
+      "sameTierReferences": [
+        "semantic.color.layer",
+        "semantic.color.shadow.box",
+        "semantic.color.shadow.text",
+        "semantic.effect.box-shadow",
+        "semantic.animation.transition"
+      ],
+      "rawValueExceptions": [
+        "currentColor"
+      ],
+      "rawValueExceptionsNote": "CSS keywords with no primitive: a colour-scheme token may be currentColor (it follows the text colour)."
+    },
+    "recipe": {
+      "tier": 3,
+      "root": "recipe",
+      "cssPrefix": "--al-recipe-",
+      "public": true,
+      "access": "assign-only",
+      "references": [
+        "semantic"
+      ],
+      "rawValues": false
+    },
+    "component": {
+      "tier": 4,
+      "root": "component",
+      "cssPrefix": "--al-component-",
+      "public": true,
+      "generated": true,
+      "pattern": "--al-component-<component>[-<variant>][-<part>]-<property>[-<state>]",
+      "fallback": [
+        "recipe",
+        "semantic"
+      ]
+    }
+  },
+  "ladders": {
+    "tshirt": [
+      "3xs",
+      "2xs",
+      "xs",
+      "sm",
+      "@",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "4xl",
+      "5xl",
+      "6xl",
+      "7xl"
+    ],
+    "defaultRung": "@",
+    "forbidden": [
+      "xxs",
+      "xxxs",
+      "xxl",
+      "xxxl",
+      "super",
+      "default"
+    ],
+    "emphasis": [
+      "weakest",
+      "weaker",
+      "weak",
+      "@",
+      "strong",
+      "stronger",
+      "strongest"
+    ],
+    "defaultRule": "`@` is the unnamed default member, as in Mortar and Figma, for sized ladders AND the colour emphasis ladder: semantic.space.@ emits --al-semantic-space, semantic.color.background.primary.@ emits --al-semantic-color-background-primary. Rungs keep their v2 names around it, so no size name moves."
+  },
+  "primitive": {
+    "keyRule": "A value-keyed ramp's key is its value (space.16 is 16px). Colour ramps are keyed by step.",
+    "ramps": {
+      "color.brand.primary": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.brand.secondary": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.utility.info": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.utility.success": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.utility.warning": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.utility.danger": {
+        "required": [
+          25,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ],
+        "brandOwned": true
+      },
+      "color.neutral.light": {
+        "required": [
+          0,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950,
+          1000
+        ],
+        "brandOwned": true,
+        "scheme": "light"
+      },
+      "color.neutral.dark": {
+        "required": [
+          0,
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950,
+          1000
+        ],
+        "brandOwned": true,
+        "scheme": "dark"
+      },
+      "color.data-viz.*": {
+        "required": [
+          50,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          950
+        ]
+      },
+      "space": {
+        "valueKeyed": true,
+        "required": [
+          0,
+          1,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          48,
+          64,
+          80,
+          96,
+          128,
+          160
+        ],
+        "brandOwned": true
+      },
+      "size": {
+        "valueKeyed": true
+      },
+      "border.radius": {
+        "valueKeyed": true,
+        "required": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          16,
+          20,
+          24,
+          32,
+          999
+        ],
+        "named": [
+          "round",
+          "square"
+        ],
+        "brandOwned": true
+      },
+      "border.width": {
+        "valueKeyed": true,
+        "required": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "brandOwned": true
+      },
+      "opacity": {
+        "valueKeyed": true,
+        "required": [
+          0,
+          10,
+          16,
+          20,
+          24,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90,
+          100
+        ],
+        "valueScale": 0.01,
+        "note": "Keyed 0-100, valued 0-1 (the v2 emission); the validator compares value / valueScale with the key."
+      },
+      "z-index": {
+        "valueKeyed": true,
+        "required": [
+          0,
+          100,
+          200,
+          300,
+          400,
+          500,
+          600,
+          700,
+          800,
+          900,
+          1000
+        ],
+        "named": [
+          "top",
+          "bottom"
+        ]
+      },
+      "typography.font-size": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "typography.line-height": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "animation.duration": {
+        "valueKeyed": true,
+        "unit": "ms",
+        "brandOwned": true
+      },
+      "effect.shadow.offset-x": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "effect.shadow.offset-y": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "effect.shadow.blur": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "effect.shadow.spread": {
+        "valueKeyed": true,
+        "brandOwned": true
+      },
+      "border.style": {
+        "named": [
+          "solid",
+          "dashed",
+          "dotted"
+        ]
+      },
+      "effect.background.blur": {
+        "valueKeyed": true,
+        "note": "Mortar's backdrop-blur ladder, keyed by px (rebaseline phase 5)."
+      },
+      "effect.gradient.angle": {
+        "valueKeyed": true,
+        "note": "Degrees (cssUnit deg), keyed by value."
+      },
+      "effect.gradient.position": {
+        "valueKeyed": true,
+        "note": "Percent of the box (cssUnit %), keyed by value."
+      },
+      "transform.scale": {
+        "valueKeyed": true,
+        "valueScale": 0.01,
+        "note": "Keyed in hundredths (98 is 0.98), as opacity is."
+      }
+    },
+    "namedFamilies": [
+      "animation.easing",
+      "border.style",
+      "color.transparent",
+      "typography.font-family",
+      "typography.font-style",
+      "typography.font-weight",
+      "typography.letter-spacing",
+      "typography.text-decoration",
+      "typography.text-transform"
+    ],
+    "forbidden": {
+      "color.*.alpha": "No alpha primitives. A translucent colour is a tier-2 token: base alias + COMPOSE_COLOR (see semantic.composedColor).",
+      "color.tertiary": "Dropped 2026-12-03: no reader. The button/chip `tertiary` variant is an emphasis level and reads neutral tokens.",
+      "typography.preset": "Composites are tier-3 recipes."
+    },
+    "schemeRamps": "Each colour scheme reads its own neutral ramp: the light scheme's semantic tokens alias primitive.color.neutral.light, the dark scheme's alias primitive.color.neutral.dark. Both run lightest (0) to darkest (1000).",
+    "namedFamiliesNote": "typography.font-weight is named (regular / medium / semibold / bold), not value-keyed: the live Figma variables are STRING style names and a variable cannot change type in place."
+  },
+  "semantic": {
+    "color": {
+      "pattern": "semantic.color.<property>[.<role>].<variant>  (variant `@` = default, dropped from the CSS name)",
+      "properties": [
+        "background",
+        "layer",
+        "content",
+        "border",
+        "shadow",
+        "transparent",
+        "interaction",
+        "data-viz"
+      ],
+      "roleRule": "A hue role is spelled exactly as components spell the variant value (CEM). `error` is a field state, not a role.",
+      "roles": [
+        "primary",
+        "secondary",
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "disabled",
+        "selected"
+      ],
+      "forbiddenRoles": {
+        "tertiary": "Dropped: no reader.",
+        "inverse": "Dropped: an inverted region applies the opposite colour scheme.",
+        "error": "Use `danger`."
+      },
+      "variants": {
+        "background": [
+          "weakest",
+          "weaker",
+          "weak",
+          "@",
+          "strong",
+          "stronger",
+          "strongest",
+          "start",
+          "stop"
+        ],
+        "content": [
+          "weakest",
+          "weaker",
+          "weak",
+          "@",
+          "strong",
+          "stronger",
+          "strongest"
+        ],
+        "border": [
+          "weakest",
+          "weaker",
+          "weak",
+          "@",
+          "strong",
+          "stronger",
+          "strongest",
+          "focus-ring"
+        ],
+        "shadow": [
+          "weak",
+          "@",
+          "strong",
+          "neutral",
+          "primary",
+          "secondary",
+          "sm",
+          "md",
+          "drop",
+          "inner"
+        ],
+        "transparent": [
+          "none",
+          "weaker",
+          "weak",
+          "strong",
+          "stronger",
+          "backdrop"
+        ],
+        "interaction": [
+          "@",
+          "weak"
+        ],
+        "layer": [
+          "base",
+          "raised",
+          "control",
+          "overlay"
+        ]
+      },
+      "onPairing": {
+        "pattern": "semantic.color.content.on.<role>.<@|weak|weaker|disabled>",
+        "rule": "Every filled role (background.<role>.@) has an ink: content.on.<role>.@. check:palette-contrast measures each pair, with the interaction films applied.",
+        "variants": [
+          "@",
+          "weak",
+          "weaker",
+          "disabled"
+        ]
+      },
+      "interaction": {
+        "rule": "Hover and pressed are translucent films laid over whatever fill is underneath. The emphasis ladder is never used to express a state. A per-role state token is an exception that must be listed here with a reason.",
+        "exceptions": [],
+        "shape": "semantic.color.interaction.<hover|pressed>.<@|weak>: `@` darkens (a dark film over light fills), `weak` lightens (a light film over dark or filled surfaces), as in Mortar."
+      },
+      "aliasRule": "A semantic colour aliases a primitive directly, per scheme. Aliasing another semantic colour does not re-resolve inside a nested data-al-color-scheme subtree.",
+      "composedColor": {
+        "rule": "Translucent colours: $value is exactly one colour alias; alpha lives in $extensions['com.figma.expression'] = { function: 'COMPOSE_COLOR', alpha: 0-100, alphaReference: '{semantic.opacity.<name>}' }.",
+        "reference": "Workiva unify-tokens-next: tier-02-semantic/color-scheme/light.tokens.json, scripts/style-dictionary.js, scripts/validation.js, scripts/figma-sync-check.mjs"
+      },
+      "schemeRule": "The light scheme aliases primitive.color.neutral.light, the dark scheme primitive.color.neutral.dark. The dark scheme reads the dark END of its ramp (its weakest surface is neutral.dark.1000), as in Mortar.",
+      "rolesByProperty": {
+        "interaction": [
+          "hover",
+          "pressed"
+        ],
+        "layer": [],
+        "background": [
+          "primary",
+          "secondary",
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "disabled",
+          "selected",
+          "accent",
+          "gradient"
+        ],
+        "shadow": [
+          "box",
+          "text",
+          "drop"
+        ]
+      },
+      "rolesByPropertyNote": "interaction.<state>.<@|weak>: the \"role\" slot names the state.",
+      "mortarNote": "Mortar (withmortar/design-system) is the template (lore decision/tokens-mirror-mortar): layer.{base,raised,control,overlay}, background.accent and background.gradient.{start,stop}, shadow.{box.drop.{sm,@,md},box.inner,text.{drop,inner}}, the five-rung transparent ladder and content.on.<role>.{@,weak,weaker} are its names. Altitude keeps its own extra rungs (intent strong/stronger) and data-viz."
+    },
+    "groups": {
+      "space": {
+        "ladder": "tshirt",
+        "named": [
+          "none"
+        ],
+        "axis": "density"
+      },
+      "size.height": {
+        "ladder": "tshirt",
+        "named": [
+          "header",
+          "chart-sm",
+          "chart-md",
+          "chart-lg",
+          "sparkline-sm",
+          "sparkline-md"
+        ]
+      },
+      "size.icon": {
+        "ladder": "tshirt"
+      },
+      "size.max-width": {
+        "ladder": "tshirt",
+        "named": [
+          "prose"
+        ]
+      },
+      "size.breakpoint": {
+        "ladder": "tshirt",
+        "output": "custom-media"
+      },
+      "border.radius": {
+        "ladder": "tshirt",
+        "named": [
+          "none",
+          "round",
+          "pill",
+          "action",
+          "control",
+          "surface",
+          "indicator"
+        ],
+        "axis": "shape"
+      },
+      "border.width": {
+        "ladder": "tshirt",
+        "named": [
+          "none"
+        ]
+      },
+      "border.style": {
+        "named": [
+          "solid",
+          "dashed",
+          "dotted"
+        ]
+      },
+      "typography.font-family": {
+        "named": [
+          "primary",
+          "secondary",
+          "mono"
+        ]
+      },
+      "typography.font-size": {
+        "ladder": "tshirt"
+      },
+      "typography.line-height": {
+        "ladder": "tshirt"
+      },
+      "typography.font-weight": {
+        "named": [
+          "regular",
+          "medium",
+          "semibold",
+          "bold"
+        ]
+      },
+      "typography.letter-spacing": {
+        "named": [
+          "normal",
+          "wide"
+        ]
+      },
+      "effect.box-shadow": {
+        "ladder": "tshirt",
+        "named": [
+          "none"
+        ]
+      },
+      "animation.duration": {
+        "named": [
+          "@",
+          "long",
+          "fast",
+          "base",
+          "slow",
+          "short",
+          "cinematic"
+        ],
+        "axis": "motion",
+        "note": "@ and long are the :root values; fast / base / slow are the role tokens only an <al-theme motion> rule declares. short (100ms) and cinematic (1200ms) are :root values for the motion runtime fallbacks."
+      },
+      "animation.easing": {
+        "named": [
+          "@",
+          "standard",
+          "emphasized",
+          "entrance",
+          "exit",
+          "linear",
+          "gentle",
+          "decelerate"
+        ],
+        "axis": "motion",
+        "note": "@, entrance, exit, gentle and decelerate are :root values; standard and emphasized are role tokens only an <al-theme motion> rule declares. decelerate is the primitive emphasized curve under a name the axis does not own."
+      },
+      "animation.transition": {
+        "named": [
+          "hover",
+          "expand",
+          "overlay",
+          "emphasis"
+        ],
+        "axis": "motion"
+      },
+      "opacity": {
+        "named": [
+          "none",
+          "disabled",
+          "hover",
+          "pressed",
+          "backdrop",
+          "data-viz-area"
+        ],
+        "axis": "contrast"
+      },
+      "z-index": {
+        "named": [
+          "base",
+          "raised",
+          "dropdown",
+          "sticky",
+          "fixed",
+          "modal-backdrop",
+          "modal",
+          "popover",
+          "toast",
+          "tooltip",
+          "top"
+        ],
+        "note": "raised is a ladder (@ strong stronger strongest = 100..400): a part lifted over its neighbours inside a component. The page layers keep their v2 values, so several roles share a number (dropdown and sticky 400; fixed, modal-backdrop, popover and toast 500; modal, tooltip and top at primitive top)."
+      },
+      "animation.distance": {
+        "named": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "note": "Travel distance for motion presets (motion/presets.ts); a page overrides one to change how far an element moves."
+      },
+      "typography.role": {
+        "named": [
+          "body",
+          "heading",
+          "display"
+        ],
+        "note": "semantic.typography.<role>.<size>.{font-family,font-size,line-height}: the type scale by role. Brands rebind these (Southleft's scale is not a function of Altitude's), never the atoms."
+      }
+    },
+    "modes": {
+      "color-scheme": {
+        "modes": [
+          "dark",
+          "light"
+        ],
+        "default": "dark",
+        "relative": {
+          "invert": {
+            "dark": "light",
+            "light": "dark"
+          }
+        }
+      },
+      "density": {
+        "modes": [
+          "default",
+          "compact",
+          "comfortable"
+        ],
+        "default": "default"
+      },
+      "contrast": {
+        "modes": [
+          "weak",
+          "default",
+          "strong"
+        ],
+        "default": "default",
+        "defaultSource": "color-scheme"
+      },
+      "motion": {
+        "modes": [
+          "full",
+          "reduced",
+          "expressive"
+        ],
+        "default": "full"
+      },
+      "shape": {
+        "modes": [
+          "default",
+          "sharp",
+          "pill"
+        ],
+        "default": "default"
+      },
+      "parityRule": "Every mode file of an axis carries identical token paths."
+    }
+  },
+  "recipe": {
+    "rule": "A slot is a single alias to one tier-2 token. Slots are assign-only: generated mixins read them, authored source never writes var(--al-recipe-*).",
+    "createWhen": "Two or more components hand-assemble the same roles, or one change should move many components. One component's need is a tier-4 hook.",
+    "recipes": {
+      "focus-ring": {
+        "issue": "TOK-14"
+      },
+      "form-control": {
+        "issue": "TOK-15",
+        "sub": [
+          "selection"
+        ]
+      },
+      "overlay": {
+        "issue": "TOK-17"
+      },
+      "dropdown-panel": {
+        "issue": "TOK-18"
+      },
+      "typography": {
+        "issue": "TOK-19",
+        "requiredProperties": {
+          "scale": [
+            "font-family",
+            "font-size",
+            "line-height"
+          ],
+          "weight": [
+            "font-weight",
+            "letter-spacing"
+          ]
+        },
+        "note": "recipe.typography.<role>.<size> holds the scale (family, size, line-height, aliasing semantic.typography.<role>.<size>.*); each of regular / medium / semibold / bold holds weight and tracking. A responsive step-down swaps only the scale, so a weight never needs !important."
+      }
+    }
+  },
+  "brand": {
+    "rule": "A brand restates tier-1 units (the brand-owned ramps). Tier-2 rebinds are sparse: each names a path the base defines, carries $extensions[\"org.altitude.brand\"].reason, and changes the value in at least one scheme; a brand scheme file carries the same paths in every scheme. Non-colour rebinds (radius, border width, shadow) are allowed because those primitives are value-keyed, so a brand cannot restate them. A brand never sets a recipe slot or a component token.",
+    "completeness": "A brand-owned ramp (primitive.ramps[*].brandOwned) is restated whole or not at all.",
+    "brands": [
+      "altitude",
+      "southleft"
+    ]
+  },
+  "figma": {
+    "collections": {
+      "$comment": "Every source file's $extensions[\"com.figma.collection\"] and [\"com.figma.modeName\"] (Mortar's names and layout). check:token-tiers figma-collection holds every file to this map: the key is the file's place (tier, then the axis or scheme folder, or the theme folder), the value its collection. A mode file names its mode; a collection with modes has one file per mode, each with its own modeName.",
+      "primitive": "Tier 1 | Primitive",
+      "primitive.theme": "Tier 1 | Theme",
+      "semantic": "Tier 2 | Semantic",
+      "semantic.color-scheme": "Tier 2 | Color Scheme",
+      "semantic.axis.contrast": "Tier 2 | Contrast",
+      "semantic.axis.density": "Tier 2 | Density",
+      "semantic.axis.motion": "Tier 2 | Motion",
+      "semantic.axis.shape": "Tier 2 | Shape",
+      "semantic.axis.text-size": "Tier 2 | Text Size",
+      "recipe": "Tier 3 | Recipe",
+      "recipe.axis.appearance": "Tier 3 | Appearance"
+    },
+    "rules": [
+      "Tier 1 variables carry empty scopes (private).",
+      "Tier 4 is not created in Figma.",
+      "A renamed token is a renamed variable (same id), joined on the token uuid."
+    ]
+  }
+}

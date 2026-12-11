@@ -48,6 +48,146 @@
       {
         "description": "Caps the table's height (e.g. `24rem`, or a layout token): the rows scroll inside it and the header row stays pinned at the top. Unset, the table is as tall as its rows and the page scrolls.",
         "name": "--al-table-max-block-size"
+      },
+      {
+        "name": "--al-component-table-caption-color",
+        "description": "Generated hook: color of the caption part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-table-caption-font-family",
+        "description": "Generated hook: font-family of the caption part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-table-caption-font-size",
+        "description": "Generated hook: font-size of the caption part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-table-caption-font-weight",
+        "description": "Generated hook: font-weight of the caption part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-table-caption-letter-spacing",
+        "description": "Generated hook: letter-spacing of the caption part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-table-caption-line-height",
+        "description": "Generated hook: line-height of the caption part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-table-caption-padding",
+        "description": "Generated hook: padding of the caption part. Unset, it renders var(--al-semantic-space-sm) var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-table-cell-background",
+        "description": "Generated hook: background-color of the cell part. Unset, it renders var(--al-semantic-color-background-strong)."
+      },
+      {
+        "name": "--al-component-table-cell-background-selected",
+        "description": "Generated hook: background-color of the cell part when selected. Unset, it renders var(--al-semantic-color-background-stronger)."
+      },
+      {
+        "name": "--al-component-table-cell-color",
+        "description": "Generated hook: color of the cell part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-table-cell-font-family",
+        "description": "Generated hook: font-family of the cell part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-table-cell-font-size",
+        "description": "Generated hook: font-size of the cell part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-table-cell-font-weight",
+        "description": "Generated hook: font-weight of the cell part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-table-cell-letter-spacing",
+        "description": "Generated hook: letter-spacing of the cell part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-table-cell-line-height",
+        "description": "Generated hook: line-height of the cell part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-table-cell-padding",
+        "description": "Generated hook: padding of the cell part. Unset, it renders var(--al-semantic-space-sm) var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-table-grid-background",
+        "description": "Generated hook: background-color of the grid part. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-table-header-cell-background",
+        "description": "Generated hook: background-color of the cell part (header). Unset, it renders var(--al-semantic-color-background-weak)."
+      },
+      {
+        "name": "--al-component-table-header-cell-color",
+        "description": "Generated hook: color of the cell part (header). Unset, it renders var(--al-semantic-color-content-weaker)."
+      },
+      {
+        "name": "--al-component-table-header-cell-font-family",
+        "description": "Generated hook: font-family of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-font-family, var(--al-semantic-typography-overline-sm-font-family))."
+      },
+      {
+        "name": "--al-component-table-header-cell-font-size",
+        "description": "Generated hook: font-size of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-font-size, var(--al-semantic-typography-overline-sm-font-size))."
+      },
+      {
+        "name": "--al-component-table-header-cell-font-weight",
+        "description": "Generated hook: font-weight of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))."
+      },
+      {
+        "name": "--al-component-table-header-cell-letter-spacing",
+        "description": "Generated hook: letter-spacing of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
+      },
+      {
+        "name": "--al-component-table-header-cell-line-height",
+        "description": "Generated hook: line-height of the cell part (header). Unset, it renders var(--al-recipe-typography-overline-sm-line-height, var(--al-semantic-typography-overline-sm-line-height))."
+      },
+      {
+        "name": "--al-component-table-scroll-border-radius",
+        "description": "Generated hook: border-radius of the scroll part. Unset, it renders var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))."
+      },
+      {
+        "name": "--al-component-table-scroll-outline-color-focus",
+        "description": "Generated hook: outline-color of the scroll part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-table-scroll-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the scroll part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-table-scroll-outline-width-focus",
+        "description": "Generated hook: outline-width of the scroll part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-table-select-cell-width",
+        "description": "Generated hook: width of the select-cell part. Unset, it renders var(--al-semantic-size-height)."
+      },
+      {
+        "name": "--al-component-table-sort-button-color-hover",
+        "description": "Generated hook: color of the sort-button part when hover. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-table-sort-button-gap",
+        "description": "Generated hook: gap of the sort-button part. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-table-sort-button-outline-color-focus",
+        "description": "Generated hook: outline-color of the sort-button part when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-table-sort-button-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the sort-button part when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-table-sort-button-outline-width-focus",
+        "description": "Generated hook: outline-width of the sort-button part when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-table-sort-button-padding",
+        "description": "Generated hook: padding of the sort-button part. Unset, it renders var(--al-semantic-space-sm) var(--al-semantic-space-md)."
       }
     ]
   },
