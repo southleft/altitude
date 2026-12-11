@@ -565,7 +565,7 @@ const axisDefaults = JSON.stringify({
     <div class="token-toolbar">
       <al-layout direction="row" gap="md" align="center" wrap>
         <al-toggle-button-group label="Token tier" class="tier-switch" value={tierViews[0]?.id} data-tier-group>
-          <al-layout direction="row" gap="none">
+          <al-layout direction="row" gap="xs">
             {
               tierViews.map((tier) => (
                 <al-toggle-button variant="background" data-tier-button={tier.id} value={tier.id}>

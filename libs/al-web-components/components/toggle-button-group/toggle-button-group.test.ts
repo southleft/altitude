@@ -9,7 +9,7 @@ import type { ALToggleButton } from '../toggle-button/toggle-button';
 const group = async (value?: string) => {
   const el = await fixture<ALToggleButtonGroup>(html`
     <al-toggle-button-group label="Range" value=${value ?? ''}>
-      <al-layout direction="row" gap="none">
+      <al-layout direction="row" gap="xs">
         <al-toggle-button value="d">1D</al-toggle-button>
         <al-toggle-button value="w">1W</al-toggle-button>
         <al-toggle-button value="m">1M</al-toggle-button>

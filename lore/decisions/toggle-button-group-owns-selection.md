@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [component/example-and-site-apps]
 code: [libs/al-web-components/components/toggle-button-group/, libs/al-web-components/components/toggle-button/, libs/al-react/src/components/ToggleButtonGroup/, apps/docs/src/content/guidance/toggle-button-group.yaml]
-verified: 2026-12-10T15:00
+verified: 2026-12-11T16:00
 ---
 
 # Toggle button group owns selection
@@ -22,6 +22,7 @@ verified: 2026-12-10T15:00
 - No arrangement props: the buttons sit in a nested `<al-layout>`; the group finds them at any depth, plain or versioned tag. The host is `display: block` so it keeps a box for the role and can take margin.
 - `al-toggle-button` gains `value` and an internal `_groupTabIndex`, and `focus()` moves focus to its inner `role="button"`.
 - Excluded from Figma sets (it draws nothing of its own), like the theme switcher.
+- A segmented row nests `<al-layout direction="row" gap="xs">` (owner, 2026-12-11, reviewing the first VRT baseline). Each button keeps its own radius, so `gap="none"` only butted rounded buttons together; it never drew joined segments. Real joined segments would need `al-toggle-button` to drop its inner radii inside a group.
 
 ## Alternatives rejected
 - Keep hand-wiring: six divergent copies and no keyboard model.

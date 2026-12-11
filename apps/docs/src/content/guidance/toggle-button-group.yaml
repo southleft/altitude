@@ -41,8 +41,8 @@ dos:
     Give every button a `value`, and read the selection from `value` or from
     `onToggleButtonGroupChange`.
   - >-
-    Arrange the buttons with a nested `<al-layout>`: `gap="none"` for joined
-    segments, `wrap gap="xs"` for a row of chips.
+    Arrange the buttons with a nested `<al-layout>`: `gap="xs"` for a segmented
+    row, `wrap gap="xs"` for a row of chips that may wrap.
   - >-
     Set `value` to choose the selection from code, such as a filter read from
     the URL. Setting it fires no event.

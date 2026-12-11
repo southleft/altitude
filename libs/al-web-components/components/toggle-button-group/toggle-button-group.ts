@@ -18,8 +18,8 @@ const isToggleButton = (el: Element): el is ALToggleButton => /^al-toggle-button
  * last, and Enter or Space selects the focused button.
  *
  * Arrangement belongs to `<al-layout>`: nest the buttons in one inside the
- * group, `gap="none"` for joined segments or `wrap gap="xs"` for a row of
- * chips. The group finds its buttons at any depth.
+ * group, `gap="xs"` for a segmented row or `wrap gap="xs"` for a row of
+ * chips that may wrap. The group finds its buttons at any depth.
  *
  * Use it when exactly one option of a small set is active and choosing applies
  * immediately: a view, a range, a category filter. Do not use it for a form

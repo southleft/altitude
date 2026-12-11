@@ -29,7 +29,7 @@ Segmented control or filter row (single select): put the buttons in an
 
 ```html
 <al-toggle-button-group label="Chart range" value="1D">
-  <al-layout direction="row" gap="none">
+  <al-layout direction="row" gap="xs">
     <al-toggle-button variant="background" value="1D">1D</al-toggle-button>
     <al-toggle-button variant="background" value="1W">1W</al-toggle-button>
     <al-toggle-button variant="background" value="1M">1M</al-toggle-button>
