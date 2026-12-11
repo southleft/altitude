@@ -71,7 +71,7 @@ servers), so a fresh clone has none. Copy the tracked
 
 The entry deliberately passes no `--experimental-strip-types`: that flag is fatal on Node 20
 (`bad option`), and the server itself runs on Node 20 and 22 without it. The repo pins Node
-22.22.3 (`.nvmrc`), where TypeScript stripping is on by default; it only matters for
+22.24.0 (`.nvmrc`), where TypeScript stripping is on by default; it only matters for
 `altitude_generate_theme` on an unbuilt checkout, which falls back to the engine's TypeScript
 source.
 
