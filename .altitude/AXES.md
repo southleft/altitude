@@ -426,7 +426,7 @@ The retired checker — `AXES` included `shape` and
 `motion`; the per-preset computed-style comparison added `radiusRoleAction`
 (host) and `buttonRadius` (the real, rendered `al-button` border-radius,
 proof the fallback chain reaches an actual component, not just the host's
-own custom property) plus `durationRoleSlow`. `libs/al-web-components/styles/scripts/check-token-contract.cjs`
+own custom property) plus `durationRoleSlow`. The token snapshot
 is generic (byte/name/value stability over whatever the pipeline emits) and
 needed no axis-specific change — only a rebaseline
 (`.altitude/baselines/tokens/snapshot.json`) for the five new tier-1 leaves

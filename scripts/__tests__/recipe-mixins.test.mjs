@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Self-test for libs/al-web-components/styles/scripts/lib/recipes.mjs (TOK-13, #100): the generated
+ * Self-test for libs/al-web-components/styles/tokens/scripts/model-recipe.mjs (TOK-13, #100): the generated
  * mixin shape, and every invalid slot the generator must refuse.
  */
-import { renderRecipeMixins } from '../../libs/al-web-components/styles/scripts/lib/recipes.mjs';
+import { renderRecipeMixins } from '../../libs/al-web-components/styles/tokens/scripts/model-recipe.mjs';
 
 let passed = 0;
 let failed = 0;
@@ -91,7 +91,7 @@ console.log('\none state order for every recipe');
 
 console.log('\nparts, templates, derived gradient and a recipe axis');
 {
-  const { recipeAxisModes } = await import('../../libs/al-web-components/styles/scripts/lib/recipes.mjs');
+  const { recipeAxisModes } = await import('../../libs/al-web-components/styles/tokens/scripts/model-recipe.mjs');
   const surface = (bg, type) => ({
     surface: {
       background: {

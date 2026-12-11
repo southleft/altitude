@@ -66,9 +66,8 @@ The short version:
 
 ```bash
 pnpm --filter @southleft/al-web-components build:tokens   # styles/dist/ is gitignored; capture exits 1 without this
-node libs/al-web-components/styles/scripts/check-token-contract.cjs           # inspect the drift BEFORE overwriting
 pnpm run baselines:tokens                      # regenerate
-git diff --stat .altitude/baselines/tokens/snapshot.json
+git diff --stat .altitude/baselines/tokens/snapshot.json   # inspect the drift BEFORE committing
 ```
 
 Then commit `snapshot.json` in the **same PR** as the token change.
@@ -76,9 +75,8 @@ Then commit `snapshot.json` in the **same PR** as the token change.
 Two things to know before you debug a failure:
 
 - The enforcing gate is `.github/workflows/checks.yml:161-189`
-  (`baselines-tokens`), a **sha256 equality test with no tolerance**.
-  `ALTITUDE_TOKEN_TOLERANCE` relaxes the *count* checks in
-  `libs/al-web-components/styles/scripts/check-token-contract.cjs` only — never value drift, never the CI job.
+  (`baselines-tokens`), a **sha256 equality test with no tolerance**. The same
+  job fails if `build:tokens` changes the tracked `styles/core/variables.scss`.
 - A one-brand addition produces a ~5000-line diff in `snapshot.json` because
   the sorted `variables` array shifts. Review `totalVariables`, `uniqueNames`,
   and the `byFile` key set, not the line diff.

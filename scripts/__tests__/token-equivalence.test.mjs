@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Self-test for libs/al-web-components/styles/scripts/lib/equivalence.mjs (TOK-03, #90). Plain node.
+ * Self-test for libs/al-web-components/styles/scripts/migrate-v3/equivalence.mjs (TOK-03, #90). Plain node.
  * The comparison is pure, so each case seeds one defect into a small capture
  * and asserts the gate names it. No browser: the capture itself is exercised
  * by check:token-equivalence, which needs a token build.
  *
  * Run: node scripts/__tests__/token-equivalence.test.mjs
  */
-import { compare, parseKey, valueIn, norm } from '../../libs/al-web-components/styles/scripts/lib/equivalence.mjs';
+import { compare, parseKey, valueIn, norm } from '../../libs/al-web-components/styles/scripts/migrate-v3/equivalence.mjs';
 
 let PASS = 0;
 let FAIL = 0;

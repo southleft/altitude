@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Self-test for libs/al-web-components/styles/scripts/lib/validate-tiers.mjs (TOK-02, #89) and
- * libs/al-web-components/styles/scripts/build-rename-map.mjs (TOK-01, #88).
+ * libs/al-web-components/styles/scripts/migrate-v3/build-rename-map.mjs (TOK-01, #88).
  *
  * Plain node, no framework. Each check gets one fixture that must PASS and one
  * seeded defect that must FAIL with that check's name: a gate that cannot fail
@@ -325,7 +325,7 @@ console.log('\nreal repo');
   ok(reg.status === 0, `--no-regress passes against the committed baseline${reg.status === 0 ? '' : `\n${reg.stdout}${reg.stderr}`}`);
   const bad = spawnSync(process.execPath, [cli, '--check', 'nope'], { encoding: 'utf8' });
   ok(bad.status === 2, 'an unknown --check is a usage error (exit 2)');
-  const map = spawnSync(process.execPath, [join(ROOT, 'libs/al-web-components/styles/scripts/build-rename-map.mjs'), '--check'], { encoding: 'utf8' });
+  const map = spawnSync(process.execPath, [join(ROOT, 'libs/al-web-components/styles/scripts/migrate-v3/build-rename-map.mjs'), '--check'], { encoding: 'utf8' });
   ok(map.status === 0, `the rename map is current${map.status === 0 ? '' : `\n${map.stderr}`}`);
   const m = JSON.parse(readFileSync(join(ROOT, '.altitude/token-rename-map.json'), 'utf8'));
   const s = m.summary;

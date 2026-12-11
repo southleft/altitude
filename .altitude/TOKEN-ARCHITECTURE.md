@@ -233,7 +233,7 @@ Variables are generated from these tokens, never the reverse.
 
 [`token-rename-map.json`](./token-rename-map.json) maps every one of the 670
 names the v2 build emits. It is generated
-(`node libs/al-web-components/styles/scripts/build-rename-map.mjs`, `--check` to gate drift) and a
+(`node libs/al-web-components/styles/scripts/migrate-v3/build-rename-map.mjs`, `--check` to gate drift) and a
 name that no rule matches fails the generator.
 
 | Status | Count | Meaning |

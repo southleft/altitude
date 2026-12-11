@@ -56,7 +56,7 @@ import { CSS_TO_TOKEN } from '../figma-atoms/token-map.mjs';
 import { PLAN } from '../figma-atoms/plan.mjs';
 import { ARRANGEMENT_PRIMITIVES } from './figma/conventions.mjs';
 import { argOf } from '../lib/argv.mjs';
-import { recipeSlots, cssVar } from '../../libs/al-web-components/styles/scripts/lib/recipes.mjs';
+import { recipeSlots, cssVar } from '../../libs/al-web-components/styles/tokens/scripts/model-recipe.mjs';
 import { recipeFiles } from '../../libs/al-web-components/styles/tokens/scripts/model-layout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

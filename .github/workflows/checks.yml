@@ -304,6 +304,8 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build tokens
         run: pnpm --filter @southleft/al-web-components build:tokens
+      - name: Tracked Sass variables match the token build
+        run: git diff --exit-code -- libs/al-web-components/styles/core/variables.scss
       - name: Re-snapshot tokens (to a temp file) and compare hash to committed
         run: |
           cp .altitude/baselines/tokens/snapshot.json /tmp/committed.json

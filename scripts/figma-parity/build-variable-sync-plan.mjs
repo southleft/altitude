@@ -685,13 +685,14 @@ function* filesUnder(dir, exts) {
   }
 }
 
-/** Every name the token build DECLARES, from dist (+ the library bundle when present). */
+/** Every name the token build DECLARES, from dist and core/variables.scss (+ the library bundle when present). */
 export function builtNames(root = ROOT) {
   const lib = join(root, 'libs/al-web-components');
   const sources = [
     ...filesUnder(join(lib, 'styles/dist/css'), ['.css']),
     ...filesUnder(join(lib, 'styles/dist/scss'), ['.scss']),
-    ...filesUnder(join(lib, 'styles/dist/core'), ['.scss']),
+    // The breakpoint Sass variables: the token build writes this tracked file in place.
+    ...[join(lib, 'styles/core/variables.scss')].filter(existsSync),
     ...filesUnder(join(lib, 'dist/css'), ['.css']),
   ];
   const names = new Set();

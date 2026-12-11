@@ -657,11 +657,13 @@ const themeConfig = (themeName, { withCore = false } = {}) => {
     },
   ];
   if (withCore) {
-    // Mirror v3: variables.scss is emitted from each theme build,
-    // overwriting (output is theme-independent — only breakpoints —
-    // so the overwrite is idempotent).
+    // The tracked Sass entrypoint (styles/core/variables.scss, @use'd by
+    // main.scss and component.scss) is written in place, not into dist/: a
+    // copy in dist/ left the tracked file frozen behind the tokens. Output is
+    // theme-independent (only breakpoints), so each theme's overwrite is
+    // idempotent.
     scssFiles.push({
-      destination: '../../core/variables.scss',
+      destination: '../../../core/variables.scss',
       format: 'al-scss-vars',
       options: { outputReferences: true },
     });

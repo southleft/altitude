@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderRecipeMixins } from './lib/recipes.mjs';
+import { renderRecipeMixins } from '../tokens/scripts/model-recipe.mjs';
 import { recipeFiles } from '../tokens/scripts/model-layout.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');

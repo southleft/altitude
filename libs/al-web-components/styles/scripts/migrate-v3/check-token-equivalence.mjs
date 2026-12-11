@@ -26,13 +26,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capture, BASELINE } from './capture-computed-tokens.mjs';
-import { compare } from './lib/equivalence.mjs';
+import { compare } from './equivalence.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 if (!fs.existsSync(BASELINE)) {
-  console.error('check:token-equivalence: no baseline. Run: node libs/al-web-components/styles/scripts/capture-computed-tokens.mjs --write');
+  console.error('check:token-equivalence: no baseline. Run: node libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs --write');
   process.exit(1);
 }
 const allow = read('.altitude/token-equivalence-allowlist.json').allow;

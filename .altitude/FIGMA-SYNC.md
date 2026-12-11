@@ -138,8 +138,9 @@ figma-console-mcp exports as `composedColor` and the drift adapter reads back.
    - *Design change (Figma → code):* **hand-edit** `styles/tokens/**` to
      match the export (respecting fidelity rules) — there is no importer
      script; then
-     `pnpm --filter @southleft/al-web-components build:tokens` and the token contract
-     tests (`test:tokens`, root `test:brands` / `test:preset-parity`).
+     `pnpm --filter @southleft/al-web-components build:tokens`, then
+     `pnpm run baselines:tokens` (commit the snapshot), `test:brands` and
+     `test:preset-parity`.
    - *Token change (code → Figma):* `pnpm run parity:tokens-plan` writes the
      tracked plan (`.altitude/token-sync/variable-sync-plan.json`: every
      variable's collection in the LIVE layout, values in Figma units,

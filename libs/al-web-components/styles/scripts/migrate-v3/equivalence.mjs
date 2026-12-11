@@ -2,7 +2,7 @@
  * equivalence.mjs — the comparison behind check:token-equivalence (TOK-03,
  * southleft/altitude#90). Pure, so the self-test seeds defects directly.
  *
- * A CAPTURE is what libs/al-web-components/styles/scripts/capture-computed-tokens.mjs measures in
+ * A CAPTURE is what libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs measures in
  * Chromium: for every context (project x colour scheme x nesting x axis mode)
  * the computed value of every `--al-*` custom property.
  *

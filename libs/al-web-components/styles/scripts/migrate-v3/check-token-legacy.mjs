@@ -3,7 +3,7 @@
  * check-token-legacy.mjs — no v2 token name disappears by accident (TOK-05, #92).
  *
  * Reads the BUILT artifacts (dist/css/project/*.css, dist/axes.json,
- * dist/core/variables.scss) and checks every entry of
+ * the generated styles/core/variables.scss) and checks every entry of
  * .altitude/token-rename-map.json:
  *
  *   renamed / private / restructured   must still be declared, in every project
@@ -20,11 +20,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { declaredNames, coverage } from './lib/legacy.mjs';
+import { declaredNames, coverage } from './legacy.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const V5 = path.join(ROOT, 'libs/al-web-components/styles/dist');
-const projectDir = path.join(V5, 'css/project');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
+const TOKEN_DIST = path.join(ROOT, 'libs/al-web-components/styles/dist');
+const projectDir = path.join(TOKEN_DIST, 'css/project');
 if (!fs.existsSync(projectDir)) {
   console.error('check:token-legacy: dist is missing. Run: pnpm --filter @southleft/al-web-components build:tokens');
   process.exit(1);
@@ -33,10 +33,10 @@ if (!fs.existsSync(projectDir)) {
 const projectCss = Object.fromEntries(
   fs.readdirSync(projectDir).filter((f) => f.endsWith('.css')).map((f) => [path.basename(f, '.css'), fs.readFileSync(path.join(projectDir, f), 'utf8')]),
 );
-const scssFile = path.join(V5, 'core/variables.scss');
+const scssFile = path.join(ROOT, 'libs/al-web-components/styles/core/variables.scss');
 const declared = declaredNames({
   projectCss,
-  axes: JSON.parse(fs.readFileSync(path.join(V5, 'axes.json'), 'utf8')),
+  axes: JSON.parse(fs.readFileSync(path.join(TOKEN_DIST, 'axes.json'), 'utf8')),
   scss: fs.existsSync(scssFile) ? fs.readFileSync(scssFile, 'utf8') : '',
 });
 const renameMap = JSON.parse(fs.readFileSync(path.join(ROOT, '.altitude/token-rename-map.json'), 'utf8'));

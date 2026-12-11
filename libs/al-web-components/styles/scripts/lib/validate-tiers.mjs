@@ -15,7 +15,7 @@
  * The rules and why they exist: .altitude/TOKEN-ARCHITECTURE.md.
  */
 import { isTokenLeaf } from '../../../../../scripts/lib/dtcg-token.mjs';
-import { recipeSlots, recipeAxisModes } from './recipes.mjs';
+import { recipeSlots, recipeAxisModes } from '../../tokens/scripts/model-recipe.mjs';
 import { brandParts, brandOfFile as brandFileOf } from '../../tokens/scripts/model-brand.mjs';
 import { axisOfFile, schemeOfFile } from '../../tokens/scripts/model-layout.mjs';
 import { readComposedColor, readNumber, readUnitValue } from '../../../cli/lib/token-value.mjs';

@@ -167,8 +167,8 @@ because `pnpm --filter @southleft/al-web-components start` runs with a different
 ## What it does not touch
 
 - **No source token files are modified.** Overrides are runtime-only, so
-  `libs/al-web-components/styles/scripts/check-token-contract.cjs` (which fails on any token value drift
-  against the baseline) is unaffected.
+  the token snapshot (`.altitude/baselines/tokens/snapshot.json`, which CI
+  fails on any token value drift against) is unaffected.
 - **No CSS rules are added**, so `scripts/check-css-layers.js` is unaffected.
 - **Typography and spacing are deliberately out of scope.** The type scale is
   fixed, and spacing already belongs to `<al-theme density>`; re-deriving either

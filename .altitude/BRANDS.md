@@ -612,7 +612,7 @@ from `readdirSync` of the built `css/brand/` directory.
 
 ```bash
 pnpm --filter @southleft/al-web-components build       # full: dist + css, not just tokens
-pnpm --filter @southleft/al-web-components test:tokens
+pnpm run baselines:tokens       # review the snapshot diff; commit it with the brand
 pnpm run check:token-tiers      # the brand contract (§6)
 pnpm run test:brands            # distinctiveness — see §8
 pnpm run brands:compare         # regenerates .altitude/visual-compare/brands.dark.png

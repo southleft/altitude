@@ -56,10 +56,8 @@ There is one output folder now.
 ```bash
 # Workspace-relative (most common):
 pnpm --filter @southleft/al-web-components build:tokens   # the only build. Style Dictionary → TS types → AI digest
-pnpm --filter @southleft/al-web-components test:tokens    # contract tests vs .altitude/baselines/tokens/snapshot.json
 
 # Top-level:
-node libs/al-web-components/styles/scripts/check-token-contract.cjs        # name / file / count / value / dangling-ref checks
 node libs/al-web-components/styles/scripts/capture-token-baseline.cjs      # rewrite .altitude/baselines/tokens/snapshot.json
 node libs/al-web-components/styles/scripts/gen-token-metadata.mjs    # (re)write the $extensions blocks in tokens/**.json
 node libs/al-web-components/styles/scripts/check-token-metadata.mjs       # drift gate for those $extensions blocks
@@ -202,7 +200,7 @@ neutral ramps whole in `tier-01-primitive/theme/theme.southleft.json`.
   plus 950, new in v3 so light sequential can step two rungs from 200), and
   each other hue's light/dark pair sits on the two steps matching its measured
   OKLab lightness (orange 300/400, yellow 100/300, …; the table is
-  `DATAVIZ_HUE` in `libs/al-web-components/styles/scripts/build-rename-map.mjs`). The rest are generated.
+  `DATAVIZ_HUE` in `libs/al-web-components/styles/scripts/migrate-v3/build-rename-map.mjs`). The rest are generated.
 - **Re-keyed neutrals.** v2's single ramp (100–900 plus an off-grid 850) maps
   onto the 13-rung grid: 100→0, 200→100, 300→200, 400–800 unchanged, 850→900,
   900→950. Values are unchanged; `.altitude/token-rename-map.json` records each
@@ -515,22 +513,19 @@ normalized `name: value` stream. Any token change moves it, and CI enforces it.
 #    VRT baselines also move.
 pnpm --filter @southleft/al-web-components build:tokens
 
-# 2. Check what changed *before* overwriting the baseline. This is the step
-#    that tells you whether the drift is intentional.
-node libs/al-web-components/styles/scripts/check-token-contract.cjs
-
-# 3. Regenerate the snapshot.
+# 2. Regenerate the snapshot.
 pnpm run baselines:tokens
 
-# 4. Review the summary fields, not the line diff (see below).
+# 3. Review the summary fields, not the line diff (see below), and decide
+#    whether the change is intentional before committing it.
 git diff --stat .altitude/baselines/tokens/snapshot.json
 
-# 5. Regenerate the Figma variable sync plan (one line per variable, so the
+# 4. Regenerate the Figma variable sync plan (one line per variable, so the
 #    diff reads as exactly the Figma variables the change moves). Its --check
 #    runs in test:scripts.
 pnpm run parity:tokens-plan
 
-# 6. Commit snapshot.json and .altitude/token-sync/variable-sync-plan.json
+# 5. Commit snapshot.json and .altitude/token-sync/variable-sync-plan.json
 #    in the SAME PR as the token change.
 ```
 
@@ -541,7 +536,7 @@ pnpm run parity:tokens-plan
 regenerated `hash` differs from the committed one.
 
 It is a **sha256 equality test. There is no tolerance and no escape hatch.**
-`ALTITUDE_TOKEN_TOLERANCE` does not exist for this job. Forget to commit the
+Forget to commit the
 snapshot and the PR is red.
 
 The G8 gate (`.github/workflows/checks.yml:64-73` →
@@ -565,44 +560,17 @@ console.log('gone  ',Object.keys(a.byFile).filter(f=>!(f in b.byFile)));"
 
 `gone` must be empty unless you deliberately removed an emission.
 
-### Failure modes, and which are real
+### What a moved snapshot means
 
-| Symptom | Real regression? | What to do |
+| What moved | Real regression? | What to do |
 |---|---|---|
-| `occurrence count drift N > tolerance 0` | **No**, if you added tokens on purpose | Expected. Rebaseline (step 3). |
-| `N baseline token name(s) missing` | **Yes** | You renamed or dropped a token without an alias. Fix the tokens, don't rebaseline. |
-| `N baseline emission file(s) no longer produced` | **Yes** | A brand/theme fell out of the `brands`/`themes` arrays in `token-build.mjs`. |
-| `N token value drift(s)` | **Yes** | An existing token in an existing file changed value. Confirm it was intended, then rebaseline. |
-| `core/variables.scss is out of sync` | **Yes** | See §"The frozen `core/variables.scss`". |
-| `dangling reference(s)` | **Yes** | A `{ref}` didn't resolve — usually a typo'd alias path. |
+| `totalVariables` / `uniqueNames` went up | **No**, if you added tokens on purpose | Expected. Commit the snapshot. |
+| A name in the old `variables` is gone | **Yes** | You renamed or dropped a token without an alias. Fix the tokens, don't rebaseline. |
+| A key in `byFile` is gone (`gone` above) | **Yes** | A brand/theme fell out of the `brands`/`themes` arrays in `token-build.mjs`. |
+| An existing name in an existing file changed value | **Yes**, unless intended | Confirm it was intended, then commit the snapshot. |
+| CI: "Tracked Sass variables match the token build" | **Yes** | You changed a breakpoint token without committing the regenerated `styles/core/variables.scss`. Run `build:tokens` and commit it. |
 
-`ALTITUDE_TOKEN_TOLERANCE=N` relaxes the **count checks only**
-(`libs/al-web-components/styles/scripts/check-token-contract.cjs`, check 3). It has never covered value drift,
-name loss, or missing files, and it does nothing at all for the CI hash job.
-Reaching for it is almost always the wrong move — rebaseline instead.
-
-### The ordering hazard (historical, now fixed — don't reintroduce it)
-
-Every brand emits the same `--al-theme-*` **names** with different **values**,
-one file per brand. `libs/al-web-components/styles/scripts/check-token-contract.cjs` used to build its
-name→value map first-occurrence-wins over files sorted alphabetically, so
-whichever brand CSS sorted first was silently elected the owner of every theme
-token's value.
-
-Consequence: adding a brand whose name sorts *earlier* than the incumbent
-re-elected the winner and reported value drift for tokens nobody touched.
-Measured against a scratch `altitude` brand (sorts before `northright`): **6
-`--al-theme-*` tokens** reported as drifted, all of them
-`var(--al-color-brand-green-*)` → `var(--al-color-brand-blue-*)` — i.e. exactly
-the tokens `tier-2/brand/altitude/colors.json` overrode at the time. Nothing had
-regressed. (That file no longer exists — altitude overrides nothing since the
-v2 restyle, 2026-08-30 — but the ordering hazard it illustrates is unchanged
-for any brand that DOES define tokens.) The blast radius equals the number of tokens the earlier-sorting
-brand defines, so it grows as brand palettes diverge.
-
-The VALUES check is now keyed by `<file>::<name>`, which makes each emission's
-value its own contract: a new brand adds new keys and cannot re-elect an
-existing one. **If you ever refactor that check, keep it file-keyed.**
+A `{ref}` that doesn't resolve fails the build itself (Style Dictionary), before any snapshot.
 
 ### Keep the capture reproducible
 
@@ -638,34 +606,23 @@ The snapshot was regenerated for the token-debt pass. Two things moved:
    `tier-01-primitive/theme/theme.southleft.json`) ("southleft.com draws
    every rule as a hairline ... the brand shipped 2px, which doubled every one
    of them"). It landed in `7961425` together with a snapshot regeneration that
-   evidently ran against a stale `styles/dist/`, so `test:tokens` had been
-   failing on it since. It is source-of-truth intent, not a regression.
+   evidently ran against a stale `styles/dist/`, so the token contract test had
+   been failing on it since. It is source-of-truth intent, not a regression.
 
 Nothing else drifted: the whole token-debt change set is value-neutral on the
 pre-existing surface.
 
-## The frozen `core/variables.scss`
+## The generated `core/variables.scss`
 
 `libs/al-web-components/styles/core/variables.scss` is git-tracked and `@use`d
-by `styles/main.scss:1,3` and `styles/component.scss:1` — but it is **not a
-build output**. `token-build.mjs:229` emits that filename into
-`dist/core/` instead, so nothing rewrites the tracked copy. It can silently
-fall behind the tokens.
+by `styles/main.scss` and `styles/component.scss`. The token build writes it in
+place (the `al-scss-vars` file in `token-build.mjs`); it holds only the
+breakpoint ladder. Never edit it by hand.
 
-`libs/al-web-components/styles/scripts/check-token-contract.cjs` check 6 (SOURCE SYNC) guards this. To refresh
-it after a token change that affects it:
-
-```bash
-cp libs/al-web-components/styles/dist/core/variables.scss \
-   libs/al-web-components/styles/core/variables.scss
-```
-
-The comparison is CRLF-normalized. That was load-bearing when the repo had no
-line-ending policy: a Windows checkout put CRLF on disk while Style Dictionary
-always emits LF, and that alone failed the old parity gate. As of 2026-07-28
-`.gitattributes` pins the working tree to LF on every platform, so the two
-sides agree natively — the normalization is now belt-and-braces and should
-stay, since it costs nothing and covers a checkout made before that commit.
+Until 2026-12-11 the build wrote it into `dist/core/` and the tracked copy was
+frozen, guarded only by a contract script nothing ran: it had fallen behind
+(no `$al-breakpoint-3xl`). Now CI's `baselines-tokens` job runs `build:tokens`
+and fails if the tracked file changed.
 
 ## How the token build preserves the `--al-*` names
 

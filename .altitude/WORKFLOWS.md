@@ -94,8 +94,7 @@ writing, run it directly with `node`.
 |---|---|
 | Edit | `libs/al-web-components/styles/tokens/**.json` — the only token source (tracked, hand-authored DTCG). Give every new token an `$extensions["org.altitude.token"].cssType`, or it gets no `cssProperties` allow-list |
 | Build | `pnpm --filter @southleft/al-web-components build:tokens` |
-| Contract test | `pnpm --filter @southleft/al-web-components test:tokens` (or `node libs/al-web-components/styles/scripts/check-token-contract.cjs`) |
-| Rebaseline (only if the change is intentional) | `node libs/al-web-components/styles/scripts/capture-token-baseline.cjs` |
+| Snapshot (review the diff; commit it only if the change is intentional) | `pnpm run baselines:tokens` — CI fails on any difference from the committed snapshot |
 | Usage gate | `pnpm run gate:token-usage` — fails on a **phantom** token (read via `var()`, never emitted); dead tokens (emitted, unread) are a report only |
 
 Depth: `.altitude/TOKENS.md` (pipeline stages, DTCG conformance, rebaselining
@@ -256,7 +255,6 @@ same way any other doc does.
 ### Tokens
 
 - `lib/dtcg-token.mjs` — the one place that resolves a DTCG leaf's two types: `dtcgType()` (coarse `$type`) vs `authoredType()` (`$extensions["org.altitude.token"].cssType`). Read it before writing anything that walks `tokens/`.
-- `check-token-contract.cjs` — name/file/count/value/dangling-ref checks vs `.altitude/baselines/tokens/snapshot.json`. `test:tokens`.
 - `capture-token-baseline.cjs` — rewrites the token snapshot baseline. `baselines:tokens`.
 - `gen-token-metadata.mjs` — writes the `$extensions` blocks (usage rules, `cssProperties`, lifecycle, uuid) into `tokens/**.json`. `generate:token-metadata`. Idempotent.
 - `check-token-metadata.mjs` — drift gate for those blocks (uuid presence/uniqueness/stability, resolvable `replacement` paths). `check:token-metadata`.

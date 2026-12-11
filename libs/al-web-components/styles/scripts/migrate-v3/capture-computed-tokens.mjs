@@ -18,9 +18,9 @@
  * set as inline custom properties on a descendant, which is what the generated
  * `[data-al-<axis>]` rule does in the project bundle. Rules behind a media query are skipped.
  *
- *   node libs/al-web-components/styles/scripts/capture-computed-tokens.mjs            print a summary
- *   node libs/al-web-components/styles/scripts/capture-computed-tokens.mjs --write    rewrite the baseline
- *   node libs/al-web-components/styles/scripts/capture-computed-tokens.mjs --out <f>  write the capture to <f>
+ *   node libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs            print a summary
+ *   node libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs --write    rewrite the baseline
+ *   node libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs --out <f>  write the capture to <f>
  *
  * Needs: build:tokens (dist is gitignored) and Playwright's Chromium.
  */
@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const V5 = path.join(ROOT, 'libs/al-web-components/styles/dist');
 export const BASELINE = path.join(ROOT, '.altitude/baselines/tokens/computed.json');
 const SCHEMES = ['dark', 'light'];
@@ -113,7 +113,7 @@ export async function capture() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
   const cap = await capture();
-  const body = JSON.stringify({ $comment: 'Computed value of every --al-* custom property per context, measured in Chromium by libs/al-web-components/styles/scripts/capture-computed-tokens.mjs. base = each project\'s first context in full; delta = what differs from it. Key: project|scheme|nest|axis=mode.', ...cap }, null, 1) + '\n';
+  const body = JSON.stringify({ $comment: 'Computed value of every --al-* custom property per context, measured in Chromium by libs/al-web-components/styles/scripts/migrate-v3/capture-computed-tokens.mjs. base = each project\'s first context in full; delta = what differs from it. Key: project|scheme|nest|axis=mode.', ...cap }, null, 1) + '\n';
   const outArg = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : null;
   if (argv.includes('--write')) fs.writeFileSync(BASELINE, body);
   if (outArg) fs.writeFileSync(outArg, body);

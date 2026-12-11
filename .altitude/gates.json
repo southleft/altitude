@@ -181,7 +181,7 @@
       "ciVia": null,
       "tier": "build",
       "group": "baselines",
-      "note": "MUTATES the committed snapshot. The comparison half lives inline in the workflow step, not in a script - running this alone proves nothing.",
+      "note": "MUTATES the committed snapshot. The comparison half lives inline in the workflow step, not in a script - running this alone proves nothing. The same job fails if build:tokens changed the tracked styles/core/variables.scss.",
       "autorun": false
     },
     {

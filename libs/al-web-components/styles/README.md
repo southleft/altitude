@@ -55,12 +55,11 @@ The token checks, generators, baselines and codemods live in `styles/scripts/`.
 
 ```bash
 pnpm --filter @southleft/al-web-components build:tokens
-pnpm --filter @southleft/al-web-components test:tokens
 pnpm run gate:token-usage          # fails on phantom tokens
 pnpm run baselines:tokens          # G8 — commit the snapshot in the same PR
 ```
 
-Full pipeline reference, including the rebaselining procedure and the frozen
+Full pipeline reference, including the rebaselining procedure and the generated
 `core/variables.scss`: [`.altitude/TOKENS.md`](../../../.altitude/TOKENS.md).
 
 ## How to add a new theme

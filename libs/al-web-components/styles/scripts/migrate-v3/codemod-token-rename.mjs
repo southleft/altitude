@@ -12,8 +12,8 @@
  *   restructured   a typography shorthand; the fix is a recipe mixin
  *   removed        gone on purpose; the map says what to use instead
  *
- *   node libs/al-web-components/styles/scripts/codemod-token-rename.mjs              dry run: counts per file
- *   node libs/al-web-components/styles/scripts/codemod-token-rename.mjs --write      apply the renames
+ *   node libs/al-web-components/styles/scripts/migrate-v3/codemod-token-rename.mjs              dry run: counts per file
+ *   node libs/al-web-components/styles/scripts/migrate-v3/codemod-token-rename.mjs --write      apply the renames
  *   … --docs                     also scan .altitude/*.md, AGENTS.md, CLAUDE.md, llms.txt, .claude/skills
  *   … --root <dir>               scan <dir> only (self-test)
  *   … --list                     print every manual finding, not just counts
@@ -24,9 +24,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rewriteText, rewriteTable } from './lib/legacy.mjs';
+import { rewriteText, rewriteTable } from './legacy.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const argv = process.argv.slice(2);
 const WRITE = argv.includes('--write');
 const LIST = argv.includes('--list');

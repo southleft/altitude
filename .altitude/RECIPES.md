@@ -3,7 +3,7 @@
 > A recipe names the semantic roles several components wear together: one
 > focus ring, one field treatment, one overlay surface. Spec:
 > [`TOKEN-ARCHITECTURE.md`](./TOKEN-ARCHITECTURE.md) § Tier 3. Mechanism:
-> `libs/al-web-components/styles/scripts/lib/recipes.mjs`.
+> `libs/al-web-components/styles/tokens/scripts/model-recipe.mjs`.
 
 ## Where does my token go?
 
