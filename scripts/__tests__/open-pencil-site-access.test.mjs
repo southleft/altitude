@@ -259,7 +259,12 @@ try {
     assert('SPA fallback serves the shell for client routes', response.status === 200 && (await response.text()).includes('shell'));
   }
   {
-    const tampered = writer.slice(0, -2) + (writer.endsWith('A') ? 'BB' : 'AA');
+    // Change one character in the MIDDLE of the sealed data: every such character carries six
+    // real bits. The last characters of unpadded base64url carry spare padding bits, so swapping
+    // them sometimes decoded to the same bytes and this check failed by chance (~0.2% of runs).
+    const [version, iv, data] = writer.split('.');
+    const at = data.length >> 1;
+    const tampered = `${version}.${iv}.${data.slice(0, at)}${data[at] === 'A' ? 'B' : 'A'}${data.slice(at + 1)}`;
     const response = await run(`${PROD}/open-pencil/`, { cookie: `op_session=${tampered}`, accept: HTML });
     assert('tampered cookie → sign-in again, cookie cleared', response.status === 302 && clears(response, 'op_session'));
     const garbage = await run(`${PROD}/open-pencil/a.js`, { cookie: 'op_session=not-a-session' });
