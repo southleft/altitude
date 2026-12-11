@@ -17,7 +17,7 @@
  * catching. `AL_MIN_VITEST_TESTS=0` disables it for a deliberately narrowed run
  * such as `vitest run components/button`.
  */
-import type { Reporter } from 'vitest/node';
+import type { Reporter, TestModule, Vitest } from 'vitest/node';
 
 const FLOORS: Record<string, number> = { wc: 80, react: 110 };
 const OVERRIDE = process.env.AL_MIN_VITEST_TESTS;
@@ -25,33 +25,35 @@ const OVERRIDE = process.env.AL_MIN_VITEST_TESTS;
 /** Project names arrive as `wc (chromium)` in browser mode. */
 const baseName = (name: string) => name.split(' (')[0].trim();
 
+/**
+ * Vitest 4 API. The v3 version of this reporter implemented `onFinished(files)`,
+ * which Vitest 4 removed WITHOUT an error: the hook simply stopped being called,
+ * so the guard went silent and a run where 72 of 81 files failed to import
+ * printed no [min-count] line at all (measured during the 3 -> 4 upgrade,
+ * 2026-12-11). `onTestRunEnd` is its replacement. If a future major renames it
+ * again, the missing "[min-count] PASS" line in a green run is the symptom.
+ */
 export default class MinCountReporter implements Reporter {
   private started = new Set<string>();
 
-  onInit(ctx: any) {
-    for (const project of ctx?.projects ?? []) {
+  onInit(vitest: Vitest) {
+    for (const project of vitest.projects ?? []) {
       if (project?.name) this.started.add(baseName(project.name));
     }
   }
 
-  onFinished(files: any[] = []) {
+  onTestRunEnd(testModules: ReadonlyArray<TestModule>) {
     if (OVERRIDE === '0') return;
 
     const counted: Record<string, number> = {};
     /** Files that collected nothing because they failed (in practice: to import). */
     const unloaded: Record<string, string[]> = {};
-    const walk = (tasks: any[], project: string) => {
-      for (const task of tasks ?? []) {
-        if (task.type === 'test') counted[project] = (counted[project] ?? 0) + 1;
-        if (task.tasks) walk(task.tasks, project);
-      }
-    };
-    for (const file of files) {
-      const project = baseName(file.projectName || file.project?.name || 'default');
-      counted[project] = counted[project] ?? 0;
-      walk(file.tasks, project);
-      if ((file.tasks?.length ?? 0) === 0 && file.result?.state === 'fail') {
-        (unloaded[project] ??= []).push(String(file.name ?? file.filepath ?? '(unnamed file)'));
+    for (const mod of testModules) {
+      const project = baseName(mod.project.name || 'default');
+      const tests = [...mod.children.allTests()].length;
+      counted[project] = (counted[project] ?? 0) + tests;
+      if (tests === 0 && mod.state() === 'failed') {
+        (unloaded[project] ??= []).push(mod.moduleId);
       }
     }
 

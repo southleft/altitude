@@ -1,6 +1,6 @@
 import axe from 'axe-core';
 import { fixture, html } from '@open-wc/testing-helpers';
-import { page } from '@vitest/browser/context';
+import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import '../meter/meter';
 import '../sparkline/sparkline';
