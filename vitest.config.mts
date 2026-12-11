@@ -1,5 +1,5 @@
 /**
- * Unit-test runner for the component libraries — Vitest 3 in BROWSER MODE.
+ * Unit-test runner for the component libraries — Vitest 4 in BROWSER MODE.
  *
  * Why browser mode and not jsdom/happy-dom: everything worth asserting about
  * these components is a real-DOM behavior. `:focus-visible`, `inert`, tab
@@ -22,6 +22,7 @@
  * servers' ports, which old local setups may still bind).
  */
 import { defineConfig } from 'vitest/config';
+import { playwright } from '@vitest/browser-playwright';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -84,7 +85,8 @@ const litEsbuild = {
 const browser = (port: number) =>
   ({
     enabled: true,
-    provider: 'playwright' as const,
+    // Vitest 4 takes a provider factory from its own package; the v3 string form is gone.
+    provider: playwright(),
     headless: true,
     screenshotFailures: false,
     api: { port },
@@ -127,7 +129,7 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: resolve(root, 'coverage'),
       reporter: ['text-summary', 'json-summary', 'json'],
-      all: true,
+      // No `all: true`: Vitest 4 removed it and reports every file matching `include`, loaded or not.
       include: ['libs/al-web-components/components/**', 'libs/al-web-components/directives/**', 'libs/al-react/src/components/**'],
       exclude: ['**/*.stories.*', '**/*.test.*', '**/icon/phosphor/**', '**/icon/icons/**'],
     },

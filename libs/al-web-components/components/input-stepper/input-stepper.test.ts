@@ -1,5 +1,5 @@
 import { fixture, html } from '@open-wc/testing-helpers';
-import { userEvent } from '@vitest/browser/context';
+import { userEvent } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import './input-stepper';
 import type { ALInputStepper } from './input-stepper';

@@ -747,7 +747,7 @@ jobs:
         run: pnpm --filter @southleft/altitude-mcp capability-matrix:check
 
   unit-tests:
-    # B2 - the component libraries had zero unit tests. Vitest 3 in browser mode
+    # B2 - the component libraries had zero unit tests. Vitest 4 in browser mode
     # (Playwright/chromium), because focus order, `inert`, :focus-visible,
     # constructable stylesheets and ElementInternals are all either missing or
     # subtly wrong under a DOM shim - which is how a green suite ends up proving
