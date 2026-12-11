@@ -1,7 +1,7 @@
 {
   "$comment": "Pinned by scripts/check-context-budget.mjs. `words` is a CEILING an agent read path may not exceed, and dropping more than `slack` below it also fails so the ratchet actually turns. Re-pin with --update, in the same PR as the change that earned it.",
-  "updated": "2026-12-07T16:52:07.838Z",
-  "note": "always-loaded: 2694 -> 2648; figma-generate: 14516 -> 14413",
+  "updated": "2026-12-11T15:02:15.529Z",
+  "note": "always-loaded: 2648 -> 2626; figma-generate: 14413 -> 14411",
   "paths": {
     "always-loaded": {
       "why": "read on every turn of every session — the most expensive words in the repo",
@@ -9,7 +9,7 @@
         "CLAUDE.md",
         ".claude/CLAUDE.md"
       ],
-      "words": 2648,
+      "words": 2626,
       "slack": 26
     },
     "figma-generate": {
@@ -22,7 +22,7 @@
         ".altitude/FIGMA-CLEANLINESS.md",
         ".altitude/contracts/COVERAGE.md"
       ],
-      "words": 14413,
+      "words": 14411,
       "slack": 144
     }
   }

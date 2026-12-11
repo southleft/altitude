@@ -98,36 +98,32 @@ no longer emits one.
 - Built via **Style Dictionary v5** to CSS custom properties, JSON and TypeScript types. Tiers:
   tier-1 primitives (a brand is one file, `theme/theme.<brand>.json`: ramps plus overlays), tier-2
   semantic (plus `color-scheme/` and `axis/` mode files), tier-3 recipes, tier-4 generated hooks.
-- `.altitude/TOKENS.md` (§ Overview, the stage-by-stage table) and `llms.txt` (the consumer-facing
-  view) must keep naming `tokens-dtcg/` as the source, as this section does.
+- `.altitude/TOKENS.md` (§ Overview) and `llms.txt` must keep naming `tokens-dtcg/` as the source.
 
 ### Theming
 - **A design system is a stylesheet, not an attribute.** Each system ships one bundle,
   `@southleft/al-web-components/project/<id>.css` (where it is emitted: `.altitude/BRANDS.md`),
   carrying the default mode — dark — in full on `:root, [data-al-theme='<id>']`, plus
-  `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas. `<al-theme>`'s `brand` attribute
-  was removed on 2026-09-10 (#42); the CEM has no `brand` and the validator rejects it.
-- **Attribute names match the token tree** (2026-12-10): `data-al-color-scheme` (was
-  `data-al-mode`, the `color-scheme/` collection) and `data-al-theme` (was `data-al-project`, the
-  `theme/` files). The bundle emits every rule under both names and `<al-theme>` writes both
-  mirrors, so the v2 names work through v3 (removed in v4); `<al-theme color-scheme>` replaces the
-  deprecated `mode` prop. Write the new names (`MIGRATION.md` § 13).
-- A page loads `css/main.css` **first**, then the project bundle: both declare tokens on `:root`
-  at the same specificity, so the later file wins (reversed, a Southleft page renders Altitude's
-  type, radii and dark colours — measured 2026-11-29). The page also sets `data-al-color-scheme` on
-  `<html>`, since `<al-theme>` does not repaint the page background.
+  `[data-al-color-scheme='light']` / `[data-al-color-scheme='dark']` deltas. `<al-theme brand>` was
+  removed (#42); the validator rejects it.
+- **Write `data-al-color-scheme`, `data-al-theme` and `<al-theme color-scheme>`** (2026-12-10, named
+  after the token tree). The old `data-al-mode`, `data-al-project` and `mode` work until v4
+  (`MIGRATION.md` § 13).
+- A page loads `css/main.css` **first**, then the project bundle: both declare tokens on `:root`,
+  so the later file wins (reversed, a Southleft page renders Altitude's type, radii and colours).
+  The page also sets `data-al-color-scheme` on `<html>`; `<al-theme>` does not repaint the page.
 - **Every axis is a `data-al-<axis>` attribute** (color-scheme, density, text-size, contrast, motion, shape) that
   any element can carry, selected by project-bundle rules generated from
   `tokens-dtcg/tier-02-semantic/<axis>/<axis>.<mode>.json`. `<al-theme>` (`display: contents`) is
   the typed wrapper: no palette, no axis CSS, it mirrors each prop to `data-al-<axis>` (#117).
-  Density moves the whole space ladder and control heights; contrast slides the surface window
-  one rung (both as in Mortar). Unset inherits; `default` resets (`.altitude/AXES.md` §2).
-- **One design system per page.** The `[data-al-color-scheme]` blocks are not scoped by project: with two
-  bundles loaded, the later one supplies the colour-scheme values for every subtree (measured 2026-11-29).
-  An element carrying `data-al-theme` without a scheme restarts that system in its default (dark) scheme.
-- Proof: `pnpm test:scoped-theming` (writes `.altitude/visual-compare/brands.scoped.png`);
-  cross-system identity: `pnpm test:brands` / `pnpm brands:compare`. Depth: `MIGRATION.md` §1,
-  `.altitude/AXES.md`, and `.altitude/BRANDS.md` (what a brand token set may override; adding one).
+  Density moves spacing and control heights; contrast shifts surfaces one rung. Unset
+  inherits; `default` resets (`.altitude/AXES.md` §2).
+- **One design system per page.** `[data-al-color-scheme]` blocks are not scoped by project: with two
+  bundles loaded, the later one colours every subtree (measured 2026-11-29). An element with
+  `data-al-theme` but no scheme restarts that system in its default (dark) scheme.
+- Proof: `pnpm test:scoped-theming`; cross-system identity: `pnpm test:brands` /
+  `pnpm brands:compare`. Depth: `MIGRATION.md` §1, `.altitude/AXES.md`, `.altitude/BRANDS.md`
+  (what a brand may override; adding one).
 
 ### Component Patterns
 - Props via Lit `@property accessor foo: T`; events via `this.dispatch({ eventName, detailObj })`;
