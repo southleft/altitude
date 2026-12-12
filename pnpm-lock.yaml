@@ -231,6 +231,16 @@ importers:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@26.2.0)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
+  apps/profile-edit:
+    dependencies:
+      '@southleft/al-web-components':
+        specifier: workspace:*
+        version: link:../../libs/al-web-components
+    devDependencies:
+      vite:
+        specifier: ^7.3.8
+        version: 7.3.8(@types/node@26.2.0)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+
   apps/react:
     dependencies:
       '@southleft/al-react':
@@ -5300,6 +5310,7 @@ packages:
   eslint@9.39.4:
     resolution: {integrity: sha512-XoMjdBOwe/esVgEvLmNsD3IRHkm7fbKIUGvrleloJXUZgDHig2IPWNniv+GwjyJXzuNqVjlr5+4yVUZjycJwfQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'

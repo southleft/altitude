@@ -1,0 +1,66 @@
+@layer al.override {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    min-block-size: 100%;
+  }
+
+  body {
+    margin: 0;
+    color: var(--al-theme-color-content-neutral-default);
+    background: var(--al-theme-color-body-background);
+  }
+
+  al-theme {
+    display: block;
+    min-block-size: 100vh;
+    background:
+      radial-gradient(
+        circle at top right,
+        var(--al-theme-color-background-primary-faint),
+        transparent 42%
+      ),
+      var(--al-theme-color-body-background);
+  }
+
+  .profile-shell {
+    padding-block: var(--al-theme-space-xl) var(--al-theme-space-xxl);
+  }
+
+  .topbar {
+    padding-block-end: var(--al-theme-space-md);
+    border-block-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+  }
+
+  .brand-mark {
+    display: inline-grid;
+    inline-size: var(--al-theme-icon-xl);
+    block-size: var(--al-theme-icon-xl);
+    place-items: center;
+    border-radius: var(--al-theme-border-radius-role-indicator, var(--al-theme-border-radius-round));
+    color: var(--al-theme-color-content-inverse-default);
+    background: var(--al-theme-color-background-primary-bold);
+    font: var(--al-theme-typography-heading-sm-bold);
+  }
+
+  form {
+    margin: 0;
+  }
+
+  section {
+    min-inline-size: 0;
+  }
+
+  #save-confirmation:not([isActive]) {
+    display: none;
+  }
+
+  .privacy-note {
+    color: var(--al-theme-color-content-neutral-weak);
+    text-align: center;
+  }
+
+}

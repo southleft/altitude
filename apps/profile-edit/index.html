@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-al-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Edit your Orbit social profile." />
+    <title>Edit profile — Orbit</title>
+    <link rel="stylesheet" href="@southleft/al-web-components/css/main.css" />
+    <link rel="stylesheet" href="@southleft/al-web-components/project/altitude.css" />
+    <script>
+      window.alAutoRegistry = true;
+    </script>
+  </head>
+  <body>
+    <al-theme mode="light" density="comfortable">
+      <main class="profile-shell">
+        <al-layout variant="constrained" size="md" gutter="md">
+          <al-layout gap="lg">
+            <al-layout class="topbar" direction="row" align="center" justify="between" wrap>
+              <al-layout direction="row" align="center" gap="sm">
+                <span class="brand-mark" aria-hidden="true">O</span>
+                <al-heading tagName="h2" variant="sm" isBold>Orbit</al-heading>
+              </al-layout>
+              <al-layout direction="row" align="center" gap="sm">
+                <al-text-block>Signed in as Taylor</al-text-block>
+                <al-avatar variant="sm">
+                  <img src="/profile-taylor.png" alt="" />
+                </al-avatar>
+              </al-layout>
+            </al-layout>
+
+            <al-layout gap="xs">
+              <al-heading tagName="h1" variant="lg" isBold>Edit your profile</al-heading>
+              <al-text-block maxWidth="sm">
+                <p>Keep your public profile current so people know what you’re working on and how to reach you.</p>
+              </al-text-block>
+            </al-layout>
+
+            <al-alert
+              id="save-confirmation"
+              variant="success"
+              heading="Profile updated"
+              closeLabel="Dismiss confirmation"
+              isDismissible
+            >
+              Your changes are now visible on your public profile.
+            </al-alert>
+
+            <al-card>
+              <al-layout slot="header" direction="row" align="center" gap="md">
+                <al-avatar hasBadge badgeVariant="success">
+                  <img src="/profile-taylor.png" alt="Taylor Morgan" />
+                </al-avatar>
+                <al-layout gap="xs">
+                  <al-heading tagName="h2" variant="sm" isBold>Taylor Morgan</al-heading>
+                  <al-text-block>Product designer · Brooklyn, New York</al-text-block>
+                </al-layout>
+              </al-layout>
+
+              <form id="profile-form">
+                <al-layout gap="lg">
+                  <section aria-labelledby="photo-heading">
+                    <al-layout gap="md">
+                      <al-layout gap="xs">
+                        <al-heading id="photo-heading" tagName="h2" variant="sm" isBold>Profile photo</al-heading>
+                        <al-text-block>Choose a clear photo that helps people recognize you.</al-text-block>
+                      </al-layout>
+                      <al-file-upload
+                        fieldId="profile-photo"
+                        label="Upload a new profile photo"
+                        name="profile-photo"
+                        fieldNote="PNG or JPG. Maximum file size 5 MB."
+                        accept="image/png,image/jpeg"
+                        fileSizeLimit="5"
+                      >
+                        <al-icon name="camera" size="xxl"></al-icon>
+                      </al-file-upload>
+                    </al-layout>
+                  </section>
+
+                  <al-divider></al-divider>
+
+                  <section aria-labelledby="basic-heading">
+                    <al-layout gap="md">
+                      <al-layout gap="xs">
+                        <al-heading id="basic-heading" tagName="h2" variant="sm" isBold>Basic information</al-heading>
+                        <al-text-block>This information appears at the top of your profile.</al-text-block>
+                      </al-layout>
+                      <al-layout variant="grid" columns="2" gutter="md">
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="first-name"
+                          label="First name"
+                          name="first-name"
+                          value="Taylor"
+                          autoComplete="given-name"
+                          isRequired
+                        ></al-input>
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="last-name"
+                          label="Last name"
+                          name="last-name"
+                          value="Morgan"
+                          autoComplete="family-name"
+                          isRequired
+                        ></al-input>
+                        <al-input
+                          class="al-u-grid__item col:12"
+                          fieldId="headline"
+                          label="Headline"
+                          name="headline"
+                          value="Product designer building thoughtful tools for creative teams"
+                          fieldNote="A short description of what you do."
+                          maxLength="120"
+                        ></al-input>
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="location"
+                          label="Location"
+                          name="location"
+                          value="Brooklyn, New York"
+                          autoComplete="address-level2"
+                        >
+                          <al-icon slot="before" name="map-pin"></al-icon>
+                        </al-input>
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="pronouns"
+                          label="Pronouns"
+                          name="pronouns"
+                          value="she/her"
+                          isOptional
+                        ></al-input>
+                      </al-layout>
+                    </al-layout>
+                  </section>
+
+                  <al-divider></al-divider>
+
+                  <section aria-labelledby="about-heading">
+                    <al-layout gap="md">
+                      <al-layout gap="xs">
+                        <al-heading id="about-heading" tagName="h2" variant="sm" isBold>About</al-heading>
+                        <al-text-block>Share your perspective, interests, and the kind of work you want to do next.</al-text-block>
+                      </al-layout>
+                      <al-textarea
+                        fieldId="bio"
+                        label="Bio"
+                        name="bio"
+                        rows="6"
+                        maxLength="500"
+                        fieldNote="500 characters maximum."
+                        value="I’m a product designer focused on turning complex workflows into calm, useful experiences. I care about collaborative teams, accessible systems, and the details that make software feel human."
+                      ></al-textarea>
+                    </al-layout>
+                  </section>
+
+                  <al-divider></al-divider>
+
+                  <section aria-labelledby="links-heading">
+                    <al-layout gap="md">
+                      <al-layout gap="xs">
+                        <al-heading id="links-heading" tagName="h2" variant="sm" isBold>Links</al-heading>
+                        <al-text-block>Help people find your work elsewhere.</al-text-block>
+                      </al-layout>
+                      <al-layout variant="grid" columns="2" gutter="md">
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="website"
+                          type="url"
+                          label="Website"
+                          name="website"
+                          value="https://taylormorgan.design"
+                          autoComplete="url"
+                        >
+                          <al-icon slot="before" name="globe"></al-icon>
+                        </al-input>
+                        <al-input
+                          class="al-u-grid__item col:12 col:6@md"
+                          fieldId="username"
+                          label="Profile URL"
+                          name="username"
+                          value="taylormorgan"
+                          fieldNote="orbit.example/taylormorgan"
+                        >
+                          <span slot="before">@</span>
+                        </al-input>
+                      </al-layout>
+                    </al-layout>
+                  </section>
+                </al-layout>
+              </form>
+
+              <al-layout slot="footer" direction="row" gap="sm" align="center" justify="end" wrap>
+                <al-button id="cancel-button" variant="tertiary" type="button">Cancel</al-button>
+                <al-button id="save-button" type="button">
+                  <al-icon slot="before" name="check"></al-icon>
+                  Save changes
+                </al-button>
+              </al-layout>
+            </al-card>
+
+            <al-text-block class="privacy-note">
+              <p>Profile fields are public unless noted otherwise. Your email address is never shown.</p>
+            </al-text-block>
+          </al-layout>
+        </al-layout>
+      </main>
+    </al-theme>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
