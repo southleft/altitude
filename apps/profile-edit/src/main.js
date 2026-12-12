@@ -1,17 +1,11 @@
-import '@southleft/al-web-components/components/alert';
-import '@southleft/al-web-components/components/avatar';
-import '@southleft/al-web-components/components/button';
-import '@southleft/al-web-components/components/card';
-import '@southleft/al-web-components/components/divider';
-import '@southleft/al-web-components/components/file-upload';
-import '@southleft/al-web-components/components/heading';
-import '@southleft/al-web-components/components/icon';
-import '@southleft/al-web-components/components/input';
-import '@southleft/al-web-components/components/layout';
-import '@southleft/al-web-components/components/text-block';
-import '@southleft/al-web-components/components/textarea';
-import '@southleft/al-web-components/components/theme';
+import '@southleft/al-web-components/css/main.css';
+import '@southleft/al-web-components/project/altitude.css';
+import '@southleft/al-web-components';
+import { camera, check, globe, mapPin } from '@southleft/al-web-components/components/icon/glyphs';
+import { registerIcons } from '@southleft/al-web-components/components/icon/registry';
 import './styles.css';
+
+registerIcons({ camera, check, globe, 'map-pin': mapPin });
 
 const saveButton = document.querySelector('#save-button');
 const cancelButton = document.querySelector('#cancel-button');
