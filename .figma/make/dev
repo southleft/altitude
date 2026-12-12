@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pnpm run build
+exec node .figma/make/dev-proxy.mjs

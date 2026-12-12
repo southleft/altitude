@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pnpm run build
+pnpm run build:app-docs
+pnpm run copy:pages-root
+
+cat > dist/index.html <<'HTML'
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0; url=/docs/">
+    <link rel="canonical" href="/docs/">
+    <title>Altitude documentation</title>
+  </head>
+  <body>
+    <a href="/docs/">Open the Altitude documentation</a>
+  </body>
+</html>
+HTML
+
+[[ -d "dist/docs" ]] || {
+  echo "Expected docs build output at dist/docs" >&2
+  exit 1
+}
+
+figma make deploy-preview --build-dir "dist"
