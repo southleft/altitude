@@ -225,6 +225,15 @@ running `test:vrt` on a Windows dev machine reports those nine as failing even
 with no real regression. CI (Linux) is authoritative; never `--update-snapshots`
 locally to "fix" that, or the committed baseline stops matching CI.
 
+### Trap: a new component's first VRT run fails, by design
+
+A new story has no baseline, so CI's VRT job fails once with the component's
+Linux render as `component-<slug>-actual.png`. Adopt it from CI, never from a
+local capture: `gh run download <run-id> --name playwright-report --dir <dir>`,
+look at the image, then `node scripts/adopt-vrt-baselines.mjs <dir> --new --write`.
+Without `--new` the script only overwrites existing baselines and reports the
+new image as unmatched (2026-12-14, al-kicker).
+
 ---
 
 ## 6. Docs guidance YAML

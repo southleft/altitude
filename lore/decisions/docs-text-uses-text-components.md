@@ -22,4 +22,4 @@ After the docs wore the type recipes ([[decision/docs-text-wears-type-recipes]])
 
 ## Consequences
 - The docs chrome registers each text component in `ThemeRuntime.astro`; pages without live demos still upgrade them.
-- A new component needs a VRT baseline adopted from CI (scripts/adopt-vrt-baselines.mjs), never captured locally.
+- A new component's first CI run fails VRT; its baseline is CI's render, adopted with `node scripts/adopt-vrt-baselines.mjs <dir> --new --write`, never a local capture.
