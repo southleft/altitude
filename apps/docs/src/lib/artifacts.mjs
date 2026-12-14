@@ -332,8 +332,8 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 - [Motion](${url}/motion): the ${MOTION_TOKEN_COUNT} motion tokens, the \`<al-theme motion>\` axis matrix, and the ${CHOREOGRAPHY_COUNT} choreography tokens over ${PRESET_COUNT} keyframe presets
 - [Icons](${url}/icons): the ${ICON_COUNT} glyph names \`<al-icon name>\` accepts — a closed set, and the payload of one component rather than components of their own
 - [Utilities](${url}/utilities): the ${utilityCount()} CSS utility classes for light-DOM markup — the grid, the gap scale, the type ramp
-- [Components](${url}/components): the full index, filterable
-- [Templates](${url}/templates): whole compositions (dashboards, pages) built only from these components, rendered from the library's pattern stories and checked against the manifest
+- Components: one page per component at ${url}/components/<name>, grouped as foundations, atoms, molecules and organisms.
+- Templates (${url}/templates/<name>): whole compositions (dashboards, pages) built only from these components, rendered from the library's pattern stories and checked against the manifest
 - [Maturity](${url}/maturity): every component against its lifecycle phase, its v2 migration state and whether accessibility has been measured — joined from \`.altitude/migration.json\` and the axe report
 - [Migration](${url}/migration): the 1.x → 2.x guide, rendered from the repository's own \`MIGRATION.md\`
 

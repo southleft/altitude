@@ -39,6 +39,7 @@ const { project, registry, site, href } = context;
  * examples are the first members of the tier this site actually documents.
  */
 const TIER_COPY = {
+  foundations: 'What every atom is made of: icons, layout and the theme host',
   atoms: 'Indivisible primitives, each mapping to one token contract',
   molecules: 'Atoms bonded into one function',
   organisms: 'Full sections of interface, and the hosts that frame them',
@@ -101,7 +102,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         </p>
         <div class="hero__actions">
           <al-layout direction="row" wrap class="hero__actions-row">
-            <al-button variant="primary" href={href('/components')}>Browse components</al-button>
+            <al-button variant="primary" href={href(`/components/${registry.tiers[0]?.components[0]?.slug ?? ''}`)}>Browse components</al-button>
             <al-button variant="tertiary" href={href('/tokens')}>Tokens</al-button>
             <al-button variant="tertiary" href={href('/motion')}>Motion</al-button>
           </al-layout>
@@ -163,12 +164,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   <div class="stack-56">
     <div class="micro--lg sect-kicker">/// ATOMIC BY DESIGN</div>
     <al-heading tagName="h2" variant="lg" isBold class="sect-title sect-title--roomy">
-      Atoms make molecules. Molecules make organisms.
+      Foundations make atoms. Atoms make molecules. Molecules make organisms.
     </al-heading>
     <al-layout variant="grid" noCollapse class="tier-cards">
       {
         registry.tiers.map((tier, i) => (
-          <a class="card-link" href={`${href('/components')}#${tier.id}`}>
+          <a class="card-link" href={href(`/components/${tier.components[0]?.slug ?? ''}`)}>
 <al-card>
             <div class="tier-cards__head">
               <span class="micro">{String(i + 1).padStart(2, '0')}</span>

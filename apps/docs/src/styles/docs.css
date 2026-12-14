@@ -514,42 +514,52 @@ html[data-booting] .shell {
   background-color: var(--al-semantic-color-content-weak);
 }
 
-.sidebar__group {
-  display: flex;
-  justify-content: space-between;
-  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
-  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
-  color: var(--al-semantic-color-content-weak);
-  margin: var(--al-semantic-space-md) 0 var(--al-semantic-space-xs);
-  padding-top: var(--al-semantic-space);
-  border-top: 1px solid var(--al-semantic-color-border-weak);
-}
-
-.sidebar__group--first {
-  margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
-  padding-top: 0;
-  border-top: none;
-}
-
-/* The component tiers nested under CORE > Components: indented, no rule. */
-.sidebar__nested {
-  padding-inline-start: var(--al-semantic-space);
-}
-
-.sidebar__group--nested {
-  margin: var(--al-semantic-space-xs) 0;
-  padding-top: 0;
-  border-top: none;
+.sidebar__nav {
+  /* A row's text inset: <al-list-item>'s margin plus its padding
+     (list-item.scss). Headings and nested groups are measured from it. */
+  --sidebar-row-inline: calc(var(--al-semantic-space-3xs) + var(--al-semantic-space-xs));
 }
 
 /*
- * Sidebar rows BEFORE <al-list-item> upgrades, laid out as the upgraded row
- * is (list-item.scss: body-sm type, space-xs block padding, 1px between rows).
- * Bare, they are inline text and the nav is about a third of its real height,
- * so the scroll position Sidebar.astro restores before first paint moved when
- * the rows upgraded, and the reader watched the list jump. Matching heights
- * mean nothing moves.
+ * A group heading is a row like the items under it (owner QA 2026-12-14):
+ * the same block and inline padding, so its label sits on the rows' text
+ * column, and the caret at the row's far end, as on <al-accordion>.
  */
+.sidebar__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--al-semantic-space-xs);
+  font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
+  letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+  color: var(--al-semantic-color-content-weak);
+  margin: 0;
+  padding: var(--al-semantic-space-xs) var(--sidebar-row-inline);
+}
+
+/* Top-level sections are divided by a rule on the section, not the heading. */
+.sidebar__nav > .sidebar__section + .sidebar__section {
+  margin-block-start: var(--al-semantic-space-sm);
+  padding-block-start: var(--al-semantic-space-sm);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
+}
+
+/*
+ * The groups nested under COMPONENTS (FOUNDATIONS … TEMPLATES) indent by one
+ * text inset: each nested group's guide runs down its parent's text column,
+ * and its heading and rows share their own text column beside it.
+ */
+.sidebar__nested {
+  padding-inline-start: var(--sidebar-row-inline);
+}
+
+/* `al-list` is display: contents, so the guide sits on a wrapper. An inset
+   shadow, not a border, so it takes no width and the rows' text stays on the
+   heading's column. */
+.sidebar__branch {
+  box-shadow: inset var(--al-semantic-border-width) 0 0 var(--al-semantic-color-border-weak);
+}
+
 .sidebar__nav al-list:not(:defined) {
   display: block;
 }
@@ -590,14 +600,9 @@ summary.sidebar__group:hover {
 }
 
 /* Collapsed, the next group's top margin alone spaces the headers. */
-.sidebar__section:not([open]) > summary.sidebar__group {
-  margin-bottom: 0;
-}
 
 .sidebar__group-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--al-semantic-space-2xs);
+  min-width: 0;
 }
 
 /* Its size before <al-icon> upgrades too, or every group header grows 2px when

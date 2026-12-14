@@ -44,7 +44,6 @@ const { project, registry, site, href } = context;
 // Sections, order and labels: `src/lib/nav.mjs`, the same list every page's
 // "<SECTION> / 0N" eyebrow is numbered from, so the two cannot disagree.
 const [docs, componentsSection, updates] = ['docs', 'components', 'updates'].map((id) => SECTIONS.find((section) => section.id === id));
-const [allComponents, allTemplates] = ['components', 'templates'].map((id) => componentsSection.items.find((item) => item.id === id));
 /** This system's templates (cached per project and file state, src/lib/patterns.mjs). */
 const templateList = (await patternsFor(context)).patterns;
 ---
@@ -90,21 +89,16 @@ const templateList = (await patternsFor(context)).patterns;
     </SidebarSection>
 
     {/*
-      COMPONENTS, in atomic-design order (owner, 2026-12-14): the index, then
-      the registry's tiers (FOUNDATIONS, ATOMS, MOLECULES, ORGANISMS) and
-      TEMPLATES, each a nested collapsible group. The tiers keep `tierId`,
+      COMPONENTS, in atomic-design order (owner, 2026-12-14): the registry's
+      tiers (FOUNDATIONS, ATOMS, MOLECULES, ORGANISMS) and TEMPLATES, each a
+      nested collapsible group. No index page: these groups are the index. The tiers keep `tierId`,
       which the component filter below finds them by.
     */}
     <SidebarSection
       id={componentsSection.id}
       label={componentsSection.label}
-      hasCurrent={componentsSection.items.some((item) => item.id === active) || Boolean(activeSlug)}
+      hasCurrent={Boolean(activeSlug || activeTemplate)}
     >
-      <al-list class="sidebar__list">
-        <al-list-item href={href(allComponents.path)} isCurrent={active === allComponents.id || undefined}>
-          {allComponents.label}
-        </al-list-item>
-      </al-list>
       <div class="sidebar__nested">
         {registry.tiers.map((tier) => (
           <SidebarSection
@@ -114,6 +108,7 @@ const templateList = (await patternsFor(context)).patterns;
             nested
             hasCurrent={tier.components.some((component) => component.slug === activeSlug)}
           >
+            <div class="sidebar__branch">
             <al-list class="sidebar__list">
               {tier.components.map((component) => (
                 <al-list-item
@@ -127,20 +122,20 @@ const templateList = (await patternsFor(context)).patterns;
                 </al-list-item>
               ))}
             </al-list>
+            </div>
           </SidebarSection>
         ))}
         <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
-        <SidebarSection id="templates" label="TEMPLATES" nested hasCurrent={active === allTemplates.id}>
+        <SidebarSection id="templates" label="TEMPLATES" nested hasCurrent={Boolean(activeTemplate)}>
+          <div class="sidebar__branch">
           <al-list class="sidebar__list">
-            <al-list-item href={href(allTemplates.path)} isCurrent={(active === allTemplates.id && !activeTemplate) || undefined}>
-              {allTemplates.label}
-            </al-list-item>
             {templateList.map((template: any) => (
               <al-list-item href={href(`/templates/${template.slug}`)} isCurrent={activeTemplate === template.slug || undefined}>
                 {template.name}
               </al-list-item>
             ))}
           </al-list>
+          </div>
         </SidebarSection>
       </div>
     </SidebarSection>

@@ -45,7 +45,7 @@ import { patternsFor } from '../src/lib/patterns.mjs';
 import { vocabularyFor, unknownTagsIn } from '../src/lib/markup.mjs';
 import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, statusJson } from '../src/lib/artifacts.mjs';
 import { a11yFor } from '../src/lib/a11y.mjs';
-import { getStartedMarkdown, patternsIndexMarkdown, patternMarkdown } from '../src/lib/markdown.mjs';
+import { getStartedMarkdown, patternMarkdown } from '../src/lib/markdown.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ROUTE_FILE = path.join(APP_ROOT, 'src', 'pages', 'components', '[slug].astro');
@@ -258,7 +258,6 @@ for (const context of CONTEXTS) {
     'llms-components.txt': await llmsComponents(context),
     'llms-a11y.txt': llmsA11y(context),
     'get-started.md (quick start)': getStartedMarkdown(context).split('\n---\n')[0],
-    'templates.md': await patternsIndexMarkdown(context),
     ...Object.fromEntries(patterns.map((pattern) => [`patterns/${pattern.slug}.md`, patternMarkdown(pattern, context)])),
   };
   let named = 0;

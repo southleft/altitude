@@ -7,7 +7,7 @@ supersedes: []
 depends_on: [decision/primitives-are-private]
 related: [decision/recipe-mixins-are-named-for-the-recipe, component/token-architecture-tooling]
 code: [scripts/check-design-literals.mjs, .altitude/baselines/design-literals.json, libs/al-web-components/components]
-verified: 2026-12-14T14:18
+verified: 2026-12-14T15:19
 ---
 
 # Component literals snap to tokens

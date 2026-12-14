@@ -45,7 +45,6 @@ import { publishedName } from '../src/lib/packages.mjs';
 import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, llmsFull, statusJson } from '../src/lib/artifacts.mjs';
 import {
   overviewMarkdown,
-  componentsIndexMarkdown,
   componentMarkdown,
   tokensMarkdown,
   motionMarkdown,
@@ -53,7 +52,6 @@ import {
   utilitiesMarkdown,
   maturityMarkdown,
   getStartedMarkdown,
-  patternsIndexMarkdown,
 } from '../src/lib/markdown.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -155,10 +153,8 @@ const artifacts = {
   'llms-full.txt': await llmsFull(context),
   'status.json': JSON.stringify(statusJson(context)),
   'get-started.md': getStartedMarkdown(context),
-  'templates.md': await patternsIndexMarkdown(context),
   [`components/${registry.components[0].slug}.md`]: await componentMarkdown(registry.components[0], context),
   'index.md': overviewMarkdown(context),
-  'components.md': componentsIndexMarkdown(context),
   'tokens.md': tokensMarkdown(context),
   'motion.md': motionMarkdown(context),
   'icons.md': iconsMarkdown(context),

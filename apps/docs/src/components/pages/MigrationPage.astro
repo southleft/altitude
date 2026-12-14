@@ -77,7 +77,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
             source does not. Examples on it resolve under{' '}
             <code class="mono">project/{context.project.id}.css</code>, and the
             component names they use are the ones in{' '}
-            <al-link href={href('/components')}>this system's index</al-link>.
+            this system's component pages.
           </p>
 
           {sections.length > 0 && (
@@ -106,7 +106,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
           <p class="t-body-sm mig-foot">
             Where a component named in this guide still exists, its current API is on its own page;
             where the guide says one was removed, the{' '}
-            <al-link href={href('/components')}>component index</al-link> is the authority on what replaced it.
+            component pages are the authority on what replaced it.
             Component-by-component progress against this migration is on the{' '}
             <al-link href={href('/maturity')}>maturity matrix</al-link>.
           </p>

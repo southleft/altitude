@@ -11,7 +11,7 @@
  *   COMPONENTS: the catalog in atomic-design order. The sidebar nests the
  *   registry's tiers (FOUNDATIONS, ATOMS, MOLECULES, ORGANISMS) and then
  *   TEMPLATES, whole compositions of them, under it (owner, 2026-12-14; the
- *   template route was /patterns). Its two items are the index pages.
+ *   template route was /patterns). It has no index page of its own.
  *   UPDATES: the state of the catalog over time (changelog, maturity,
  *   migration); none of them means anything until you have met the catalog.
  *
@@ -32,10 +32,8 @@ export const SECTIONS = [
   {
     id: 'components',
     label: 'COMPONENTS',
-    items: [
-      { id: 'components', label: 'All components', path: '/components' },
-      { id: 'templates', label: 'All templates', path: '/templates' },
-    ],
+    // No index pages (owner, 2026-12-14): the section is its nested groups.
+    items: [],
   },
   {
     id: 'updates',

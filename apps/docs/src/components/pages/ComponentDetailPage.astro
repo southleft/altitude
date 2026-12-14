@@ -124,8 +124,8 @@ const installPaths = [
          as CSS, matching the topbar/footer exemption (spec
          2026-08-28-southleft-docs-parity-with-example-site, R4/R5). -->
     <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
-      <al-breadcrumbs-item href={href('/components')}>Components</al-breadcrumbs-item>
-      <al-breadcrumbs-item href={`${href('/components')}#${component.tier}`}>
+      <al-breadcrumbs-item>Components</al-breadcrumbs-item>
+      <al-breadcrumbs-item>
         {component.tier.charAt(0).toUpperCase() + component.tier.slice(1)}
       </al-breadcrumbs-item>
       <al-breadcrumbs-item isCurrent>{component.tag}</al-breadcrumbs-item>

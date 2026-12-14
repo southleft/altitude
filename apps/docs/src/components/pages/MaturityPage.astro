@@ -98,12 +98,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       <al-layout direction="row" wrap class="mat-phases">
         {
           summary.lifecycle.map((phase: any) => (
-            <a class="card-link mat-phase" href={href(`/components?status=${phase.id}`)}>
+            <button type="button" class="mat-phase" data-phase={phase.id} aria-pressed="false" aria-controls="maturity-table">
 <al-card>
               <span class="mat-phase__count">{phase.count}</span>
               <span class="micro">{phase.label}</span>
             </al-card>
-</a>
+</button>
           ))
         }
       </al-layout>
@@ -168,6 +168,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       <span>YES · NO · — NO ANSWER</span>
     </div>
     <DocsTable
+      id="maturity-table"
+      data-maturity-table
       caption={`Maturity of all ${summary.total} components`}
       columns={[
         { key: 'name', label: 'Component', cellType: 'link', hrefKey: 'href' },
@@ -246,8 +248,28 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   }
 
   /* The tile is an <al-card> inside the link; the count sits over its label. */
+  /* A lifecycle card filters the table below (the index page that used to
+   * take ?status= is gone, owner 2026-12-14). A button, so it resets the
+   * native look and shows its pressed state on the card's own edge. */
   .mat-phase {
     min-width: 128px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  .mat-phase:focus-visible {
+    outline: 2px solid var(--al-semantic-color-border-primary);
+    outline-offset: 2px;
+  }
+
+  .mat-phase[aria-pressed='true'] al-card {
+    --al-card-border-color: var(--al-semantic-color-border-primary);
+    outline: 2px solid var(--al-semantic-color-border-primary);
   }
 
   .mat-phase__count {
@@ -263,3 +285,20 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
   }
 </style>
+
+<script>
+  // Lifecycle cards filter the maturity table: one phase at a time, pressed
+  // again to show every row.
+  const table = document.querySelector<HTMLElement & { data: unknown[] }>('[data-maturity-table]');
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.mat-phase[data-phase]'));
+  if (table && cards.length) {
+    const all = JSON.parse(table.getAttribute('data') || '[]') as { lifecycle: string }[];
+    for (const card of cards) {
+      card.addEventListener('click', () => {
+        const on = card.getAttribute('aria-pressed') !== 'true';
+        for (const other of cards) other.setAttribute('aria-pressed', String(other === card && on));
+        table.data = on ? all.filter((row) => row.lifecycle === card.dataset.phase) : all;
+      });
+    }
+  }
+</script>

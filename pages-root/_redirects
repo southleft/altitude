@@ -70,14 +70,14 @@
 /docs/:project/recipes         /docs/:project/tokens/#tier-3   301
 /docs/:project/recipes/        /docs/:project/tokens/#tier-3   301
 /docs/:project/recipes.md      /docs/:project/tokens.md        301
-/docs/patterns              /docs/templates/                301
-/docs/patterns/             /docs/templates/                301
-/docs/patterns.md           /docs/templates.md              301
+/docs/patterns              /docs/                          301
+/docs/patterns/             /docs/                          301
+/docs/patterns.md           /docs/index.md                  301
 /docs/patterns/:slug        /docs/templates/:slug           301
 /docs/patterns/:slug/       /docs/templates/:slug/          301
-/docs/:project/patterns         /docs/:project/templates/         301
-/docs/:project/patterns/        /docs/:project/templates/         301
-/docs/:project/patterns.md      /docs/:project/templates.md       301
+/docs/:project/patterns         /docs/:project/                   301
+/docs/:project/patterns/        /docs/:project/                   301
+/docs/:project/patterns.md      /docs/:project/index.md           301
 /docs/:project/patterns/:slug   /docs/:project/templates/:slug    301
 /docs/:project/patterns/:slug/  /docs/:project/templates/:slug/   301
 
@@ -87,3 +87,18 @@
 # to Function-served requests — so the SPA fallback lives in that middleware, not here.
 # A rewrite rule here would also shadow the real JS/wasm files (redirects win over assets).
 /open-pencil    /open-pencil/    301
+# The component and template index pages were removed (2026-12-14): the
+# sidebar's COMPONENTS groups are the index. Exact paths only, so
+# /docs/components/<name> and /docs/templates/<name> still resolve.
+/docs/components            /docs/                          301
+/docs/components/           /docs/                          301
+/docs/components.md         /docs/index.md                  301
+/docs/templates             /docs/                          301
+/docs/templates/            /docs/                          301
+/docs/templates.md          /docs/index.md                  301
+/docs/:project/components       /docs/:project/                   301
+/docs/:project/components/      /docs/:project/                   301
+/docs/:project/components.md    /docs/:project/index.md           301
+/docs/:project/templates        /docs/:project/                   301
+/docs/:project/templates/       /docs/:project/                   301
+/docs/:project/templates.md     /docs/:project/index.md           301
