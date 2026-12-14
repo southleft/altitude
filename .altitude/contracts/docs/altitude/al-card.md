@@ -139,7 +139,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
+| background-color | `--al-semantic-color-layer-raised` | `theme/color/layer/raised` |
 | border-color | `--al-semantic-color-border-weak` | `theme/color/border/weak` |
 | border-radius | `--al-semantic-border-radius-lg` | `theme/border/radius/lg` |
 | border-width | `--al-semantic-border-width` | `theme/border/width/@` |

@@ -256,7 +256,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
+| background-color | `--al-semantic-color-layer-raised` | `theme/color/layer/raised` |
 | border-radius | `--al-semantic-border-radius-surface` | `theme/border/radius/surface` |
 | box-shadow | `--al-semantic-effect-box-shadow` | `theme/box-shadow/@` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
