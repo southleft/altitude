@@ -67,4 +67,5 @@ Tracked in GitHub: epic southleft/altitude#112, issues #88–#111 (TOK-01 … TO
 - #111 release (remove legacy names, v2 typography presets, theme-switcher legacy sheet; also move `check-brand-distinctiveness.js` and the `al-motion-transition()` mixin off v2 names), #113 live Figma dry run (move the file to the plan's `targetLayout`: Mortar's collections, including "Tier 3 | Recipe" and "Tier 3 | Appearance").
 - Local builds: use the `.nvmrc` Node (22.22.3). A clean `node_modules` (2026-12-04) exposed an undeclared `postcss` dependency, now declared; `build:all` passes.
 - Local VRT: 26 renders differ from baselines at HEAD too (webfont fallback); CI is the arbiter.
+- #120: the non-blocking canvas parity job has reported token parity 0% on this branch since 2026-12-07 (main: 91.8%). OpenPencil's generated library binds names the v3 contracts don't use. Running it locally needs Bun 1.4.2 (arm64). Every blocking check on PR #114 is green as of 6a4f2d7d (2026-12-14).
 
