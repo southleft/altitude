@@ -322,6 +322,18 @@ it; `weaker` and `stronger` never move:
 | default (unset) | weak | @ | strong |
 | `strong` | @ | strong | stronger |
 
+**Layers slide from their scheme's own rung** (2026-12-14). Surfaces read
+`semantic.color.layer.{base,raised,overlay,control}`, and each colour scheme
+places them on the ladder itself: dark puts the page on `weak` and cards on `@`,
+light puts the page on `@` and cards, overlays and controls on `weaker`
+(white). A layer token in the contrast files carries
+`$extensions["org.altitude.axis"].slide`, so a mode moves it one rung from
+wherever its scheme put it, clamped at the ends
+(`styles/tokens/scripts/model-contrast.mjs`): light cards stay white under
+`weak` and step to `weak` under `strong`. Each scheme block declares the slid
+value as `--al-scheme-color-layer-<layer>-<mode>`, and the contrast rules alias
+it; the DTCG resolver computes the same slide per scheme.
+
 It is a surface control, not an accessibility mode. Until 2026-12-04 the axis
 was `normal | more`, where `more` raised disabled opacity to 1 and drew
 borders in `currentColor`; that mode was removed with no replacement (owner

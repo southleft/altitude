@@ -35,3 +35,5 @@ Altitude's light neutral ladder could not carry a window: page `light.100`, card
 - Light pages change: near-white page, warm-grey cards. Consumers who need white read `background-weaker`.
 - Under `contrast="strong"`, a surface can land on the default border colour, so hairlines drawn in it disappear. Mortar defers the same "border trio"; extending the window to borders is a follow-up.
 - `token-equivalence-allowlist.json` declares the intended drift, including the removed `cozy`, `more` and `normal` contexts (`name: "(context)"`).
+
+**Amended (2026-12-14):** surfaces now read the layer tokens, and light places them off the ladder's default rungs: page `@`, cards white (`weaker`), so light looks as it did before the reorder while the fill ladder stays one way. Contrast slides each scheme's own layers ([[decision/surfaces-read-layer-tokens]]).

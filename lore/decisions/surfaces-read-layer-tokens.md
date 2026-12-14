@@ -5,7 +5,7 @@ summary: Page, card, overlay and control surfaces read semantic.color.layer.{bas
 supersedes: []
 depends_on: [decision/theme-axes-follow-mortar]
 related: [decision/tokens-mirror-mortar, concept/recipe]
-code: [libs/al-web-components/components, libs/sl-web-components/components, libs/al-web-components/styles/tokens/tier-03-recipe, libs/al-web-components/styles/core/base.scss, apps/docs/src/styles/docs.css]
+code: [libs/al-web-components/styles/tokens/scripts/model-contrast.mjs, libs/al-web-components/styles/tokens/tier-02-semantic/color-scheme/color-scheme.light.json, libs/al-web-components/styles/tokens/tier-02-semantic/contrast, libs/al-web-components/components, libs/sl-web-components/components, libs/al-web-components/styles/tokens/tier-03-recipe, libs/al-web-components/styles/core/base.scss, apps/docs/src/styles/docs.css]
 verified: 2026-12-14T13:30
 ---
 
@@ -22,6 +22,10 @@ Component QA (2026-12-14) compared the docs against the old site: light-scheme f
 - `layer.control`: the form-control recipe and toggle-button's `background` variant.
 
 The swap was value-preserving at default contrast (layer.raised/overlay/control = `background.@`, layer.base = `background.weak`, in both schemes and both brands).
+
+**Light values** (owner, 2026-12-14): page `layer.base` = `background.@` (241), cards, overlays and controls = `background.weaker` (white), as the old site; dark keeps page `weak`, cards `@`. The fill ladder is unchanged (Mortar's).
+
+**Contrast slides each scheme's own layers** (owner chose to extend the build): with light cards on `weaker` and dark cards on `@`, a contrast file cannot name one fixed rung for both, so its layer tokens are marked `slide` and move one rung from wherever the scheme put them, clamped (`styles/tokens/scripts/model-contrast.mjs`, shared by the CSS build and the resolver; `.altitude/AXES.md` §2.5). Measured: dark unchanged in every contrast context; light page/card = 241/white (default), 248/white (weak), 213/248 (strong).
 
 ## Consequences
 - Page and card colour change in one place per scheme (`color-scheme.<scheme>.json` layer rebinds) without moving the fill ladder.

@@ -38,6 +38,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { UNIT_CONVENTIONS, isAlias, aliasTarget } from '../../../cli/lib/token-value.mjs';
 import { brandParts } from './model-brand.mjs';
+import { slides, slideRung, rungPath, rungOfPath } from './model-contrast.mjs';
 import { themeFile, schemeFile, axisFile, recipeAxes, recipeAxisFile } from './model-layout.mjs';
 
 const EXT = 'org.altitude.resolver';
@@ -176,6 +177,13 @@ export async function buildResolvers({ dtcgDir, resolverDir, projects, schemes, 
         // aliases scheme-resolved copies for the same reason).
         const file = axisFile('contrast', mode, dtcgDir);
         const window = leaves(await readJson(file)).map(({ path: segs, node }) => {
+          if (slides(node)) {
+            // A layer slides one rung from wherever this scheme puts it (model-contrast.mjs).
+            const at = own.get(segs.join('.'));
+            const rung = isAlias(at) ? rungOfPath(aliasTarget(at)) : null;
+            if (!rung) throw new Error(`[resolver] ${project}/${scheme}: ${segs.join('.')} slides with contrast, but the scheme sets it to ${JSON.stringify(at)}, not a background rung`);
+            return { path: segs, node: publishable({ ...node, $value: own.get(rungPath(slideRung(rung, mode))) }) };
+          }
           const target = isAlias(node.$value) ? aliasTarget(node.$value) : null;
           if (!target || !own.has(target)) return { path: segs, node: publishable(node) };
           return { path: segs, node: publishable({ ...node, $value: own.get(target) }) };

@@ -65,6 +65,7 @@ const SUITE = [
   'validate-token-tiers.test.mjs',
   'component-token-proof.test.mjs',
   'token-describe.test.mjs',
+  'contrast-slide.test.mjs',
   'token-equivalence.test.mjs',
   'token-legacy.test.mjs',
 ];
