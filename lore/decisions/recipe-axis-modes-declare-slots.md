@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/recipe-slots-are-never-declared, decision/axes-are-data-attributes]
 related: [concept/recipe, decision/tokens-mirror-mortar]
 code: [libs/al-web-components/styles/tokens/scripts/model-recipe.mjs, libs/al-web-components/styles/tokens/token-build.mjs, libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/styles/tokens/scripts/model-layout.mjs, libs/al-web-components/styles/tokens/tier-03-recipe/appearance/]
-verified: 2026-12-09T14:41
+verified: 2026-12-14T11:56
 ---
 
 # Recipe axis modes declare slots

@@ -819,7 +819,6 @@ $-al-recipe-states: (
 
 @mixin al-recipe-surface($hooks: (), $states: ()) {
   background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-background-color, var(--al-semantic-color-transparent-none)));
-  backdrop-filter: -al-recipe-hook($hooks, backdrop-filter, (blur(var(--al-recipe-surface-background-blur, var(--al-semantic-effect-background-blur-none)))));
   border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-surface-border-color, var(--al-semantic-color-transparent-none)));
   border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-surface-border-width, var(--al-semantic-border-width-none)));
   border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-surface-border-style, var(--al-semantic-border-style)));
@@ -827,5 +826,4 @@ $-al-recipe-states: (
   box-shadow: -al-recipe-hook($hooks, box-shadow, (var(--al-recipe-surface-effect-box-shadow, var(--al-semantic-effect-box-shadow-none)), var(--al-recipe-surface-effect-box-shadow-inset, var(--al-semantic-effect-box-shadow-inset-none))));
   padding-block: -al-recipe-hook($hooks, padding-block, var(--al-recipe-surface-padding-block, var(--al-semantic-space-none)));
   padding-inline: -al-recipe-hook($hooks, padding-inline, var(--al-recipe-surface-padding-inline, var(--al-semantic-space-none)));
-  background-image: -al-recipe-hook($hooks, background-image, var(--al-recipe-surface-background-image, linear-gradient(var(--al-recipe-surface-background-gradient-angle, var(--al-semantic-effect-gradient-angle)), var(--al-recipe-surface-background-gradient-start, var(--al-semantic-color-transparent-none)), var(--al-recipe-surface-background-gradient-stop, var(--al-semantic-color-transparent-none)))));
 }

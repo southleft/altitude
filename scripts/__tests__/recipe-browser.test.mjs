@@ -101,7 +101,7 @@ try {
     </body></html>`);
     const s = await surface.evaluate(() => {
       const cs = (id) => getComputedStyle(document.getElementById(id));
-      const pick = (id) => ({ bg: cs(id).backgroundColor, border: cs(id).borderTopWidth, shadow: cs(id).boxShadow, blur: cs(id).backdropFilter, image: cs(id).backgroundImage, pad: cs(id).paddingTop });
+      const pick = (id) => ({ bg: cs(id).backgroundColor, border: cs(id).borderTopWidth, shadow: cs(id).boxShadow, pad: cs(id).paddingTop });
       return { plain: pick('plain'), elevated: pick('elevated'), island: pick('island'), reset: pick('reset'), outlined: pick('outlined'), surface: pick('surface'), raisedDark: cs('raised-dark').color, raisedLight: cs('raised-light').color };
     });
     ok(s.plain.bg === 'rgba(0, 0, 0, 0)' && s.plain.border === '0px' && s.plain.pad === '0px', 'no appearance: the default mode (transparent, no edge, no inset)', JSON.stringify(s.plain));

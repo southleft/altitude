@@ -171,11 +171,13 @@ Why: lore decision/recipe-axis-modes-declare-slots. Proof: `test:recipes`
 `check:resolver`, which compares each declared slot with its own declaration.
 
 **Parts and templates.** A slot with `property: false` is a part, read only by
-another slot's `template` (`blur({})`, `{}, {recipe.surface.effect.box-shadow-inset}`)
-or by the derived gradient. A unit with `background.gradient.*` parts gets a
-derived `background-image`, itself a slot (`--al-recipe-surface-background-image`):
+another slot's `template` (`{}, {recipe.surface.effect.box-shadow-inset}`)
+or by a derived gradient. A unit with `background.gradient.*` parts gets a
+derived `background-image`, itself a slot (`--al-recipe-<unit>-background-image`):
 a gradient function cannot be substituted through `var()`, so the function comes
 from the `type` part's target (`semantic.effect.gradient.type.<linear|radial>`).
+No recipe has gradient or blur parts since the appearance cut (2026-12-14); the
+model still supports them.
 
 ## Figma
 

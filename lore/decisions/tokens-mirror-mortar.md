@@ -27,7 +27,7 @@ Mortar's recipe consumption model is adopted: one wearable unit per recipe, with
 
 Altitude keeps what Mortar has no equivalent for: data-viz colours, breakpoints and the v2 compatibility names, which go in v4.
 
-Adopted in part (owner, 2026-12-14): the appearance axis keeps four of Mortar's seven modes (default, outlined, elevated, surface). Gradient, gradient-radial and glass are not adopted; the surface recipe keeps Mortar's slot set, so a mode can return without a recipe change.
+Adopted in part (owner, 2026-12-14): the appearance axis keeps four of Mortar's seven modes (default, outlined, elevated, surface). Gradient, gradient-radial and glass are not adopted, and the surface recipe drops their blur and gradient slots (owner, same day), so it is fill, edge, radius, shadows and inset. Restoring a mode means restoring those slots too; the recipe model still derives a gradient from `background.gradient.*` parts.
 
 ## Alternatives rejected
 - **Keep extending the v3 structure toward parity piece by piece.** This is what produced the drift; there is no single reference to check against.

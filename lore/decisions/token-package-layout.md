@@ -7,7 +7,7 @@ supersedes: []
 depends_on: [decision/tokens-mirror-mortar]
 related: [decision/vendor-tokens-inline, decision/keep-style-dictionary-through-v3, component/token-architecture-tooling]
 code: [libs/al-web-components/styles/tokens/, libs/al-web-components/styles/scripts/, libs/al-web-components/package.json, scripts/copy-assets-to-dist.js, .changeset/token-package-layout.md, MIGRATION.md]
-verified: 2026-12-14T11:47
+verified: 2026-12-14T11:56
 ---
 
 # Token package layout

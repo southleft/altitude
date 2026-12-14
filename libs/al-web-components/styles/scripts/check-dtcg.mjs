@@ -37,7 +37,7 @@ const VENDOR_FAMILIES = [
   'primitive.typography.font-style',
   'primitive.typography.text-decoration',
   // CSS gradient keywords (Mortar's $type string): the type names the function, shape and extent a radial's geometry.
-  ...['type', 'shape', 'extent'].flatMap((k) => [`primitive.effect.gradient.${k}`, `semantic.effect.gradient.${k}`, `recipe.surface.background.gradient.${k}`]),
+  ...['type', 'shape', 'extent'].flatMap((k) => [`primitive.effect.gradient.${k}`, `semantic.effect.gradient.${k}`]),
 ];
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
