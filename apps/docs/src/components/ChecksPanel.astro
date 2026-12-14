@@ -157,7 +157,9 @@ const STATE_TONE = {
 }
 </DocsSection>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .checks {
     margin-bottom: var(--al-semantic-space-3xl);
   }
@@ -168,7 +170,7 @@ const STATE_TONE = {
 
   .checks__note {
     margin: var(--al-semantic-space) 0 0;
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content-weak);
     border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
     padding-left: var(--al-semantic-space-sm);
@@ -176,7 +178,7 @@ const STATE_TONE = {
   }
 
   .checks__note code {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
   }
 
   .checks__contrast-rule {

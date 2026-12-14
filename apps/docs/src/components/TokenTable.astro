@@ -179,7 +179,7 @@ const dotted = (text: string) => text.split('.');
               const example = value ? (
                 <Fragment>
                   {row.style && (
-                    <span class="ex-text ex-specimen" style={row.style}>
+                    <span class="ex-text ex-specimen" data-docs-specimen style={row.style}>
                       {row.sampleText ?? 'Aa'}
                     </span>
                   )}
@@ -324,7 +324,9 @@ const dotted = (text: string) => text.split('.');
   });
 </script>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .tt-label {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-2xs);
     color: var(--al-semantic-color-content-weak);
@@ -335,15 +337,13 @@ const dotted = (text: string) => text.split('.');
     border-collapse: collapse;
     table-layout: fixed;
     margin-block-end: var(--al-semantic-space-lg);
-    font-size: var(--al-semantic-typography-font-size-sm);
-    line-height: 1.4;
+    @include al-recipe-typography-body-sm;
   }
 
   .tt thead th {
     text-align: start;
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
+    @include al-recipe-typography-kicker-xs-semibold;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--al-semantic-color-content-weak);
     padding: var(--al-semantic-space-2xs) var(--al-semantic-space-sm) var(--al-semantic-space-2xs) 0;
     border-block-end: 1px solid var(--al-semantic-color-border);
@@ -375,7 +375,6 @@ const dotted = (text: string) => text.split('.');
     border-radius: var(--al-semantic-border-radius-sm);
     background: var(--al-semantic-color-background-primary-weaker);
     color: var(--al-semantic-color-content-primary);
-    letter-spacing: 0.04em;
   }
 
   .tt th.is-current .tt-current-mark {
@@ -392,8 +391,7 @@ const dotted = (text: string) => text.split('.');
     position: relative;
     display: block;
     cursor: copy;
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
     overflow-wrap: anywhere;
   }
@@ -416,7 +414,7 @@ const dotted = (text: string) => text.split('.');
     border-radius: var(--al-semantic-border-radius-sm);
     background: var(--al-semantic-color-content);
     color: var(--al-semantic-color-background);
-    font-size: var(--al-semantic-typography-font-size-2xs);
+    @include al-recipe-typography-body-xs;
     white-space: nowrap;
   }
 
@@ -426,7 +424,7 @@ const dotted = (text: string) => text.split('.');
   .tt-muted {
     display: block;
     color: var(--al-semantic-color-content-weak);
-    font-size: var(--al-semantic-typography-font-size-2xs);
+    @include al-recipe-typography-body-xs;
     overflow-wrap: anywhere;
   }
 
@@ -453,8 +451,7 @@ const dotted = (text: string) => text.split('.');
   }
 
   .tt-value {
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
   }
 
@@ -564,8 +561,7 @@ const dotted = (text: string) => text.split('.');
     background: var(--al-semantic-color-content);
   }
   .ex-keyword {
-    font-family: var(--al-semantic-typography-font-family-mono, monospace);
-    font-size: 11px;
+    @include al-recipe-typography-code-xs;
   }
 
   .ex-shadow {
@@ -701,7 +697,7 @@ const dotted = (text: string) => text.split('.');
     display: flex;
     flex-direction: column;
     inline-size: max-content;
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content);
   }
 

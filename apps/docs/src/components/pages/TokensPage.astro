@@ -765,7 +765,9 @@ const axisDefaults = JSON.stringify({
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .foundations-note {
     margin: 0 0 var(--al-semantic-space-sm);
     max-width: var(--al-semantic-size-max-width-sm);
@@ -801,8 +803,7 @@ const axisDefaults = JSON.stringify({
   .tier-count {
     margin-inline-start: var(--al-semantic-space-2xs);
     opacity: 0.7;
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-2xs);
+    @include al-recipe-typography-code-xs;
   }
 
   .tier-view[hidden] {
@@ -848,15 +849,14 @@ const axisDefaults = JSON.stringify({
     padding: 2px var(--al-semantic-space-xs);
     border-inline-start: var(--al-semantic-border-width-md) solid transparent;
     color: var(--al-semantic-color-content);
-    font-size: var(--al-semantic-typography-font-size-sm);
-    line-height: 1.35;
+    @include al-recipe-typography-body-sm;
     text-decoration: none;
   }
 
   .tier-index ul ul a {
     padding-inline-start: var(--al-semantic-space-lg);
     color: var(--al-semantic-color-content-weak);
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-body-xs;
   }
 
   .tier-index a:hover {
@@ -868,14 +868,12 @@ const axisDefaults = JSON.stringify({
   .tier-index a[aria-current='location'] {
     border-inline-start-color: var(--al-semantic-color-content-primary);
     color: var(--al-semantic-color-content);
-    font-weight: var(--al-semantic-typography-font-weight-medium);
+    @include al-recipe-typography-body-sm-medium;
   }
 
   .tier-index__count {
     color: var(--al-semantic-color-content-weak);
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: var(--al-semantic-typography-font-size-2xs);
-    font-weight: normal;
+    @include al-recipe-typography-code-xs;
   }
 
   .tier-index li[hidden] {

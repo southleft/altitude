@@ -226,7 +226,9 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .mat-lede {
     margin: 0 0 var(--al-semantic-space-lg);
     max-width: var(--al-semantic-size-max-width-sm);
@@ -281,8 +283,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   }
 
   .mat-phase__count {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    @include al-recipe-typography-body-md-semibold;
   }
 </style>
 

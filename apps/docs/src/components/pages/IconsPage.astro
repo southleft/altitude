@@ -247,7 +247,9 @@ import 'altitude-web-components/components/icon/lazy';`;
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .icons-lede {
     margin: 0 0 var(--al-semantic-space-xl);
     max-width: var(--al-semantic-size-max-width-sm);
@@ -326,7 +328,7 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
+    @include al-recipe-typography-kicker-xs-semibold;
     color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;

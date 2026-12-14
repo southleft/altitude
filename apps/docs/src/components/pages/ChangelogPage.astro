@@ -87,7 +87,9 @@ const released = await Promise.all(
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .cl-lede {
     color: var(--al-semantic-color-content-weak);
     max-width: 68ch;
@@ -119,7 +121,7 @@ const released = await Promise.all(
   }
 
   .cl-pkg {
-    font-size: var(--al-semantic-typography-kicker-sm-font-size);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -129,19 +131,18 @@ const released = await Promise.all(
   }
 
   .cl-body :global(h3) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-lg-font-size) / var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-font-family-primary);
+    @include al-recipe-typography-body-lg-semibold;
     margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-xs);
   }
 
   .cl-body :global(h4) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-md-font-size) / var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-font-family-primary);
+    @include al-recipe-typography-body-md-semibold;
     margin: var(--al-semantic-space-lg) 0 var(--al-semantic-space-2xs);
   }
 
   .cl-body :global(p),
   .cl-body :global(li) {
-    font-size: var(--al-semantic-typography-body-sm-font-size);
-    line-height: var(--al-semantic-typography-body-sm-line-height);
+    @include al-recipe-typography-body-sm;
     margin: 0 0 var(--al-semantic-space-xs);
   }
 
@@ -151,7 +152,6 @@ const released = await Promise.all(
   }
 
   .cl-body :global(code) {
-    font-family: var(--al-semantic-typography-font-family-mono);
-    font-size: 0.92em;
+    @include al-recipe-typography-code-xs;
   }
 </style>

@@ -21,6 +21,7 @@ graph LR
     decision_component_literals_snap_to_tokens["decision/component-literals-snap-to-tokens"]:::draft
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
     decision_docs_navigation_follows_atomic_design["decision/docs-navigation-follows-atomic-design"]:::draft
+    decision_docs_text_wears_type_recipes["decision/docs-text-wears-type-recipes"]:::draft
     decision_drop_tertiary_colour_role["decision/drop-tertiary-colour-role"]:::draft
     decision_dtcg_resolver_is_generated["decision/dtcg-resolver-is-generated"]:::draft
     decision_extend_token_pipeline["decision/extend-token-pipeline"]:::superseded
@@ -81,6 +82,10 @@ graph LR
   decision_component_token_names_from_bem --- feature_token_architecture_v3
   decision_component_token_names_from_bem --- concept_component_token
   decision_docs_navigation_follows_atomic_design --- decision_kicker_is_mortars_name
+  decision_docs_text_wears_type_recipes --> decision_kicker_is_mortars_name
+  decision_docs_text_wears_type_recipes --> decision_recipe_mixins_are_named_for_the_recipe
+  decision_docs_text_wears_type_recipes --- decision_docs_navigation_follows_atomic_design
+  decision_docs_text_wears_type_recipes --- concept_recipe
   decision_drop_tertiary_colour_role --- feature_token_architecture_v3
   decision_drop_tertiary_colour_role --- decision_semantic_colour_vocabulary
   decision_extend_token_pipeline --- feature_token_architecture_v3
@@ -166,6 +171,7 @@ graph LR
   decision_component_literals_snap_to_tokens -. applies to .-> component_token_architecture_tooling
   decision_component_token_names_from_bem -. applies to .-> component_token_architecture_tooling
   decision_docs_navigation_follows_atomic_design -. applies to .-> component_example_and_site_apps
+  decision_docs_text_wears_type_recipes -. applies to .-> component_example_and_site_apps
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps

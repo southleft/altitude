@@ -325,7 +325,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
           <span class="swatch--accent-soft"></span>
           <span class="swatch--ink"></span>
           <span class="swatch--line"></span>
-          <span class="split__aa">Aa</span>
+          <span class="split__aa" data-docs-specimen>Aa</span>
         </div>
         <div class="t-heading-sm">Color, type, space, elevation <span class="accent">→</span></div>
       </a>
@@ -357,7 +357,9 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   /*
    * Arrangement lives on <al-layout> (R4); these classes only CONFIGURE each
    * layout through its documented hooks (--al-layout-template for a track
@@ -392,24 +394,23 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .status-card__rows dt {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    @include al-recipe-typography-kicker-xs-semibold;
     color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__rows dd {
     margin: 0;
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-font-size)/1 var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-sm;
   }
 
   .status-card__foot {
     margin: var(--al-semantic-space-md) 0 0;
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__foot code {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
   }
 
   .hero {
@@ -448,8 +449,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .hero__plate-label {
     position: absolute;
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    @include al-recipe-typography-kicker-xs-semibold;
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -570,9 +570,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     margin: var(--al-semantic-space-md) 0;
   }
 
-  .site-foot__link {
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
-  }
+  .site-foot__link {  }
 
   .split__cell {
     padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
@@ -623,7 +621,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__aa {
-    font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-font-size-xl)/1 var(--al-semantic-typography-font-family-primary);
+    @include al-recipe-typography-body-md-bold;
     margin-left: var(--al-semantic-space-sm);
     width: auto !important;
     height: auto !important;

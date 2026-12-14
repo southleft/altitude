@@ -88,6 +88,21 @@ export default defineConfig({
 
   vite: {
     plugins: [glyphImports(), stageGlyphs(), docsTokens()],
+    /*
+     * Docs styles wear the library's recipe mixins the way its components do
+     * (`@use 'core/mixins/recipes' as *;`): the library's styles folder is a
+     * Sass load path, and so is this app's, for the docs type layer.
+     */
+    css: {
+      preprocessorOptions: {
+        scss: {
+          loadPaths: [
+            fileURLToPath(new URL('../../libs/al-web-components/styles', import.meta.url)),
+            fileURLToPath(new URL('./src/styles', import.meta.url)),
+          ],
+        },
+      },
+    },
     optimizeDeps: {
       /*
        * NEVER PRE-BUNDLE THE WORKSPACE LIBRARIES.

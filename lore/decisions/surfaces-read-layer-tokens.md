@@ -5,8 +5,8 @@ summary: Page, card, overlay and control surfaces read semantic.color.layer.{bas
 supersedes: []
 depends_on: [decision/theme-axes-follow-mortar]
 related: [decision/tokens-mirror-mortar, concept/recipe]
-code: [libs/al-web-components/styles/tokens/scripts/model-contrast.mjs, libs/al-web-components/styles/tokens/tier-02-semantic/color-scheme/color-scheme.light.json, libs/al-web-components/styles/tokens/tier-02-semantic/contrast, libs/al-web-components/components, libs/sl-web-components/components, libs/al-web-components/styles/tokens/tier-03-recipe, libs/al-web-components/styles/core/base.scss, apps/docs/src/styles/docs.css]
-verified: 2026-12-14T13:30
+code: [libs/al-web-components/styles/tokens/scripts/model-contrast.mjs, libs/al-web-components/styles/tokens/tier-02-semantic/color-scheme/color-scheme.light.json, libs/al-web-components/styles/tokens/tier-02-semantic/contrast, libs/al-web-components/components, libs/sl-web-components/components, libs/al-web-components/styles/tokens/tier-03-recipe, libs/al-web-components/styles/core/base.scss, apps/docs/src/styles/docs.scss]
+verified: 2026-12-14T16:24
 ---
 
 # Surfaces read layer tokens

@@ -292,7 +292,7 @@ type roles to `primitive.typography.font-family.plex` (IBM Plex Sans) and
 `.secondary` (Agrandir), so southleft consumers load those fonts themselves:
 `apps/southleft/src/styles/fonts.css` does it for the site (files self-hosted
 under `apps/southleft/public/fonts/`, `font-display: swap`), and
-`apps/docs/src/styles/docs.css` does the same so southleft previews resolve.
+`apps/docs/src/styles/docs.scss` does the same so southleft previews resolve.
 Southleft owns the Agrandir and IBM Plex licences for southleft.com; the
 `altitude` brand loads no webfont beyond what `main.scss` fetches.
 

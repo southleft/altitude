@@ -207,7 +207,7 @@ const fullLayout = [
       "ARRANGEMENT VS. UTILITIES" lede above). `.util-demo` stays a plain div
       for the same reason plus its own box-model (border/padding/background).
     -->
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <div class="al-u-grid cols:6@md cols:3@lg al-u-gap-lg">
         {[1, 2, 3, 4].map((n) => <div class="util-po">{n}</div>)}
       </div>
@@ -218,7 +218,7 @@ const fullLayout = [
     <p class="t-body-md util-lede">
       Columns that are not uniform declare their own span, on the element that spans it.
     </p>
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <div class="al-u-grid al-u-gap-lg">
         <div class="util-po al-u-grid__item col:6 col:8@md">1</div>
         <div class="util-po al-u-grid__item col:6 col:4@md">2</div>
@@ -230,7 +230,7 @@ const fullLayout = [
     <p class="t-body-md util-lede">
       The same idea vertically — a cell that occupies two rows, with no row wrapper anywhere.
     </p>
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <div class="al-u-grid">
         <div class="util-po al-u-grid__item col:8@md">1</div>
         <div class="util-po al-u-grid__item col:4@md row:2@md">2</div>
@@ -244,7 +244,7 @@ const fullLayout = [
       <code class="mono">offset:N</code> starts an item in track N, leaving the tracks before it
       empty.
     </p>
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <div class="al-u-grid">
         <div class="util-po al-u-grid__item col:7@md offset:2@md">1</div>
         <div class="util-po al-u-grid__item col:3@md">2</div>
@@ -257,7 +257,7 @@ const fullLayout = [
       Multiple rows come from filling {grid.columns} tracks, not from a row wrapper per row. All
       {grid.columns} spans, in one container:
     </p>
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <div class="al-u-grid">
         {fullLayout.map((span) => <div class={`util-po al-u-grid__item col:${span}`}>{span}</div>)}
       </div>
@@ -301,7 +301,7 @@ const fullLayout = [
     <!-- ARRANGEMENT IS <al-layout> (R4) for the two DEMO PANELS side by
          side; .util-demo keeps the box-model, the al-u-gap-* children inside
          are the utility classes being documented (see the EXEMPT note above). -->
-    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface">
+    <div class="util-demo al-u-recipe-surface" data-al-appearance="surface" data-docs-specimen>
       <al-layout variant="grid" columns={2} noCollapse class="util-demo--pair">
         <div class="al-u-gap-lg">
           <div class="util-po">Item</div>
@@ -387,7 +387,9 @@ const fullLayout = [
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .util-lede {
     margin: 0 0 var(--al-semantic-space-lg);
     max-width: var(--al-semantic-size-max-width-sm);
@@ -401,8 +403,7 @@ const fullLayout = [
 
   .util-h2 {
     margin: var(--al-semantic-space-3xl) 0 var(--al-semantic-space-sm);
-    font-size: var(--al-semantic-typography-font-size-sm);
-    line-height: var(--al-semantic-typography-line-height-sm);
+    @include al-recipe-typography-body-sm-semibold;
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
@@ -441,7 +442,7 @@ const fullLayout = [
   .util-po {
     background: var(--al-semantic-color-content-primary);
     color: var(--al-semantic-color-background-weak);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
     padding: var(--al-semantic-space-md) var(--al-semantic-space-sm);
     text-align: center;
     display: grid;

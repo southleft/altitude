@@ -113,7 +113,8 @@ const { href, project } = context;
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
   .detail-crumbs {
     display: flex;
     justify-content: space-between;
@@ -152,13 +153,13 @@ const { href, project } = context;
   .pat-problems {
     margin: var(--al-semantic-space-sm) 0 0;
     padding-left: var(--al-semantic-space-md);
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family);
+    @include al-recipe-typography-body-xs;
     color: var(--al-semantic-color-content-weak);
   }
 
   .pat-problems__error {
     color: var(--al-semantic-color-content);
-    font-weight: var(--al-semantic-typography-font-weight-semibold);
+    @include al-recipe-typography-body-sm-semibold;
   }
 
   .pat-code {

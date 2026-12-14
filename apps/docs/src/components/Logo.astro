@@ -51,11 +51,12 @@ const initial = (project.shortName[0] ?? '?').toUpperCase();
   )
 }
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .logo-word {
     display: block;
-    font: var(--al-semantic-typography-font-weight-bold) var(--al-semantic-typography-font-size-md)/1 var(--al-semantic-typography-font-family-primary);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    @include al-recipe-typography-body-md-bold;
     text-transform: lowercase;
   }
 

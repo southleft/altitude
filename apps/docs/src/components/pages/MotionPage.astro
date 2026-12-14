@@ -772,7 +772,9 @@ const TIERS = [
   </al-theme>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .motion-lede {
     margin: 0 0 var(--al-semantic-space-lg);
     max-width: var(--al-semantic-size-max-width-prose);
@@ -804,14 +806,14 @@ const TIERS = [
   }
 
   .tier-card__title {
-    font-size: var(--al-semantic-typography-font-size);
+    @include al-recipe-typography-body-md-bold;
   }
 
   .tier-card__where,
   .track-row__token,
   .curve-card__value,
   .curve-card__token {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
     word-break: break-all;
   }
@@ -834,7 +836,7 @@ const TIERS = [
   }
 
   .axis-bar__attr {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -863,7 +865,7 @@ const TIERS = [
   }
 
   .probe__value {
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
@@ -886,28 +888,26 @@ const TIERS = [
   }
 
   .axis-table__head {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    @include al-recipe-typography-kicker-xs-semibold;
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);
   }
 
   .axis-table__name {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
 
   .axis-table__tag {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
-    letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
+    @include al-recipe-typography-kicker-xs-semibold;
     color: var(--al-semantic-color-content-primary);
     font-style: normal;
     margin-left: var(--al-semantic-space-xs);
   }
 
   .axis-table__cell {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
     word-break: break-all;
   }
@@ -983,7 +983,7 @@ const TIERS = [
   }
 
   .curve-card__name {
-    font-size: var(--al-semantic-typography-font-size-sm);
+    @include al-recipe-typography-body-sm-bold;
   }
 
   .curve-card__plot {
@@ -1102,7 +1102,7 @@ const TIERS = [
   }
 
   .choreo-card__name {
-    font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-font-size-xs)/var(--al-semantic-typography-line-height-xs) var(--al-semantic-typography-font-family-mono);
+    @include al-recipe-typography-code-xs;
   }
 
   .choreo-stage {
@@ -1136,7 +1136,7 @@ const TIERS = [
 
   .choreo-stage--text {
     display: block;
-    font: var(--al-semantic-typography-font-weight-medium) var(--al-semantic-typography-body-lg-font-size)/var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-body-lg-font-family);
+    @include al-recipe-typography-body-lg-medium;
     color: var(--al-semantic-color-content);
   }
 
@@ -1209,7 +1209,7 @@ const TIERS = [
 
   .choreo-card__meta dd {
     margin: 0;
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-code-xs;
     word-break: break-all;
   }
 
@@ -1255,14 +1255,14 @@ const TIERS = [
   }
 
   .preset-tile__name {
-    font-size: var(--al-semantic-typography-font-size-xs);
+    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
   }
 
   .preset-tile__props {
     color: var(--al-semantic-color-content-weak);
     text-transform: none;
-    letter-spacing: var(--al-semantic-typography-letter-spacing-normal);
+    @include al-recipe-typography-code-xs;
   }
 
   /* ---------------------------------------------------------------- usage */
@@ -1307,7 +1307,6 @@ const TIERS = [
     .axis-table__head,
     .axis-table__row {
       grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
-      font-size: var(--al-semantic-typography-font-size-2xs);
     }
   }
 </style>

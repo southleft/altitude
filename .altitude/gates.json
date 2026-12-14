@@ -977,6 +977,22 @@
       "note": "Reads the SCSS source only. Lower the baseline with node scripts/check-design-literals.mjs --update after removing literals."
     },
     {
+      "id": "check:docs-type",
+      "npmScript": "check:docs-type",
+      "command": "pnpm run check:docs-type",
+      "purpose": "Every piece of docs text wears a type recipe: no docs rule sets font, font-size, font-weight, line-height, letter-spacing or font-family by hand, outside a short named exception list.",
+      "purposeSource": "script-header",
+      "needs": [
+        "none"
+      ],
+      "blocking": true,
+      "ci": "hand-run gates (ds-projects, sl-scope, lit-a11y, brands, audit)",
+      "ciVia": null,
+      "tier": "fast",
+      "group": "docs",
+      "note": "Reads the docs style sources only. The docs look is set by recipe slot assignments on the shell (apps/docs/src/styles/docs.scss)."
+    },
+    {
       "id": "check:component-tokens",
       "npmScript": "check:component-tokens",
       "command": "pnpm run check:component-tokens",

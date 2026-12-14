@@ -879,6 +879,8 @@ jobs:
         run: pnpm run check:shadow-composites
       - name: No hard-coded design values added to component styles
         run: pnpm run check:design-literals
+      - name: Docs text wears type recipes
+        run: pnpm run check:docs-type
       - name: No phantom tokens (read via var(), never emitted)
         run: pnpm run gate:token-usage
       # generate:token-metadata MUTATES the tracked DTCG source, writing a
