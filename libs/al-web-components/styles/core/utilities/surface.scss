@@ -1,0 +1,16 @@
+/* ------------------------------------*\
+  #SURFACE RECIPE UTILITY
+\*------------------------------------ */
+
+/**
+ * The surface recipe as a class: `.al-u-recipe-surface` wears
+ * `al-recipe-surface`. `data-al-appearance` on the element or an ancestor
+ * picks the mode (default, outlined, surface, elevated); with none it is the
+ * default mode, which draws nothing.
+ */
+
+@use '../mixins/recipes' as *;
+
+.al-u-recipe-surface {
+  @include al-recipe-surface;
+}

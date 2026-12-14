@@ -178,7 +178,7 @@ import 'altitude-web-components/components/icon/lazy';`;
       {
         ICONS.map((icon) => (
           <button
-            class="icon-tile"
+            class="icon-tile al-u-recipe-surface" data-al-appearance="surface"
             type="button"
             title={tooltip(icon)}
             data-icon={icon.name}
@@ -303,8 +303,6 @@ import 'altitude-web-components/components/icon/lazy';`;
     padding: var(--al-semantic-space) var(--al-semantic-space-xs);
     cursor: pointer;
     color: inherit;
-    background: none;
-    border: 1px solid var(--al-semantic-color-border-weak);
     content-visibility: auto;
     contain-intrinsic-size: auto 94px;
   }
@@ -327,7 +325,7 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;

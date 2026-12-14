@@ -248,10 +248,8 @@ const config = {
 </div>
 
 <div class:list={['pg', fullBleed && 'pg--stacked', controlCount === 0 && 'pg--no-controls']}>
-  {/* No blueprint grid behind an organism. The grid reads as stage backdrop
-      around a shrink-wrapped atom; behind a full-bleed page section it shows
-      through the section's own background and gaps, which makes the component
-      look like it ships a grid it does not have. */}
+  {/* The stage is a plain raised surface (layer.raised, owner QA 2026-12-14),
+      no blueprint grid: a grid behind the demo read as part of the component. */}
   {/*
       `data-pg-loading` ships SET, in the static HTML, and is removed by the
       inline script below once the element upgrades. That direction matters:
@@ -265,8 +263,6 @@ const config = {
   <div
     class:list={[
       'pg__stage',
-      !fullBleed && 'blueprint',
-      !fullBleed && 'blueprint--sm',
       fullBleed && 'pg__stage--full',
     ]}
     data-pg-loading

@@ -200,10 +200,11 @@ recipes stay in `NOT_CREATED_IN_FIGMA` until the live dry run (#113).
 | `surface-overlay-panel` | `surface-overlay-panel`, `surface-overlay-panel-item` | dropdown-panel and popover (fill and lift; `$hooks` keeps `--al-panel-box-shadow`). The item is worn by menu items (link and button), command-palette options and time-selector slots. |
 | `typography` | one per role and size, and per weight | every type preset: each mixin is the whole preset (reset, scale, default weight, step-down below md; `$responsive: false` keeps the scale), worn directly by components, the brand layer and the `.al-u-recipe-typography-*` utilities. Proven equal to v2 per preset, project, scheme, breakpoint and a 125% root (`test:recipes`). |
 
-| `appearance/` (`surface`) | `surface` | none yet: wearing it changes how a component looks, so the candidates (card, the docs page panels) wait for the owner |
+| `appearance/` (`surface`) | `surface` | no component yet. The docs site's hand-built cards wear it through the `.al-u-recipe-surface` utility with `data-al-appearance="surface"` (owner, 2026-12-14) |
 | `canvas` | `canvas` | none yet (the page root is the candidate) |
 | `motion` | `motion-lift`, `-press`, `-enter`, `-exit`, `-slide`, `-grow`, `-feedback`, `-collapse` | none yet. Timing on the resting element; lift and grow move under `interactive` (hover or keyboard focus), press under `pressed`, enter under `starting` (`[data-starting-style]`), exit under `ending`. The wearer names `transition-property`. |
 
 Not yet from Mortar: the typography styles Altitude lacks (`code.md`, `code.sm`,
-`heading.xs`, `kicker.md`; `kicker.sm` is Altitude's `overline.sm`), and Mortar's
+`heading.xs`, `kicker.md`; Altitude has `kicker.sm` and `kicker.xs`, named
+`overline` until 2026-12-14), and Mortar's
 choreography tier.

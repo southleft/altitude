@@ -282,6 +282,6 @@ Successors chosen during the consumer migration, beyond the rename map:
 - Inverse: a solid contrast mark (the range thumb) takes `content.@` as its
   fill (owner decision), the opposite ink `content.on.secondary` (equal to the
   old inverse content everywhere).
-- Table column headers wear the `overline` type role
-  (`semantic.typography.overline.sm`, `letter-spacing.wider` 0.06em) instead
-  of overriding body-sm.
+- Table column headers wear `body.sm.semibold` (owner, 2026-12-14). They wore
+  the `kicker` role (mono, uppercase, `letter-spacing.wider`) from 2026-12-03;
+  that role was named `overline` until it took Mortar's name, `kicker`.

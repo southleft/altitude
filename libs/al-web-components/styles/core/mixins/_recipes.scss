@@ -731,48 +731,48 @@ $-al-recipe-states: (
   letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-display-lg-bold-letter-spacing, var(--al-semantic-typography-letter-spacing-loose)));
 }
 
-@mixin al-recipe-typography-overline-xs($hooks: (), $states: (), $responsive: true, $font: null) {
+@mixin al-recipe-typography-kicker-xs($hooks: (), $states: (), $responsive: true, $font: null) {
   @if $font {
-    font: var(#{$font}, var(--al-recipe-typography-overline-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)) var(--al-recipe-typography-overline-xs-font-size, var(--al-semantic-typography-overline-xs-font-size))/var(--al-recipe-typography-overline-xs-line-height, var(--al-semantic-typography-overline-xs-line-height)) var(--al-recipe-typography-overline-xs-font-family, var(--al-semantic-typography-overline-xs-font-family)));
+    font: var(#{$font}, var(--al-recipe-typography-kicker-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)) var(--al-recipe-typography-kicker-xs-font-size, var(--al-semantic-typography-kicker-xs-font-size))/var(--al-recipe-typography-kicker-xs-line-height, var(--al-semantic-typography-kicker-xs-line-height)) var(--al-recipe-typography-kicker-xs-font-family, var(--al-semantic-typography-kicker-xs-font-family)));
   } @else {
     font-style: normal;
     font-variant: normal;
     font-stretch: normal;
-    font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-overline-xs-font-family, var(--al-semantic-typography-overline-xs-font-family)));
-    font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-overline-xs-font-size, var(--al-semantic-typography-overline-xs-font-size)));
-    line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-overline-xs-line-height, var(--al-semantic-typography-overline-xs-line-height)));
-    font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+    font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-kicker-xs-font-family, var(--al-semantic-typography-kicker-xs-font-family)));
+    font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-kicker-xs-font-size, var(--al-semantic-typography-kicker-xs-font-size)));
+    line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-kicker-xs-line-height, var(--al-semantic-typography-kicker-xs-line-height)));
+    font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-kicker-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
   }
-  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-kicker-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
   text-transform: uppercase;
 }
 
-@mixin al-recipe-typography-overline-xs-semibold($hooks: (), $states: (), $responsive: true) {
-  @include al-recipe-typography-overline-xs($hooks, $states, $responsive);
-  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
-  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
+@mixin al-recipe-typography-kicker-xs-semibold($hooks: (), $states: (), $responsive: true) {
+  @include al-recipe-typography-kicker-xs($hooks, $states, $responsive);
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-kicker-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-kicker-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
 }
 
-@mixin al-recipe-typography-overline-sm($hooks: (), $states: (), $responsive: true, $font: null) {
+@mixin al-recipe-typography-kicker-sm($hooks: (), $states: (), $responsive: true, $font: null) {
   @if $font {
-    font: var(#{$font}, var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)) var(--al-recipe-typography-overline-sm-font-size, var(--al-semantic-typography-overline-sm-font-size))/var(--al-recipe-typography-overline-sm-line-height, var(--al-semantic-typography-overline-sm-line-height)) var(--al-recipe-typography-overline-sm-font-family, var(--al-semantic-typography-overline-sm-font-family)));
+    font: var(#{$font}, var(--al-recipe-typography-kicker-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)) var(--al-recipe-typography-kicker-sm-font-size, var(--al-semantic-typography-kicker-sm-font-size))/var(--al-recipe-typography-kicker-sm-line-height, var(--al-semantic-typography-kicker-sm-line-height)) var(--al-recipe-typography-kicker-sm-font-family, var(--al-semantic-typography-kicker-sm-font-family)));
   } @else {
     font-style: normal;
     font-variant: normal;
     font-stretch: normal;
-    font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-overline-sm-font-family, var(--al-semantic-typography-overline-sm-font-family)));
-    font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-overline-sm-font-size, var(--al-semantic-typography-overline-sm-font-size)));
-    line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-overline-sm-line-height, var(--al-semantic-typography-overline-sm-line-height)));
-    font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+    font-family: -al-recipe-hook($hooks, font-family, var(--al-recipe-typography-kicker-sm-font-family, var(--al-semantic-typography-kicker-sm-font-family)));
+    font-size: -al-recipe-hook($hooks, font-size, var(--al-recipe-typography-kicker-sm-font-size, var(--al-semantic-typography-kicker-sm-font-size)));
+    line-height: -al-recipe-hook($hooks, line-height, var(--al-recipe-typography-kicker-sm-line-height, var(--al-semantic-typography-kicker-sm-line-height)));
+    font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-kicker-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
   }
-  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-kicker-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
   text-transform: uppercase;
 }
 
-@mixin al-recipe-typography-overline-sm-semibold($hooks: (), $states: (), $responsive: true) {
-  @include al-recipe-typography-overline-sm($hooks, $states, $responsive);
-  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-overline-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
-  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-overline-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
+@mixin al-recipe-typography-kicker-sm-semibold($hooks: (), $states: (), $responsive: true) {
+  @include al-recipe-typography-kicker-sm($hooks, $states, $responsive);
+  font-weight: -al-recipe-hook($hooks, font-weight, var(--al-recipe-typography-kicker-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold)));
+  letter-spacing: -al-recipe-hook($hooks, letter-spacing, var(--al-recipe-typography-kicker-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest)));
 }
 
 @mixin al-recipe-typography-code-xs($hooks: (), $states: (), $responsive: true, $font: null) {

@@ -207,7 +207,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" noCollapse class="status-grid">
       {
         parityTotals.map((total) => (
-          <div class="hard-card status-card">
+          <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
             <div class="tier-cards__head">
               <span class="micro">FIGMA PARITY</span>
               <span class="micro micro--blue">{total.projectName.toUpperCase()}</span>
@@ -240,7 +240,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         ))
       }
 
-      <div class="hard-card status-card">
+      <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
           <span class="micro">BRAND</span>
           <span class="micro micro--blue">{project.brand.toUpperCase()}</span>
@@ -265,7 +265,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         </p>
       </div>
 
-      <div class="hard-card status-card">
+      <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
           <span class="micro">ACCESSIBILITY</span>
           <span class="micro micro--blue">
@@ -391,7 +391,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .status-card__rows dt {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     color: var(--al-semantic-color-content-weak);
   }
@@ -447,7 +447,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .hero__plate-label {
     position: absolute;
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     color: var(--al-semantic-color-content-weak);
   }

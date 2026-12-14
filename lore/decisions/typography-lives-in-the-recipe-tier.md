@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: []
 code: [libs/al-web-components/styles/tokens/scripts/compat-typography.mjs, libs/al-web-components/styles/tokens/tier-03-recipe/typography.json]
-verified: 2026-12-10T13:50
+verified: 2026-12-14T14:32
 ---
 
 # Typography lives in the recipe tier

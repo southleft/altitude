@@ -234,7 +234,7 @@ const TIERS = [
       <al-layout variant="grid" columns={3} noCollapse class="tier-grid">
         {
           TIERS.map((tier) => (
-            <div class="tier-card">
+            <div class="tier-card al-u-recipe-surface" data-al-appearance="surface">
               <div class="micro micro--blue">TIER {tier.id}</div>
               <div class="t-heading-sm tier-card__title">{tier.title}</div>
               <code class="tier-card__where">{tier.where}</code>
@@ -475,7 +475,7 @@ const TIERS = [
         <al-layout variant="grid" noCollapse class="curve-grid">
         {
           curves.map((curve) => (
-            <div class="curve-card" data-easing-card data-easing={curve.value} data-ms={CURVE_MS}>
+            <div class="curve-card al-u-recipe-surface" data-al-appearance="surface" data-easing-card data-easing={curve.value} data-ms={CURVE_MS}>
               <div class="curve-card__head">
                 <span class="t-heading-sm curve-card__name">{curve.name}</span>
                 {curve.overshoots && <al-badge variant="neutral">OVERSHOOT</al-badge>}
@@ -551,7 +551,7 @@ const TIERS = [
                 — card internals, not section arrangement. */}
             <al-layout variant="grid" noCollapse class="choreo-grid">
               {family.tokens.map((token) => (
-                <div class="choreo-card">
+                <div class="choreo-card al-u-recipe-surface" data-al-appearance="surface">
                   <div class="choreo-card__head">
                     <code class="choreo-card__name">{token.name}</code>
                     {token.stage === 'none' ? (
@@ -690,7 +690,7 @@ const TIERS = [
         <al-layout variant="grid" noCollapse class="preset-grid">
           {
             presets.map((preset) => (
-              <button class="preset-tile" type="button" data-preset={preset.name}>
+              <button class="preset-tile al-u-recipe-surface" data-al-appearance="surface" type="button" data-preset={preset.name}>
                 <span class="preset-tile__wall">
                   <span class="preset-tile__mover" data-preset-mover />
                 </span>
@@ -797,7 +797,6 @@ const TIERS = [
   }
 
   .tier-card {
-    border: 1px solid var(--al-semantic-color-border-weak);
     padding: var(--al-semantic-space-md);
     display: flex;
     flex-direction: column;
@@ -887,7 +886,7 @@ const TIERS = [
   }
 
   .axis-table__head {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);
@@ -900,7 +899,7 @@ const TIERS = [
   }
 
   .axis-table__tag {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     color: var(--al-semantic-color-content-primary);
     font-style: normal;
@@ -970,7 +969,6 @@ const TIERS = [
   }
 
   .curve-card {
-    border: 1px solid var(--al-semantic-color-border-weak);
     padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
@@ -1090,7 +1088,6 @@ const TIERS = [
   }
 
   .choreo-card {
-    border: 1px solid var(--al-semantic-color-border-weak);
     padding: var(--al-semantic-space);
     display: flex;
     flex-direction: column;
@@ -1229,8 +1226,6 @@ const TIERS = [
   }
 
   .preset-tile {
-    border: 1px solid var(--al-semantic-color-border-weak);
-    background: none;
     padding: var(--al-semantic-space-sm);
     cursor: pointer;
     text-align: left;

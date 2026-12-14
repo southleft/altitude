@@ -81,7 +81,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
           </p>
 
           {sections.length > 0 && (
-            <nav class="mig-toc" aria-label="Migration guide contents">
+            <nav class="mig-toc al-u-recipe-surface" data-al-appearance="surface" aria-label="Migration guide contents">
               <div class="micro mig-toc__head">{sections.length} SECTIONS</div>
               {/*
                 Unordered, and the markers are off: the guide numbers its own
@@ -129,10 +129,8 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc {
-    border: 1px solid var(--al-semantic-color-border-weak);
     padding: var(--al-semantic-space-md) var(--al-semantic-space-lg) var(--al-semantic-space-lg);
     margin-bottom: var(--al-semantic-space-3xl);
-    background: var(--al-semantic-color-background);
   }
 
   .mig-toc__head {
@@ -269,7 +267,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-body :global(th) {
-    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-overline-xs-font-size)/var(--al-semantic-typography-overline-xs-line-height) var(--al-semantic-typography-overline-xs-font-family);
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-kicker-xs-font-size)/var(--al-semantic-typography-kicker-xs-line-height) var(--al-semantic-typography-kicker-xs-font-family);
     letter-spacing: var(--al-semantic-typography-letter-spacing-loosest);
     text-transform: uppercase;
     color: var(--al-semantic-color-content-weak);

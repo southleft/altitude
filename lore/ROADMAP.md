@@ -15,4 +15,4 @@
 - [feature/divider-label](features/divider-label.md) · later · A label on al-divider (hairline plus a mono caption with optional meta), replacing the docs' hand-built .section-rule, used about 30 times.
 - [feature/layout-outer-spacing](features/layout-outer-spacing.md) · later · A way to space an al-layout from its neighbours (it is display: contents), replacing 13 margin-only wrapper divs in the docs.
 - [feature/stat-unboxed-variant](features/stat-unboxed-variant.md) · later · An al-stat variant without its own tile (border and fill), so a stat bar of cells can use it; the docs Overview stat bar stays hand-built until then.
-- [feature/typography-roles-for-chrome](features/typography-roles-for-chrome.md) · next · Add the type roles the docs chrome assembles by hand (2xs overline, mono/code, tight stat) and emit role weight and tracking, then move docs type onto roles.
+- [feature/typography-roles-for-chrome](features/typography-roles-for-chrome.md) · next · Add the type roles the docs chrome assembles by hand (2xs kicker, mono/code, tight stat) and emit role weight and tracking, then move docs type onto roles.

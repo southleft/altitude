@@ -117,9 +117,9 @@
    *    its sort button fills the cell and carries the same padding itself.
    */
   .al-c-table__cell--header {
-    /* The metadata layer: mono, uppercase, tracked out — the overline type
-     * role, shared with token names and timestamps. */
-    @include al-recipe-typography-overline-sm;
+    /* Column labels: body small, semibold (owner QA 2026-12-14; was the
+     * mono, uppercase kicker role). */
+    @include al-recipe-typography-body-sm-semibold;
 
     color: var(--al-semantic-color-content-weaker);
     background-color: var(--al-semantic-color-background-weak);
