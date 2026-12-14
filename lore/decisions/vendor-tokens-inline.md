@@ -7,7 +7,7 @@ supersedes: []
 depends_on: [decision/dtcg-resolver-is-generated]
 related: [decision/token-package-layout]
 code: [libs/al-web-components/styles/scripts/check-dtcg.mjs, libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/styles/tokens/tier-01-primitive/typography.json, libs/al-web-components/styles/tokens/tier-01-primitive/effects.json, libs/al-web-components/styles/tokens/tier-02-semantic/effects.json, scripts/lib/token-metadata-rules.mjs]
-verified: 2026-12-11T11:25
+verified: 2026-12-14T11:47
 ---
 
 # Vendor-typed tokens stay inline

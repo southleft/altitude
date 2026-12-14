@@ -5,7 +5,7 @@ summary: Altitude's token tree mirrors Mortar's (withmortar/design-system) layou
 code: [libs/al-web-components/styles/tokens/]
 supersedes: [decision/extend-token-pipeline]
 related: [feature/token-architecture-v3, concept/recipe, decision/brands-restate-tier-1, decision/axes-are-data-attributes]
-verified: 2026-12-10T13:50
+verified: 2026-12-14T11:47
 ---
 
 ## Context
@@ -26,6 +26,8 @@ Mortar's token tree is the template. Wherever Mortar has a folder, file name, to
 Mortar's recipe consumption model is adopted: one wearable unit per recipe, with its states nested inside. That needs component states exposed as standard attributes (`data-disabled`, `data-invalid`, `data-checked`, `data-highlighted`, `data-readonly`). In Altitude the unit is a generated Sass mixin, not a PostCSS `@apply` class.
 
 Altitude keeps what Mortar has no equivalent for: data-viz colours, breakpoints and the v2 compatibility names, which go in v4.
+
+Adopted in part (owner, 2026-12-14): the appearance axis keeps four of Mortar's seven modes (default, outlined, elevated, surface). Gradient, gradient-radial and glass are not adopted; the surface recipe keeps Mortar's slot set, so a mode can return without a recipe change.
 
 ## Alternatives rejected
 - **Keep extending the v3 structure toward parity piece by piece.** This is what produced the drift; there is no single reference to check against.
