@@ -4,7 +4,7 @@ status: draft
 summary: The docs Tokens page (was Foundations) shows each collection's modes as columns (Light | Dark, Compact | Default | Comfortable…), drawn live under each mode's data-al-* attribute, as Figma does.
 code: [apps/docs/src/components/pages/TokensPage.astro, apps/docs/src/components/TokenTable.astro, apps/docs/src/lib/token-table.ts]
 related: [component/example-and-site-apps, decision/axes-are-data-attributes, decision/theme-axes-follow-mortar, feature/token-architecture-v3]
-verified: 2026-12-10T14:28
+verified: 2026-12-14T14:32
 ---
 
 **Chose** (owner, 2026-12-08): the Foundations (now Tokens) tables are organised the way Figma's Variables panel organises a file. The semantic tier is grouped by collection: Color scheme, then one collection per theme axis (contrast, density, shape, motion), then the fixed families. Each table has one column per mode of its collection. Every example sits under its column's `data-al-<axis>` attribute and draws the live token, so a column shows what the stylesheet gives a page in that mode. The column of the page's current mode is marked and follows the scheme switch and the settings drawer.
