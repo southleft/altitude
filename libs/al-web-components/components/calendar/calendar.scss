@@ -12,7 +12,7 @@
     width: 100%;
     min-width: var(--al-semantic-size-max-width-xs);
     margin-block-start: 0;
-    background-color: var(--al-calendar-background-color, var(--al-semantic-color-background));
+    background-color: var(--al-calendar-background-color, var(--al-semantic-color-layer-raised));
     /*
      * These two were transposed: `border-radius` read `--al-calendar-box-shadow`
      * and `box-shadow` read `--al-calendar-border-radius`. The swap was masked
@@ -204,7 +204,7 @@
     height: 100%;
     overflow: auto;
     z-index: 1;
-    background: var(--al-semantic-color-background);
+    background: var(--al-semantic-color-layer-overlay);
   }
 
   /* ------------------------------------*\

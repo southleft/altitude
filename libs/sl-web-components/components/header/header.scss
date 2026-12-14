@@ -45,7 +45,7 @@
     padding: var(--al-header-padding, 0); /* 3 */
     background-color: var(
       --al-header-background,
-      color-mix(in srgb, var(--al-semantic-color-background-weak) 85%, transparent)
+      color-mix(in srgb, var(--al-semantic-color-layer-base) 85%, transparent)
     );
     border-block-end: var(
       --al-header-border-block-end,
@@ -54,7 +54,7 @@
     backdrop-filter: var(--al-header-backdrop-filter, blur(12px));
     --al-input-label-background: var(
       --al-header-background,
-      var(--al-semantic-color-background-weak)
+      var(--al-semantic-color-layer-base)
     ); /* 4 */
   }
 

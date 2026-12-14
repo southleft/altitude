@@ -76,7 +76,7 @@ $-al-recipe-states: (
 }
 
 @mixin al-recipe-form-control($hooks: (), $states: ()) {
-  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-background-color, var(--al-semantic-color-background)));
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-background-color, var(--al-semantic-color-layer-control)));
   border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-border-color, var(--al-semantic-color-border-strong)));
   border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-form-control-border-width, var(--al-semantic-border-width)));
   border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-form-control-border-style, var(--al-semantic-border-style)));
@@ -248,7 +248,7 @@ $-al-recipe-states: (
 }
 
 @mixin al-recipe-surface-overlay-panel($hooks: (), $states: ()) {
-  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-background))));
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-overlay-panel-background-color, var(--al-recipe-dropdown-panel-background-color, var(--al-semantic-color-layer-overlay))));
   box-shadow: -al-recipe-hook($hooks, box-shadow, var(--al-recipe-surface-overlay-panel-effect-box-shadow, var(--al-recipe-dropdown-panel-box-shadow, var(--al-semantic-effect-box-shadow-lg))));
 }
 
@@ -284,7 +284,7 @@ $-al-recipe-states: (
 }
 
 @mixin al-recipe-surface-overlay($hooks: (), $states: ()) {
-  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-background))));
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-surface-overlay-background-color, var(--al-recipe-overlay-background-color, var(--al-semantic-color-layer-overlay))));
   box-shadow: -al-recipe-hook($hooks, box-shadow, var(--al-recipe-surface-overlay-effect-box-shadow, var(--al-recipe-overlay-box-shadow, var(--al-semantic-effect-box-shadow-xl))));
   z-index: -al-recipe-hook($hooks, z-index, var(--al-recipe-surface-overlay-z-index, var(--al-recipe-overlay-z-index, var(--al-semantic-z-index-modal))));
 }
