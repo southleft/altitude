@@ -7,7 +7,7 @@ supersedes: []
 depends_on: [decision/typography-lives-in-the-recipe-tier, decision/recipe-slots-are-never-declared]
 related: [concept/recipe, component/component-library-styles]
 code: [libs/al-web-components/styles/tokens/scripts/model-recipe.mjs, libs/al-web-components/styles/core/mixins, libs/al-web-components/styles/core/utilities/typography.scss]
-verified: 2026-12-10T13:50
+verified: 2026-12-14T11:57
 ---
 
 # Recipe mixins are named for the recipe

@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: []
 code: [libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/styles/tokens/token-build.mjs, libs/al-web-components/styles/scripts/check-dtcg.mjs, libs/al-web-components/styles/scripts/check-resolver.mjs, scripts/schemas/]
-verified: 2026-12-10T14:28
+verified: 2026-12-14T11:57
 ---
 
 # Dtcg resolver is generated
@@ -31,3 +31,5 @@ One resolver per project, not a `project` modifier: a design system is its own s
 **Amended (2026-12-09, rebaseline phase 5):** a recipe axis (appearance) is a modifier too, one context per mode file, published through the vendor split because a mode carries `string` slots (gradient keywords). `check:resolver` compares a recipe slot the CSS declares (a non-default appearance mode) with its own declaration, and an undeclared slot with its semantic default. Gradient and effect keyword families joined the closed vendor list (`effects.vendor.json` in tiers 1 and 2); `deg` joined `unitConventions`.
 
 **Amended (2026-12-11):** the vendor split is gone; the closed list of `string` tokens sits inline in its family's file, in the source and the generated sources ([[decision/vendor-tokens-inline]]). The source folder is `styles/tokens/` ([[decision/token-package-layout]]).
+
+**Amended (2026-12-14):** the appearance modes no longer carry `string` slots: the surface recipe dropped its gradient and blur slots (owner), so `check-dtcg`'s closed list names only the tier 1 and 2 gradient keywords.
