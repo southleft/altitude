@@ -152,7 +152,8 @@ Proof: `pnpm test:recipes` (Chromium, both project bundles).
 ### The one exception: a recipe axis (appearance)
 
 A recipe axis is a folder of mode files, `tier-03-recipe/<axis>/<axis>.<mode>.json`
-(Mortar's appearance axis: `appearance.{default,outlined,surface,elevated,gradient,gradient-radial,glass}.json`).
+(Mortar's appearance axis, cut to four modes on 2026-12-14: `appearance.{default,outlined,surface,elevated}.json`;
+Mortar's gradient, gradient-radial and glass are not adopted).
 Every mode states the same slots (`check:token-tiers` recipe-integrity).
 
 - The **default mode is the recipe**: `@include al-recipe-surface` reads each slot
@@ -166,7 +167,7 @@ Every mode states the same slots (`check:token-tiers` recipe-integrity).
   island resolve by source order.
 
 Why: lore decision/recipe-axis-modes-declare-slots. Proof: `test:recipes`
-(default, a mode, a light island inside it, a reset, glass, radial) and
+(default, a mode, a light island inside it, a reset, outlined, surface) and
 `check:resolver`, which compares each declared slot with its own declaration.
 
 **Parts and templates.** A slot with `property: false` is a part, read only by

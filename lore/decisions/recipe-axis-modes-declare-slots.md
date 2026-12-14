@@ -12,7 +12,7 @@ verified: 2026-12-09T14:41
 # Recipe axis modes declare slots
 
 ## Context
-Phase 5 of the Mortar rebaseline adds Mortar's appearance axis: one surface recipe in seven modes (default, outlined, surface, elevated, gradient, gradient-radial, glass), each a file `tier-03-recipe/appearance/appearance.<mode>.json` stating every `recipe.surface.*` slot. A mode has to reach every surface inside the element carrying `data-al-appearance`, and a generated mixin's fallback can only hold ONE mode's values. [[decision/recipe-slots-are-never-declared]] keeps slots undeclared so a colour resolves at the wearer and flips in a nested scheme.
+Phase 5 of the Mortar rebaseline adds Mortar's appearance axis: one surface recipe in four modes (default, outlined, surface, elevated; the owner cut gradient, gradient-radial and glass on 2026-12-14), each a file `tier-03-recipe/appearance/appearance.<mode>.json` stating every `recipe.surface.*` slot. A mode has to reach every surface inside the element carrying `data-al-appearance`, and a generated mixin's fallback can only hold ONE mode's values. [[decision/recipe-slots-are-never-declared]] keeps slots undeclared so a colour resolves at the wearer and flips in a nested scheme.
 
 ## Decision
 (Unattended, 2026-12-09; owner to review.)

@@ -88,7 +88,7 @@ console.log('\n1. The plan');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
   // #113's target: Mortar's collections, one per folder and one mode per file.
   const tc = (n) => plan.targetLayout.collections.find((c) => c.name === n);
-  assert('the target layout lists Mortar\'s collections from the source metadata', ['Tier 1 | Primitive', 'Tier 2 | Semantic', 'Tier 2 | Color Scheme', 'Tier 2 | Density', 'Tier 2 | Text Size', 'Tier 3 | Recipe'].every(tc) && tc('Tier 3 | Appearance')?.modes.length === 7 && tc('Tier 2 | Color Scheme')?.modes.join() === 'Dark,Light');
+  assert('the target layout lists Mortar\'s collections from the source metadata', ['Tier 1 | Primitive', 'Tier 2 | Semantic', 'Tier 2 | Color Scheme', 'Tier 2 | Density', 'Tier 2 | Text Size', 'Tier 3 | Recipe'].every(tc) && tc('Tier 3 | Appearance')?.modes.join() === 'Default,Elevated,Outlined,Surface' && tc('Tier 2 | Color Scheme')?.modes.join() === 'Dark,Light');
   assert('a variable records its target collection: a scheme colour in Color Scheme, and every variable has one', plan.variables.find((v) => v.path === 'semantic.color.background.@')?.targetCollection === 'Tier 2 | Color Scheme' && plan.variables.every((v) => v.targetCollection));
   // The six v2 elevation styles are renamed; phase 5b added none and the inset ladder (no v2 name to rename from).
   const V2_EFFECTS = ['xs', 'sm', '@', 'md', 'lg', 'xl'].map((r) => `theme/box-shadow/${r}`);

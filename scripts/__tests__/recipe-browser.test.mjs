@@ -96,20 +96,20 @@ try {
         <div data-al-color-scheme="light"><i id="island" class="surface"></i><i id="raised-light" class="raised"></i></div>
         <div data-al-appearance="default"><i id="reset" class="surface"></i></div>
       </div>
-      <div data-al-appearance="glass"><i id="glass" class="surface"></i></div>
-      <div data-al-appearance="gradient-radial"><i id="radial" class="surface"></i></div>
+      <div data-al-appearance="outlined"><i id="outlined" class="surface"></i></div>
+      <div data-al-appearance="surface"><i id="surface" class="surface"></i></div>
     </body></html>`);
     const s = await surface.evaluate(() => {
       const cs = (id) => getComputedStyle(document.getElementById(id));
       const pick = (id) => ({ bg: cs(id).backgroundColor, border: cs(id).borderTopWidth, shadow: cs(id).boxShadow, blur: cs(id).backdropFilter, image: cs(id).backgroundImage, pad: cs(id).paddingTop });
-      return { plain: pick('plain'), elevated: pick('elevated'), island: pick('island'), reset: pick('reset'), glass: pick('glass'), radial: pick('radial'), raisedDark: cs('raised-dark').color, raisedLight: cs('raised-light').color };
+      return { plain: pick('plain'), elevated: pick('elevated'), island: pick('island'), reset: pick('reset'), outlined: pick('outlined'), surface: pick('surface'), raisedDark: cs('raised-dark').color, raisedLight: cs('raised-light').color };
     });
     ok(s.plain.bg === 'rgba(0, 0, 0, 0)' && s.plain.border === '0px' && s.plain.pad === '0px', 'no appearance: the default mode (transparent, no edge, no inset)', JSON.stringify(s.plain));
     ok(s.elevated.bg === s.raisedDark && s.elevated.border !== '0px' && s.elevated.shadow !== 'none' && s.elevated.pad !== '0px', 'elevated: the raised layer, an edge, a shadow and the card inset', JSON.stringify(s.elevated));
     ok(s.island.bg === s.raisedLight && s.raisedLight !== s.raisedDark, 'a light island inside an elevated region resolves the slot in light', `${s.island.bg} vs ${s.raisedLight}`);
     ok(s.reset.bg === s.plain.bg && s.reset.border === '0px', 'data-al-appearance="default" resets a region to the recipe', JSON.stringify(s.reset));
-    ok(/blur\(/.test(s.glass.blur) && s.glass.blur !== 'blur(0px)', 'glass: a backdrop blur', s.glass.blur);
-    ok(/^radial-gradient\(/.test(s.radial.image), 'gradient-radial: the derived background-image is a radial gradient', s.radial.image);
+    ok(s.outlined.bg === s.plain.bg && s.outlined.border !== '0px' && s.outlined.shadow === s.plain.shadow && s.outlined.pad !== '0px', 'outlined: transparent, an edge and the card inset, the default (no) shadow', JSON.stringify(s.outlined));
+    ok(s.surface.bg === s.raisedDark && s.surface.border !== '0px' && s.surface.shadow === s.plain.shadow, 'surface: the raised layer and an edge, the default (no) shadow', JSON.stringify(s.surface));
     await surface.close();
   }
 } finally {
