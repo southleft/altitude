@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/kicker-is-mortars-name, decision/recipe-mixins-are-named-for-the-recipe]
 related: [decision/docs-navigation-follows-atomic-design, concept/recipe]
 code: [apps/docs/src/styles/docs.scss, apps/docs/astro.config.mjs, scripts/check-docs-type.mjs]
-verified: 2026-12-14T18:30
+verified: 2026-12-14T17:03
 ---
 
 # Docs text wears type recipes

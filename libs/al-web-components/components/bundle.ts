@@ -40,6 +40,7 @@ export * from './heading/heading';
 export * from './icon/icon';
 export * from './input/input';
 export * from './input-stepper/input-stepper';
+export * from './kicker/kicker';
 export * from './layout/layout';
 export * from './line-chart/line-chart';
 export * from './link/link';

@@ -224,7 +224,7 @@ const installPaths = [
       </p>
       {installPaths.map((path) => (
         <figure class="detail-install">
-          <figcaption class="micro">{path.label}</figcaption>
+          <figcaption><al-kicker size="xs" isBold>{path.label}</al-kicker></figcaption>
           <pre data-al-color-scheme="dark" class="code code--inline">{path.code}</pre>
         </figure>
       ))}
@@ -425,9 +425,9 @@ const installPaths = [
     }
     </al-accordion>
 
-    <p class="detail-source micro">
+    <al-kicker size="xs" isBold class="detail-source">
       SOURCE — {component.modulePath} · {component.storyTitle ?? 'NO STORY'}
-    </p>
+    </al-kicker>
   </div>
 </Shell>
 

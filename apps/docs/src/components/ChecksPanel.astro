@@ -99,10 +99,10 @@ const STATE_TONE = {
         }))}
       />
 
-      <p class="checks__meta micro">
+      <al-kicker size="xs" isBold class="checks__meta">
         MEASURED {A11Y_REPORT.generated.slice(0, 10)} · {checks.storyCount} STORIES · AXE{' '}
         {A11Y_REPORT.source.axeTags.join(' + ').toUpperCase()}
-      </p>
+      </al-kicker>
 
       {checks.errored.length > 0 && (
         <p class="checks__note">

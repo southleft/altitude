@@ -41,6 +41,7 @@ The schemas are consumed by the T3.4 contract validator.
 | `icon` | scoped-complete | ALIcon | [`al-icon.schema.json`](./al-icon.schema.json) |
 | `input` | scoped-complete | ALInput | [`al-input.schema.json`](./al-input.schema.json) |
 | `input-stepper` | scoped-complete | ALInputStepper | [`al-input-stepper.schema.json`](./al-input-stepper.schema.json) |
+| `kicker` | scoped-complete | ALKicker | [`al-kicker.schema.json`](./al-kicker.schema.json) |
 | `layout` | scoped-complete | ALLayout | [`al-layout.schema.json`](./al-layout.schema.json) |
 | `line-chart` | scoped-complete | ALLineChart | [`al-line-chart.schema.json`](./al-line-chart.schema.json) |
 | `link` | scoped-complete | ALLink | [`al-link.schema.json`](./al-link.schema.json) |

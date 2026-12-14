@@ -299,7 +299,7 @@ const templateList = (await patternsFor(context)).patterns;
 
   <div class="sidebar__foot">
     <div class="sidebar__foot-row">
-      <span class="micro">THEME / <span data-theme-label>LIGHT</span></span>
+      <al-kicker size="xs" isBold>THEME / <span data-theme-label>LIGHT</span></al-kicker>
       <al-layout direction="row" align="center" gap="sm">
         <al-toggle label="Dark theme" data-theme-toggle></al-toggle>
         {/* Opens the display settings drawer (SettingsPanel.astro). */}
@@ -316,7 +316,7 @@ const templateList = (await patternsFor(context)).patterns;
       the HTML finds the text.
     */}
     <p class="sidebar__agents" data-agents-links>
-      <span class="micro">FOR AGENTS</span>
+      <al-kicker size="xs" isBold>FOR AGENTS</al-kicker>
       <al-link variant="xs" href={href('/llms.txt')}>llms.txt</al-link>
       <al-link variant="xs" href={href('/llms-full.txt')}>llms-full.txt</al-link>
       {markdownHref && <al-link variant="xs" href={markdownHref}>this page as Markdown</al-link>}

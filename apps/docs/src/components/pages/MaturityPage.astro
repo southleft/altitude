@@ -73,7 +73,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   active="maturity"
 >
   <div class="page">
-    <div class="micro">{indexEyebrow('maturity')}</div>
+    <al-kicker size="xs" isBold>{indexEyebrow('maturity')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Maturity</al-heading>
     <p class="t-body-md mat-lede">
       One view of where all {summary.total} components stand. Nothing on this page is maintained
@@ -101,7 +101,7 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
             <button type="button" class="mat-phase" data-phase={phase.id} aria-pressed="false" aria-controls="maturity-table">
 <al-card>
               <span class="mat-phase__count">{phase.count}</span>
-              <span class="micro">{phase.label}</span>
+              <al-kicker size="xs" isBold>{phase.label}</al-kicker>
             </al-card>
 </button>
           ))

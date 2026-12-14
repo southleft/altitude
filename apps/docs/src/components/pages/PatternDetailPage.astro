@@ -48,7 +48,7 @@ const { href, project } = context;
     }
 
     <p class="t-body-sm pat-uses" data-pattern-components>
-      <span class="micro">USES</span>{' '}
+      <al-kicker size="xs" isBold>USES</al-kicker>{' '}
       {pattern.components.map((component, i) => (
         <>
           {i > 0 && ' · '}
@@ -97,7 +97,7 @@ const { href, project } = context;
               )}
               <al-accordion class="pat-code">
                 <al-accordion-panel>
-                  <span slot="header" class="micro">MARKUP</span>
+                  <al-kicker size="xs" isBold slot="header">MARKUP</al-kicker>
                   <pre data-al-color-scheme="dark" class="code">{story.html}</pre>
                 </al-accordion-panel>
               </al-accordion>
@@ -109,7 +109,7 @@ const { href, project } = context;
       ))
     }
 
-    <p class="detail-source micro">SOURCE — {pattern.source} · {pattern.title}</p>
+    <al-kicker size="xs" isBold class="detail-source">SOURCE — {pattern.source} · {pattern.title}</al-kicker>
   </div>
 </Shell>
 

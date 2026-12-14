@@ -148,11 +148,11 @@ const outsideScope = untracked.kind === 'outside-scope';
 
             <dl class="parity__facts">
               <div>
-                <dt class="micro">DECIDED BY</dt>
+                <dt><al-kicker size="xs" isBold>DECIDED BY</al-kicker></dt>
                 <dd data-parity-basis={row.driftBasis}>{basis.label}</dd>
               </div>
               <div>
-                <dt class="micro">FIGMA SIDE</dt>
+                <dt><al-kicker size="xs" isBold>FIGMA SIDE</al-kicker></dt>
                 <dd
                   data-parity-observed={String(row.figmaObserved && !row.figmaSetAbsent)}
                   data-parity-provenance={row.observationProvenance}
@@ -167,11 +167,11 @@ const outsideScope = untracked.kind === 'outside-scope';
                 </dd>
               </div>
               <div>
-                <dt class="micro">LAST CONFIRMED SYNC</dt>
+                <dt><al-kicker size="xs" isBold>LAST CONFIRMED SYNC</al-kicker></dt>
                 <dd>{row.lastSyncDate ? row.lastSyncDate.slice(0, 10) : 'NEVER'}</dd>
               </div>
               <div>
-                <dt class="micro">PUBLIC SURFACE</dt>
+                <dt><al-kicker size="xs" isBold>PUBLIC SURFACE</al-kicker></dt>
                 <dd data-parity-attributes={row.contractShape.attributes}>
                   {row.contractShape.attributes} ATTR · {row.contractShape.slots} SLOT ·{' '}
                   {row.contractShape.events} EVENT · {row.contractShape.cssParts} PART

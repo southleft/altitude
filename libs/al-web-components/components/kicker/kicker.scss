@@ -1,0 +1,35 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #KICKER
+\*------------------------------------*/
+
+/**
+ * Kicker: the kicker type role (kicker-sm by default, kicker-xs with
+ * size="xs"), in the weak content colour. Every declaration is wrapped in
+ * a generated --al-component-kicker-* hook, so a page restyles its kickers
+ * (colour, size, weight, tracking, case) on the component, as an instance
+ * override would in Figma.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-kicker {
+    @include al-recipe-typography-kicker-sm;
+    display: block;
+    color: var(--al-semantic-color-content-weak);
+
+    &.al-is-bold {
+      @include al-recipe-typography-kicker-sm-semibold;
+    }
+  }
+
+  .al-c-kicker--xs {
+    @include al-recipe-typography-kicker-xs;
+
+    &.al-is-bold {
+      @include al-recipe-typography-kicker-xs-semibold;
+    }
+  }
+}

@@ -1,0 +1,86 @@
+purpose: >-
+  A short eyebrow label set above a heading or a section, naming the kind of
+  thing that follows. It renders the kicker type role, small mono uppercase,
+  so a label written in sentence case still reads as an eyebrow, and it stays
+  out of the document outline: the title underneath is the heading.
+
+whenToUse:
+  - >-
+    Labelling a section above its title, such as "Atomic by design" over
+    "Foundations make atoms", or a category over a card title.
+  - >-
+    Naming a panel or a group of controls where a full heading would be too
+    loud, such as "Playground" above a demo or "Flags" above a set of
+    checkboxes.
+
+whenNotToUse:
+  - text: >-
+      The title itself. A kicker never enters the outline, so a section
+      labelled only by a kicker has no heading for screen readers to land on.
+    instead: heading
+  - text: >-
+      A status or count, such as "Beta" or "3 new". That is a marker on the
+      thing it describes, not a label above it.
+    instead: badge
+  - text: >-
+      A sentence. A kicker is a few words in uppercase; a full sentence set
+      that way is hard to read.
+    instead: text-block
+
+dos:
+  - >-
+    Write the label in sentence case. The component sets it in uppercase, so
+    the source stays readable and a screen reader does not spell it out
+    letter by letter.
+  - >-
+    Use `size="xs"` for dense chrome (sidebar groups, table captions) and
+    the default `sm` beside a section title. Add `isBold` for the semibold
+    weight.
+  - >-
+    Restyle kickers on the component, through its `--al-component-kicker-*`
+    hooks (colour, size, weight, tracking), the way an instance override
+    works in Figma.
+
+donts:
+  - >-
+    Don't use a kicker in place of a heading. Keep the real title in an
+    `al-heading` and put the kicker above it.
+  - >-
+    Don't style a kicker from page CSS. Its text is in the shadow root; colour,
+    size and weight come from `size`, `isBold` and the component hooks.
+
+accessibility:
+  - >-
+    It renders a plain inline label, not a heading, so it adds nothing to the
+    document outline or to screen readers' heading list.
+  - >-
+    The uppercase is a style, not the text: the label is read in the case it
+    was written in.
+
+content:
+  - >-
+    Keep it to two or three words that name the kind of thing that follows:
+    "Guidance", "Design tokens", "Atomic by design".
+  - >-
+    Don't end it with punctuation, and don't repeat the heading underneath it.
+
+sources:
+  - path: libs/al-web-components/components/kicker/kicker.ts
+    contains: still reads as an eyebrow
+    note: >-
+      The kicker role sets the label in uppercase, so authors write sentence
+      case.
+  - path: libs/al-web-components/components/kicker/kicker.ts
+    contains: it never enters the document outline
+    note: >-
+      The label is a plain span, never a heading element.
+  - path: libs/al-web-components/components/kicker/kicker.ts
+    contains: Unset renders the
+    note: >-
+      The sm size is the default; xs is the dense size, and isBold the
+      semibold weight.
+  - path: libs/al-web-components/components/kicker/kicker.scss
+    contains: restyles its kickers
+    note: >-
+      Every declaration is wrapped in a generated --al-component-kicker-* hook,
+      the component-level override.

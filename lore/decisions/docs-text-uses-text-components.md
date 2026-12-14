@@ -1,0 +1,25 @@
+---
+title: Docs text uses text components
+status: draft
+summary: Docs text is built from text components (al-kicker now; al-dek, al-text, al-code and a rich-text al-text-block next), each restyled through its generated --al-component-* hooks, the code twin of a Figma instance override.
+supersedes: []
+depends_on: [decision/docs-text-wears-type-recipes]
+related: [feature/dek-and-text-components, feature/code-component, feature/rich-text-text-block, decision/component-token-names-from-bem]
+code: [libs/al-web-components/components/kicker, libs/al-react/src/components/Kicker, apps/docs/src/components/ThemeRuntime.astro]
+verified: 2026-12-14T19:30
+---
+
+# Docs text uses text components
+
+## Context
+After the docs wore the type recipes ([[decision/docs-text-wears-type-recipes]]), the owner asked whether the docs use the heading component, and noted that in Figma a docs-specific look would be a component with instance overrides. An audit (2026-12-14) against Mortar's and Figma OSDS's text components found Altitude had Heading but no Kicker, Dek, Text or Code, while the docs hand-built ~105 kickers, ~85 ledes and body paragraphs, ~103 inline code literals and 13 Markdown bodies. Recipe slots left unset also read as "not defined" in DevTools, which made the docs' type hard to trace.
+
+## Decision
+**Chose** (owner): build the missing text components and move the docs onto them, one end to end first.
+- `al-kicker` (2026-12-14): an eyebrow label, `size` sm (default) / xs, `isBold`; Mortar's and Figma's Kicker. `size`, not `variant`: the API vocabulary gate reserves `variant` (it already means emphasis, status, size and more across the library). The docs' 66 kickers use it; their colour variants are `--al-component-kicker-color` overrides (`.kicker--primary`), never a recoloured host.
+- Next: `al-dek` + `al-text`, `al-code`, and `al-text-block` extended to style nested Markdown ([[feature/dek-and-text-components]], [[feature/code-component]], [[feature/rich-text-text-block]]).
+- As each lands, its docs overrides move from recipe slots to the component's own hooks.
+
+## Consequences
+- The docs chrome registers each text component in `ThemeRuntime.astro`; pages without live demos still upgrade them.
+- A new component needs a VRT baseline adopted from CI (scripts/adopt-vrt-baselines.mjs), never captured locally.

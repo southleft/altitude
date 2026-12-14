@@ -1,0 +1,92 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-kicker",
+  "name": "Kicker",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "A short eyebrow label set above a heading or a section: it names the kind of\nthing that follows (\"Guidance\", \"Atomic by design\", \"Playground\"). It renders\nthe kicker type role, small mono uppercase, so a label written in sentence\ncase still reads as an eyebrow. Use `<al-heading>` for the title it sits\nabove, and `<al-badge>` for a status.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "isBold",
+      "description": "Renders the label at the kicker role's semibold weight.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "bindings": {
+        "code": {
+          "attribute": "isBold"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "The size of the label.\nUnset renders the `sm` size, so `size=\"sm\"` and no size look the\nsame.\n- **sm** (default) kicker-sm: 12px / 20px\n- **xs** kicker-xs: 10px / 14px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+      "type": "enum",
+      "rawType": "'sm' | 'xs'",
+      "values": [
+        "sm",
+        "xs"
+      ],
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The label text. Keep it to a few words; it is not wrapped in any heading, so it never enters the document outline."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "size": {
+      "xs": {
+        "font-family": {
+          "code": "--al-semantic-typography-kicker-xs-font-family",
+          "figma": "theme/typography/kicker/xs/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-kicker-xs-font-size",
+          "figma": "theme/typography/kicker/xs/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-kicker-xs-line-height",
+          "figma": "theme/typography/kicker/xs/line-height"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/kicker/kicker.ts",
+      "tagName": "al-kicker",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

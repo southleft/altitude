@@ -118,9 +118,9 @@ const SINGLE = g
        page in its own right, and the rules below mark the folded reference. -->
   <div class="guidance-head">
     <al-heading tagName="h2" variant="lg" isBold class="guidance-head__title">Guidance</al-heading>
-    <span class="micro guidance-head__meta">
+    <al-kicker size="xs" isBold class="guidance-head__meta">
       {g ? 'AUTHORED · CITED TO SOURCE' : `NOT YET AUTHORED · ${authored} COMPONENTS COVERED`}
-    </span>
+    </al-kicker>
   </div>
 
   {
@@ -139,7 +139,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="when-to-use">
-            <p class="micro guidance__label guidance__label--yes">WHEN TO USE</p>
+            <al-kicker size="xs" isBold class="guidance__label guidance__label--yes">WHEN TO USE</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.whenToUse.map((item) => (
                 <li set:html={inline(item)} />
@@ -147,7 +147,7 @@ const SINGLE = g
             </ul>
           </div>
           <div class="guidance__block" data-guidance-section="when-not-to-use">
-            <p class="micro guidance__label guidance__label--no">WHEN NOT TO USE</p>
+            <al-kicker size="xs" isBold class="guidance__label guidance__label--no">WHEN NOT TO USE</al-kicker>
             <ul class="guidance__list guidance__list--no">
               {g.whenNotToUse.map((row) => (
                 <li>
@@ -165,7 +165,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="dos">
-            <p class="micro guidance__label guidance__label--yes">DO</p>
+            <al-kicker size="xs" isBold class="guidance__label guidance__label--yes">DO</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.dos.map((item) => (
                 <li set:html={inline(item)} />
@@ -173,7 +173,7 @@ const SINGLE = g
             </ul>
           </div>
           <div class="guidance__block" data-guidance-section="donts">
-            <p class="micro guidance__label guidance__label--no">DON’T</p>
+            <al-kicker size="xs" isBold class="guidance__label guidance__label--no">DON’T</al-kicker>
             <ul class="guidance__list guidance__list--no">
               {g.donts.map((item) => (
                 <li set:html={inline(item)} />
@@ -184,7 +184,7 @@ const SINGLE = g
 
         {SINGLE.map((section) => (
           <div class="guidance__block" data-guidance-section={section.id}>
-            <p class="micro guidance__label guidance__label--neutral">{section.label}</p>
+            <al-kicker size="xs" isBold class="guidance__label guidance__label--neutral">{section.label}</al-kicker>
             <ul class="guidance__list guidance__list--neutral">
               {section.items.map((item) => (
                 <li set:html={inline(item)} />
@@ -194,7 +194,7 @@ const SINGLE = g
         ))}
 
         <div class="guidance__block guidance__block--sources" data-guidance-section="sources">
-          <p class="micro guidance__label">WHERE THIS CAME FROM</p>
+          <al-kicker size="xs" isBold class="guidance__label">WHERE THIS CAME FROM</al-kicker>
           <ul class="guidance__sources">
             {g.sources.map((source) => (
               <li data-guidance-source={source.path} data-guidance-contains={source.contains}>
@@ -245,7 +245,7 @@ const SINGLE = g
   }
 
   .guidance-head__meta {
-    color: var(--al-semantic-color-content-weak);
+    --al-component-kicker-color: var(--al-semantic-color-content-weak);
   }
 
   .guidance-section > .empty-note {
@@ -291,11 +291,11 @@ const SINGLE = g
   }
 
   .guidance__label--yes {
-    color: var(--al-semantic-color-content-primary);
+    --al-component-kicker-color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__label--no {
-    color: var(--al-semantic-color-content);
+    --al-component-kicker-color: var(--al-semantic-color-content);
   }
 
   .guidance__list {

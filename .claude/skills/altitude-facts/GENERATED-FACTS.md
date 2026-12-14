@@ -5,7 +5,7 @@ count below is read from a committed artifact, and `node scripts/build-agent-ski
 --check` (`pnpm run check:skills`) fails when this file has drifted from them. See
 `SKILL.md` for what to do with this and why only this much is generated.
 
-## Component roster (114)
+## Component roster (115)
 
 One entry per custom element, from .altitude/ai-readiness/cem-digest.json (itself generated from
 `libs/al-web-components/custom-elements.json`). Names only — an attribute, slot,
@@ -376,6 +376,11 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - attrs: fieldId, label, hideLabel, name, value, fieldNote, errorNote, min, max, ariaDescribedBy, isRequired, isDisabled, isReadonly, placeholder, isError, count, step, variant
   - slots: field-note, error
   - events: onInputStepperChange
+  - parts: none
+- `al-kicker`
+  - attrs: size, isBold
+  - slots: (default)
+  - events: none
   - parts: none
 - `al-layout`
   - attrs: variant, direction, gap, align, justify, size, gutter, columns, noCollapse, wrap, grow, responsive, fullHeight

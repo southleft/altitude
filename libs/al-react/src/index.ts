@@ -115,3 +115,5 @@ export * from './components/Toggle/index.js';
 export * from './components/ToggleButton/index.js';
 export * from './components/Tooltip/index.js';
 export * from './components/ToggleButtonGroup/index.js';
+
+export * from './components/Kicker/index.js';

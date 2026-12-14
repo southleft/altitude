@@ -91,12 +91,12 @@ module.exports = (plop) => {
       },
       {
         // The story title's first segment, which apps/docs/src/lib/registry.mjs
-        // reads as the component's docs-sidebar tier. Those three are its whole
+        // reads as the component's docs-sidebar tier. Those four are its whole
         // taxonomy (TIER_ORDER); anything else falls back to Organisms.
         type: 'list',
         name: 'tier',
-        message: 'Docs tier, written into the story title (Atoms = standalone primitive, Molecules = composes 2+ atoms, Organisms = page-level region):',
-        choices: ['Atoms', 'Molecules', 'Organisms'],
+        message: 'Docs tier, written into the story title (Foundations = what atoms are made of, Atoms = standalone primitive, Molecules = composes 2+ atoms, Organisms = page-level region):',
+        choices: ['Foundations', 'Atoms', 'Molecules', 'Organisms'],
         default: 'Atoms'
       },
       {

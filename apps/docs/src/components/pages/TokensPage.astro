@@ -550,7 +550,7 @@ const axisDefaults = JSON.stringify({
   active="tokens"
 >
   <div class="page" data-axis-defaults={axisDefaults}>
-    <div class="micro">{indexEyebrow('tokens')}</div>
+    <al-kicker size="xs" isBold>{indexEyebrow('tokens')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Tokens</al-heading>
     <p class="t-body-md foundations-lede">
       The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
@@ -586,7 +586,7 @@ const axisDefaults = JSON.stringify({
           autoComplete="off"
           placeholder={`Filter ${tiers.reduce((n: number, t: any) => n + t.count, 0)} tokens by name, path or value…`}
         ></al-input>
-        <span class="micro tree-status" data-search-status aria-live="polite"></span>
+        <al-kicker size="xs" isBold class="tree-status" data-search-status aria-live="polite"></al-kicker>
       </al-layout>
     </div>
     <p class="empty-note" data-search-empty hidden>NO TOKEN MATCHES THAT FILTER.</p>
@@ -647,9 +647,9 @@ const axisDefaults = JSON.stringify({
                   {tier.families.map((family) => (
                     <Fragment>
                       {family.kicker && (
-                        <li class="tier-index__kicker micro" aria-hidden="true">
+                        <li class="tier-index__kicker" aria-hidden="true"><al-kicker size="xs" isBold>
                           {family.kicker}
-                        </li>
+                        </al-kicker></li>
                       )}
                       <li data-index-for={family.id}>
                         <a href={`#${family.id}`} data-spy={family.id}>
@@ -688,22 +688,22 @@ const axisDefaults = JSON.stringify({
                       <al-heading tagName="h2" variant="sm" isBold>
                         {title(family.label)}
                       </al-heading>
-                      <span class="micro token-family__meta">
+                      <al-kicker size="xs" isBold class="token-family__meta">
                         {plural(count(family.groups), 'token')}
                         {family.meta && ` · ${family.meta}`}
-                      </span>
+                      </al-kicker>
                     </header>
                     {family.note && <p class="t-body-sm foundations-note">{family.note}</p>}
                     {family.groups.map((group) => (
                       <section class="token-group" id={group.id} data-group>
                         {group.label && (family.groups.length > 1 || group.label !== family.label) && (
-                          <h3 class="micro token-group__head">
+                          <h3 class="token-group__head"><al-kicker size="xs" isBold>
                             {group.label}
                             <span class="token-group__meta">
                               {count([group])}
                               {group.meta && ` · ${group.meta}`}
                             </span>
-                          </h3>
+                          </al-kicker></h3>
                         )}
                         {group.note && (
                           <p class="t-body-sm foundations-note" data-value-only>
@@ -729,9 +729,9 @@ const axisDefaults = JSON.stringify({
                       <al-heading tagName="h2" variant="sm" isBold>
                         Brand overrides — {project.brand}
                       </al-heading>
-                      <span class="micro token-family__meta">
+                      <al-kicker size="xs" isBold class="token-family__meta">
                         {overrides.isReference ? 'reference system' : `${overrides.properties.length} of ${overrides.compared} tokens differ`}
-                      </span>
+                      </al-kicker>
                     </header>
                     <p class="t-body-md foundations-lede" data-brand-overrides={overrides.properties.length}>
                       {overrides.reason ??
@@ -797,7 +797,7 @@ const axisDefaults = JSON.stringify({
   }
 
   .tree-status {
-    color: var(--al-semantic-color-content-weak);
+    --al-component-kicker-color: var(--al-semantic-color-content-weak);
   }
 
   .tier-count {
@@ -835,7 +835,7 @@ const axisDefaults = JSON.stringify({
 
   .tier-index__kicker {
     padding: var(--al-semantic-space-sm) var(--al-semantic-space-xs) var(--al-semantic-space-3xs);
-    color: var(--al-semantic-color-content-weak);
+    --al-component-kicker-color: var(--al-semantic-color-content-weak);
   }
 
   .tier-index__kicker:first-child {
@@ -912,7 +912,7 @@ const axisDefaults = JSON.stringify({
 
   .token-group__head {
     margin: var(--al-semantic-space-xl) 0 var(--al-semantic-space-2xs);
-    color: var(--al-semantic-color-content);
+    --al-component-kicker-color: var(--al-semantic-color-content);
   }
 
   .token-group:first-of-type .token-group__head {

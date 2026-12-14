@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-kicker.schema.json",
+  "title": "ALKicker (al-kicker)",
+  "description": "A short eyebrow label set above a heading or a section: it names the kind of\nthing that follows (\"Guidance\", \"Atomic by design\", \"Playground\"). It renders\nthe kicker type role, small mono uppercase, so a label written in sentence\ncase still reads as an eyebrow. Use `<al-heading>` for the title it sits\nabove, and `<al-badge>` for a status.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-kicker",
+    "className": "ALKicker",
+    "module": "components/kicker/kicker.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The label text. Keep it to a few words; it is not wrapped in any heading, so it never enters the document outline.",
+        "name": ""
+      }
+    ],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-kicker-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-kicker-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-kicker-sm-font-family, var(--al-semantic-typography-kicker-sm-font-family))."
+      },
+      {
+        "name": "--al-component-kicker-font-family-bold",
+        "description": "Generated hook: font-family of the component when bold. Unset, it renders var(--al-recipe-typography-kicker-sm-font-family, var(--al-semantic-typography-kicker-sm-font-family))."
+      },
+      {
+        "name": "--al-component-kicker-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-kicker-sm-font-size, var(--al-semantic-typography-kicker-sm-font-size))."
+      },
+      {
+        "name": "--al-component-kicker-font-size-bold",
+        "description": "Generated hook: font-size of the component when bold. Unset, it renders var(--al-recipe-typography-kicker-sm-font-size, var(--al-semantic-typography-kicker-sm-font-size))."
+      },
+      {
+        "name": "--al-component-kicker-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-kicker-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))."
+      },
+      {
+        "name": "--al-component-kicker-font-weight-bold",
+        "description": "Generated hook: font-weight of the component when bold. Unset, it renders var(--al-recipe-typography-kicker-sm-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))."
+      },
+      {
+        "name": "--al-component-kicker-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-kicker-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
+      },
+      {
+        "name": "--al-component-kicker-letter-spacing-bold",
+        "description": "Generated hook: letter-spacing of the component when bold. Unset, it renders var(--al-recipe-typography-kicker-sm-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
+      },
+      {
+        "name": "--al-component-kicker-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-kicker-sm-line-height, var(--al-semantic-typography-kicker-sm-line-height))."
+      },
+      {
+        "name": "--al-component-kicker-line-height-bold",
+        "description": "Generated hook: line-height of the component when bold. Unset, it renders var(--al-recipe-typography-kicker-sm-line-height, var(--al-semantic-typography-kicker-sm-line-height))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-family",
+        "description": "Generated hook: font-family of the component (xs). Unset, it renders var(--al-recipe-typography-kicker-xs-font-family, var(--al-semantic-typography-kicker-xs-font-family))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-family-bold",
+        "description": "Generated hook: font-family of the component (xs) when bold. Unset, it renders var(--al-recipe-typography-kicker-xs-font-family, var(--al-semantic-typography-kicker-xs-font-family))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-size",
+        "description": "Generated hook: font-size of the component (xs). Unset, it renders var(--al-recipe-typography-kicker-xs-font-size, var(--al-semantic-typography-kicker-xs-font-size))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-size-bold",
+        "description": "Generated hook: font-size of the component (xs) when bold. Unset, it renders var(--al-recipe-typography-kicker-xs-font-size, var(--al-semantic-typography-kicker-xs-font-size))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-weight",
+        "description": "Generated hook: font-weight of the component (xs). Unset, it renders var(--al-recipe-typography-kicker-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))."
+      },
+      {
+        "name": "--al-component-kicker-xs-font-weight-bold",
+        "description": "Generated hook: font-weight of the component (xs) when bold. Unset, it renders var(--al-recipe-typography-kicker-xs-semibold-font-weight, var(--al-semantic-typography-font-weight-semibold))."
+      },
+      {
+        "name": "--al-component-kicker-xs-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs). Unset, it renders var(--al-recipe-typography-kicker-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
+      },
+      {
+        "name": "--al-component-kicker-xs-letter-spacing-bold",
+        "description": "Generated hook: letter-spacing of the component (xs) when bold. Unset, it renders var(--al-recipe-typography-kicker-xs-semibold-letter-spacing, var(--al-semantic-typography-letter-spacing-loosest))."
+      },
+      {
+        "name": "--al-component-kicker-xs-line-height",
+        "description": "Generated hook: line-height of the component (xs). Unset, it renders var(--al-recipe-typography-kicker-xs-line-height, var(--al-semantic-typography-kicker-xs-line-height))."
+      },
+      {
+        "name": "--al-component-kicker-xs-line-height-bold",
+        "description": "Generated hook: line-height of the component (xs) when bold. Unset, it renders var(--al-recipe-typography-kicker-xs-line-height, var(--al-semantic-typography-kicker-xs-line-height))."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-kicker"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "description": "The size of the label.\nUnset renders the `sm` size, so `size=\"sm\"` and no size look the\nsame.\n- **sm** (default) kicker-sm: 12px / 20px\n- **xs** kicker-xs: 10px / 14px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+          "type": "string",
+          "enum": [
+            "sm",
+            "xs"
+          ]
+        },
+        "isBold": {
+          "description": "Renders the label at the kicker role's semibold weight.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

@@ -6,7 +6,7 @@ aliases: []
 code: [libs/al-react/]
 depends_on: []
 related: []
-verified: 2026-12-10T15:17
+verified: 2026-12-14T17:03
 ---
 
 # React wrappers

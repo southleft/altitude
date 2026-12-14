@@ -104,7 +104,7 @@ const firstComponent = (text: string) => {
 const dotted = (text: string) => text.split('.');
 ---
 
-{label && <div class="micro tt-label">{label}</div>}
+{label && <al-kicker size="xs" isBold class="tt-label">{label}</al-kicker>}
 <table class:list={['tt', isModal && 'tt--modal']}>
   <thead>
     <tr>
@@ -329,7 +329,7 @@ const dotted = (text: string) => text.split('.');
 
   .tt-label {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-2xs);
-    color: var(--al-semantic-color-content-weak);
+    --al-component-kicker-color: var(--al-semantic-color-content-weak);
   }
 
   .tt {
