@@ -531,6 +531,17 @@ html[data-booting] .shell {
   border-top: none;
 }
 
+/* The component tiers nested under CORE > Components: indented, no rule. */
+.sidebar__nested {
+  padding-inline-start: var(--al-semantic-space);
+}
+
+.sidebar__group--nested {
+  margin: var(--al-semantic-space-xs) 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 /*
  * Sidebar rows BEFORE <al-list-item> upgrades, laid out as the upgraded row
  * is (list-item.scss: body-sm type, space-xs block padding, 1px between rows).

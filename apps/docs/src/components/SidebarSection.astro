@@ -17,15 +17,18 @@ interface Props {
   /** Stable key the collapsed state is remembered under. */
   id: string;
   label: string;
-  count: number | string;
+  /** Optional: no sidebar group shows one today (owner, 2026-12-14). */
+  count?: number | string;
   /** The first group drops the divider rule above it. */
   first?: boolean;
+  /** A group nested inside another (the component tiers under CORE): no divider, indented. */
+  nested?: boolean;
   hasCurrent?: boolean;
   /** A component tier: the sidebar's component filter finds the group and its count by this id. */
   tierId?: string;
 }
 
-const { id, label, count, first, hasCurrent, tierId } = Astro.props;
+const { id, label, count, first, nested, hasCurrent, tierId } = Astro.props;
 ---
 
 <details
@@ -35,12 +38,12 @@ const { id, label, count, first, hasCurrent, tierId } = Astro.props;
   data-tier-block={tierId}
   open
 >
-  <summary class:list={['sidebar__group', { 'sidebar__group--first': first }]}>
+  <summary class:list={['sidebar__group', { 'sidebar__group--first': first, 'sidebar__group--nested': nested }]}>
     <span class="sidebar__group-label">
       <al-icon name="caret-down" class="sidebar__group-caret"></al-icon>
       {label}
     </span>
-    <span data-tier-count={tierId}>{count}</span>
+    {count !== undefined && <span data-tier-count={tierId}>{count}</span>}
   </summary>
   <slot />
 </details>

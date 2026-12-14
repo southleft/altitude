@@ -457,7 +457,7 @@ for (const context of CONTEXTS) {
   }
   const { patterns } = await patternsFor(context);
   for (const pattern of patterns) {
-    previewHrefs.set(`patterns/${pattern.slug}`, new Set(pattern.stories.flatMap((story) => hrefsIn(story.html))));
+    previewHrefs.set(`templates/${pattern.slug}`, new Set(pattern.stories.flatMap((story) => hrefsIn(story.html))));
   }
   const root = siteDir(project);
   const pages = walk(root).filter((file) => file.endsWith('.html'));

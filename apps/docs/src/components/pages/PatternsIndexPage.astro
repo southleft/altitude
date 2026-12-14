@@ -24,17 +24,17 @@ const roots = patternRootsFor(context);
 
 <Shell
   context={context}
-  title="Patterns"
-  description={`Whole compositions built only from ${site.fullName} components and tokens, rendered from the library's own pattern stories.`}
-  active="patterns"
+  title="Templates"
+  description={`Whole compositions built only from ${site.fullName} components and tokens, rendered from the library's own stories.`}
+  active="templates"
 >
   <div class="page">
-    <div class="micro">{indexEyebrow('patterns')}</div>
-    <al-heading tagName="h1" variant="display-md" isBold>Patterns</al-heading>
+    <div class="micro">{indexEyebrow('templates')}</div>
+    <al-heading tagName="h1" variant="display-md" isBold>Templates</al-heading>
     <p class="t-body-md pat-lede">
       Compositions of the components on this site — a page, a dashboard, a form — each rendered from a
       story the library authors beside its components, checked against the custom elements manifest at
-      build time, and copyable as static markup. A pattern uses only elements and attributes the
+      build time, and copyable as static markup. A template uses only elements and attributes the
       manifest declares, arranges with <code class="mono">&lt;al-layout&gt;</code>, and styles with tokens.
     </p>
 
@@ -43,7 +43,7 @@ const roots = patternRootsFor(context);
         <div class="pat-empty" data-patterns-empty>
           <p class="empty-note">NO PATTERNS HAVE BEEN AUTHORED YET.</p>
           <p class="t-body-sm pat-howto">
-            A pattern is a stories file at{' '}
+            A template is a stories file at{' '}
             {roots.map((root, i) => (
               <>
                 {i > 0 && ' or '}
@@ -54,7 +54,7 @@ const roots = patternRootsFor(context);
             ))}{' '}
             whose default export's <code class="mono">title</code> starts with{' '}
             <code class="mono">{PATTERN_TITLE_PREFIX}</code>. Every story it exports becomes a section of
-            the pattern's page. Data a component takes as an array is written as a JSON attribute
+            the template's page. Data a component takes as an array is written as a JSON attribute
             (<code class="mono">data='[…]'</code>): a property binding cannot be shown as static markup,
             so a story that uses one is reported here instead of rendered.
           </p>
@@ -63,7 +63,7 @@ const roots = patternRootsFor(context);
         <div class="pat-list" data-patterns-list>
         <al-layout variant="grid" columns={3}>
           {patterns.map((pattern) => (
-            <a class="card-link pat-card" href={href(`/patterns/${pattern.slug}`)} data-pattern={pattern.slug}>
+            <a class="card-link pat-card" href={href(`/templates/${pattern.slug}`)} data-pattern={pattern.slug}>
 <al-card>
               <div class="pat-card__head">
                 <span class="micro">{pattern.group ? pattern.group.toUpperCase() : 'PATTERN'}</span>

@@ -1,0 +1,157 @@
+---
+/**
+ * Changelog: UPDATES / 01 (src/lib/nav.mjs), rendered for ONE design system.
+ *
+ * Upcoming is the changesets waiting in `.changeset/`; Released is each
+ * package's CHANGELOG.md, which `changeset version` writes from them at
+ * release time (src/lib/changelog.mjs). Both are compiled at build time, so
+ * this page cannot say something the repository does not.
+ */
+import { getCollection, render } from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { RELEASED, CHANGESET_DIR } from '../../lib/changelog.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { site } = context;
+
+const BUMP_LABEL: Record<string, string> = { major: 'Major', minor: 'Minor', patch: 'Patch' };
+const BUMP_VARIANT: Record<string, string> = { major: 'danger', minor: 'info', patch: 'neutral' };
+
+const pending = await Promise.all(
+  (await getCollection('changesets')).map(async (entry: any) => ({ ...entry.data, Content: (await render(entry)).Content })),
+);
+const released = await Promise.all(
+  RELEASED.map(async (log) => {
+    const entry = (await getCollection('changelog')).find((candidate: any) => candidate.id === log.id);
+    return entry ? { ...log, Content: (await render(entry)).Content } : null;
+  }),
+);
+---
+
+<Shell
+  context={context}
+  title="Changelog"
+  description={`What changed in each ${site.fullName} release, and what is waiting for the next one.`}
+  active="changelog"
+>
+  <div class="page">
+    <div class="micro">{indexEyebrow('changelog')}</div>
+    <al-heading tagName="h1" variant="display-md" isBold>Changelog</al-heading>
+    <p class="t-body-md cl-lede">What changed in each release, and what is waiting for the next one.</p>
+
+    <section class="cl-section" aria-labelledby="cl-upcoming">
+      <al-heading tagName="h2" id="cl-upcoming" variant="md" isBold>Upcoming</al-heading>
+      <p class="t-body-sm cl-note">
+        {pending.length} change{pending.length === 1 ? '' : 's'} waiting in <code class="mono">{CHANGESET_DIR}/</code>, released together in the next version.
+      </p>
+      {
+        pending.length ? (
+          <ul class="cl-pending">
+            {pending.map((change: any) => (
+              <li class="cl-change">
+                <al-layout direction="row" gap="xs" wrap align="center">
+                  <al-badge variant={BUMP_VARIANT[change.bump] ?? 'neutral'}>{BUMP_LABEL[change.bump] ?? change.bump}</al-badge>
+                  {Object.keys(change.packages).map((name) => (
+                    <code class="mono cl-pkg">{name.replace('@southleft/', '')}</code>
+                  ))}
+                </al-layout>
+                <div class="cl-body">
+                  <change.Content />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="t-body-md">Nothing is waiting for the next release.</p>
+        )
+      }
+    </section>
+
+    {
+      released.filter(Boolean).map((log: any) => (
+        <section class="cl-section" aria-labelledby={`cl-${log.id}`}>
+          <al-heading tagName="h2" id={`cl-${log.id}`} variant="md" isBold>
+            {log.label} <code class="mono cl-pkg">{log.pkg}</code>
+          </al-heading>
+          <div class="cl-body">
+            <log.Content />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Shell>
+
+<style>
+  .cl-lede {
+    color: var(--al-semantic-color-content-weak);
+    max-width: 68ch;
+  }
+
+  .cl-section {
+    display: grid;
+    gap: var(--al-semantic-space);
+    margin-block-start: var(--al-semantic-space-3xl);
+  }
+
+  .cl-note {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .cl-pending {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--al-semantic-space-lg);
+  }
+
+  .cl-change {
+    display: grid;
+    gap: var(--al-semantic-space-xs);
+    padding-block-end: var(--al-semantic-space-lg);
+    border-block-end: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  .cl-pkg {
+    font-size: var(--al-semantic-typography-kicker-sm-font-size);
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  /* The Markdown is compiled at build time, so it is styled from here. */
+  .cl-body {
+    max-width: 80ch;
+  }
+
+  .cl-body :global(h3) {
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-lg-font-size) / var(--al-semantic-typography-body-lg-line-height) var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-xs);
+  }
+
+  .cl-body :global(h4) {
+    font: var(--al-semantic-typography-font-weight-semibold) var(--al-semantic-typography-body-md-font-size) / var(--al-semantic-typography-body-md-line-height) var(--al-semantic-typography-font-family-primary);
+    margin: var(--al-semantic-space-lg) 0 var(--al-semantic-space-2xs);
+  }
+
+  .cl-body :global(p),
+  .cl-body :global(li) {
+    font-size: var(--al-semantic-typography-body-sm-font-size);
+    line-height: var(--al-semantic-typography-body-sm-line-height);
+    margin: 0 0 var(--al-semantic-space-xs);
+  }
+
+  .cl-body :global(ul) {
+    padding-inline-start: var(--al-semantic-space-lg);
+    margin: 0 0 var(--al-semantic-space-sm);
+  }
+
+  .cl-body :global(code) {
+    font-family: var(--al-semantic-typography-font-family-mono);
+    font-size: 0.92em;
+  }
+</style>

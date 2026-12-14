@@ -155,7 +155,7 @@ const artifacts = {
   'llms-full.txt': await llmsFull(context),
   'status.json': JSON.stringify(statusJson(context)),
   'get-started.md': getStartedMarkdown(context),
-  'patterns.md': await patternsIndexMarkdown(context),
+  'templates.md': await patternsIndexMarkdown(context),
   [`components/${registry.components[0].slug}.md`]: await componentMarkdown(registry.components[0], context),
   'index.md': overviewMarkdown(context),
   'components.md': componentsIndexMarkdown(context),

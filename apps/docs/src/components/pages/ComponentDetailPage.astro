@@ -56,6 +56,8 @@ const example = await exampleFor(component);
  * at a file root the reader would have to search.
  */
 const figmaLink = figmaLinkFor(component.tag, project);
+// The icon catalog is <al-icon>'s payload, reached from its page (src/lib/nav.mjs).
+const catalogLink = component.tag === 'al-icon' ? href('/icons') : null;
 
 /** Two-column rows (name + description) reused for slots / parts / methods. */
 const pairTable = (rows, nameKey = 'name') =>
@@ -149,6 +151,13 @@ const installPaths = [
             title={`Open the “${figmaLink.setName}” component set in ${figmaLink.projectName}’s Figma file`}
           >
             Open in Figma ↗
+          </al-button>
+        )
+      }
+      {
+        catalogLink && (
+          <al-button variant="tertiary" size="sm" href={catalogLink}>
+            Icon catalog
           </al-button>
         )
       }

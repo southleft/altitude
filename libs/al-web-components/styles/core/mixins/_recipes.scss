@@ -117,7 +117,7 @@ $-al-recipe-states: (
 @mixin al-recipe-form-control-selection($hooks: (), $states: ()) {
   background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-background-color, var(--al-recipe-form-control-selection-box-background-color, var(--al-semantic-color-transparent-none))));
   border-color: -al-recipe-hook($hooks, border-color, var(--al-recipe-form-control-selection-border-color, var(--al-recipe-form-control-selection-box-border-color, var(--al-semantic-color-border-strong))));
-  border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width-md))));
+  border-width: -al-recipe-hook($hooks, border-width, var(--al-recipe-form-control-selection-border-width, var(--al-recipe-form-control-selection-box-border-width, var(--al-semantic-border-width))));
   border-style: -al-recipe-hook($hooks, border-style, var(--al-recipe-form-control-selection-border-style, var(--al-recipe-form-control-selection-box-border-style, var(--al-semantic-border-style))));
   @each $state in -al-recipe-order($states, (selected, invalid, disabled)) {
     $selector: -al-recipe-state($states, $state);

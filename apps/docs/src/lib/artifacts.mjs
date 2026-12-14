@@ -321,7 +321,7 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 - Documented properties: ${registry.stats.documentedProps} of ${registry.stats.totalProps}
 - Components with a React wrapper: ${registry.stats.withReact}
 - Design tokens: ${tierSummary(context).map((t) => `${t.count} ${t.label.toLowerCase()}`).join(', ')} (tiers 1–4)
-- Patterns: ${patterns.length}
+- Templates: ${patterns.length}
 - Runtime: Lit 3.3 web components; React 19 wrappers via @lit/react
 
 ## Pages
@@ -333,7 +333,7 @@ ${rules ? rulesBlock(context, { self: `${url}/llms.txt` }) : `_The rules are at 
 - [Icons](${url}/icons): the ${ICON_COUNT} glyph names \`<al-icon name>\` accepts — a closed set, and the payload of one component rather than components of their own
 - [Utilities](${url}/utilities): the ${utilityCount()} CSS utility classes for light-DOM markup — the grid, the gap scale, the type ramp
 - [Components](${url}/components): the full index, filterable
-- [Patterns](${url}/patterns): whole compositions (dashboards, pages) built only from these components, rendered from the library's pattern stories and checked against the manifest
+- [Templates](${url}/templates): whole compositions (dashboards, pages) built only from these components, rendered from the library's pattern stories and checked against the manifest
 - [Maturity](${url}/maturity): every component against its lifecycle phase, its v2 migration state and whether accessibility has been measured — joined from \`.altitude/migration.json\` and the axe report
 - [Migration](${url}/migration): the 1.x → 2.x guide, rendered from the repository's own \`MIGRATION.md\`
 
@@ -345,7 +345,7 @@ ${tier.components.map(line).join('\n')}`,
   )
   .join('\n\n')}
 
-## Patterns (${patterns.length})
+## Templates (${patterns.length})
 
 ${patterns.length ? patterns.map((pattern) => `- ${patternLine(pattern, context)}`).join('\n') : '_No patterns have been authored yet._'}
 `;

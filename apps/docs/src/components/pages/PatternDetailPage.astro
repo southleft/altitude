@@ -24,14 +24,15 @@ const { href, project } = context;
 <Shell
   context={context}
   title={pattern.name}
-  description={pattern.description || `${pattern.name} — a ${context.site.fullName} pattern.`}
-  active="patterns"
+  description={pattern.description || `${pattern.name} — a ${context.site.fullName} template.`}
+  active="templates"
+  activeTemplate={pattern.slug}
   liveComponents
 >
   <div class="page">
     <!-- EXEMPT: single-line header bar, as on the component pages. -->
     <al-breadcrumbs class="detail-crumbs" label="Breadcrumb">
-      <al-breadcrumbs-item href={href('/patterns')}>Patterns</al-breadcrumbs-item>
+      <al-breadcrumbs-item href={href('/templates')}>Templates</al-breadcrumbs-item>
       {pattern.group && <al-breadcrumbs-item>{pattern.group}</al-breadcrumbs-item>}
       <al-breadcrumbs-item isCurrent>{pattern.name}</al-breadcrumbs-item>
     </al-breadcrumbs>

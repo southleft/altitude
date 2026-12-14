@@ -3,7 +3,9 @@
  * The persistent 264px sidebar from the design canvas
  * (.mm/specs/.../visuals/altitude-ds-site.dc.html, `<aside
  * data-screen-label="Sidebar">`): logo + "DESIGN SYSTEM — V2.0" eyebrow,
- * search field, INDEX section, then the atomic groups with live counts.
+ * search field, then the sections from `src/lib/nav.mjs`: DOCS, COMPONENTS (with
+ * FOUNDATIONS, ATOMS, MOLECULES, ORGANISMS and TEMPLATES nested), UPDATES.
+ * No group shows a count (owner, 2026-12-14); the index pages carry them.
  * Every group collapses from its header (SidebarSection.astro); the reader's
  * collapsed set is remembered across pages.
  *
@@ -16,41 +18,35 @@
  * the whole-library site; adding it to a project's allowlist adds it to that
  * project's. There is no second list to update, and no per-project template.
  *
- * The DESIGN SYSTEMS block at the foot is the same idea one level up: one row
- * per project in the registry, so a new entry appears in every site's sidebar
- * without an edit here.
+ * Switching design system lives in the display settings drawer
+ * (SettingsPanel.astro), not here.
  */
-import { PROJECTS } from '../lib/projects.mjs';
-import { contextFor } from '../lib/context.mjs';
-import { INDEX } from '../lib/nav.mjs';
+import { SECTIONS } from '../lib/nav.mjs';
+import { patternsFor } from '../lib/patterns.mjs';
 import Logo from './Logo.astro';
 import SidebarSection from './SidebarSection.astro';
 
 interface Props {
   context: any;
-  /** Which INDEX entry is current — an id from `src/lib/nav.mjs`. */
+  /** Which section page is current — an id from `src/lib/nav.mjs`. */
   active?: string;
   /** Slug of the component detail page being viewed, if any. */
   activeSlug?: string;
+  /** Slug of the template detail page being viewed, if any. */
+  activeTemplate?: string;
   /** This page's Markdown twin, for the agents link at the foot. */
   markdownHref?: string;
 }
 
-const { context, active, activeSlug, markdownHref } = Astro.props;
+const { context, active, activeSlug, activeTemplate, markdownHref } = Astro.props;
 const { project, registry, site, href } = context;
 
-// The INDEX — order and labels — is `src/lib/nav.mjs`, the same list every
-// page's "INDEX / 0N" eyebrow is numbered from, so the two cannot disagree.
-const index = INDEX;
-
-/** Every design system's site, so any of them is one click from any other. */
-const systems = PROJECTS.map((candidate) => ({
-  id: candidate.id,
-  shortName: candidate.shortName,
-  count: contextFor(candidate).registry.count,
-  href: contextFor(candidate).href('/'),
-  current: candidate.id === project.id,
-}));
+// Sections, order and labels: `src/lib/nav.mjs`, the same list every page's
+// "<SECTION> / 0N" eyebrow is numbered from, so the two cannot disagree.
+const [docs, componentsSection, updates] = ['docs', 'components', 'updates'].map((id) => SECTIONS.find((section) => section.id === id));
+const [allComponents, allTemplates] = ['components', 'templates'].map((id) => componentsSection.items.find((item) => item.id === id));
+/** This system's templates (cached per project and file state, src/lib/patterns.mjs). */
+const templateList = (await patternsFor(context)).patterns;
 ---
 
 <aside class="sidebar">
@@ -83,77 +79,79 @@ const systems = PROJECTS.map((candidate) => ({
   </div>
 
   <nav class="sidebar__nav" aria-label="Documentation">
-    <SidebarSection id="index" label="INDEX" count="00" first hasCurrent={index.some((item) => item.id === active)}>
+    <SidebarSection id={docs.id} label={docs.label} first hasCurrent={docs.items.some((item) => item.id === active)}>
       <al-list class="sidebar__list">
-        {
-          index.map((item) => (
-            <al-list-item href={href(item.path)} isCurrent={active === item.id || undefined}>
-              {item.label}
-            </al-list-item>
-          ))
-        }
+        {docs.items.map((item) => (
+          <al-list-item href={href(item.path)} isCurrent={active === item.id || undefined}>
+            {item.label}
+          </al-list-item>
+        ))}
       </al-list>
     </SidebarSection>
 
-    {
-      registry.tiers.map((tier) => (
-        <SidebarSection
-          id={tier.id}
-          tierId={tier.id}
-          label={tier.label}
-          count={tier.count}
-          hasCurrent={tier.components.some((component) => component.slug === activeSlug)}
-        >
+    {/*
+      COMPONENTS, in atomic-design order (owner, 2026-12-14): the index, then
+      the registry's tiers (FOUNDATIONS, ATOMS, MOLECULES, ORGANISMS) and
+      TEMPLATES, each a nested collapsible group. The tiers keep `tierId`,
+      which the component filter below finds them by.
+    */}
+    <SidebarSection
+      id={componentsSection.id}
+      label={componentsSection.label}
+      hasCurrent={componentsSection.items.some((item) => item.id === active) || Boolean(activeSlug)}
+    >
+      <al-list class="sidebar__list">
+        <al-list-item href={href(allComponents.path)} isCurrent={active === allComponents.id || undefined}>
+          {allComponents.label}
+        </al-list-item>
+      </al-list>
+      <div class="sidebar__nested">
+        {registry.tiers.map((tier) => (
+          <SidebarSection
+            id={tier.id}
+            tierId={tier.id}
+            label={tier.label}
+            nested
+            hasCurrent={tier.components.some((component) => component.slug === activeSlug)}
+          >
+            <al-list class="sidebar__list">
+              {tier.components.map((component) => (
+                <al-list-item
+                  data-component-link
+                  data-name={component.name.toLowerCase()}
+                  data-tag={component.tag}
+                  href={href(`/components/${component.slug}`)}
+                  isCurrent={activeSlug === component.slug || undefined}
+                >
+                  {component.name}
+                </al-list-item>
+              ))}
+            </al-list>
+          </SidebarSection>
+        ))}
+        <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
+        <SidebarSection id="templates" label="TEMPLATES" nested hasCurrent={active === allTemplates.id}>
           <al-list class="sidebar__list">
-            {tier.components.map((component) => (
-              <al-list-item
-                data-component-link
-                data-name={component.name.toLowerCase()}
-                data-tag={component.tag}
-                href={href(`/components/${component.slug}`)}
-                isCurrent={activeSlug === component.slug || undefined}
-              >
-                {component.name}
+            <al-list-item href={href(allTemplates.path)} isCurrent={(active === allTemplates.id && !activeTemplate) || undefined}>
+              {allTemplates.label}
+            </al-list-item>
+            {templateList.map((template: any) => (
+              <al-list-item href={href(`/templates/${template.slug}`)} isCurrent={activeTemplate === template.slug || undefined}>
+                {template.name}
               </al-list-item>
             ))}
           </al-list>
         </SidebarSection>
-      ))
-    }
-    <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
-
-    <!-- The second axis of the hierarchy: lifecycle. Groups and counts are
-         derived (registry.mjs → CEM `deprecated` + each story's own
-         `status` parameter), so a component promoted out of beta moves here
-         by itself. Each row filters the index. -->
-    <SidebarSection id="lifecycle" label="LIFECYCLE" count={registry.lifecycle.length}>
-      <al-list class="sidebar__list">
-        {
-          registry.lifecycle.map((phase) => (
-            <al-list-item href={href(`/components?status=${phase.id}`)}>
-              {phase.label}
-              <span slot="after" class="sidebar__count">{phase.count}</span>
-            </al-list-item>
-          ))
-        }
-      </al-list>
+      </div>
     </SidebarSection>
 
-    <!-- One row per design system in .altitude/ds-projects.json. The count
-         beside each is that system's own scope, so the difference between the
-         library and what a brand ships is visible before you click. Not
-         `hasCurrent`: the current system is always in this list, so it would
-         pin the group open on every page. -->
-    <SidebarSection id="systems" label="DESIGN SYSTEMS" count={systems.length}>
+    <SidebarSection id={updates.id} label={updates.label} hasCurrent={updates.items.some((item) => item.id === active)}>
       <al-list class="sidebar__list">
-        {
-          systems.map((system) => (
-            <al-list-item href={system.href} data-system={system.id} isCurrent={system.current || undefined}>
-              {system.shortName}
-              <span slot="after" class="sidebar__count">{system.count}</span>
-            </al-list-item>
-          ))
-        }
+        {updates.items.map((item) => (
+          <al-list-item href={href(item.path)} isCurrent={active === item.id || undefined}>
+            {item.label}
+          </al-list-item>
+        ))}
       </al-list>
     </SidebarSection>
   </nav>

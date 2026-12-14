@@ -1314,7 +1314,7 @@ export function getStartedMarkdown(context = DEFAULT_CONTEXT) {
 /** A pattern's one-line entry, shared by the index and llms.txt. */
 export function patternLine(pattern, context = DEFAULT_CONTEXT) {
   return (
-    `[${pattern.name}](${context.site.url}/patterns/${pattern.slug}) — ` +
+    `[${pattern.name}](${context.site.url}/templates/${pattern.slug}) — ` +
     `${pattern.stories.length} ${pattern.stories.length === 1 ? 'variant' : 'variants'}, ` +
     `${pattern.components.map((c) => `\`<${c.tag}>\``).join(', ')}` +
     `${pattern.description ? `. ${pattern.description}` : ''}` +
@@ -1322,11 +1322,11 @@ export function patternLine(pattern, context = DEFAULT_CONTEXT) {
   );
 }
 
-/** The Patterns index, as Markdown. Async: patterns are rendered stories. */
+/** The Templates index, as Markdown. Async: templates are rendered stories. */
 export async function patternsIndexMarkdown(context = DEFAULT_CONTEXT) {
   const { patterns, skipped } = await patternsFor(context);
   return [
-    `# Patterns (${patterns.length})`,
+    `# Templates (${patterns.length})`,
     '',
     `Compositions of ${context.site.fullName} components, each rendered from a \`Patterns/…\` story the library ` +
       'authors beside its components, and checked against the custom elements manifest at build time. Copy the ' +
@@ -1336,7 +1336,7 @@ export async function patternsIndexMarkdown(context = DEFAULT_CONTEXT) {
     ...(patterns.length
       ? patterns.map((pattern) => `- ${pattern.group ? `${pattern.group} / ` : ''}${patternLine(pattern, context)}`)
       : [
-          '_No patterns have been authored yet._ A pattern is a `patterns/<name>.stories.ts` file in a component ' +
+          '_No templates have been authored yet._ A template is a `patterns/<name>.stories.ts` file in a component ' +
             'library, whose default export\'s `title` starts with `Patterns/`.',
         ]),
     '',
@@ -1349,7 +1349,7 @@ export function patternMarkdown(pattern, context = DEFAULT_CONTEXT) {
   return [
     `# ${pattern.name}`,
     '',
-    `Pattern${pattern.group ? ` (${pattern.group})` : ''} in ${context.site.fullName}, rendered under \`project/${context.project.id}.css\` ` +
+    `Template${pattern.group ? ` (${pattern.group})` : ''} in ${context.site.fullName}, rendered under \`project/${context.project.id}.css\` ` +
       `from \`${pattern.source}\` (title \`${pattern.title}\`).`,
     '',
     ...(pattern.description ? [pattern.description, ''] : []),

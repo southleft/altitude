@@ -225,9 +225,9 @@ for (const context of CONTEXTS) {
     console.log(`    ${pattern.slug.padEnd(24)} ${rendered}/${stories} stories rendered, ${pattern.errors.length} error(s), ${pattern.warnings.length} warning(s)`);
     if (pattern.reason) {
       console.log(`      NOT RENDERED — ${pattern.reason}`);
-      failures.push(`${context.project.id}/patterns/${pattern.slug}: pattern publishes no markup: ${pattern.reason}`);
+      failures.push(`${context.project.id}/templates/${pattern.slug}: template publishes no markup: ${pattern.reason}`);
     }
-    for (const error of pattern.errors) failures.push(`${context.project.id}/patterns/${pattern.slug}: ${error}`);
+    for (const error of pattern.errors) failures.push(`${context.project.id}/templates/${pattern.slug}: ${error}`);
     for (const miss of pattern.unrendered) console.log(`      not rendered — ${miss.story}: ${miss.reason}`);
   }
   for (const item of skipped) console.log(`    skipped ${item.file}: ${item.reason}`);
@@ -258,7 +258,7 @@ for (const context of CONTEXTS) {
     'llms-components.txt': await llmsComponents(context),
     'llms-a11y.txt': llmsA11y(context),
     'get-started.md (quick start)': getStartedMarkdown(context).split('\n---\n')[0],
-    'patterns.md': await patternsIndexMarkdown(context),
+    'templates.md': await patternsIndexMarkdown(context),
     ...Object.fromEntries(patterns.map((pattern) => [`patterns/${pattern.slug}.md`, patternMarkdown(pattern, context)])),
   };
   let named = 0;

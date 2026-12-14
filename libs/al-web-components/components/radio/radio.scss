@@ -116,9 +116,9 @@
     height: var(--al-semantic-size-icon-md);
     overflow: hidden;
     /* The radio selection recipe (forms.json § selection), box and states.
-     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11); 2px
-     * (border-width-md) matches the Figma library and keeps an 18px control
-     * legible for low-vision users.
+     * Control boundary: border-strong meets 3:1 (WCAG 1.4.11), which is a
+     * colour requirement, so the edge is the default 1px width (owner QA
+     * 2026-12-14; was border-width-md, 2px).
      *
      * The radio reflects `data-checked`, `data-invalid` and `data-disabled`
      * (radio.ts). Invalid takes the standard selector; selected and disabled

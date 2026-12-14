@@ -31,6 +31,8 @@ interface Props {
   /** Which INDEX entry is current — an id from `src/lib/nav.mjs`. */
   active?: string;
   activeSlug?: string;
+  /** Slug of the template detail page being viewed, if any. */
+  activeTemplate?: string;
   /** Load the component runtime (only detail pages render live elements). */
   liveComponents?: boolean;
 }
@@ -41,6 +43,7 @@ const {
   description = context.site.description,
   active,
   activeSlug,
+  activeTemplate,
   liveComponents = false,
 } = Astro.props;
 
@@ -219,7 +222,7 @@ const markdownHref = markdownTwinOf(Astro.url.pathname, context.href('/'));
       data-brand-host
     >
       <div class="shell">
-        <Sidebar context={context} active={active} activeSlug={activeSlug} markdownHref={markdownHref} />
+        <Sidebar context={context} active={active} activeSlug={activeSlug} activeTemplate={activeTemplate} markdownHref={markdownHref} />
         {/*
           SEARCH INDEXING — `data-pagefind-body` marks what Pagefind indexes,
           and scoping it to <main> keeps the sidebar's component links out of
