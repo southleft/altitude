@@ -688,13 +688,15 @@ function* filesUnder(dir, exts) {
 /** Every name the token build DECLARES, from dist and core/variables.scss (+ the library bundle when present). */
 export function builtNames(root = ROOT) {
   const lib = join(root, 'libs/al-web-components');
-  const sources = [
+  const built = [
     ...filesUnder(join(lib, 'styles/dist/css'), ['.css']),
     ...filesUnder(join(lib, 'styles/dist/scss'), ['.scss']),
-    // The breakpoint Sass variables: the token build writes this tracked file in place.
-    ...[join(lib, 'styles/core/variables.scss')].filter(existsSync),
     ...filesUnder(join(lib, 'dist/css'), ['.css']),
   ];
+  // The breakpoint Sass variables: the token build writes this tracked file in
+  // place, so it exists in a fresh checkout. It joins a build, never stands in
+  // for one: alone it would fail every other name instead of SKIPPING.
+  const sources = built.length ? [...built, ...[join(lib, 'styles/core/variables.scss')].filter(existsSync)] : [];
   const names = new Set();
   for (const f of sources) for (const n of declaredNames(readFileSync(f, 'utf8'))) names.add(n);
   // Recipe slots are never declared (.altitude/RECIPES.md): a slot exists when
