@@ -81,7 +81,7 @@ const { href, project } = context;
                   PATTERN / {pattern.slug} / {project.id.toUpperCase()}
                 </span>
                 {/* stageHtml: the page's own <main> and h1 stay the only ones (patterns.mjs stageMarkup). */}
-                <div data-pg-mount data-pg-example set:html={story.stageHtml ?? story.html} />
+                <div data-pg-mount data-pg-example data-al-density="default" data-al-shape="default" set:html={story.stageHtml ?? story.html} />
               </div>
               {story.styles && <style set:html={story.styles} />}
               {(story.errors.length > 0 || story.warnings.length > 0) && (

@@ -281,7 +281,9 @@ const config = {
       <span class="pg__loading-spinner" aria-hidden="true"></span>
       <span class="pg__loading-label">Loading preview</span>
     </div>
-    <div data-pg-mount data-pg-example={hasExample ? '' : undefined} set:html={mountHtml} />
+    {/* Demos show the component as shipped: the chrome is compact and sharp
+        (Shell.astro), and without this reset every preview inherited both. */}
+    <div data-pg-mount data-pg-example={hasExample ? '' : undefined} data-al-density="default" data-al-shape="default" set:html={mountHtml} />
   </div>
 
   {/* No JS, no upgrade, and no reveal script either — so the loading state
