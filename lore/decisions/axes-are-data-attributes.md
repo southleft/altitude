@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [decision/theme-axes-follow-mortar, decision/scheme-and-theme-attributes]
 code: [libs/al-web-components/components/theme/, libs/al-react/src/components/Theme/, libs/al-web-components/styles/tokens/token-build.mjs, scripts/verify-contrast-axis.mjs, .altitude/visual-compare/harness/contrast-axis.js, tests/ssr.spec.ts, .altitude/AXES.md]
-verified: 2026-12-10T14:27
+verified: 2026-12-14T13:46
 ---
 
 # Axes are data attributes

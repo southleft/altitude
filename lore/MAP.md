@@ -38,6 +38,7 @@ graph LR
     decision_scheme_and_theme_attributes["decision/scheme-and-theme-attributes"]:::draft
     decision_semantic_colour_vocabulary["decision/semantic-colour-vocabulary"]:::draft
     decision_southleft_art_palette_is_named["decision/southleft-art-palette-is-named"]:::draft
+    decision_surfaces_read_layer_tokens["decision/surfaces-read-layer-tokens"]:::draft
     decision_theme_axes_follow_mortar["decision/theme-axes-follow-mortar"]:::draft
     decision_theme_switcher_is_a_settings_drawer["decision/theme-switcher-is-a-settings-drawer"]:::draft
     decision_toggle_button_group_owns_selection["decision/toggle-button-group-owns-selection"]:::draft
@@ -115,6 +116,9 @@ graph LR
   decision_southleft_art_palette_is_named --> component_example_and_site_apps
   decision_southleft_art_palette_is_named --- decision_primitives_are_private
   decision_southleft_art_palette_is_named --- decision_no_inverse_tokens
+  decision_surfaces_read_layer_tokens --> decision_theme_axes_follow_mortar
+  decision_surfaces_read_layer_tokens --- decision_tokens_mirror_mortar
+  decision_surfaces_read_layer_tokens --- concept_recipe
   decision_theme_axes_follow_mortar --> decision_neutral_ramp_per_colour_scheme
   decision_theme_axes_follow_mortar --- decision_token_conventions_follow_workiva
   decision_theme_axes_follow_mortar --- component_token_architecture_tooling
@@ -167,6 +171,9 @@ graph LR
   decision_scheme_and_theme_attributes -. applies to .-> component_react_wrappers
   decision_scheme_and_theme_attributes -. applies to .-> component_token_architecture_tooling
   decision_southleft_art_palette_is_named -. applies to .-> component_component_library_styles
+  decision_surfaces_read_layer_tokens -. applies to .-> component_component_library_styles
+  decision_surfaces_read_layer_tokens -. applies to .-> component_example_and_site_apps
+  decision_surfaces_read_layer_tokens -. applies to .-> component_token_architecture_tooling
   decision_theme_axes_follow_mortar -. applies to .-> component_component_library_styles
   decision_theme_axes_follow_mortar -. applies to .-> component_token_architecture_tooling
   decision_theme_switcher_is_a_settings_drawer -. applies to .-> component_component_library_styles

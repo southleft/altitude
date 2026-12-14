@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [component/token-architecture-tooling]
 related: [decision/tokens-mirror-mortar, decision/dtcg-resolver-is-generated, decision/token-names-renamed-with-compat]
 code: [libs/al-web-components/styles/tokens/token-build.mjs]
-verified: 2026-12-10T14:28
+verified: 2026-12-14T13:46
 ---
 
 # Keep Style Dictionary through v3

@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/axes-are-data-attributes]
 related: [decision/token-names-renamed-with-compat, decision/theme-switcher-is-a-settings-drawer]
 code: [libs/al-web-components/styles/tokens/token-build.mjs, libs/al-web-components/styles/tokens/scripts/emit-resolver.mjs, libs/al-web-components/components/theme/, libs/al-react/src/components/Theme/, libs/al-web-components/cli/validate.mjs, apps/docs/src/lib/tokens.mjs, MIGRATION.md]
-verified: 2026-12-10T14:27
+verified: 2026-12-14T13:46
 ---
 
 # Scheme and theme attributes
