@@ -33,10 +33,10 @@
   .al-c-range__input {
     background: linear-gradient(
       var(--rtlGradientToRight, 90deg),
-      var(--al-semantic-color-background-strong) 0%,
-      var(--al-semantic-color-background-strong) 40%,
-      var(--al-semantic-color-background-strong) 40%,
-      var(--al-semantic-color-background-strong) 100%
+      var(--al-semantic-color-background) 0%,
+      var(--al-semantic-color-background) 40%,
+      var(--al-semantic-color-background) 40%,
+      var(--al-semantic-color-background) 100%
     );
     border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
     height: var(--al-range-track-height);
@@ -161,7 +161,7 @@
     &::-moz-range-track {
       width: 100%;
       height: var(--al-range-track-height);
-      background-color: var(--al-semantic-color-background-strong);
+      background-color: var(--al-semantic-color-background);
       border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
       border: none;
     }
@@ -262,7 +262,7 @@
     min-width: var(--al-semantic-size-icon-xl);
     width: max-content;
     z-index: var(--al-semantic-z-index-raised-strong);
-    background-color: var(--al-semantic-color-background-strong);
+    background-color: var(--al-semantic-color-background);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     color: var(--al-semantic-color-content);
     box-shadow: var(--al-semantic-effect-box-shadow);
@@ -287,7 +287,7 @@
       position: absolute;
       inset-block-end: calc(-1 * var(--al-semantic-size-icon-sm) / 2);
       inset-inline-start: calc(50% - var(--al-semantic-size-icon-sm) / 2);
-      background-color: var(--al-semantic-color-background-strong);
+      background-color: var(--al-semantic-color-background);
       transform: rotate(45deg);
       width: var(--al-semantic-size-icon-sm);
       height: var(--al-semantic-size-icon-sm);
@@ -304,7 +304,7 @@
   .al-c-range__input-one-label,
   .al-c-range__input-two-label {
     display: block;
-    background-color: var(--al-semantic-color-background-strong);
+    background-color: var(--al-semantic-color-background);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     padding: var(--al-semantic-space-xs);
     position: relative;
@@ -360,7 +360,7 @@
       appearance: none;
       width: 100%;
       height: var(--al-range-track-height);
-      background-color: var(--al-semantic-color-background-strong);
+      background-color: var(--al-semantic-color-background);
       border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
       margin: 0;
       border: 0;

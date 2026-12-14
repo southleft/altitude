@@ -161,7 +161,7 @@ $-al-recipe-states: (
 }
 
 @mixin al-recipe-form-control-selection-halo($hooks: (), $states: ()) {
-  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-halo-background-color, var(--al-semantic-color-background-strong)));
+  background-color: -al-recipe-hook($hooks, background-color, var(--al-recipe-form-control-selection-halo-background-color, var(--al-semantic-color-background)));
 }
 
 @mixin al-recipe-motion-lift($hooks: (), $states: ()) {
@@ -259,11 +259,11 @@ $-al-recipe-states: (
     $selector: -al-recipe-state($states, $state);
     @if $selector and $state == hover {
       #{$selector} {
-        background-color: var(--al-recipe-surface-overlay-panel-item-state-hover-background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background-strong)));
+        background-color: var(--al-recipe-surface-overlay-panel-item-state-hover-background-color, var(--al-recipe-dropdown-panel-item-state-hover-background-color, var(--al-semantic-color-background)));
       }
     } @else if $selector and $state == highlighted {
       #{$selector} {
-        background-color: var(--al-recipe-surface-overlay-panel-item-state-highlighted-background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background-strong)));
+        background-color: var(--al-recipe-surface-overlay-panel-item-state-highlighted-background-color, var(--al-recipe-dropdown-panel-item-state-highlighted-background-color, var(--al-semantic-color-background)));
       }
     } @else if $selector and $state == selected {
       #{$selector} {

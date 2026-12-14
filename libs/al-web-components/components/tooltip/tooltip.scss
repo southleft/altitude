@@ -48,7 +48,7 @@
     padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
     width: max-content;
     max-width: var(--al-tooltip-container-width, #{256px});
-    background-color: var(--al-semantic-color-background-strong);
+    background-color: var(--al-semantic-color-background);
     color: var(--al-semantic-color-content);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
     box-shadow: var(--al-semantic-effect-box-shadow-lg); /* v2: a real overlay gets the overlay shadow */
@@ -67,7 +67,7 @@
       content: '';
       display: none;
       position: absolute;
-      background-color: var(--al-semantic-color-background-strong);
+      background-color: var(--al-semantic-color-background);
       transform: rotate(45deg);
       width: var(--tooltip-arrow-size);
       height: var(--tooltip-arrow-size);

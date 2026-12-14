@@ -267,7 +267,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| background | `--al-semantic-color-background` | `theme/color/background/@` |
 | border | `--al-semantic-border-width` | `theme/border/width/@` |
 | border-radius | `--al-semantic-border-radius` | `theme/border/radius/@` |
 
@@ -282,7 +282,7 @@ _No events declared._
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
 | --al-card-padding | `--al-semantic-space-xl` | `theme/space/xl` |
-| background | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| background | `--al-semantic-color-background` | `theme/color/background/@` |
 | border | `--al-semantic-border-width` | `theme/border/width/@` |
 | border-radius | `--al-semantic-border-radius` | `theme/border/radius/@` |
 | gap | `--al-semantic-space-sm` | `theme/space/sm` |

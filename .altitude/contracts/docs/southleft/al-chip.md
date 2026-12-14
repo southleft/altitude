@@ -160,7 +160,7 @@ Visual emphasis of the chip (the same axis as `al-button`; status colours belong
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 #### `primary`

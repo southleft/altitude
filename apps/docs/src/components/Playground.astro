@@ -567,9 +567,25 @@ const config = {
       : [];
     const iconArt = new Map(iconIndex.map((icon) => [icon.name, icon]));
 
+    // The controls start from the story's own markup, read off the element's
+    // attributes before anything sets a property: a story that turns a flag on
+    // (a toast is hidden until `isActive`) or picks a variant must not be reset
+    // to "off" / "default" by the first render. Booleans read as the library's
+    // converters do: present and not "false".
+    const storyAttr = (name: string) => stage.getAttribute(name);
     const state = {
-      enums: Object.fromEntries(config.enums.map((e) => [e.name, ''])) as Record<string, string>,
-      flags: Object.fromEntries(config.flags.map((f) => [f.name, false])) as Record<string, boolean>,
+      enums: Object.fromEntries(
+        config.enums.map((e) => {
+          const v = storyAttr(e.name);
+          return [e.name, v !== null && e.options.includes(v) ? v : ''];
+        })
+      ) as Record<string, string>,
+      flags: Object.fromEntries(
+        config.flags.map((f) => {
+          const v = storyAttr(f.name);
+          return [f.name, v !== null && v.trim().toLowerCase() !== 'false'];
+        })
+      ) as Record<string, boolean>,
       // Read before the <al-input> upgrades, so from its attribute.
       text: (document.querySelector('[data-pg-text]')?.getAttribute('value') ?? '').trim(),
       icons: Object.fromEntries(
@@ -860,7 +876,8 @@ ${children}${indent}</${name}>
     type Checkable = HTMLElement & { isChecked: boolean };
 
     // Enum options: one <al-toggle-button-group> per prop, which owns the selection.
-    for (const group of document.querySelectorAll<HTMLElement>('[data-enum]')) {
+    for (const group of document.querySelectorAll<HTMLElement & { value: string }>('[data-enum]')) {
+      group.value = state.enums[group.dataset.enum!] ?? '';
       group.addEventListener('onToggleButtonGroupChange', (e) => {
         state.enums[group.dataset.enum!] = (e as CustomEvent<{ value: string }>).detail.value;
         render();
@@ -869,6 +886,7 @@ ${children}${indent}</${name}>
 
     // Boolean props: one <al-checkbox> each.
     for (const box of document.querySelectorAll<Checkable>('[data-flag]')) {
+      box.isChecked = state.flags[box.dataset.flag!] ?? false;
       box.addEventListener('onCheckboxChange', (e) => {
         state.flags[box.dataset.flag!] = (e as CustomEvent<{ checked: boolean }>).detail.checked;
         render();

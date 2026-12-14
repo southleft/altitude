@@ -34,6 +34,9 @@
     width: var(--al-toggle-width);
     height: var(--al-toggle-height);
     border-radius: var(--al-toggle-height);
+    /* The track stays one rung stronger than the other neutral fills: on
+     * `background.@` it matched the light page and the dark card and only the
+     * knob showed (as on the old site). Owner QA 2026-12-14. */
     background-color: var(--al-semantic-color-background-strong);
     cursor: pointer;
     transition: all var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration)) var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing));

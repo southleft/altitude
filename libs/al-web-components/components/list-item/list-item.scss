@@ -62,7 +62,7 @@
     &:hover,
     &:focus,
     .al-c-list-item[aria-selected='true'] & {
-      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background)));
     }
 
     /**
@@ -123,7 +123,7 @@
      * Active styling of the list item link (an error row: the danger tint)
      */
     .al-is-active & {
-      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background-strong)));
+      background-color: var(--al-list-item-link-hover-background, var(--_al-list-item-fill, var(--al-semantic-color-background)));
     }
   }
 

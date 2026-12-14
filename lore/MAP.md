@@ -26,6 +26,7 @@ graph LR
     decision_foundations_tokens_by_collection_and_mode["decision/foundations-tokens-by-collection-and-mode"]:::draft
     decision_interaction_states_are_overlay_films["decision/interaction-states-are-overlay-films"]:::draft
     decision_keep_style_dictionary_through_v3["decision/keep-style-dictionary-through-v3"]:::draft
+    decision_neutral_fills_one_rung_quieter["decision/neutral-fills-one-rung-quieter"]:::draft
     decision_neutral_ramp_per_colour_scheme["decision/neutral-ramp-per-colour-scheme"]:::draft
     decision_no_alpha_primitives["decision/no-alpha-primitives"]:::draft
     decision_no_inverse_tokens["decision/no-inverse-tokens"]:::draft
@@ -90,6 +91,9 @@ graph LR
   decision_keep_style_dictionary_through_v3 --- decision_tokens_mirror_mortar
   decision_keep_style_dictionary_through_v3 --- decision_dtcg_resolver_is_generated
   decision_keep_style_dictionary_through_v3 --- decision_token_names_renamed_with_compat
+  decision_neutral_fills_one_rung_quieter --> decision_surfaces_read_layer_tokens
+  decision_neutral_fills_one_rung_quieter --> decision_theme_axes_follow_mortar
+  decision_neutral_fills_one_rung_quieter --- decision_tokens_mirror_mortar
   decision_neutral_ramp_per_colour_scheme --- feature_token_architecture_v3
   decision_neutral_ramp_per_colour_scheme --- decision_brands_restate_tier_1
   decision_no_alpha_primitives --- feature_token_architecture_v3
@@ -159,6 +163,8 @@ graph LR
   decision_drop_tertiary_colour_role -. applies to .-> component_token_architecture_tooling
   decision_dtcg_resolver_is_generated -. applies to .-> component_token_architecture_tooling
   decision_foundations_tokens_by_collection_and_mode -. applies to .-> component_example_and_site_apps
+  decision_neutral_fills_one_rung_quieter -. applies to .-> component_component_library_styles
+  decision_neutral_fills_one_rung_quieter -. applies to .-> component_token_architecture_tooling
   decision_no_scale_levers -. applies to .-> component_token_architecture_tooling
   decision_percent_tracking_is_a_number -. applies to .-> component_token_architecture_tooling
   decision_recipe_axis_modes_declare_slots -. applies to .-> component_token_architecture_tooling

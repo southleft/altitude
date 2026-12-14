@@ -293,14 +293,14 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
+| background-color | `--al-semantic-color-background` | `theme/color/background/@` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 **On `hover`** (compound — wins over the generic state rule below):
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background-color | `--al-semantic-color-background-stronger` | `theme/color/background/stronger` |
+| background-color | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
 
 #### `primary`
 

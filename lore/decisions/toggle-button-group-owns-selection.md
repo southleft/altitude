@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [component/example-and-site-apps]
 code: [libs/al-web-components/components/toggle-button-group/, libs/al-web-components/components/toggle-button/, libs/al-react/src/components/ToggleButtonGroup/, apps/docs/src/content/guidance/toggle-button-group.yaml]
-verified: 2026-12-14T13:46
+verified: 2026-12-14T14:18
 ---
 
 # Toggle button group owns selection

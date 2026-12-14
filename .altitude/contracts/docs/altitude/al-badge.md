@@ -140,7 +140,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| background | `--al-semantic-color-background-stronger` | `theme/color/background/stronger` |
+| background | `--al-semantic-color-background-strong` | `theme/color/background/strong` |
 | color | `--al-semantic-color-content` | `theme/color/content/@` |
 
 #### `success`
