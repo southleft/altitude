@@ -1,0 +1,146 @@
+---
+/**
+ * Changelog: UPDATES / 01 (src/lib/nav.mjs), rendered for ONE design system.
+ *
+ * Upcoming is the changesets waiting in `.changeset/`; Released is each
+ * package's CHANGELOG.md, which `changeset version` writes from them at
+ * release time (src/lib/changelog.mjs). Both are compiled at build time, so
+ * this page cannot say something the repository does not.
+ */
+import { getCollection, render } from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import { indexEyebrow } from '../../lib/nav.mjs';
+import { RELEASED, CHANGESET_DIR } from '../../lib/changelog.mjs';
+
+interface Props {
+  context: any;
+}
+
+const { context } = Astro.props;
+const { site } = context;
+
+const BUMP_LABEL: Record<string, string> = { major: 'Major', minor: 'Minor', patch: 'Patch' };
+const BUMP_VARIANT: Record<string, string> = { major: 'danger', minor: 'info', patch: 'neutral' };
+
+const pending = await Promise.all(
+  (await getCollection('changesets')).map(async (entry: any) => ({ ...entry.data, Content: (await render(entry)).Content })),
+);
+const released = await Promise.all(
+  RELEASED.map(async (log) => {
+    const entry = (await getCollection('changelog')).find((candidate: any) => candidate.id === log.id);
+    return entry ? { ...log, Content: (await render(entry)).Content } : null;
+  }),
+);
+---
+
+<Shell
+  context={context}
+  title="Changelog"
+  description={`What changed in each ${site.fullName} release, and what is waiting for the next one.`}
+  active="changelog"
+>
+  <div class="page">
+    <al-kicker size="xs">{indexEyebrow('changelog')}</al-kicker>
+    <al-heading tagName="h1" variant="display-md" isBold>Changelog</al-heading>
+    <al-dek class="cl-lede">What changed in each release, and what is waiting for the next one.</al-dek>
+
+    <section class="cl-section" aria-labelledby="cl-upcoming">
+      <al-heading tagName="h2" id="cl-upcoming" variant="md" isBold>Upcoming</al-heading>
+      <al-text size="sm" emphasis="secondary" class="cl-note">
+        {pending.length} change{pending.length === 1 ? '' : 's'} waiting in <al-code>{CHANGESET_DIR}/</al-code>, released together in the next version.
+      </al-text>
+      {
+        pending.length ? (
+          <ul class="cl-pending">
+            {pending.map((change: any) => (
+              <li class="cl-change">
+                <al-layout direction="row" gap="xs" wrap align="center">
+                  <al-badge variant={BUMP_VARIANT[change.bump] ?? 'neutral'}>{BUMP_LABEL[change.bump] ?? change.bump}</al-badge>
+                  {Object.keys(change.packages).map((name) => (
+                    <al-code class="cl-pkg">{name.replace('@southleft/', '')}</al-code>
+                  ))}
+                </al-layout>
+                <al-text-block isRich class="cl-body">
+                  <change.Content />
+                </al-text-block>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <al-text emphasis="secondary">Nothing is waiting for the next release.</al-text>
+        )
+      }
+    </section>
+
+    {
+      released.filter(Boolean).map((log: any) => (
+        <section class="cl-section" aria-labelledby={`cl-${log.id}`}>
+          <al-heading tagName="h2" id={`cl-${log.id}`} variant="md" isBold>
+            {log.label} <al-code class="cl-pkg">{log.pkg}</al-code>
+          </al-heading>
+          <al-text-block isRich class="cl-body">
+            <log.Content />
+          </al-text-block>
+        </section>
+      ))
+    }
+  </div>
+</Shell>
+
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
+  /* A paragraph's default margins, kept now that these are components. */
+  .cl-lede,
+  .cl-note {
+    margin-block: var(--al-semantic-space);
+  }
+
+  .cl-lede {
+    max-width: 68ch;
+  }
+
+  .cl-section {
+    display: grid;
+    gap: var(--al-semantic-space);
+    margin-block-start: var(--al-semantic-space-3xl);
+  }
+
+
+  .cl-pending {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--al-semantic-space-lg);
+  }
+
+  .cl-change {
+    display: grid;
+    gap: var(--al-semantic-space-xs);
+    padding-block-end: var(--al-semantic-space-lg);
+    border-block-end: 1px solid var(--al-semantic-color-border-weak);
+  }
+
+  .cl-pkg {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  /* The Markdown is compiled at build time, so it is styled from here. */
+  /* Each changeset is rendered Markdown in <al-text-block isRich>; its look is
+     set through the component's generated hooks. */
+  .cl-body {
+    max-width: 80ch;
+
+    @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h3);
+    @include al-recipe-typography-body-md-semibold-hooks(--al-component-text-block-rich-h4);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-p);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-li);
+    --al-component-text-block-rich-li-padding-block-end: var(--al-semantic-space-xs);
+    /* Literals here are plain mono, without the wash. */
+    --al-component-text-block-rich-code-background: transparent;
+    --al-component-text-block-rich-code-border-width: var(--al-semantic-border-width-none);
+    --al-component-text-block-rich-code-padding-block: var(--al-semantic-space-none);
+    --al-component-text-block-rich-code-padding-inline: var(--al-semantic-space-none);
+  }
+</style>

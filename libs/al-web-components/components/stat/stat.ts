@@ -47,7 +47,7 @@ registerIcons({ 'caret-up': caretUp, 'caret-down': caretDown });
  * @csspart value - The headline value.
  * @csspart trend - The change line: caret and delta text.
  * @csspart chart - The box that holds the `chart` slot.
- * @cssproperty --al-stat-value-color - Text color of the value. Defaults to `--al-theme-color-content-neutral-default`.
+ * @cssproperty --al-stat-value-color - Text color of the value. Defaults to `--al-semantic-color-content`.
  */
 export class ALStat extends ALElement {
   static el = 'al-stat';

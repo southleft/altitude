@@ -235,24 +235,24 @@ describe('al-input-stepper', () => {
     await parkPointer();
     const plain = await fixture<ALInputStepper>(html`<al-input-stepper label="Qty" value="2"></al-input-stepper>`);
     await settle(plain);
-    expect(edge(plain), 'at rest').toBe(await tokenColor('--al-theme-color-border-neutral-strong'));
-    expect(await edgeWhileHovered(plain), 'hovered').toBe(await tokenColor('--al-theme-color-border-neutral-bold'));
+    expect(edge(plain), 'at rest').toBe(await tokenColor('--al-semantic-color-border-strong'));
+    expect(await edgeWhileHovered(plain), 'hovered').toBe(await tokenColor('--al-semantic-color-border-stronger'));
 
     const error = await fixture<ALInputStepper>(html`<al-input-stepper label="Qty" value="2" isError></al-input-stepper>`);
     await settle(error);
-    expect(await edgeWhileHovered(error), 'hovered in error').toBe(await tokenColor('--al-theme-color-border-danger-default'));
+    expect(await edgeWhileHovered(error), 'hovered in error').toBe(await tokenColor('--al-semantic-color-border-danger'));
 
     const disabled = await fixture<ALInputStepper>(html`<al-input-stepper label="Qty" value="2" isDisabled></al-input-stepper>`);
     await settle(disabled);
     expect(await edgeWhileHovered(disabled), 'hovered while disabled').toBe(
-      await tokenColor('--al-theme-color-border-neutral-strong')
+      await tokenColor('--al-semantic-color-border-strong')
     );
 
     const focused = await fixture<ALInputStepper>(html`<al-input-stepper label="Qty" value="2"></al-input-stepper>`);
     await settle(focused);
     field(focused).focus();
     expect(await edgeWhileHovered(focused), 'hovered while focused').toBe(
-      await tokenColor('--al-theme-color-border-primary-default')
+      await tokenColor('--al-semantic-color-border-primary')
     );
   });
 });

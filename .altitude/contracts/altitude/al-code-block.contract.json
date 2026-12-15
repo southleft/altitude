@@ -1,0 +1,109 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-code-block",
+  "name": "Code Block",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "A block of code: an install command, a snippet, a whole page. It renders a\nreal `pre` and `code`, keeps the slotted text's whitespace and scrolls\nsideways instead of wrapping. A `label` names it in a caption above (the\nblock becomes a `figure`), and `hasCopy` adds a copy button that copies the\ncode as it currently reads, even after a script replaces it.\n\nSet `data-al-color-scheme=\"dark\"` on it for a dark block in a light page,\nas on any element. Use `<al-code>` for a literal inside a sentence.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "hasCopy",
+      "description": "Adds a copy button that copies the code as it currently reads.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "bindings": {
+        "code": {
+          "attribute": "hasCopy"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "label",
+      "description": "A caption above the code: its language or what it is (\"Install\", \"HTML\").",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "label"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "The size of the code. Unset renders the `md` size.\n- **md** (default) code-sm with roomy padding, for a page's main snippet\n- **sm** code-xs with tighter padding, for short snippets in a panel",
+      "type": "enum",
+      "rawType": "'sm' | 'md'",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "'md'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "onCopyButtonCopy",
+      "description": "From the copy button, after the code is written to the clipboard."
+    },
+    {
+      "name": "onCopyButtonError",
+      "description": "From the copy button, when the write is refused."
+    }
+  ],
+  "slots": [
+    {
+      "name": "",
+      "description": "The code, as text. Escape `<` and `&` as you would in HTML."
+    }
+  ],
+  "composition": {
+    "renders": [
+      {
+        "tag": "al-copy-button",
+        "evidence": [
+          "import"
+        ]
+      },
+      {
+        "tag": "al-kicker",
+        "evidence": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/code-block/code-block.ts",
+      "tagName": "al-code-block",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

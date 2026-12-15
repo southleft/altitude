@@ -1,0 +1,56 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #CODE-BLOCK
+\*------------------------------------*/
+
+/**
+ * Code block: the code type role (code-sm, or code-xs with size="sm") on the
+ * background colour, whitespace kept, scrolling sideways. Every token-valued
+ * declaration is a generated component hook.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-code-block {
+    margin: 0;
+    background-color: var(--al-semantic-color-background);
+    color: var(--al-semantic-color-content);
+  }
+
+  .al-c-code-block__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--al-semantic-space-sm);
+    padding-block: var(--al-semantic-space-xs) 0;
+    padding-inline: var(--al-semantic-space-lg) var(--al-semantic-space-sm);
+  }
+
+  .al-c-code-block__pre {
+    @include al-recipe-typography-code-sm;
+    margin: 0;
+    overflow: auto;
+    white-space: pre;
+    padding-block: var(--al-semantic-space-md);
+    padding-inline: var(--al-semantic-space-lg);
+
+    /* The browser gives code its own monospace; the block's type wins. */
+    code {
+      font: inherit;
+    }
+  }
+
+  .al-c-code-block--sm {
+    .al-c-code-block__head {
+      padding-inline: var(--al-semantic-space) var(--al-semantic-space-xs);
+    }
+
+    .al-c-code-block__pre {
+      @include al-recipe-typography-code-xs;
+      padding-block: var(--al-semantic-space);
+      padding-inline: var(--al-semantic-space);
+    }
+  }
+}

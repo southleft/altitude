@@ -70,14 +70,14 @@ donts:
 accessibility:
   - >-
     The day grid is a single tab stop. Arrow keys move by day and week,
-    Home/End to the ends of the week, PageUp/PageDown by month, and Enter or
-    Space picks the focused day. Each day button is named by `fullDateFormat`
+    [[Home]]/[[End]] to the ends of the week, [[PageUp]]/[[PageDown]] by month, and [[Enter]] or
+    [[Space]] picks the focused day. Each day button is named by `fullDateFormat`
     (for example "15, Sunday March 2026"), the selected day carries
     `aria-pressed="true"`, and unavailable days are disabled buttons.
   - >-
     The month/year button is a polite live region, so moving to another month
     announces it. The month picker it opens is `role="dialog"` named by
-    `monthSelectorLabel`; Escape closes it and returns focus to the month
+    `monthSelectorLabel`; [[Escape]] closes it and returns focus to the month
     button.
   - >-
     The calendar has no label of its own. Put a visible heading or label next

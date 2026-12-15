@@ -78,6 +78,7 @@ Only `key` and `label` are required:
 - `label` (string): the header text.
 - `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.
 - `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.
+- `isWrapping` (boolean): the column's cells wrap onto several lines instead of staying on one, for prose such as descriptions. Other columns never wrap; pair it with `width` to set how wide the prose runs.
 - `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.
 - `width` (CSS length, e.g. "8rem"): give one to meter and sparkline columns.
 - `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.

@@ -1,0 +1,48 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #DESCRIPTION-ITEM
+\*------------------------------------*/
+
+/**
+ * Description item: the term in body-sm, weak; the value in body-sm, content.
+ * Vertical by default; horizontal puts the value at the far end of the row.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-description-item {
+    margin: 0;
+    display: grid;
+    gap: var(--al-semantic-space-3xs);
+
+    &.al-is-divided {
+      /* Solid on every side, drawn only where the width is: the width hook
+         moves the divider (above the pair: width 1px 0 0). */
+      border-width: 0 0 var(--al-semantic-border-width);
+      border-style: solid;
+      border-color: var(--al-semantic-color-border-weak);
+      padding-block: var(--al-semantic-space-xs);
+    }
+  }
+
+  .al-c-description-item--horizontal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--al-semantic-space-sm);
+  }
+
+  .al-c-description-item__term {
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content-weak);
+    margin: 0;
+  }
+
+  .al-c-description-item__value {
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content);
+    margin: 0;
+  }
+}

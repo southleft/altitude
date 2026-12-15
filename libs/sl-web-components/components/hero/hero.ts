@@ -133,8 +133,8 @@ export class SLHero extends ALElement {
 
     ctx.clearRect(x, y, CELL, CELL);
     ctx.strokeStyle = accent
-      ? this.cssVar('--al-color-danger-500') || this.cssVar('--al-theme-color-background-primary-default')
-      : this.cssVar('--al-theme-color-border-neutral-weak');
+      ? this.cssVar('--sl-art-red') || this.cssVar('--al-semantic-color-background-primary')
+      : this.cssVar('--al-semantic-color-border-weak');
     ctx.fillStyle = ctx.strokeStyle;
     ctx.globalAlpha = accent ? 0.5 : 0.55;
     ctx.lineWidth = 1.5;

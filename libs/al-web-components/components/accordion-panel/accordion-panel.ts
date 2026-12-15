@@ -175,7 +175,9 @@ export class ALAccordionPanel extends ALElement {
         </div>
         <div class="al-c-accordion-panel__body" role="region" aria-labelledby="${this.ariaLabelledBy}" id=${this.ariaControls}>
           <div class="al-c-accordion-panel__body-inner">
-            <slot></slot>
+            <div class="al-c-accordion-panel__body-content">
+              <slot></slot>
+            </div>
           </div>
         </div>
       </div>

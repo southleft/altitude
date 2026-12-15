@@ -17,7 +17,7 @@ import styles from './{{dashCase name}}.scss';
 //    scripts/check-jsdoc-dialect.js enforces:
 //      @slot name - What goes in the slot.
 //      @csspart name - What the part is.
-//      @cssproperty --al-{{dashCase name}}-x - What it tunes, and its default.
+//      (No @cssproperty for overrides: the build generates --al-component-{{dashCase name}}-* hooks.)
 //      @fires {CustomEvent<{ value: string }>} on{{pascalCase name}}Change - When it fires and what `detail` carries.
 //    Events are named on<Component><Action> (AGENTS.md) and dispatched with
 //    this.dispatch({ eventName: 'on{{pascalCase name}}Change', detailObj: { value } }).

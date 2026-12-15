@@ -4,24 +4,25 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<—>`
 
-A theming host: wraps a subtree and sets its colour mode and four token axes
-(density, contrast, motion, shape) for every component inside it. It renders
+A theming host: wraps a subtree and sets its colour scheme and token axes
+(density, text size, contrast, motion, shape) for every component inside it. It renders
 nothing of its own (`display: contents`), so it never affects layout.
 
 A theme host does not choose the design system. The palette comes from the
 system's stylesheet, `@southleft/al-web-components/project/<id>.css`, which
 the page must load (after `main.css`). There is no `brand` attribute. Render
-one design system per page: the stylesheets' `[data-al-mode]` blocks are not
-scoped by system, so with two loaded the later one supplies the mode values
-for every subtree.
+one design system per page: the stylesheets' `[data-al-color-scheme]` blocks
+are not scoped by system, so with two loaded the later one supplies the
+colour-scheme values for every subtree.
 
-Wrap the app once at the root, `<al-theme mode="light">…</al-theme>`, and nest
+Wrap the app once at the root, `<al-theme color-scheme="light">…</al-theme>`, and nest
 another `<al-theme>` only to change an axis for one region (a compact data
-table, a dark sidebar). A nested host inherits every axis it does not set,
-including `mode`, except `contrast`, which resets to `normal` unless the
-nested host sets `contrast="more"` too. The page's own background
-is not repainted by this element; set `data-al-mode` on `<html>` as well if
-the body colour must follow the mode.
+table, a dark sidebar). A nested host inherits every axis it does not set.
+Each prop is mirrored onto the host as `data-al-<axis>`, the attribute the
+design system's stylesheet selects on, so a region can also set an axis with
+no component: `<section data-al-density="compact">`. The page's own background
+is not repainted by this element; set `data-al-color-scheme` on `<html>` as
+well if the body colour must follow the scheme.
 
 Do not use it to style one component (use that component's own props or
 `--al-<component>-*` hooks), or to switch design systems (load the system's
@@ -31,64 +32,92 @@ stylesheet).
 
 No Figma component set is mapped for `al-theme` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (5)
+## Props (7)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `contrast` | enum | `more`, `normal` | `'normal'` | — |
-| `density` | enum | `comfortable`, `compact`, `cozy` | `'comfortable'` | — |
-| `mode` | string | `'light' \| 'dark' \| undefined` | — | — |
-| `motion` | string | `'full' \| 'reduced' \| 'expressive' \| undefined` | — | — |
+| `color-scheme` | string | `'light' \| 'dark' \| undefined` | — | — |
+| `contrast` | string | `'default' \| 'weak' \| 'strong' \| undefined` | — | — |
+| `density` | string | `'default' \| 'compact' \| 'comfortable' \| undefined` | — | — |
+| `mode` (deprecated) | string | `'light' \| 'dark' \| undefined` | — | — |
+| `motion` | string | `'default' \| 'reduced' \| 'expressive' \| 'full' \| undefined` | — | — |
 | `shape` | string | `'default' \| 'sharp' \| 'pill' \| undefined` | — | — |
+| `text-size` | string | `'default' \| 'small' \| 'large' \| undefined` | — | — |
+
+#### `color-scheme`
+
+Colour scheme of the subtree: `light` or `dark`. Mirrored onto the host as
+`data-al-color-scheme`, which the design system's stylesheet
+(`project/<id>.css`) selects on; the values themselves live there, in the
+token tree's `color-scheme` collection.
+
+Unset, the host inherits the scheme of the nearest ancestor that sets one:
+an enclosing `<al-theme>` or any element carrying `data-al-color-scheme`
+(for example `<html data-al-color-scheme="dark">`). An outermost host with no
+such ancestor renders `light`, as it always has, and so does a host that
+carries its own `data-al-theme` (it starts a new design-system scope).
+
+A data attribute rather than `[color-scheme]`: the versioned registry
+renames the tag (`al-theme-1-2-3`), so a tag-qualified selector would stop
+matching, and a bare attribute selector in a global stylesheet would match
+unrelated elements. It also means a page can set a scheme on `<html>` or
+any element with no component at all.
 
 #### `contrast`
 
-Contrast: `more` raises `--al-theme-opacity-disabled` from 0.4 to 1.0, so
-disabled content clears WCAG AA text contrast, and draws neutral borders in
-`currentColor`. Any host without `contrast="more"` renders `normal`,
-including one nested inside a `contrast="more"` host.
+Surface contrast, as in Mortar and Figma: slides the neutral background
+window (`--al-semantic-color-background-weak`, the unsuffixed default and
+`-strong`) one rung along the colour scheme's ladder. `weak` moves it
+toward the quiet end, `strong` toward the emphatic end; `default` (or
+unset) is the colour scheme's own ladder. Mirrored onto the host as
+`data-al-contrast`, which the design system's stylesheet selects on, so a
+region can also set it with no component. Unset, a nested host inherits
+its ancestor's contrast.
 
 #### `density`
 
-Spacing density: `compact` and `cozy` shrink the `--al-theme-space-sm/-md/-lg`
-steps that components pad and gap with; `comfortable` is the stylesheet's
-own spacing. Unset, a nested host inherits its ancestor's density.
+Spacing density, as in Mortar and Figma: `compact` moves every
+`--al-semantic-space-*` rung and the control heights
+(`--al-semantic-size-height-*`) one primitive step down; `comfortable`
+moves the spacing one step up and keeps the control heights. `default`
+resets a region to the stylesheet's own spacing. Mirrored onto the host
+as `data-al-density`. Unset, a nested host inherits its ancestor's density.
 
 #### `mode`
 
-Colour mode of the subtree: `light` or `dark`. Mirrored onto the host as
-`data-al-mode`, which the design system's stylesheet
-(`project/<id>.css`) selects on; the values themselves live there.
-
-Unset, the host inherits the mode of the nearest ancestor that sets one: an
-enclosing `<al-theme>` or any element carrying `data-al-mode` (for
-example `<html data-al-mode="dark">`). An outermost host with no such
-ancestor renders `light`, as it always has, and so does a host that
-carries its own `data-al-project` (it starts a new design-system scope).
-
-A data attribute rather than `[mode]`: the versioned registry renames the
-tag (`al-theme-1-2-3`), so a tag-qualified selector would stop matching,
-and a bare `[mode='light']` in a global stylesheet would match unrelated
-elements. It also means a page can set a mode on `<html>` or any element
-with no component at all.
+The v2 name of `colorScheme`, still honoured when `colorScheme` is unset.
+The host also keeps writing the v2 mirror, `data-al-mode`, beside
+`data-al-color-scheme`, so stylesheets that select on it keep matching.
 
 #### `motion`
 
-Motion axis. Falls back to `prefers-reduced-motion` when unset.
-`expressive` lengthens durations and swaps in springier easing on the
-`theme.animation.{duration,timing}.role.*` tokens; `reduced` still wins
-under `prefers-reduced-motion` unless `full` is set (accessibility-first
-— `expressive` is a decorative upgrade, not an override of the OS
-preference).
+Motion axis, as in Mortar, mirrored onto the host as `data-al-motion`.
+`expressive` lengthens the durations, `reduced` sets them to zero, and
+`default` resets a region to the stylesheet's own. The OS
+`prefers-reduced-motion` setting wins over every mode (Mortar's rule), on
+the document root too, so `expressive` is a decorative upgrade that never
+overrides it. `full` is a deprecated alias of `default`, kept until v4;
+it no longer overrides the OS setting.
 
 #### `shape`
 
-Shape axis. Repoints the `theme.border.radius.role.*` tokens
+Shape axis. Repoints the `semantic.border.radius.*` role tokens
 (action/control/surface/indicator) that components map their
 border-radius usage to. `default` (unset) reproduces today's per-brand
 radii exactly — the role tokens resolve through the existing
-`--al-theme-border-radius{,-lg,-round}` chain, so a brand's own radius
-identity still shows through until `sharp`/`pill` overrides it.
+`--al-semantic-border-radius{,-lg,-round}` chain, so a brand's own radius
+identity still shows through until `sharp`/`pill` overrides it; set
+explicitly, `default` resets a region to that. Mirrored onto the host as
+`data-al-shape`.
+
+#### `text-size`
+
+Text size, as in Mortar: `small` moves every font size and line height
+(the `--al-semantic-typography-font-size-*` / `-line-height-*` ladders and
+each type role, `--al-semantic-typography-body-md-font-size` and the rest)
+one primitive step down, `large` one step up. `default` resets a region to
+the stylesheet's own type. Mirrored onto the host as `data-al-text-size`.
+Unset, a nested host inherits its ancestor's text size.
 
 ## Variant axes
 

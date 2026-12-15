@@ -55,10 +55,11 @@ dos:
 
 donts:
   - >-
-    Don't set `--al-list-item-link-padding-inline-start` on the items from a
-    stylesheet. The list writes it inline on every item on every update (8px
-    at the top level, 16px per level of nesting), so only an inline style on
-    the item survives. It skips this when any item uses `behavior="flyout"`.
+    Don't set `--al-list-item-link-padding-inline-start` on nested items from a
+    stylesheet. The list writes it inline on every nested item on every update
+    (`space` per level of nesting), so only an inline style survives there.
+    Top-level rows get nothing written, so a stylesheet value applies to them.
+    It skips this when any item uses `behavior="flyout"`.
   - >-
     Don't expect one tab stop. Every interactive row is its own tab stop; the
     arrow keys only move focus between sibling rows, as a convenience.
@@ -88,10 +89,10 @@ content:
 
 sources:
   - path: libs/al-web-components/components/list/list.ts
-    contains: the list writes an inline
+    contains: the list indents nested rows by writing an inline
     note: >-
-      The nesting indentation written inline on every item on every update,
-      and the flyout exception.
+      The nesting indentation (space per level, none on top-level rows),
+      written inline on every update, and the flyout exception.
   - path: libs/al-web-components/components/list/list.ts
     contains: it only makes the list scrollable
     note: >-

@@ -1,0 +1,610 @@
+{
+  "$description": "Tier 3 — Motion recipes (Mortar's eight): the timing character of a movement, and for lift, press, grow, enter and exit the values it moves to. The wearer names what transitions (transition-property); slide, feedback and collapse own timing only. Durations follow the motion axis and the OS reduced-motion setting through the semantic durations they alias.",
+  "$extensions": {
+    "com.figma.collection": "Tier 3 | Recipe",
+    "com.figma.modeName": "Default"
+  },
+  "recipe": {
+    "motion": {
+      "lift": {
+        "duration": {
+          "$value": "{semantic.animation.duration.short}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "0b164ab5-62a1-4570-8b9f-daaafb48167d"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "dde66d3d-fdd0-4a50-87cb-d00cc7e6cc23"
+            }
+          }
+        },
+        "transform": {
+          "translate-y": {
+            "$value": "{semantic.transform.translate.y.negative.sm}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "translate",
+                "template": "0 {}",
+                "state": "interactive"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "adca55a4-0e60-41b9-933b-c0b9021dc3f8"
+              }
+            }
+          },
+          "scale": {
+            "$value": "{semantic.transform.scale.grow.sm}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "scale",
+                "state": "interactive"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "87af87aa-0bb2-4300-a53a-952e23b0b079"
+              }
+            }
+          }
+        }
+      },
+      "press": {
+        "duration": {
+          "$value": "{semantic.animation.duration.quick}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "40528624-d7f9-4a50-9d44-9b9179857fba"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "1ba92964-a4b6-454f-bd15-c97392195d1d"
+            }
+          }
+        },
+        "transform": {
+          "translate-y": {
+            "$value": "{semantic.transform.translate.y.positive.sm}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "translate",
+                "template": "0 {}",
+                "state": "pressed"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "81b37c53-ae25-4bfd-9af6-183249ee0146"
+              }
+            }
+          },
+          "scale": {
+            "$value": "{semantic.transform.scale.shrink.sm}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "scale",
+                "state": "pressed"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "518dbbc3-9bf8-46e8-8e41-66056a3205dd"
+              }
+            }
+          }
+        }
+      },
+      "enter": {
+        "duration": {
+          "$value": "{semantic.animation.duration.medium}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "f3c7f0a2-98c1-47f9-af7f-896070afc119"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.entrance}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "d4f3ba36-d128-4b73-bf18-ec72082bfd21"
+            }
+          }
+        },
+        "opacity": {
+          "$value": "{semantic.opacity.none}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "opacity"
+            },
+            "org.altitude.recipe": {
+              "property": "opacity",
+              "state": "starting"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "opacity"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "78ba7589-185b-4014-9a8c-1e11175e0240"
+            }
+          }
+        },
+        "transform": {
+          "translate-y": {
+            "$value": "{semantic.transform.translate.y.positive.lg}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "translate",
+                "template": "0 {}",
+                "state": "starting"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "449da74e-138a-4e5e-8c8a-970e50408da0"
+              }
+            }
+          }
+        }
+      },
+      "exit": {
+        "duration": {
+          "$value": "{semantic.animation.duration.short}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration",
+              "state": "ending"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "1638875f-1453-43a2-bcc0-fbaeb2d798bb"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.exit}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function",
+              "state": "ending"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "590e12f0-a4ff-4cf5-a8b9-77ac2eff685b"
+            }
+          }
+        },
+        "opacity": {
+          "$value": "{semantic.opacity.none}",
+          "$type": "number",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "opacity"
+            },
+            "org.altitude.recipe": {
+              "property": "opacity",
+              "state": "ending"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "opacity"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "d295756e-763c-4064-8ad8-286d6e7475d7"
+            }
+          }
+        }
+      },
+      "slide": {
+        "duration": {
+          "$value": "{semantic.animation.duration.long}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "cd4c23f3-c97a-4386-a41b-160360793170"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "ab3f28b3-e0b4-46c5-bf52-5a071c941a71"
+            }
+          }
+        }
+      },
+      "grow": {
+        "duration": {
+          "$value": "{semantic.animation.duration.medium}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "88277840-d2c1-403d-9d08-268aa61012d8"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "2c6f6720-6c2a-4d51-aed7-1ac9da29bbe1"
+            }
+          }
+        },
+        "transform": {
+          "scale": {
+            "$value": "{semantic.transform.scale.grow.sm}",
+            "$type": "number",
+            "$extensions": {
+              "org.altitude.token": {
+                "cssType": "transform"
+              },
+              "org.altitude.recipe": {
+                "property": "scale",
+                "state": "interactive"
+              },
+              "org.primer.llm": {
+                "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+              },
+              "com.salesforce.styling": {
+                "cssProperties": [
+                  "transform",
+                  "translate",
+                  "scale",
+                  "rotate"
+                ]
+              },
+              "com.atlassian.token": {
+                "introduced": "2026-12-09"
+              },
+              "com.adobe.id": {
+                "uuid": "6e3b08a7-76c2-4b2d-81ff-b28f7689771e"
+              }
+            }
+          }
+        }
+      },
+      "feedback": {
+        "duration": {
+          "$value": "{semantic.animation.duration.short}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "eff96dba-8826-4fe9-9c2f-9f7d1dd628a0"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "ded4d103-db17-4135-8403-8036879090ec"
+            }
+          }
+        }
+      },
+      "collapse": {
+        "duration": {
+          "$value": "{semantic.animation.duration.short}",
+          "$type": "duration",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-duration"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "c6023bcc-2b1e-4f98-8055-45bafba00209"
+            }
+          }
+        },
+        "easing": {
+          "$value": "{semantic.animation.easing.@}",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "other"
+            },
+            "org.altitude.recipe": {
+              "property": "transition-timing-function"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: Mortar's eight motion recipes (lift, press, enter, exit, slide, grow, feedback, collapse): the timing of a movement and, for lift, press, grow, enter and exit, the values it moves to. The wearer names what transitions. Wear one with @include al-recipe-motion-<name>; never read a slot (.altitude/RECIPES.md)."
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "d82e0f4a-0deb-4b1d-a7de-4bac857d09ad"
+            }
+          }
+        }
+      }
+    }
+  }
+}

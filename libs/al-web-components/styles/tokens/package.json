@@ -1,0 +1,16 @@
+{
+  "name": "@southleft/altitude-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Altitude's design tokens: the hand-authored DTCG 2025.10 source (tier-01-primitive, tier-02-semantic, tier-03-recipe) and the Style Dictionary build that turns it into CSS, SCSS, JSON and DTCG resolvers. Not published on its own; it ships inside @southleft/al-web-components as the ./tokens/* subpath.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node token-build.mjs"
+  },
+  "dependencies": {
+    "style-dictionary": "^5.0.0"
+  }
+}

@@ -189,7 +189,7 @@ describe('al-progress', () => {
     // colour, so it inherited the page's body-md (16/24), or whatever its
     // container used, while the Figma set draws it in body-sm (14/20).
     const probe = await fixture<HTMLElement>(html`
-      <span style="font: var(--al-theme-typography-body-sm); letter-spacing: var(--al-theme-typography-body-sm-letter-spacing)">45%</span>
+      <span style="font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-sm-font-size)/var(--al-semantic-typography-body-sm-line-height) var(--al-semantic-typography-body-sm-font-family); letter-spacing: var(--al-semantic-typography-letter-spacing-normal)">45%</span>
     `);
     const want = getComputedStyle(probe);
     const typeOf = (cs: CSSStyleDeclaration) => [cs.fontFamily, cs.fontSize, cs.lineHeight, cs.fontWeight, cs.letterSpacing];

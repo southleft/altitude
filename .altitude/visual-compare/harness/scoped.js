@@ -9,7 +9,7 @@ document.getElementById('axes').innerHTML = [
   column('light', 'mode="light"'),
   column('motion-reduced', 'mode="dark" motion="reduced"'),
   column('versioned', 'mode="light"', 'al-theme-9-9-9'),
-  `<al-theme data-probe="outer" mode="dark">${content}<al-theme data-probe="inner" mode="light">${content}</al-theme></al-theme>`,
+  `<al-theme data-probe="outer" color-scheme="dark">${content}<al-theme data-probe="inner" color-scheme="light">${content}</al-theme></al-theme>`,
 ].join('');
 await Promise.all([...document.querySelectorAll('*')].map(el => el.updateComplete ?? null));
 document.documentElement.dataset.ready = 'true';

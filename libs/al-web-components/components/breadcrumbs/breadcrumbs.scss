@@ -10,7 +10,7 @@
 
   .al-c-breadcrumbs {
     position: relative;
-    z-index: var(--al-z-index-200);
+    z-index: var(--al-semantic-z-index-raised-strong);
   }
 
   /**
@@ -24,12 +24,12 @@
     justify-content: flex-start;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   .al-c-breadcrumbs__panel {
     --al-panel-container-width: max-content;
-    --al-panel-container-padding: #{var(--al-theme-space-xs)} 0 #{var(--al-theme-space-xs)} 0;
-    --al-panel-offset: #{var(--al-theme-space-xs)};
+    --al-panel-container-padding: #{var(--al-semantic-space-xs)} 0 #{var(--al-semantic-space-xs)} 0;
+    --al-panel-offset: #{var(--al-semantic-space-xs)};
   }
 }

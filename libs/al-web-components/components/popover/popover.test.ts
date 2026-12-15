@@ -554,7 +554,7 @@ describe('al-popover surface and named default (triage 2026-11-29)', () => {
     // heading and slotted body inherited the trigger's ancestors' colour.
     // Opened from an inverse or dark region that is light text on the light
     // surface (WCAG 1.4.3).
-    const probe = await fixture<HTMLElement>(html`<span style="color: var(--al-theme-color-content-neutral-default)"></span>`);
+    const probe = await fixture<HTMLElement>(html`<span style="color: var(--al-semantic-color-content)"></span>`);
     const expected = getComputedStyle(probe).color;
     const host = await fixture<HTMLElement>(html`
       <div style="color: rgb(250, 250, 250)">

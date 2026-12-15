@@ -83,9 +83,9 @@ registerPopoverHooks();
  * @cssproperty --al-popover-trigger-z-index - Stacking order of the trigger wrapper. Defaults to `0`.
  * @cssproperty --al-popover-container-width - Width of the floating panel. Defaults to `max-content` (capped at 432px). Give a length, not a percentage: the open panel renders in the top layer, where a percentage is of the viewport.
  * @cssproperty --al-popover-container-height - Height of the floating panel. Defaults to `auto` (capped at the viewport height).
- * @cssproperty --al-popover-container-padding - Padding of the floating panel. Defaults to `var(--al-theme-space)`; `variant="menu"` uses 0.
- * @cssproperty --al-popover-body-gap - Gap between children of the body slot. Defaults to `var(--al-theme-space)`.
- * @cssproperty --al-popover-offset - Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-theme-space-xs)`, or 0 with `variant="menu"`.
+ * @cssproperty --al-popover-container-padding - Padding of the floating panel. Defaults to `var(--al-semantic-space)`; `variant="menu"` uses 0.
+ * @cssproperty --al-popover-body-gap - Gap between children of the body slot. Defaults to `var(--al-semantic-space)`.
+ * @cssproperty --al-popover-offset - Distance between the trigger and the panel, a length (a unitless `0` is accepted). Defaults to `var(--al-semantic-space-xs)`, or 0 with `variant="menu"`.
  * @cssproperty --al-popover-shift - Offset of the panel along the trigger edge it aligns to (for example, how far a `bottom-left` panel extends past the trigger's end). Defaults to 0.
  */
 export class ALPopover extends ALElement {

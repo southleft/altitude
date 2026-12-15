@@ -49,7 +49,7 @@ Dismissible.args = { isDismissible: true };
  * knobs, and nothing else, that change a banner's appearance.
  */
 export const CustomIcon = () => html`
-  <al-banner isDismissible style="--al-banner-icon-fill: var(--al-theme-color-content-danger-default);">
+  <al-banner isDismissible style="--al-banner-icon-fill: var(--al-semantic-color-content-danger);">
     <al-icon name="warning-circle" slot="icon"></al-icon>
     Payment failed — update your billing details to avoid an interruption.
     <al-link slot="link" href="#" variant="sm">Update billing</al-link>

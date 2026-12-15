@@ -48,7 +48,7 @@ as a blocking CI gate, entirely open source.** Figma can't offer that.
 | Custom Elements Manifest (104 tags, literal-union attribute types, slots, parts, events) | `libs/al-web-components/custom-elements.json` | Component API surface. CI fails if it drifts from source. |
 | Contracts (102 altitude + 25 southleft) | `.altitude/contracts/<project>/<tag>.contract.json` | Tag ↔ set name, axes (Figma label ↔ code value), root anatomy layout, per-variant/state token bindings carrying both `--al-*` and slash-path names, slot placeholders, omit/axis curation. **This is the canvas library spec.** |
 | Canvas-contract schema + pure differ | `.altitude/contracts/canvas-contract.schema.json`, `libs/altitude-mcp/src/lib/contract-diff.mjs` (`diffContracts`) | Slate emits canvas contracts; the differ is reused unchanged. Already has an eval set of 122 mutated pairs (`evals:drift-cases`). |
-| DTCG tokens (tiers 1–3, brand × mode) | `libs/al-web-components/styles/tokens-dtcg/**`, built `styles/dist-v5/tokens.json` | Variable collections + modes. |
+| DTCG tokens (tiers 1–3, brand × mode) | `libs/al-web-components/styles/tokens/**`, built `styles/dist/tokens.json` | Variable collections + modes. |
 | CSS var ↔ variable-name map | `scripts/figma-atoms/token-map.mjs`, `scripts/build-figma-payload.mjs` | Collection layout and naming that already matches the Figma convention. |
 | Variant fan-out plan | `scripts/figma-atoms/plan.mjs` (`atom(tag, figmaName, axes)`) | Which variant combinations to build. |
 | Render + measure harness | `scripts/figma-atoms/harness.mjs`, `measure-components.mjs` → `spec-{light,dark}.json` | Shadow-DOM tree with `computed`, `authored` and the **token behind each value**: "do not infer tokens from colours". |
@@ -164,7 +164,7 @@ Each phase is gated by measurement, as in FINDINGS §8.
 Decide the default for `includeDesignFacts`.
 
 **Phase 1 — tokens in (DTCG → variables).** Importer in a new `packages/altitude` (or
-`tools/altitude`), reading `tokens-dtcg/**` with brand × mode → modes. Round-trip gate:
+`tools/altitude`), reading `tokens/**` with brand × mode → modes. Round-trip gate:
 `variableCollectionsToCSS(import(dtcg))` must equal Altitude's built
 `css/brand/tokens-*.css` byte-for-byte, minus ordering. A clean, CI-able parity proof on
 day one.

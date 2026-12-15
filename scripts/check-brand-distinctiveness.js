@@ -4,7 +4,7 @@
  *
  * A brand that only re-points colour tokens is a skin, not a brand. This
  * script asserts, against the built bundles in
- * `libs/al-web-components/styles/dist-v5/css/`, that:
+ * `libs/al-web-components/styles/dist/css/`, that:
  *
  *   1. `--al-theme-border-radius-xs` is emitted everywhere (R4 — it is
  *      referenced by components/button/button.scss:173).
@@ -30,7 +30,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
-const CSS = path.join(REPO, 'libs', 'al-web-components', 'styles', 'dist-v5', 'css');
+const CSS = path.join(REPO, 'libs', 'al-web-components', 'styles', 'dist', 'css');
 
 const NEUTRAL_BRAND = 'altitude';
 const MIN_MARKERS = 3;

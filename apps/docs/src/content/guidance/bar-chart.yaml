@@ -82,8 +82,8 @@ accessibility:
     The chart is a `<figure>` named by `heading` (aria-labelledby) and described
     by `description`, both shown in its `<figcaption>`.
   - >-
-    The plot is one tab stop, a `role="slider"` over the rows. Arrow keys, Home,
-    End, Page Up and Page Down move a highlight from row to row (in a horizontal
+    The plot is one tab stop, a `role="slider"` over the rows. Arrow keys, [[Home]],
+    [[End]], [[Page Up]] and [[Page Down]] move a highlight from row to row (in a horizontal
     chart Down moves to the next row down), and its aria-valuetext reads the row
     and every series, so it is announced as it moves.
   - >-
@@ -114,7 +114,7 @@ sources:
       Bars take at most 80% of their band, and never more than the bar size
       token; the rest is air between rows.
   - path: libs/al-web-components/components/chart/chart-element.scss
-    contains: '--al-chart-bar-size: var(--al-theme-icon-lg);'
+    contains: '--al-chart-bar-size: var(--al-semantic-size-icon-lg);'
     note: >-
       Bars are at most 24px thick, read from the stylesheet so the drawing uses
       the same token as the CSS.

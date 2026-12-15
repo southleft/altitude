@@ -1,0 +1,20 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #DESCRIPTION-LIST
+\*------------------------------------*/
+
+/**
+ * Description list: the dl that holds the items, stacked in one column with a
+ * small gap. Its items own the type.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-description-list {
+    display: grid;
+    gap: var(--al-semantic-space-xs);
+    margin: 0;
+  }
+}

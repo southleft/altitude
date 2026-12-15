@@ -92,13 +92,13 @@
       <div slot="image" class="al-l-job-board__card-image">
         <al-icon-star size="xl"></al-icon-star>
       </div>
-      <al-heading variant="sm" tagName="h3"><al-link href="#" styleModifier="al-u-theme-typography-heading-sm-bold">{{ job.title }}</al-link></al-heading>
+      <al-heading variant="sm" tagName="h3"><al-link href="#" styleModifier="al-u-recipe-typography-heading-sm-bold">{{ job.title }}</al-link></al-heading>
       <al-layout direction="row" gap="sm" wrap><al-icon-pin></al-icon-pin><p>{{ job.location }}</p></al-layout>
       <al-layout direction="row" gap="sm" wrap>
         <al-chip variant="secondary" *ngFor="let tag of job.tags">{{ tag }}</al-chip>
       </al-layout>
       <al-button slot="actions-start">Apply</al-button>
-      <div slot="actions-end" class="al-u-theme-typography-body-xs">{{ job.postedAgo }}</div>
+      <div slot="actions-end" class="al-u-recipe-typography-body-xs">{{ job.postedAgo }}</div>
     </al-card>
   </al-layout>
   <al-pagination totalRecords="32"></al-pagination>

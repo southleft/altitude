@@ -3,7 +3,7 @@
   "allowed": [
     {
       "pattern": "(^|/)dist(-v5)?(/|$)",
-      "reason": "Build outputs, gitignored and absent on a clean checkout. Docs correctly name dist/, libs/*/dist, story-fixture/dist and styles/dist-v5 when explaining what the build produces. This replaced a ^dist/ pattern that was anchored to the start of the string and so matched NOTHING — every real anchor is libs/<pkg>/dist..., which is why the gate passed locally (where the builds exist) and failed on CI.",
+      "reason": "Build outputs, gitignored and absent on a clean checkout. Docs correctly name dist/, libs/*/dist, story-fixture/dist and styles/dist when explaining what the build produces. This replaced a ^dist/ pattern that was anchored to the start of the string and so matched NOTHING — every real anchor is libs/<pkg>/dist..., which is why the gate passed locally (where the builds exist) and failed on CI.",
       "expires": "2027-01-01"
     },
     {
@@ -29,7 +29,7 @@
     },
     {
       "anchor": "scripts/convert-tokens-to-dtcg.js",
-      "reason": "TOMBSTONE. The Tokens Studio converter was deleted when styles/tokens-dtcg/ became the single hand-authored source (2026-08-25). CLAUDE.md and TOKENS.md name it in sentences that state it was deleted — that is the fact a reader needs, since the file is still referenced in older branches and PRs.",
+      "reason": "TOMBSTONE. The Tokens Studio converter was deleted when styles/tokens/ became the single hand-authored source (2026-08-25). CLAUDE.md and TOKENS.md name it in sentences that state it was deleted — that is the fact a reader needs, since the file is still referenced in older branches and PRs.",
       "expires": "2027-03-01"
     },
     {
@@ -44,17 +44,7 @@
     },
     {
       "anchor": "libs/al-web-components/styles/tokens-config.js",
-      "reason": "TOMBSTONE. The Style Dictionary v3 config, deleted in T6.2. TOKENS.md's opening note names it to explain that tokens-config.v5.mjs is now the sole token build config.",
-      "expires": "2027-03-01"
-    },
-    {
-      "anchor": "libs/al-web-components/styles/tokens",
-      "reason": "TOMBSTONE. The Tokens Studio tree, deleted 2026-08-25 when tokens-dtcg/ became the source; TOKENS.md's changelog states it was deleted. A machine that built before then keeps an untracked leftover directory, which is why the gate passed locally and failed on CI.",
-      "expires": "2027-03-01"
-    },
-    {
-      "anchor": "apps/knapsack",
-      "reason": "TOMBSTONE. Retired 2026-08-24; CLAUDE.md's project overview names it only to say it was retired (see .mm/notes/). An untracked node_modules leftover keeps the directory alive on older checkouts, which is why the gate passed locally and failed on CI.",
+      "reason": "TOMBSTONE. The Style Dictionary v3 config, deleted in T6.2. TOKENS.md's opening note names it to explain that token-build.mjs is now the sole token build config.",
       "expires": "2027-03-01"
     },
     {

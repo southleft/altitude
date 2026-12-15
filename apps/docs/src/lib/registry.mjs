@@ -80,13 +80,12 @@ const CANONICAL_MODULE = /^components\/([a-z0-9-]+)\/\1\.ts$/;
  * the tier is the first segment and the display name is the last. Order here
  * is render order in the sidebar; it is a taxonomy, not a component list.
  */
-const TIER_ORDER = ['atoms', 'molecules', 'organisms'];
-const TIER_LABEL = { atoms: 'ATOMS', molecules: 'MOLECULES', organisms: 'ORGANISMS' };
+const TIER_ORDER = ['foundations', 'atoms', 'molecules', 'organisms'];
+const TIER_LABEL = { foundations: 'FOUNDATIONS', atoms: 'ATOMS', molecules: 'MOLECULES', organisms: 'ORGANISMS' };
 /**
- * A component whose story title is outside the atomic taxonomy (today:
- * `Foundations/Layout`, and `al-theme`, which ships no story at all) is a
- * structural host — it composes other components and is never composed into
- * one — so it sorts with the organisms. Recorded on the record as
+ * FOUNDATIONS (owner, 2026-12-14) holds the primitives atoms are made of:
+ * the stories titled `Foundations/…` (Icon, Layout, Theme). A component with
+ * no story, or a title outside the taxonomy, sorts with the organisms. Recorded on the record as
  * `tierInferred` and reported by `registryReport()` so the fallback stays
  * visible instead of silently absorbing a future mis-titled component.
  */

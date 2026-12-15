@@ -40,14 +40,14 @@ describe('al-delta', () => {
     expect(icon(el)!.getAttribute('name')).toBe('caret-up');
     expect(spoken(el)).toBe('Up +0.42%');
     expect(root(el)!.classList.contains('al-c-delta--positive')).toBe(true);
-    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-theme-color-content-success-default'));
+    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-semantic-color-content-success'));
   });
 
   it('draws a down caret, announces "Down" and uses danger ink', async () => {
     const el = await fixture<ALDelta>(html`<al-delta value="−0.18%" trend="down"></al-delta>`);
     expect(icon(el)!.getAttribute('name')).toBe('caret-down');
     expect(spoken(el)).toBe('Down −0.18%');
-    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-theme-color-content-danger-default'));
+    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-semantic-color-content-danger'));
   });
 
   it('defaults to trend="none": no caret, no direction word, neutral ink', async () => {
@@ -56,7 +56,7 @@ describe('al-delta', () => {
     expect(icon(el)).toBeNull();
     expect(word(el)).toBeNull();
     expect(spoken(el)).toBe('0.00%');
-    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-theme-color-content-neutral-weak'));
+    expect(getComputedStyle(root(el)!).color).toBe(await tokenColor('--al-semantic-color-content-weak'));
   });
 
   it('treats an unknown trend as none rather than guessing a direction', async () => {
@@ -69,12 +69,12 @@ describe('al-delta', () => {
     const up = await fixture<ALDelta>(html`<al-delta value="+38 ms" trend="up" isPolarityInverted></al-delta>`);
     expect(icon(up)!.getAttribute('name')).toBe('caret-up');
     expect(spoken(up)).toBe('Up +38 ms');
-    expect(getComputedStyle(root(up)!).color).toBe(await tokenColor('--al-theme-color-content-danger-default'));
+    expect(getComputedStyle(root(up)!).color).toBe(await tokenColor('--al-semantic-color-content-danger'));
 
     const down = await fixture<ALDelta>(html`<al-delta value="−12 ms" trend="down" isPolarityInverted></al-delta>`);
     expect(icon(down)!.getAttribute('name')).toBe('caret-down');
     expect(spoken(down)).toBe('Down −12 ms');
-    expect(getComputedStyle(root(down)!).color).toBe(await tokenColor('--al-theme-color-content-success-default'));
+    expect(getComputedStyle(root(down)!).color).toBe(await tokenColor('--al-semantic-color-content-success'));
   });
 
   it('trendLabel replaces the announced word, including for trend="none"', async () => {

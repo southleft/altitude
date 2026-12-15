@@ -1,0 +1,34 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #CODE
+\*------------------------------------*/
+
+/**
+ * Code: the code type role (code-xs by default, code-sm with size="sm") in the
+ * colour of the surrounding text, optionally on a wash. Every declaration is
+ * wrapped in a generated component hook, so a page restyles its
+ * literals on the component, as an instance override would in Figma.
+ */
+@layer al.component {
+  :host {
+    display: inline;
+  }
+
+  .al-c-code {
+    @include al-recipe-typography-code-xs;
+    color: inherit;
+
+    &.al-has-background {
+      background-color: var(--al-semantic-color-background);
+      border-width: var(--al-semantic-border-width);
+      border-style: solid;
+      border-color: var(--al-semantic-color-border-weak);
+      padding-block: var(--al-semantic-space-3xs);
+      padding-inline: var(--al-semantic-space-2xs);
+    }
+  }
+
+  .al-c-code--sm {
+    @include al-recipe-typography-code-sm;
+  }
+}

@@ -1,0 +1,10 @@
+---
+/**
+ * ROUTE ONLY: the changelog for the registry's DEFAULT project. The body is
+ * `src/components/pages/ChangelogPage.astro`, shared with `src/pages/[project]/`.
+ */
+import ChangelogPage from '../components/pages/ChangelogPage.astro';
+import { DEFAULT_CONTEXT } from '../lib/context.mjs';
+---
+
+<ChangelogPage context={DEFAULT_CONTEXT} />

@@ -43,7 +43,7 @@ No Figma component set is mapped for `al-header` in the **Altitude Design System
 #### `elevated`
 
 Casts a shadow under the bar to separate it from the content beneath.
-Uses `--al-theme-box-shadow-md`. Off by default; usually paired with
+Uses `--al-semantic-effect-box-shadow-md`. Off by default; usually paired with
 `sticky`.
 
 #### `sticky`

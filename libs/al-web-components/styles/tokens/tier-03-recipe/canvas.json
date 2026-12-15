@@ -1,0 +1,95 @@
+{
+  "$description": "Tier 3 — Canvas: the page itself, the base layer every surface sits on, and its ink (Mortar's canvas recipe). Wear it with @include al-recipe-canvas on the page root.",
+  "$extensions": {
+    "com.figma.collection": "Tier 3 | Recipe",
+    "com.figma.modeName": "Default"
+  },
+  "recipe": {
+    "canvas": {
+      "background": {
+        "color": {
+          "$value": "{semantic.color.layer.base}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.recipe": {
+              "property": "background-color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the page itself, the base layer and its ink (Mortar's canvas). Wear it with @include al-recipe-canvas on the page root; assign a slot to restyle it; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "e76da33f-1eb5-496d-90ac-549f3d962a34"
+            }
+          }
+        }
+      },
+      "content": {
+        "color": {
+          "$value": "{semantic.color.content.@}",
+          "$type": "color",
+          "$extensions": {
+            "org.altitude.token": {
+              "cssType": "color"
+            },
+            "org.altitude.recipe": {
+              "property": "color"
+            },
+            "org.primer.llm": {
+              "usage": "Tier 3 recipe: the page itself, the base layer and its ink (Mortar's canvas). Wear it with @include al-recipe-canvas on the page root; assign a slot to restyle it; never read one (.altitude/RECIPES.md)."
+            },
+            "com.salesforce.styling": {
+              "cssProperties": [
+                "color",
+                "background-color",
+                "background",
+                "border-color",
+                "border",
+                "outline-color",
+                "outline",
+                "box-shadow",
+                "fill",
+                "stroke",
+                "text-decoration-color",
+                "caret-color",
+                "accent-color",
+                "text-stroke",
+                "scrollbar-color"
+              ]
+            },
+            "com.atlassian.token": {
+              "introduced": "2026-12-09"
+            },
+            "com.adobe.id": {
+              "uuid": "28590c41-1c50-4f47-ba77-d648a17dcd60"
+            }
+          }
+        }
+      }
+    }
+  }
+}

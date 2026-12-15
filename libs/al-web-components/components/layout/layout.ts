@@ -59,7 +59,7 @@ import styles from './layout.scss';
  * @cssproperty --al-layout-measure - Content column width under `variant="constrained"`. Set via `size`; any length works, and the column never exceeds the space between the gutters.
  * @cssproperty --al-layout-columns - Column count under `variant="grid"`. Set via `columns`.
  * @cssproperty --al-layout-template - Replaces the whole track list under `variant="grid"` (a `grid-template-columns` value, e.g. `240px minmax(0, 1fr)` for a sidebar shell). Pair it with `noCollapse` when the template must also hold on small screens; set it from a media query to make it responsive.
- * @cssproperty --al-layout-bento-gap - Gap between tiles under `variant="bento"`. Defaults to `--al-layout-gap`, else `--al-theme-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.
+ * @cssproperty --al-layout-bento-gap - Gap between tiles under `variant="bento"`. Defaults to `--al-layout-gap`, else `--al-semantic-space` (16px); a `gap` prop wins over it. Replaces the deprecated `--al-bento-grid-gap`, which is still read as a fallback.
  * @cssproperty --al-layout-bento-row-height - Minimum row height under `variant="bento"`. Defaults to 16 space units (256px); rows grow to fit their tallest tile. Replaces the deprecated `--al-bento-grid-row-height`, which is still read as a fallback.
  * @cssproperty --al-layout-min-height - Height floor when `fullHeight` is set. Defaults to 100vh.
  */
@@ -126,14 +126,14 @@ export class ALLayout extends ALElement {
 
   /**
    * The width of the centred content column under `variant="constrained"`.
-   * Unset is the theme's container width (`--al-theme-layout-max-width`,
+   * Unset is the theme's container width (`--al-semantic-size-max-width`,
    * 1260px in the Altitude project). The column never exceeds the space
    * between the gutters. Pixel values are the Altitude project's.
-   * - **sm** `--al-theme-layout-max-width-sm` (600px)
-   * - **md** `--al-theme-layout-max-width-md` (800px)
-   * - **lg** `--al-theme-layout-max-width-lg` (1000px)
-   * - **xl** `--al-theme-layout-max-width` (1260px, the same as unset)
-   * - **xxl** `--al-theme-layout-max-width-xxl` (1440px)
+   * - **sm** `--al-semantic-size-max-width-sm` (600px)
+   * - **md** `--al-semantic-size-max-width-md` (800px)
+   * - **lg** `--al-semantic-size-max-width-lg` (1000px)
+   * - **xl** `--al-semantic-size-max-width` (1260px, the same as unset)
+   * - **xxl** `--al-semantic-size-max-width-2xl` (1440px)
    * - **full** no cap: the column fills the space between the gutters
    */
   @property()

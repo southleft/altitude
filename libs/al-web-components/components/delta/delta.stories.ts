@@ -57,15 +57,15 @@ export const Sizes = {
   render: () => html`
     <al-layout gap="md">
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-xs">Day change</span>
+        <span class="al-u-recipe-typography-body-xs">Day change</span>
         <al-delta size="sm" value="+$3,214.55" trend="up"></al-delta>
       </al-layout>
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-sm">Day change</span>
+        <span class="al-u-recipe-typography-body-sm">Day change</span>
         <al-delta size="md" value="+$3,214.55" trend="up"></al-delta>
       </al-layout>
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-md">Day change</span>
+        <span class="al-u-recipe-typography-body-md">Day change</span>
         <al-delta size="lg" value="+$3,214.55" trend="up"></al-delta>
       </al-layout>
     </al-layout>
@@ -77,18 +77,18 @@ export const TickerStrip = {
   render: () => html`
     <al-layout direction="row" wrap gap="lg" align="center">
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-sm-bold">S&amp;P 500</span>
-        <span class="al-u-theme-typography-body-sm al-u-tabular-nums">5,912.17</span>
+        <span class="al-u-recipe-typography-body-sm-bold">S&amp;P 500</span>
+        <span class="al-u-recipe-typography-body-sm al-u-tabular-nums">5,912.17</span>
         <al-delta value="+0.42%" trend="up"></al-delta>
       </al-layout>
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-sm-bold">Nasdaq</span>
-        <span class="al-u-theme-typography-body-sm al-u-tabular-nums">19,003.65</span>
+        <span class="al-u-recipe-typography-body-sm-bold">Nasdaq</span>
+        <span class="al-u-recipe-typography-body-sm al-u-tabular-nums">19,003.65</span>
         <al-delta value="−0.18%" trend="down"></al-delta>
       </al-layout>
       <al-layout direction="row" gap="xs" align="center">
-        <span class="al-u-theme-typography-body-sm-bold">Dow Jones</span>
-        <span class="al-u-theme-typography-body-sm al-u-tabular-nums">44,736.57</span>
+        <span class="al-u-recipe-typography-body-sm-bold">Dow Jones</span>
+        <span class="al-u-recipe-typography-body-sm al-u-tabular-nums">44,736.57</span>
         <al-delta value="0.00%" trend="none"></al-delta>
       </al-layout>
     </al-layout>

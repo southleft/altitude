@@ -2,8 +2,8 @@ purpose: >-
   The focus-containment primitive inside `al-dialog`, `al-drawer` (when it has
   a backdrop), `al-popover`, `al-command-palette` and `al-side-nav`'s
   off-canvas panel. While `isActive` is true, Tab from the last focusable
-  element wraps to the first and Shift+Tab from the first wraps to the last.
-  That is all it does: no focus restore, no Escape, no inert page, no role. It
+  element wraps to the first and [[Shift+Tab]] from the first wraps to the last.
+  That is all it does: no focus restore, no [[Escape]], no inert page, no role. It
   is a building block for a modal surface you build yourself, not a modal.
 
 whenToUse:
@@ -17,7 +17,7 @@ whenToUse:
 whenNotToUse:
   - text: >-
       You need a modal dialog. The dialog composes this trap and adds what a
-      trap alone does not do: Escape, focus return, the dialog role and
+      trap alone does not do: [[Escape]], focus return, the dialog role and
       `aria-modal`.
     instead: dialog
   - text: >-
@@ -34,7 +34,7 @@ whenNotToUse:
 
 dos:
   - >-
-    Pair it with everything it leaves to you: close on Escape, return focus to
+    Pair it with everything it leaves to you: close on [[Escape]], return focus to
     the control that opened the surface, and make the page behind it inert, or
     hide it from assistive technology, while the trap is active.
   - >-

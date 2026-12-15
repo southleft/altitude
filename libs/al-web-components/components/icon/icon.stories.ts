@@ -10,7 +10,7 @@ import { plus, caretDown, magnifyingGlass, trash, heart } from './glyphs';
 registerIcons({ plus, 'caret-down': caretDown, 'magnifying-glass': magnifyingGlass, trash, heart });
 
 export default {
-  title: 'Atoms/Icon',
+  title: 'Foundations/Icon',
   component: 'al-icon',
   tags: ['autodocs'],
   parameters: { status: { type: 'beta' } },

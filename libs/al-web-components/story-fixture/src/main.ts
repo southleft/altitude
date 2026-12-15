@@ -60,14 +60,14 @@ const params = new URLSearchParams(window.location.search);
 /*
  * `?mode=light|dark` renders the story in that mode instead of the preset's (dark, which is what
  * the accessibility sweep measures and still gets with no parameter). The mode is also written
- * to `<html data-al-mode>`, exactly as a real page does (AGENTS.md "Page shell"): the project
+ * to `<html data-al-color-scheme>`, exactly as a real page does (AGENTS.md "Page shell"): the project
  * stylesheet's `:root` is dark and `<al-theme>` paints no box, so the mode on `<html>` is what
  * paints the page. For the default dark run that block equals `:root` token for token, so the
  * sweep renders exactly what it did before.
  */
 const requestedMode = params.get('mode');
 const MODE = requestedMode === 'light' || requestedMode === 'dark' ? requestedMode : PRESET_MODE;
-document.documentElement.setAttribute('data-al-mode', MODE);
+document.documentElement.setAttribute('data-al-color-scheme', MODE);
 
 /*
  * Every story module, eagerly — this page exists to render all of them: each component's
@@ -251,7 +251,7 @@ if (!entry) {
       }
       parts.push(html`<div data-story=${name}>${output as TemplateResult}</div>`);
     }
-    render(html`<al-theme brand=${BRAND} mode=${MODE}>${parts}</al-theme>`, root);
+    render(html`<al-theme brand=${BRAND} color-scheme=${MODE}>${parts}</al-theme>`, root);
     /*
      * Synchronously, not in the rAF chain below. The sweep runs axe after its
      * own two animation frames, so a repaint scheduled for the same tick is a

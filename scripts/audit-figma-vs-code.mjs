@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * audit-figma-vs-code.mjs — diff the live Figma variables in
- * `Altitude Design System` (y83n4o9LOGs74oAoguFcGS) against `styles/tokens-dtcg/**`.
+ * `Altitude Design System` (y83n4o9LOGs74oAoguFcGS) against `styles/tokens/**`.
  *
  * Input:  .altitude/figma-sync/figma-live-vars.json  (POSTed out of the plugin)
  * Output: .altitude/figma-sync/figma-audit.json + a console summary
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { isTokenLeaf, normalizeLeaf } from './lib/dtcg-token.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens-dtcg');
+const TOKENS = join(ROOT, 'libs/al-web-components/styles/tokens');
 /*
  * This file is a SNAPSHOT, not a live read, and a stale one silently produces a
  * confident wrong diff. The 2026-08-31 dump survived the Figma restructure and

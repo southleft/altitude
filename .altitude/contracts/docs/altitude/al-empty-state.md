@@ -70,7 +70,7 @@ _No interaction states recorded._
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `actions` | Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps. | — | — |
-| `icon` | Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically. | — | — |
+| `icon` | Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-semantic-size-icon-2xl` and tinted with the weak content colour automatically. | — | — |
 
 ## Events (0)
 

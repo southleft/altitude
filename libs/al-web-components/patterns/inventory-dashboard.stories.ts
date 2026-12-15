@@ -128,10 +128,10 @@ export const Default = {
     docs: {
       description: {
         story:
-          'Page shell: `<html lang="en" data-al-mode="light">` (the stylesheet\'s `:root` is dark, and `<al-theme>` paints no box, ' +
+          'Page shell: `<html lang="en" data-al-color-scheme="light">` (the stylesheet\'s `:root` is dark, and `<al-theme>` paints no box, ' +
           'so the mode on `<html>` is what paints the page), `css/main.css` then the design system\'s own bundle, `project/<id>.css`, ' +
           '`<script>window.alAutoRegistry = true;</script>` inline in `<head>`, one import per element used, `registerIcons()` for ' +
-          'the glyphs, and `<al-theme mode="light">` around this markup. The shell grid\'s first track is `auto`, so it is as wide as ' +
+          'the glyphs, and `<al-theme color-scheme="light">` around this markup. The shell grid\'s first track is `auto`, so it is as wide as ' +
           'the nav (256px, or the 64px rail); the second is `minmax(0, 1fr)`, so the wide table scrolls inside `main`. ' +
           'Your script owns what markup cannot: re-sort `data` on `onTableSort` (lowest stock first is the initial order), enable the ' +
           'bulk actions and update the live count from `onTableRowSelect` / `onTableSelectAll` (`selectedRowKeys`), re-query on ' +
@@ -184,7 +184,7 @@ export const Default = {
             <al-layout direction="row" justify="between" align="end" wrap gap="md">
               <al-layout gap="xs">
                 <al-heading tagName="h1" variant="lg">Inventory overview</al-heading>
-                <span class="al-u-theme-typography-body-sm">All warehouses · Synced 2 minutes ago</span>
+                <span class="al-u-recipe-typography-body-sm">All warehouses · Synced 2 minutes ago</span>
               </al-layout>
               <al-layout direction="row" align="center" wrap gap="sm">
                 <al-button variant="tertiary"><al-icon slot="before" name="download-simple"></al-icon>Export CSV</al-button>
@@ -215,7 +215,7 @@ export const Default = {
                     <al-input type="number" label="Unit cost" min="0" placeholder="0.00"><al-icon slot="before" name="currency-dollar"></al-icon></al-input>
                     <al-file-upload label="Product image" accept="image/png, image/jpeg" fieldNote="PNG or JPEG, up to 10 MB" fileSizeLimit="10">
                       <al-icon name="cloud-arrow-up" size="xxl"></al-icon>
-                      <span class="al-u-theme-typography-body-sm">Drag an image here or click to browse</span>
+                      <span class="al-u-recipe-typography-body-sm">Drag an image here or click to browse</span>
                     </al-file-upload>
                   </al-layout>
                   <al-layout slot="footer" direction="row" justify="end" gap="sm" grow>
@@ -345,7 +345,7 @@ export const Default = {
                     <al-button variant="bare" size="sm">Clear filters</al-button>
                   </al-layout>
                   <al-layout direction="row" align="center" wrap gap="xs">
-                    <span class="al-u-theme-typography-body-sm" aria-live="polite">No products selected</span>
+                    <span class="al-u-recipe-typography-body-sm" aria-live="polite">No products selected</span>
                     <al-button variant="secondary" size="sm" isDisabled>Create purchase order</al-button>
                     <al-button variant="tertiary" size="sm" isDisabled>Export selected</al-button>
                   </al-layout>
@@ -378,7 +378,7 @@ export const Default = {
         <al-footer>
           <al-layout variant="constrained" size="full" gutter="md">
             <al-layout direction="row" justify="between" align="center" wrap gap="sm">
-              <span class="al-u-theme-typography-body-xs">Stock figures refresh every 5 minutes.</span>
+              <span class="al-u-recipe-typography-body-xs">Stock figures refresh every 5 minutes.</span>
               <al-layout direction="row" align="center" wrap gap="md">
                 <al-link href="#status" variant="xs">System status</al-link>
                 <al-link href="#help" variant="xs">Help and support</al-link>

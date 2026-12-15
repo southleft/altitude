@@ -1,0 +1,64 @@
+purpose: >-
+  Copies a value to the clipboard, such as a code snippet, a token name or an
+  element's markup, and reports the result: the label reads Copied (or Copy
+  failed) for two seconds, a status region announces it, and the host reflects
+  it as data-copy-state.
+
+whenToUse:
+  - >-
+    Beside a snippet or a command the reader will paste somewhere else, where
+    selecting the text by hand is fiddly.
+  - >-
+    On a token name or an icon tile that copies itself, with
+    `emphasis="bare"` so the content stays the button.
+
+whenNotToUse:
+  - text: >-
+      An action that changes something. Copying reads a value; saving, sending
+      or deleting is a button.
+    instead: button
+  - text: >-
+      A block of code. The code block adds its own copy button with `hasCopy`.
+    instead: code-block
+
+dos:
+  - >-
+    Set `value` to exactly what should land on the clipboard, which may differ
+    from what is shown (a full import path behind a short name).
+  - >-
+    Listen for `onCopyButtonError` where a refused copy matters, and offer the
+    text to select by hand.
+
+donts:
+  - >-
+    Don't rename the label to describe the value ("Copy command"); the button
+    sits beside what it copies, and Copy is understood.
+  - >-
+    Don't hide the result: the label and the announcement are how the reader
+    knows the copy happened.
+
+accessibility:
+  - >-
+    The result is announced through a polite status region, so a screen reader
+    hears Copied or Copy failed without the focus moving.
+  - >-
+    With `emphasis="bare"` the slotted content names the button, so a token
+    name is read as itself, not as Copy.
+
+content:
+  - >-
+    Keep the labels short and in sentence case: Copy, Copied, Copy failed.
+
+sources:
+  - path: libs/al-web-components/components/copy-button/copy-button.ts
+    contains: status region, and reflects it as
+    note: >-
+      A role status span in the shadow root carries the result.
+  - path: libs/al-web-components/components/copy-button/copy-button.ts
+    contains: the slotted content is the button
+    note: >-
+      emphasis bare renders the slot inside a bare al-button.
+  - path: libs/al-web-components/components/copy-button/copy-button.ts
+    contains: Fired when the clipboard write is refused or unavailable
+    note: >-
+      onCopyButtonError carries the value and the error.

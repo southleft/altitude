@@ -47,6 +47,7 @@ import { PROJECTS } from './lib/projects.mjs';
 // @ts-expect-error — plain ESM module, as above. The guide's path is exported
 // by the module that reads it, so the file is named once in this app.
 import { MIGRATION_PATH } from './lib/migration.mjs';
+import { releasedLogs, pendingChangesets } from './lib/changelog.mjs';
 // @ts-expect-error — plain ESM module, as above.
 import { repoRoot } from './lib/repo-root.mjs';
 // @ts-expect-error — plain ESM module, as above. Same reason as MIGRATION_PATH.
@@ -232,5 +233,25 @@ const registration = defineCollection({
   loader: glob({ pattern: REGISTRATION_FILE, base: pathToFileURL(`${repoRoot()}/${REGISTRATION_DIR}/`) }),
 });
 
-export const collections = { guidance, migration, registration };
+/**
+ * The Changelog page (src/lib/changelog.mjs): the released CHANGELOG.md files
+ * and the pending changesets, each rendered through Astro's own Markdown
+ * pipeline. A small loader rather than glob(): each file's own `# title` is
+ * dropped and its headings moved down so they sit under the page's sections.
+ */
+function markdownEntries(name: string, read: () => { id: string; body: string }[]) {
+  return {
+    name,
+    load: async ({ store, renderMarkdown }: any) => {
+      store.clear();
+      for (const { body, ...data } of read()) {
+        store.set({ id: data.id, data, body, rendered: await renderMarkdown(body) });
+      }
+    },
+  };
+}
+const changelog = defineCollection({ loader: markdownEntries('altitude-changelog', releasedLogs) });
+const changesets = defineCollection({ loader: markdownEntries('altitude-changesets', pendingChangesets) });
+
+export const collections = { guidance, migration, registration, changelog, changesets };
 export { assertPointsAtRealComponents, SLUGS };

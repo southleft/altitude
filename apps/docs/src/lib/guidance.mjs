@@ -62,7 +62,18 @@ export function guidanceFor(entries, component, project) {
  * ship without, and for an agent choosing between components it is the only
  * section that can prevent the wrong choice rather than confirm a made one.
  */
-export function guidanceMarkdown(guidance) {
+/**
+ * Guidance prose marks a key as [[Enter]]: an <al-kbd> on the page, a <kbd> in
+ * Markdown and the bare name in JSON.
+ */
+const KEY = /\[\[([^\]]+)\]\]/g;
+export const keysAsKbd = (text) => String(text ?? '').replace(KEY, '<kbd>$1</kbd>');
+export const keysAsText = (text) => String(text ?? '').replace(KEY, '$1');
+const deepMap = (value, fn) =>
+  typeof value === 'string' ? fn(value) : Array.isArray(value) ? value.map((v) => deepMap(v, fn)) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'sources' ? v : deepMap(v, fn)])) : value;
+
+export function guidanceMarkdown(raw) {
+  const guidance = raw ? deepMap(raw, keysAsKbd) : raw;
   if (!guidance) {
     return [
       '## Guidance',
@@ -162,7 +173,8 @@ export function guidanceJson(context, entries) {
   const tagFor = new Map(registry.components.map((component) => [component.slug, component.tag]));
 
   const components = registry.components.map((component) => {
-    const data = guidanceFor(entries, component, project);
+    const found = guidanceFor(entries, component, project);
+    const data = found ? deepMap(found, keysAsText) : found;
     return {
       tag: component.tag,
       slug: component.slug,

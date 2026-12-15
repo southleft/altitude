@@ -65,11 +65,11 @@ export const Trends = {
   render: () => html`
     <al-layout variant="grid" columns="3" gap="lg">
       <al-layout gap="xs">
-        <span class="al-u-theme-typography-body-xs">Inventory value (up)</span>
+        <span class="al-u-recipe-typography-body-xs">Inventory value (up)</span>
         <al-sparkline label="Inventory value, last 12 weeks" trend="up" valueFormat=${COMPACT_USD} values=${JSON.stringify(INVENTORY_VALUE)}></al-sparkline>
       </al-layout>
       <al-layout gap="xs">
-        <span class="al-u-theme-typography-body-xs">Return rate (down)</span>
+        <span class="al-u-recipe-typography-body-xs">Return rate (down)</span>
         <al-sparkline
           label="Return rate, last 12 weeks"
           trend="down"
@@ -78,7 +78,7 @@ export const Trends = {
         ></al-sparkline>
       </al-layout>
       <al-layout gap="xs">
-        <span class="al-u-theme-typography-body-xs">Inventory value (none)</span>
+        <span class="al-u-recipe-typography-body-xs">Inventory value (none)</span>
         <al-sparkline label="Inventory value, last 12 weeks" valueFormat=${COMPACT_USD} values=${JSON.stringify(INVENTORY_VALUE)}></al-sparkline>
       </al-layout>
     </al-layout>
@@ -93,11 +93,11 @@ export const PolarityInverted = {
   render: () => html`
     <al-layout variant="grid" columns="3" gap="lg">
       <al-layout gap="xs">
-        <span class="al-u-theme-typography-body-xs">Low-stock items (up, worse)</span>
+        <span class="al-u-recipe-typography-body-xs">Low-stock items (up, worse)</span>
         <al-sparkline label="Low-stock items, last 14 days" trend="up" isPolarityInverted values=${JSON.stringify(LOW_STOCK)}></al-sparkline>
       </al-layout>
       <al-layout gap="xs">
-        <span class="al-u-theme-typography-body-xs">Return rate (down, better)</span>
+        <span class="al-u-recipe-typography-body-xs">Return rate (down, better)</span>
         <al-sparkline
           label="Return rate, last 12 weeks"
           trend="down"

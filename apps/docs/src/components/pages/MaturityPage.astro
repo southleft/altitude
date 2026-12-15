@@ -25,6 +25,7 @@
  * omitting the panel.
  */
 import Shell from '../../layouts/Shell.astro';
+import DocsTable from '../DocsTable.astro';
 import { indexEyebrow } from '../../lib/nav.mjs';
 import {
   MANIFEST_PATH,
@@ -60,11 +61,8 @@ const tierLabel = new Map<string, string>(
  * per name here would put a vocabulary in the stylesheet that the library owns.
  */
 const phaseTone = (status: string | null) =>
-  status === 'deprecated' ? 'status--deprecated' : status ? 'status--beta' : '';
+  status === 'deprecated' ? 'danger' : status ? 'info' : 'neutral';
 
-/** `true → ●`, `false → ○`, `null → —`. The glyph is repeated in the label. */
-const FLAG = { true: '●', false: '○', null: '—' } as const;
-const flagOf = (value: boolean | null) => FLAG[String(value) as keyof typeof FLAG];
 const flagWord = (value: boolean | null) => (value === null ? 'no answer' : value ? 'yes' : 'no');
 ---
 
@@ -75,23 +73,23 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   active="maturity"
 >
   <div class="page">
-    <div class="micro">{indexEyebrow('maturity')}</div>
-    <h1 class="t-page-title">Maturity</h1>
-    <p class="t-body-md mat-lede">
+    <al-kicker size="xs">{indexEyebrow('maturity')}</al-kicker>
+    <al-heading tagName="h1" variant="display-md" isBold>Maturity</al-heading>
+    <al-dek class="mat-lede">
       One view of where all {summary.total} components stand. Nothing on this page is maintained
       here: the phases come from the registry, the migration columns from
-      <code class="mono">{MANIFEST_PATH}</code> with their vocabulary read from
-      <code class="mono">{SCHEMA_PATH}</code>, and the accessibility column from the same axe report
+      <al-code>{MANIFEST_PATH}</al-code> with their vocabulary read from
+      <al-code>{SCHEMA_PATH}</al-code>, and the accessibility column from the same axe report
       each component's own checks panel reads.
-    </p>
-    <p class="t-body-md mat-lede">
+    </al-dek>
+    <al-dek class="mat-lede">
       A <strong>—</strong> is not a <em>no</em>. It means the row has no answer, and every row with
       one is listed at the foot of the page with the reason.
-    </p>
+    </al-dek>
 
     <div class="section-rule">
-      <span>LIFECYCLE — {summary.lifecycle.length} PHASES</span>
-      <span>DECLARED BY EACH COMPONENT'S OWN STORY</span>
+      <al-kicker>LIFECYCLE — {summary.lifecycle.length} PHASES</al-kicker>
+      <al-kicker>DECLARED BY EACH COMPONENT'S OWN STORY</al-kicker>
     </div>
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
          display:contents host cannot carry. .mat-phase stays CSS flex —
@@ -100,267 +98,207 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       <al-layout direction="row" wrap class="mat-phases">
         {
           summary.lifecycle.map((phase: any) => (
-            <a class="mat-phase" href={href(`/components?status=${phase.id}`)}>
+            <button type="button" class="mat-phase" data-phase={phase.id} aria-pressed="false" aria-controls="maturity-table">
+<al-card>
               <span class="mat-phase__count">{phase.count}</span>
-              <span class="micro">{phase.label}</span>
-            </a>
+              <al-kicker size="xs">{phase.label}</al-kicker>
+            </al-card>
+</button>
           ))
         }
       </al-layout>
     </div>
 
     <div class="section-rule">
-      <span>V2 MIGRATION</span>
-      <span>{summary.tracked} OF {summary.total} TRACKED</span>
+      <al-kicker>V2 MIGRATION</al-kicker>
+      <al-kicker>{summary.tracked} OF {summary.total} TRACKED</al-kicker>
     </div>
     {
       MIGRATION_MANIFEST.available ? (
-        <div class="spec-table spec-table--props">
-          <div class="spec-table__head">
-            <span>STATE</span>
-            <span>MEANS</span>
-            <span>COUNT</span>
-          </div>
-          {MIGRATION_STATES.map((state: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{state.id}</span>
-              <span class="spec-table__type">{state.note ?? '—'}</span>
-              <span class="spec-table__default">{summary.states.find((s: any) => s.id === state.id)?.count ?? 0}</span>
-            </div>
-          ))}
-          {summary.capabilities.map((capability: any) => (
-            <div class="spec-table__row">
-              <span class="spec-table__name">{capability.id}</span>
-              <span class="spec-table__type">{capability.note ?? '—'}</span>
-              <span class="spec-table__default">
-                {capability.count} / {capability.of}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DocsTable
+          caption="V2 migration states"
+          columns={[
+            { key: 'id', label: 'State' },
+            { key: 'means', label: 'Means', isWrapping: true },
+            { key: 'count', label: 'Count', isNumeric: true },
+          ]}
+          rows={[
+            ...MIGRATION_STATES.map((state: any) => ({
+              id: state.id,
+              means: state.note ?? '—',
+              count: String(summary.states.find((s: any) => s.id === state.id)?.count ?? 0),
+            })),
+            ...summary.capabilities.map((capability: any) => ({
+              id: capability.id,
+              means: capability.note ?? '—',
+              count: `${capability.count} / ${capability.of}`,
+            })),
+          ]}
+        />
       ) : (
         <p class="empty-note">{MIGRATION_MANIFEST.reason}</p>
       )
     }
     {
       summary.deprecateAliasesBy && (
-        <p class="t-body-sm mat-foot">
-          The compat budget in <code class="mono">{MANIFEST_PATH}</code> allows the legacy aliases —
+        <al-text size="sm" emphasis="secondary" class="mat-foot">
+          The compat budget in <al-code>{MANIFEST_PATH}</al-code> allows the legacy aliases —
           v1 token names and tag suffixes — to be removed in{' '}
           <strong>{summary.deprecateAliasesBy}</strong>. Until then both spellings resolve; after it,
           only the v2 one does.
-        </p>
+        </al-text>
       )
     }
 
     <div class="section-rule">
-      <span>ACCESSIBILITY</span>
-      <span>
+      <al-kicker>ACCESSIBILITY</al-kicker>
+      <al-kicker>
         {summary.a11y.measured} MEASURED · {summary.a11y.clean} CLEAN · {summary.a11y.open} OPEN
-      </span>
+      </al-kicker>
     </div>
-    <p class="t-body-md mat-lede">
+    <al-dek class="mat-lede">
       <em>Measured</em> means axe ran against this component; <em>clean</em> means it ran and found
       nothing. Neither is a certification — the screen-reader and keyboard rows on each component's
       page need a human, and a row nobody has recorded is counted as unrecorded here rather than as
       a pass.
-    </p>
+    </al-dek>
 
     <div class="section-rule">
-      <span>THE MATRIX — {summary.total} COMPONENTS</span>
-      <span>● YES · ○ NO · — NO ANSWER</span>
+      <al-kicker>THE MATRIX — {summary.total} COMPONENTS</al-kicker>
+      <al-kicker>YES · NO · — NO ANSWER</al-kicker>
     </div>
-    <div class="mat-table" style={`--mat-flags: ${MIGRATION_CAPABILITIES.length}`}>
-      <div class="mat-table__head">
-        <span>COMPONENT</span>
-        <span>TIER</span>
-        <span>LIFECYCLE</span>
-        <span>MIGRATION</span>
-        {MIGRATION_CAPABILITIES.map((capability: any) => (
-          <span title={capability.note ?? undefined}>{capability.id}</span>
-        ))}
-        <span>A11Y</span>
-      </div>
-      {
-        rows.map((row: any) => (
-          <div class="mat-table__row">
-            <a class="mat-table__name" href={href(`/components/${row.slug}`)}>
-              {row.name}
-              <span class="mat-table__tag">{row.tag}</span>
-            </a>
-            <span class="mat-table__cell">{tierLabel.get(row.tier) ?? row.tier}</span>
-            <span class="mat-table__cell">
-              <span class={`status ${phaseTone(row.status)}`}>{row.status ?? 'undeclared'}</span>
-            </span>
-            <span class="mat-table__cell">{row.state ?? '—'}{row.expiry ? ` → ${row.expiry}` : ''}</span>
-            {MIGRATION_CAPABILITIES.map((capability: any) => (
-              <span
-                class={`mat-table__cell mat-flag${row.capabilities[capability.id] === true ? ' is-yes' : ''}`}
-              >
-                <span aria-hidden="true">{flagOf(row.capabilities[capability.id])}</span>
-                <span class="al-u-is-vishidden">
-                  {capability.id}: {flagWord(row.capabilities[capability.id])}
-                </span>
-              </span>
-            ))}
-            <span class="mat-table__cell">
-              {row.a11y.measured
-                ? row.a11y.open
-                  ? `${row.a11y.open} open`
-                  : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
-                : 'not measured'}
-            </span>
-          </div>
-        ))
-      }
-    </div>
+    <DocsTable
+      id="maturity-table"
+      data-maturity-table
+      caption={`Maturity of all ${summary.total} components`}
+      columns={[
+        { key: 'name', label: 'Component', cellType: 'link', hrefKey: 'href' },
+        { key: 'tag', label: 'Tag' },
+        { key: 'tier', label: 'Tier' },
+        { key: 'lifecycle', label: 'Lifecycle', cellType: 'badge', statusKey: 'tone' },
+        { key: 'migration', label: 'Migration' },
+        ...MIGRATION_CAPABILITIES.map((capability: any) => ({ key: `cap-${capability.id}`, label: capability.id })),
+        { key: 'a11y', label: 'A11y' },
+      ]}
+      rows={rows.map((row: any) => ({
+        name: row.name,
+        href: href(`/components/${row.slug}`),
+        tag: row.tag,
+        tier: tierLabel.get(row.tier) ?? row.tier,
+        lifecycle: row.status ?? 'undeclared',
+        tone: phaseTone(row.status),
+        migration: `${row.state ?? '—'}${row.expiry ? ` → ${row.expiry}` : ''}`,
+        ...Object.fromEntries(MIGRATION_CAPABILITIES.map((capability: any) => [`cap-${capability.id}`, flagWord(row.capabilities[capability.id])])),
+        a11y: row.a11y.measured
+          ? row.a11y.open
+            ? `${row.a11y.open} open`
+            : `clean${row.a11y.unrecorded ? ` · ${row.a11y.unrecorded} unrecorded` : ''}`
+          : 'not measured',
+      }))}
+    />
 
     {
       unanswered.length > 0 && (
         <>
           <div class="section-rule">
-            <span>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</span>
-            <span>WHY, RATHER THAN A BLANK</span>
+            <al-kicker>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</al-kicker>
+            <al-kicker>WHY, RATHER THAN A BLANK</al-kicker>
           </div>
-          <div class="spec-table spec-table--pair">
-            <div class="spec-table__head">
-              <span>COMPONENT</span>
-              <span>WHY</span>
-            </div>
-            {unanswered.map((row: any) => (
-              <div class="spec-table__row">
-                <span class="spec-table__name">{row.tag}</span>
-                <span class="spec-table__type">{row.untrackedReason}</span>
-              </div>
-            ))}
-          </div>
+          <DocsTable
+            caption="Rows with no migration answer"
+            columns={[{ key: 'tag', label: 'Component' }, { key: 'why', label: 'Why', isWrapping: true }]}
+            rows={unanswered.map((row: any) => ({ tag: row.tag, why: row.untrackedReason }))}
+          />
         </>
       )
     }
 
     {
       summary.manifestOnly.length > 0 && (
-        <p class="t-body-sm mat-foot">
+        <al-text size="sm" emphasis="secondary" class="mat-foot">
           {MANIFEST_PATH} also tracks {summary.manifestOnly.length} component
           {summary.manifestOnly.length === 1 ? '' : 's'} this design system does not document. It
           documents a declared subset of the shared library, so that is the normal case rather than a
           gap.
-        </p>
+        </al-text>
       )
     }
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .mat-lede {
-    margin: 0 0 24px;
-    max-width: 640px;
+    margin: 0 0 var(--al-semantic-space-lg);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .mat-foot {
-    margin: 12px 0 8px;
-    color: var(--fg-weak);
-    max-width: 640px;
+    margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */
   .mat-phases-wrap {
-    margin-bottom: 44px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .mat-phases {
-    --al-layout-gap: 2px;
+    --al-layout-gap: var(--al-semantic-space-3xs);
   }
 
+  /* The tile is an <al-card> inside the link; the count sits over its label. */
+  /* A lifecycle card filters the table below (the index page that used to
+   * take ?status= is gone, owner 2026-12-14). A button, so it resets the
+   * native look and shows its pressed state on the card's own edge. */
   .mat-phase {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 20px;
-    border: 1px solid var(--line-weak);
     min-width: 128px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     color: inherit;
-    text-decoration: none;
+    text-align: inherit;
+    cursor: pointer;
   }
 
-  .mat-phase:hover {
-    border-color: var(--blue);
+  .mat-phase:focus-visible {
+    outline: 2px solid var(--al-semantic-color-border-primary);
+    outline-offset: 2px;
+  }
+
+  .mat-phase[aria-pressed='true'] al-card {
+    --al-card-border-color: var(--al-semantic-color-border-primary);
+    outline: 2px solid var(--al-semantic-color-border-primary);
   }
 
   .mat-phase__count {
-    font: 600 28px/1 var(--sans);
-    letter-spacing: -0.02em;
+    display: block;
   }
 
-  /*
-   * The matrix is a grid and not a <table> for the same reason `.spec-table` is:
-   * the rest of this site's tabular surfaces are grids, and mixing the two
-   * gives two different sets of rules to keep aligned. The flag columns are
-   * counted into the track list from `--mat-flags`, so a capability added to
-   * the manifest schema widens the grid without a stylesheet edit.
-   */
-  .mat-table {
-    border-top: 1px solid var(--line);
-    margin-bottom: 40px;
-    overflow-x: auto;
+  .mat-phase:hover {
+    border-color: var(--al-semantic-color-content-primary);
   }
 
-  .mat-table__head,
-  .mat-table__row {
-    display: grid;
-    grid-template-columns:
-      minmax(180px, 2fr) 92px 110px 132px
-      repeat(var(--mat-flags), 68px) minmax(130px, 1fr);
-    gap: 12px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line-weak);
-    min-width: 900px;
-  }
-
-  .mat-table__head {
-    font: 500 9px/1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-weak);
-    padding: 12px 0;
-  }
-
-  .mat-table__name {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font: 500 13px/1.3 var(--sans);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .mat-table__name:hover {
-    color: var(--blue);
-  }
-
-  .mat-table__tag {
-    font: 400 10px/1 var(--mono);
-    color: var(--fg-weak);
-  }
-
-  .mat-table__cell {
-    font: 400 11px/1.4 var(--mono);
-    color: var(--fg-weak);
-  }
-
-  /*
-   * The glyph carries no meaning on its own, so every flag cell also emits the
-   * capability name and the word — `react19: yes` — for anyone not reading the
-   * column header three rows up, screen reader or not.
-   */
-  .mat-flag {
-    font-size: 13px;
-    color: var(--line);
-    text-align: center;
-  }
-
-  .mat-flag.is-yes {
-    color: var(--blue);
+  .mat-phase__count {
+    @include al-recipe-typography-body-md-semibold;
   }
 </style>
+
+<script>
+  // Lifecycle cards filter the maturity table: one phase at a time, pressed
+  // again to show every row.
+  const table = document.querySelector<HTMLElement & { data: unknown[] }>('[data-maturity-table]');
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.mat-phase[data-phase]'));
+  if (table && cards.length) {
+    const all = JSON.parse(table.getAttribute('data') || '[]') as { lifecycle: string }[];
+    for (const card of cards) {
+      card.addEventListener('click', () => {
+        const on = card.getAttribute('aria-pressed') !== 'true';
+        for (const other of cards) other.setAttribute('aria-pressed', String(other === card && on));
+        table.data = on ? all.filter((row) => row.lifecycle === card.dataset.phase) : all;
+      });
+    }
+  }
+</script>

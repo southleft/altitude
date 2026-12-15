@@ -11,7 +11,7 @@ decision" for the full rationale.
 Wired through `@font-face` in `../../src/styles/fonts.css` (`font-display:
 swap`), and referenced ONLY through the `southleft` brand's
 `font-family.secondary` design token
-(`libs/al-web-components/styles/tokens-dtcg/tier-2/brand/southleft/typography-primitives.json`)
+(`libs/al-web-components/styles/tokens/tier-2/brand/southleft/typography-primitives.json`)
 — no page or component sets `font-family: 'Agrandir'` directly.
 
 IBM Plex Sans (body/heading) needs no separate self-hosted file: it is already
@@ -38,7 +38,7 @@ through the app-level `--sl-font-mono` custom property
 (`src/styles/layout.css`, set once on `.sl-page`, inherited by every mono
 surface: `.sl-section-rule`, `.sl-kicker`, `.sl-token-chip`, `.sl-terminal*`,
 `.sl-header__mobile-nav-index`, `.sl-media-card__meta`, `.sl-tag-chip`, and
-the try-the-system panel) — not the generic Altitude `--al-font-family-mono`
+the try-the-system panel) — not the generic Altitude `--al-semantic-typography-font-family-mono`
 token, since `southleft`'s brand recipe doesn't override that token with IBM
 Plex Mono (a token-authoring gap documented, not fixed here — see
 `layout.css`'s `--sl-font-mono` comment).

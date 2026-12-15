@@ -40,7 +40,7 @@ Adapted from [`southleft/ds-contracts-poc`](https://github.com/southleft/ds-cont
 **Contracts REFERENCE tokens, they never define them.** Every token-bearing
 field holds a `--al-*` custom-property name (or a token path) — never a
 resolved value. The token pipeline
-(`libs/al-web-components/styles/tokens-dtcg/`) remains the only source of
+(`libs/al-web-components/styles/tokens/`) remains the only source of
 truth for what a token *is*; a contract only says *which* token a part is
 bound to. Code stays hand-authored — contracts describe it, they do not
 generate it (yet — see "What's next").
@@ -202,7 +202,7 @@ measured data never has it clobbered by a `--refresh` run on one without.
 
 Any of the five failing fails the build. See `package.json`'s
 `gate:contracts` script (and its `//gate:contracts` comment) for the exact
-nine-command chain, and `.github/workflows/v2-checks.yml` (`repo-hygiene`
+nine-command chain, and `.github/workflows/checks.yml` (`repo-hygiene`
 job) for where it runs — after both the base and Southleft-brand CEMs are
 built, since `--check-drift` needs both.
 

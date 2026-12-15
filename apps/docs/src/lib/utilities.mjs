@@ -10,12 +10,12 @@
  * That choice is not just tidiness. The Storybook pages this replaces listed
  * their rows by hand, and the lists had already drifted: `visibility.scss` had
  * never been documented at all, and `.al-u-gap-xxxl` read
- * `var(--al-theme-space-xxl)` even though `--al-theme-space-xxxl` exists in the
+ * `var(--al-semantic-space-2xl)` even though `--al-semantic-space-3xl` exists in the
  * token layer — so a class silently delivered one step less spacing than its
  * name promised. A hand-written table hides both. A parsed one shows the first
  * for free and flagged the second (`mismatch` below), because the token each
  * class actually reads is resolved against the same built token layer
- * Foundations reads.
+ * the Tokens page reads.
  *
  * That second one is now FIXED at `styles/core/utilities/spacing.scss` (it had
  * zero call sites, so correcting it changed no rendered page), and the flag it
@@ -79,7 +79,7 @@ export function gapClasses() {
     const className = `al-u-gap${suffix}`;
     const token = /^var\(--([a-z0-9-]+)\)$/.exec(declared)?.[1] ?? null;
     // The token the CLASS NAME implies. `al-u-gap-lg` implies
-    // `--al-theme-space-lg`; a class whose declaration points elsewhere is a
+    // `--al-semantic-space-lg`; a class whose declaration points elsewhere is a
     // drift worth seeing.
     const implied = `al-theme-space${suffix}`;
     return {
@@ -104,35 +104,31 @@ export function gapModifiers() {
 /* -------------------------------------------------------------- typography */
 
 /**
- * Every typography utility, split by TIER — which is the whole point of the
- * pair. A tier-1 class (`al-typography-preset-body-md`) pins a literal ramp step; a
- * tier-2 class (`al-u-theme-typography-body-md`) names a ROLE, and the role is
- * what a brand or a density setting is allowed to repoint. Prefer tier 2.
+ * Every typography utility: one class per type preset, each wearing the
+ * typography recipe's mixin of the same name (`.al-u-recipe-typography-body-md`
+ * wears `al-recipe-typography-body-md`). The preset is a ROLE, which a brand, a
+ * text-size or a density setting is allowed to repoint.
  *
- * The token behind each class is resolved so the table shows a size, not just a
- * name — `al-u-theme-typography-body-md` resolving through
- * `--al-theme-typography-body-md` → `--al-typography-preset-body-md` → the font
- * shorthand is exactly the chain a reader is trying to see.
+ * The value is the role's semantic size, line height and weight, resolved
+ * against the built token layer, so the table shows a size, not just a name.
  */
 export function typographyClasses() {
   const source = uncomment(read('typography.scss'));
   const classes = [...source.matchAll(/^\.([a-z0-9-]+)\s*\{/gm)].map((match) => match[1]);
 
   return classes.map((className) => {
-    // Tier 2's class prefix is `al-u-theme-`, its token's is `al-theme-`.
-    const token = className.startsWith('al-u-theme-')
-      ? className.replace('al-u-theme-', 'al-theme-')
-      : className;
-    const raw = TOKENS[token];
+    const preset = className.slice('al-u-recipe-typography-'.length);
+    const [, role, size, weight = 'regular'] = /^([a-z]+)-([a-z0-9]+)(?:-([a-z]+))?$/.exec(preset) ?? [];
+    const read = (name) => (TOKENS[name] === undefined ? null : resolve(TOKENS[name]));
+    const fontSize = read(`al-semantic-typography-${role}-${size}-font-size`);
+    const lineHeight = read(`al-semantic-typography-${role}-${size}-line-height`);
+    const fontWeight = read(`al-semantic-typography-font-weight-${weight}`);
     return {
       className,
-      tier: className.startsWith('al-u-theme-') ? 2 : 1,
-      /** `body` / `heading` / `display` for tier 2; `preset` for tier 1. */
-      family: className.startsWith('al-u-theme-typography-')
-        ? className.slice('al-u-theme-typography-'.length).split('-')[0]
-        : 'preset',
-      token: raw === undefined ? null : `--${token}`,
-      value: raw === undefined ? null : resolve(raw),
+      mixin: `al-recipe-typography-${preset}`,
+      /** `body` / `heading` / `display`. */
+      family: role,
+      value: fontSize && lineHeight ? `${fontWeight ?? ''} ${fontSize}/${lineHeight}`.trim() : null,
     };
   });
 }

@@ -21,7 +21,7 @@
   .sl-c-cta-band {
     position: relative; /* 1 */
     overflow: hidden; /* 1 */
-    border-block-start: var(--al-theme-border-width) solid #{$sl-border-faint}; /* 2 */
+    border-block-start: var(--al-semantic-border-width) solid #{$sl-border-faint}; /* 2 */
   }
 
   /**
@@ -58,7 +58,7 @@
   .sl-c-cta-band__kicker {
     @include sl-kicker;
 
-    color: var(--al-theme-color-content-primary-default);
+    color: var(--al-semantic-color-content-primary);
   }
 
   /**
@@ -71,18 +71,18 @@
   .sl-c-cta-band__heading {
     display: block;
     margin-inline: auto; /* 4 */
-    margin-block-start: var(--al-theme-space);
+    margin-block-start: var(--al-semantic-space);
     max-inline-size: var(--al-cta-band-heading-max-width, 48rem);
   }
 
   .sl-c-cta-band__dek {
     margin-inline: auto; /* 4 */
-    margin-block-start: var(--al-theme-space);
+    margin-block-start: var(--al-semantic-space);
     margin-block-end: 0;
     max-inline-size: var(--al-cta-band-dek-max-width, 32rem);
     font-size: $sl-text-lead;
     line-height: 1.55;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -91,6 +91,6 @@
    *    or `justify-content` here.
    */
   .sl-c-cta-band__actions {
-    margin-block-start: var(--al-theme-space-xl); /* 5 */
+    margin-block-start: var(--al-semantic-space-xl); /* 5 */
   }
 }

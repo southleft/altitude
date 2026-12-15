@@ -3,7 +3,7 @@ purpose: >-
   kebab or account menu (`variant="menu"` with an `al-menu` inside), a small
   settings panel, or extra detail that needs interactive content. The trigger
   goes in the `trigger` slot. Activating it toggles the panel, which traps
-  focus while open and closes on Escape, an outside press, the close button
+  focus while open and closes on [[Escape]], an outside press, the close button
   or, with `variant="menu"`, a menu selection, returning focus to an
   `al-button` trigger.
 
@@ -88,8 +88,8 @@ accessibility:
     keyboard.
   - >-
     A trigger that is not focusable on its own, such as plain text, gets a
-    `role="button"` tab stop with `aria-expanded`, and opens with Enter or
-    Space.
+    `role="button"` tab stop with `aria-expanded`, and opens with [[Enter]] or
+    [[Space]].
   - >-
     The close button of an `isDismissible` popover is named "Close", in fixed
     English. On viewports up to the small breakpoint the panel is centred

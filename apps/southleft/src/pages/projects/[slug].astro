@@ -46,12 +46,12 @@ const jsonLd = {
       <al-breadcrumbs-item href={withBase('/work')}>Work</al-breadcrumbs-item>
       <al-breadcrumbs-item isCurrent>{project.data.title}</al-breadcrumbs-item>
     </al-breadcrumbs>
-    <div class="sl-container--prose" style="margin-top: var(--al-theme-space-xl);">
+    <div class="sl-container--prose" style="margin-top: var(--al-semantic-space-xl);">
       <al-chip variant="secondary">{project.data.client}</al-chip>
-      <al-heading tagName="h1" variant="display-sm" isBold={true} style="margin-top: var(--al-theme-space-sm);">{project.data.title}</al-heading>
+      <al-heading tagName="h1" variant="display-sm" isBold={true} style="margin-top: var(--al-semantic-space-sm);">{project.data.title}</al-heading>
       {project.data.oneLiner && <al-text-block>{project.data.oneLiner}</al-text-block>}
       {project.data.capabilities.length > 0 && (
-        <div style="margin-top: var(--al-theme-space-sm);">
+        <div style="margin-top: var(--al-semantic-space-sm);">
           <al-layout direction="row" wrap gap="xs" align="center">
             {project.data.capabilities.map((c) => <al-chip>{c}</al-chip>)}
           </al-layout>

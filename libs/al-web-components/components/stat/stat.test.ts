@@ -132,8 +132,8 @@ describe('al-stat', () => {
   });
 
   it('inverts the colours with isPolarityInverted and with the deprecated invertPolarity alike', async () => {
-    const success = await tokenColor('--al-theme-color-content-success-default');
-    const danger = await tokenColor('--al-theme-color-content-danger-default');
+    const success = await tokenColor('--al-semantic-color-content-success');
+    const danger = await tokenColor('--al-semantic-color-content-danger');
     const inkOf = (el: ALStat) => getComputedStyle(part(el, 'trend')!).color;
 
     const plain = await fixture<ALStat>(html`<al-stat value="2.4%" label="Churn" trend="down" delta="-0.8%"></al-stat>`);

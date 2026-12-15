@@ -28,7 +28,7 @@ import styles from './footer.scss';
  *
  * @slot - The footer rows. Each top-level child is one stacked row; wrap a row's contents in an `al-layout` to arrange them.
  *
- * @cssproperty --al-footer-gap - Block gap between top-level children. Defaults to `--al-theme-space-lg`.
+ * @cssproperty --al-footer-gap - Block gap between top-level children. Defaults to `--al-semantic-space-lg`.
  * @cssproperty --al-footer-padding-block - Block padding above and below the content. Defaults to three space units.
  * @cssproperty --al-footer-background - Footer surface. Defaults to `transparent` so the page background shows through; set it to a sunken token to separate the footer from the content above.
  * @cssproperty --al-footer-border-block-start - Hairline rule above the footer. Defaults to `none`.

@@ -261,7 +261,7 @@ function deriveFixture(extract, setMap) {
 <link rel="stylesheet" href="/libs/al-web-components/dist/css/main.css">
 <script>window.alAutoRegistry = true;</script>
 </head><body style="margin:0">
-<al-theme brand="southleft" mode="dark">
+<al-theme brand="southleft" color-scheme="dark">
   <section data-section-id="${EXTRACT}-draft" style="width:${extract.tree.w}px">
 ${body.join('\n')}
   </section>

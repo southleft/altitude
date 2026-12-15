@@ -49,7 +49,7 @@ const chips = html`
  * balance; the component's contract is the `aside` slot, not this markup.
  */
 const terminal = html`
-  <div class="term">
+  <div class="term" data-al-color-scheme="dark">
     <div class="term__bar" aria-hidden="true">
       <span class="term__dot term__dot--1"></span><span class="term__dot term__dot--2"></span><span
         class="term__dot term__dot--3"
@@ -80,27 +80,27 @@ const fixtureStyles = html`
   <style>
     .sl-token-chip {
       --al-chip-font-family: var(--sl-font-mono, 'IBM Plex Mono', monospace);
-      --al-chip-color: var(--al-theme-color-content-neutral-weak);
-      --al-chip-border: var(--al-theme-border-width) solid
-        color-mix(in srgb, var(--al-theme-color-border-neutral-weak) 55%, transparent);
-      --al-chip-border-radius: var(--al-theme-border-radius-xs);
-      --al-chip-padding: var(--al-theme-space-xxs) var(--al-theme-space-xs);
+      --al-chip-color: var(--al-semantic-color-content-weak);
+      --al-chip-border: var(--al-semantic-border-width) solid
+        color-mix(in srgb, var(--al-semantic-color-border-weak) 55%, transparent);
+      --al-chip-border-radius: var(--al-semantic-border-radius-xs);
+      --al-chip-padding: var(--al-semantic-space-2xs) var(--al-semantic-space-xs);
       --al-chip-gap: 0.5em;
-      --al-chip-background: color-mix(in srgb, var(--al-theme-color-background-neutral-default) 65%, transparent);
+      --al-chip-background: color-mix(in srgb, var(--al-semantic-color-background) 65%, transparent);
       --al-chip-cursor: default;
     }
     .sl-token-chip__dot {
       display: inline-block;
       inline-size: 0.5rem;
       block-size: 0.5rem;
-      border-radius: var(--al-theme-border-radius-role-action);
-      background: var(--al-theme-color-content-primary-default);
+      border-radius: var(--al-semantic-border-radius-action);
+      background: var(--al-semantic-color-content-primary);
     }
     .chip-note {
       margin: 0;
       font-family: var(--sl-font-mono, 'IBM Plex Mono', monospace);
       font-size: 0.75rem;
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
     }
     /*
      * The two --sl-art-* below are PAGE ART, not roles. They were
@@ -116,11 +116,18 @@ const fixtureStyles = html`
       --sl-art-ink-deepest: #100f0d;
       --sl-art-sand-deep: #857a63;
     }
+    /* The art palette (apps/southleft/src/styles/layout.css, #115): hues no
+     * role carries. The rest reads the DARK scheme: the mock carries
+     * data-al-color-scheme="dark", as the site's terminal does. */
+    .term {
+      --sl-art-red: var(--al-primitive-color-utility-danger-500);
+      --sl-art-green: var(--al-primitive-color-utility-success-500);
+    }
     .term {
       background: var(--sl-art-ink-deepest);
-      color: var(--al-color-neutral-200);
-      border: var(--al-theme-border-width) solid var(--al-color-neutral-700);
-      border-radius: var(--al-theme-border-radius-md);
+      color: var(--al-semantic-color-content);
+      border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+      border-radius: var(--al-semantic-border-radius-md);
       font-family: var(--sl-font-mono, 'IBM Plex Mono', monospace);
       line-height: 1.7;
       overflow: hidden;
@@ -128,24 +135,24 @@ const fixtureStyles = html`
     .term__bar {
       display: flex;
       align-items: center;
-      gap: var(--al-theme-space-xs);
-      padding: var(--al-theme-space-sm) var(--al-theme-space);
-      border-block-end: var(--al-theme-border-width) solid var(--al-color-neutral-800);
-      background: var(--al-color-neutral-900);
+      gap: var(--al-semantic-space-xs);
+      padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+      border-block-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weaker);
+      background: var(--al-semantic-color-background-weak);
     }
     .term__dot {
       inline-size: 0.625rem;
       block-size: 0.625rem;
-      border-radius: var(--al-theme-border-radius-role-action);
+      border-radius: var(--al-semantic-border-radius-action);
     }
     .term__dot--1 {
-      background: var(--al-color-danger-500);
+      background: var(--sl-art-red);
     }
     .term__dot--2 {
-      background: var(--al-color-neutral-500);
+      background: var(--al-semantic-color-background-secondary-stronger);
     }
     .term__dot--3 {
-      background: var(--al-color-primary-400);
+      background: var(--al-semantic-color-background-primary-strong);
     }
     .term__title {
       margin-inline-start: auto;
@@ -154,25 +161,25 @@ const fixtureStyles = html`
     }
     .term__body {
       margin: 0;
-      padding: var(--al-theme-space-md) var(--al-theme-space-lg);
+      padding: var(--al-semantic-space-md) var(--al-semantic-space-lg);
       font-size: 0.8125rem;
       overflow-x: auto;
       white-space: pre-wrap;
     }
     .term__prompt {
-      color: var(--al-color-danger-500);
+      color: var(--sl-art-red);
     }
     .term__cmd {
-      color: var(--al-color-neutral-100);
+      color: var(--al-semantic-color-content);
     }
     .term__out {
-      color: var(--al-color-neutral-500);
+      color: var(--al-semantic-color-content-weak);
     }
     .term__ok {
-      color: var(--al-color-success-500);
+      color: var(--sl-art-green);
     }
     .term__key {
-      color: var(--al-color-primary-400);
+      color: var(--al-semantic-color-content-primary-strong);
     }
   </style>
 `;

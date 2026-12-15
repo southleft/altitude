@@ -54,9 +54,51 @@
 /llms.txt         /docs/llms.txt         302
 /llms-full.txt    /docs/llms-full.txt    302
 
+# The docs' Foundations and Recipes pages became one Tokens page (2026-12-09):
+# the recipes are tier 3 of it. Permanent, so old links and search results move.
+# Each rule covers the default system and every project site (/docs/<id>/…),
+# with and without the trailing slash, and the Markdown twins.
+/docs/foundations          /docs/tokens/            301
+/docs/foundations/         /docs/tokens/            301
+/docs/foundations.md       /docs/tokens.md          301
+/docs/recipes              /docs/tokens/#tier-3     301
+/docs/recipes/             /docs/tokens/#tier-3     301
+/docs/recipes.md           /docs/tokens.md          301
+/docs/:project/foundations     /docs/:project/tokens/          301
+/docs/:project/foundations/    /docs/:project/tokens/          301
+/docs/:project/foundations.md  /docs/:project/tokens.md        301
+/docs/:project/recipes         /docs/:project/tokens/#tier-3   301
+/docs/:project/recipes/        /docs/:project/tokens/#tier-3   301
+/docs/:project/recipes.md      /docs/:project/tokens.md        301
+/docs/patterns              /docs/                          301
+/docs/patterns/             /docs/                          301
+/docs/patterns.md           /docs/index.md                  301
+/docs/patterns/:slug        /docs/templates/:slug           301
+/docs/patterns/:slug/       /docs/templates/:slug/          301
+/docs/:project/patterns         /docs/:project/                   301
+/docs/:project/patterns/        /docs/:project/                   301
+/docs/:project/patterns.md      /docs/:project/index.md           301
+/docs/:project/patterns/:slug   /docs/:project/templates/:slug    301
+/docs/:project/patterns/:slug/  /docs/:project/templates/:slug/   301
+
 # OpenPencil canvas editor (apps/open-pencil), built into dist/open-pencil/ by
 # build:app-open-pencil. Everything UNDER /open-pencil/ is served through the password
 # gate in functions/open-pencil/_middleware.js, and Cloudflare does not apply this file
 # to Function-served requests — so the SPA fallback lives in that middleware, not here.
 # A rewrite rule here would also shadow the real JS/wasm files (redirects win over assets).
 /open-pencil    /open-pencil/    301
+# The component and template index pages were removed (2026-12-14): the
+# sidebar's COMPONENTS groups are the index. Exact paths only, so
+# /docs/components/<name> and /docs/templates/<name> still resolve.
+/docs/components            /docs/                          301
+/docs/components/           /docs/                          301
+/docs/components.md         /docs/index.md                  301
+/docs/templates             /docs/                          301
+/docs/templates/            /docs/                          301
+/docs/templates.md          /docs/index.md                  301
+/docs/:project/components       /docs/:project/                   301
+/docs/:project/components/      /docs/:project/                   301
+/docs/:project/components.md    /docs/:project/index.md           301
+/docs/:project/templates        /docs/:project/                   301
+/docs/:project/templates/       /docs/:project/                   301
+/docs/:project/templates.md     /docs/:project/index.md           301

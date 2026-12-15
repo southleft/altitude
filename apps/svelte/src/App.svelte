@@ -6,7 +6,7 @@
   import JobBoard from './lib/JobBoard.svelte'
 </script>
 
-<al-theme mode="dark">
+<al-theme color-scheme="dark">
   <Router>
     <Layout>
       <Route path="/"><JobBoard /></Route>

@@ -17,16 +17,23 @@ The schemas are consumed by the T3.4 contract validator.
 | `breadcrumbs-item` | scoped-complete | ALBreadcrumbsItem | [`al-breadcrumbs-item.schema.json`](./al-breadcrumbs-item.schema.json) |
 | `button` | scoped-complete | ALButton | [`al-button.schema.json`](./al-button.schema.json) |
 | `calendar` | scoped-complete | ALCalendar | [`al-calendar.schema.json`](./al-calendar.schema.json) |
+| `callout` | scoped-complete | ALCallout | [`al-callout.schema.json`](./al-callout.schema.json) |
 | `candlestick-chart` | scoped-complete | ALCandlestickChart | [`al-candlestick-chart.schema.json`](./al-candlestick-chart.schema.json) |
 | `card` | scoped-complete | ALCard | [`al-card.schema.json`](./al-card.schema.json) |
 | `checkbox` | scoped-complete | ALCheckbox | [`al-checkbox.schema.json`](./al-checkbox.schema.json) |
 | `checkbox-group` | scoped-complete | ALCheckboxGroup | [`al-checkbox-group.schema.json`](./al-checkbox-group.schema.json) |
 | `chip` | scoped-complete | ALChip | [`al-chip.schema.json`](./al-chip.schema.json) |
+| `code` | scoped-complete | ALCode | [`al-code.schema.json`](./al-code.schema.json) |
+| `code-block` | scoped-complete | ALCodeBlock | [`al-code-block.schema.json`](./al-code-block.schema.json) |
 | `combobox` | scoped-complete | ALCombobox | [`al-combobox.schema.json`](./al-combobox.schema.json) |
 | `command-palette` | scoped-complete | ALCommandPalette | [`al-command-palette.schema.json`](./al-command-palette.schema.json) |
+| `copy-button` | scoped-complete | ALCopyButton | [`al-copy-button.schema.json`](./al-copy-button.schema.json) |
 | `date-picker` | scoped-complete | ALDatePicker | [`al-date-picker.schema.json`](./al-date-picker.schema.json) |
 | `date-time-picker` | scoped-complete | ALDateTimePicker | [`al-date-time-picker.schema.json`](./al-date-time-picker.schema.json) |
+| `dek` | scoped-complete | ALDek | [`al-dek.schema.json`](./al-dek.schema.json) |
 | `delta` | scoped-complete | ALDelta | [`al-delta.schema.json`](./al-delta.schema.json) |
+| `description-item` | scoped-complete | ALDescriptionItem | [`al-description-item.schema.json`](./al-description-item.schema.json) |
+| `description-list` | scoped-complete | ALDescriptionList | [`al-description-list.schema.json`](./al-description-list.schema.json) |
 | `dialog` | scoped-complete | ALDialog | [`al-dialog.schema.json`](./al-dialog.schema.json) |
 | `divider` | scoped-complete | ALDivider | [`al-divider.schema.json`](./al-divider.schema.json) |
 | `drawer` | scoped-complete | ALDrawer | [`al-drawer.schema.json`](./al-drawer.schema.json) |
@@ -41,6 +48,8 @@ The schemas are consumed by the T3.4 contract validator.
 | `icon` | scoped-complete | ALIcon | [`al-icon.schema.json`](./al-icon.schema.json) |
 | `input` | scoped-complete | ALInput | [`al-input.schema.json`](./al-input.schema.json) |
 | `input-stepper` | scoped-complete | ALInputStepper | [`al-input-stepper.schema.json`](./al-input-stepper.schema.json) |
+| `kbd` | scoped-complete | ALKbd | [`al-kbd.schema.json`](./al-kbd.schema.json) |
+| `kicker` | scoped-complete | ALKicker | [`al-kicker.schema.json`](./al-kicker.schema.json) |
 | `layout` | scoped-complete | ALLayout | [`al-layout.schema.json`](./al-layout.schema.json) |
 | `line-chart` | scoped-complete | ALLineChart | [`al-line-chart.schema.json`](./al-line-chart.schema.json) |
 | `link` | scoped-complete | ALLink | [`al-link.schema.json`](./al-link.schema.json) |
@@ -73,6 +82,7 @@ The schemas are consumed by the T3.4 contract validator.
 | `table` | scoped-complete | ALTable | [`al-table.schema.json`](./al-table.schema.json) |
 | `tabs` | scoped-complete | ALTabs | [`al-tabs.schema.json`](./al-tabs.schema.json) |
 | `testimonial` | scoped-complete | ALTestimonial | [`al-testimonial.schema.json`](./al-testimonial.schema.json) |
+| `text` | scoped-complete | ALText | [`al-text.schema.json`](./al-text.schema.json) |
 | `text-block` | scoped-complete | ALTextBlock | [`al-text-block.schema.json`](./al-text-block.schema.json) |
 | `textarea` | scoped-complete | ALTextarea | [`al-textarea.schema.json`](./al-textarea.schema.json) |
 | `theme` | scoped-complete | ALTheme | [`al-theme.schema.json`](./al-theme.schema.json) |
@@ -81,4 +91,5 @@ The schemas are consumed by the T3.4 contract validator.
 | `toast` | scoped-complete | ALToast | [`al-toast.schema.json`](./al-toast.schema.json) |
 | `toggle` | scoped-complete | ALToggle | [`al-toggle.schema.json`](./al-toggle.schema.json) |
 | `toggle-button` | scoped-complete | ALToggleButton | [`al-toggle-button.schema.json`](./al-toggle-button.schema.json) |
+| `toggle-button-group` | scoped-complete | ALToggleButtonGroup | [`al-toggle-button-group.schema.json`](./al-toggle-button-group.schema.json) |
 | `tooltip` | scoped-complete | ALTooltip | [`al-tooltip.schema.json`](./al-tooltip.schema.json) |

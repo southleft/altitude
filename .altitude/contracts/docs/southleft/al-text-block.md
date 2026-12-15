@@ -4,21 +4,7 @@
 
 **Status:** `source` · **Version:** `1.0.0` · **Element:** `<div>`
 
-A container for long-form body copy: CMS output, article text, legal copy,
-release notes. Slot ordinary HTML (`<p>`, `<h1>`-`<h6>`, `<ul>`, `<ol>`, `<a>`,
-`<blockquote>`) and the component sets the type, the heading scale and the
-vertical rhythm, so rich text renders on-system without any classes.
-
-It styles its DIRECT children only (`::slotted()` cannot reach deeper): a
-heading wrapped in a `<div>` keeps the page's default styling. Children stack
-in one column with a `--al-theme-space` gap, and each child is only as wide
-as its content (up to the block's width). Body text is body-md; use
-`--al-text-block-font` for lead copy.
-
-Do not use it for a single heading (use `<al-heading>`), for a short label or
-one-line caption (plain text or a typography utility class), or to lay out
-components (use `<al-layout>`). It owns no arrangement beyond the text
-column.
+_No description recorded._
 
 ## Figma
 
@@ -26,16 +12,25 @@ column.
 - Node id: not pinned (`nodeId: null`) — resolve this set by **NAME** via the parity manifest (`.altitude/figma-sync/southleft/parity-manifest.json`) or the `altitude_check_parity` MCP tool at need. Node ids for by-name-mapped components are re-minted when their Figma page is rebuilt, so a value hard-coded here would go stale — see `.altitude/PARITY.md`.
 - File: https://www.figma.com/design/jwNINBLB0oBnxx3MQK9gr3/
 
-## Props (1)
+## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
+| `isRich` | boolean | — | — | — |
 | `maxWidth` | string | `'sm'` | — | — |
+
+#### `isRich`
+
+Styles nested markup too: list items, inline code, code blocks, tables,
+horizontal rules and links inside paragraphs, the shape of rendered
+Markdown. The element adopts its stylesheet into the document (or the
+shadow root it sits in) so the rules reach past its direct children, and
+each element's look is a generated `--al-component-text-block-rich-*` hook.
 
 #### `maxWidth`
 
 Caps the line length of the text. `sm` limits the block to
-`--al-theme-layout-max-width-sm` (600px); leave it unset for the full
+`--al-semantic-size-max-width-sm` (600px); leave it unset for the full
 width of the container.
 
 ## Variant axes
@@ -46,11 +41,9 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 `hover`
 
-## Slots (1)
+## Slots (0)
 
-| Slot | Description | Figma placeholder | Figma fan-out |
-| --- | --- | --- | --- |
-| `(default)` | The text content: paragraphs, headings, lists, links and blockquotes as direct children. | — | — |
+_No slots declared._
 
 ## Events (0)
 

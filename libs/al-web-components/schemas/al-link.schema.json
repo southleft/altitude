@@ -20,7 +20,7 @@
         "name": ""
       },
       {
-        "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
+        "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
         "name": "after"
       }
     ],
@@ -30,6 +30,118 @@
       {
         "description": "The link's `text-decoration`. Defaults to `underline`; set it to `none` only where the context already signals a link (a nav bar, a menu).",
         "name": "--al-link-text-decoration"
+      },
+      {
+        "name": "--al-component-link-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-xs)."
+      },
+      {
+        "name": "--al-component-link-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content-primary)."
+      },
+      {
+        "name": "--al-component-link-color-hover",
+        "description": "Generated hook: color of the component when hover. Unset, it renders var(--al-semantic-color-content-primary-strong)."
+      },
+      {
+        "name": "--al-component-link-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-link-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-link-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-link-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-link-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-link-lg-font-family",
+        "description": "Generated hook: font-family of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-link-lg-font-size",
+        "description": "Generated hook: font-size of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-link-lg-font-weight",
+        "description": "Generated hook: font-weight of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-link-lg-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-link-lg-line-height",
+        "description": "Generated hook: line-height of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-link-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-link-opacity-disabled",
+        "description": "Generated hook: opacity of the component when disabled. Unset, it renders var(--al-semantic-opacity-disabled)."
+      },
+      {
+        "name": "--al-component-link-outline-color-focus",
+        "description": "Generated hook: outline-color of the component when focus. Unset, it renders var(--al-recipe-focus-ring-color, var(--al-semantic-color-border-focus-ring))."
+      },
+      {
+        "name": "--al-component-link-outline-offset-focus",
+        "description": "Generated hook: outline-offset of the component when focus. Unset, it renders var(--al-recipe-focus-ring-offset, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-link-outline-width-focus",
+        "description": "Generated hook: outline-width of the component when focus. Unset, it renders var(--al-recipe-focus-ring-width, var(--al-semantic-border-width-md))."
+      },
+      {
+        "name": "--al-component-link-sm-font-family",
+        "description": "Generated hook: font-family of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-link-sm-font-size",
+        "description": "Generated hook: font-size of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-link-sm-font-weight",
+        "description": "Generated hook: font-weight of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-link-sm-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-link-sm-line-height",
+        "description": "Generated hook: line-height of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-link-xs-font-family",
+        "description": "Generated hook: font-family of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-link-xs-font-size",
+        "description": "Generated hook: font-size of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-link-xs-font-weight",
+        "description": "Generated hook: font-weight of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-link-xs-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-link-xs-line-height",
+        "description": "Generated hook: line-height of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
       }
     ]
   },

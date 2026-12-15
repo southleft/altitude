@@ -380,7 +380,7 @@ describe('al-dialog', () => {
     // the colour of the dialog's ancestors. Opened from an inverse or dark
     // region, that is light text on the light surface (WCAG 1.4.3). The
     // surface's own content colour is the pairing card and tooltip already use.
-    const probe = await fixture<HTMLElement>(html`<span style="color: var(--al-theme-color-content-neutral-default)"></span>`);
+    const probe = await fixture<HTMLElement>(html`<span style="color: var(--al-semantic-color-content)"></span>`);
     const expected = getComputedStyle(probe).color;
 
     const host = await fixture<HTMLElement>(html`

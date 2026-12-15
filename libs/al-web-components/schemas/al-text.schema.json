@@ -1,0 +1,418 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-text.schema.json",
+  "title": "ALText (al-text)",
+  "description": "Authored body copy: a paragraph, or a run of text inside one, in the body\ntype role. Pick its size, weight and colour from properties rather than\npage CSS, so the copy stays on the type scale and restyles through the\ncomponent's hooks.\n\nUse `<al-heading>` for a title, `<al-dek>` for the lede under one,\n`<al-kicker>` for an eyebrow label and `<al-text-block>` for a run of\nauthored Markdown (headings, lists and paragraphs together).",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-text",
+    "className": "ALText",
+    "module": "components/text/text.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The text. Inline children (links, code, strong) inherit its type and colour.",
+        "name": ""
+      }
+    ],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-text-bold-font-family",
+        "description": "Generated hook: font-family of the component (bold). Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-text-bold-font-size",
+        "description": "Generated hook: font-size of the component (bold). Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-text-bold-font-weight",
+        "description": "Generated hook: font-weight of the component (bold). Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-bold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (bold). Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-bold-line-height",
+        "description": "Generated hook: line-height of the component (bold). Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-text-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-text-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-text-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-text-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-lg-bold-font-family",
+        "description": "Generated hook: font-family of the component (lg, bold). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-text-lg-bold-font-size",
+        "description": "Generated hook: font-size of the component (lg, bold). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-text-lg-bold-font-weight",
+        "description": "Generated hook: font-weight of the component (lg, bold). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-lg-bold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg, bold). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-lg-bold-line-height",
+        "description": "Generated hook: line-height of the component (lg, bold). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-text-lg-font-family",
+        "description": "Generated hook: font-family of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-text-lg-font-size",
+        "description": "Generated hook: font-size of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-text-lg-font-weight",
+        "description": "Generated hook: font-weight of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-lg-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-lg-line-height",
+        "description": "Generated hook: line-height of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-text-lg-medium-font-family",
+        "description": "Generated hook: font-family of the component (lg, medium). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-text-lg-medium-font-size",
+        "description": "Generated hook: font-size of the component (lg, medium). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-text-lg-medium-font-weight",
+        "description": "Generated hook: font-weight of the component (lg, medium). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-lg-medium-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg, medium). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-lg-medium-line-height",
+        "description": "Generated hook: line-height of the component (lg, medium). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-text-lg-semibold-font-family",
+        "description": "Generated hook: font-family of the component (lg, semibold). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-text-lg-semibold-font-size",
+        "description": "Generated hook: font-size of the component (lg, semibold). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-text-lg-semibold-font-weight",
+        "description": "Generated hook: font-weight of the component (lg, semibold). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-lg-semibold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg, semibold). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-lg-semibold-line-height",
+        "description": "Generated hook: line-height of the component (lg, semibold). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-text-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-text-medium-font-family",
+        "description": "Generated hook: font-family of the component (medium). Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-text-medium-font-size",
+        "description": "Generated hook: font-size of the component (medium). Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-text-medium-font-weight",
+        "description": "Generated hook: font-weight of the component (medium). Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-medium-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (medium). Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-medium-line-height",
+        "description": "Generated hook: line-height of the component (medium). Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-text-primary-color",
+        "description": "Generated hook: color of the component (primary). Unset, it renders var(--al-semantic-color-content-primary)."
+      },
+      {
+        "name": "--al-component-text-secondary-color",
+        "description": "Generated hook: color of the component (secondary). Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-text-semibold-font-family",
+        "description": "Generated hook: font-family of the component (semibold). Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-text-semibold-font-size",
+        "description": "Generated hook: font-size of the component (semibold). Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-text-semibold-font-weight",
+        "description": "Generated hook: font-weight of the component (semibold). Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-semibold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (semibold). Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-semibold-line-height",
+        "description": "Generated hook: line-height of the component (semibold). Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      },
+      {
+        "name": "--al-component-text-sm-bold-font-family",
+        "description": "Generated hook: font-family of the component (sm, bold). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-text-sm-bold-font-size",
+        "description": "Generated hook: font-size of the component (sm, bold). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-text-sm-bold-font-weight",
+        "description": "Generated hook: font-weight of the component (sm, bold). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-sm-bold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm, bold). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-sm-bold-line-height",
+        "description": "Generated hook: line-height of the component (sm, bold). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-text-sm-font-family",
+        "description": "Generated hook: font-family of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-text-sm-font-size",
+        "description": "Generated hook: font-size of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-text-sm-font-weight",
+        "description": "Generated hook: font-weight of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-sm-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-sm-line-height",
+        "description": "Generated hook: line-height of the component (sm). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-text-sm-medium-font-family",
+        "description": "Generated hook: font-family of the component (sm, medium). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-text-sm-medium-font-size",
+        "description": "Generated hook: font-size of the component (sm, medium). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-text-sm-medium-font-weight",
+        "description": "Generated hook: font-weight of the component (sm, medium). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-sm-medium-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm, medium). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-sm-medium-line-height",
+        "description": "Generated hook: line-height of the component (sm, medium). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-text-sm-semibold-font-family",
+        "description": "Generated hook: font-family of the component (sm, semibold). Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-text-sm-semibold-font-size",
+        "description": "Generated hook: font-size of the component (sm, semibold). Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-text-sm-semibold-font-weight",
+        "description": "Generated hook: font-weight of the component (sm, semibold). Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-sm-semibold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm, semibold). Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-sm-semibold-line-height",
+        "description": "Generated hook: line-height of the component (sm, semibold). Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-text-xs-bold-font-family",
+        "description": "Generated hook: font-family of the component (xs, bold). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-text-xs-bold-font-size",
+        "description": "Generated hook: font-size of the component (xs, bold). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-text-xs-bold-font-weight",
+        "description": "Generated hook: font-weight of the component (xs, bold). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-xs-bold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs, bold). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-xs-bold-line-height",
+        "description": "Generated hook: line-height of the component (xs, bold). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-text-xs-font-family",
+        "description": "Generated hook: font-family of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-text-xs-font-size",
+        "description": "Generated hook: font-size of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-text-xs-font-weight",
+        "description": "Generated hook: font-weight of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-xs-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-xs-line-height",
+        "description": "Generated hook: line-height of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-text-xs-medium-font-family",
+        "description": "Generated hook: font-family of the component (xs, medium). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-text-xs-medium-font-size",
+        "description": "Generated hook: font-size of the component (xs, medium). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-text-xs-medium-font-weight",
+        "description": "Generated hook: font-weight of the component (xs, medium). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-xs-medium-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs, medium). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-xs-medium-line-height",
+        "description": "Generated hook: line-height of the component (xs, medium). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      },
+      {
+        "name": "--al-component-text-xs-semibold-font-family",
+        "description": "Generated hook: font-family of the component (xs, semibold). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+      },
+      {
+        "name": "--al-component-text-xs-semibold-font-size",
+        "description": "Generated hook: font-size of the component (xs, semibold). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+      },
+      {
+        "name": "--al-component-text-xs-semibold-font-weight",
+        "description": "Generated hook: font-weight of the component (xs, semibold). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-text-xs-semibold-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (xs, semibold). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-text-xs-semibold-line-height",
+        "description": "Generated hook: line-height of the component (xs, semibold). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-text"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tagName": {
+          "description": "The element to render. A paragraph by default; `span` sits inside a\nline of other text, `div` holds block children.\n\nThis property shadows the native `Element.tagName`, so use `localName`\nto read `\"al-text\"`.",
+          "type": "string",
+          "enum": [
+            "p",
+            "span",
+            "div"
+          ]
+        },
+        "size": {
+          "description": "The size of the text. Unset renders the `md` size.\n- **xs** body-xs: 12px / 20px\n- **sm** body-sm: 14px / 22px\n- **md** (default) body-md: 16px / 26px\n- **lg** body-lg: 20px / 32px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "weight": {
+          "description": "The weight of the text: one of the body role's four weights.",
+          "type": "string",
+          "enum": [
+            "regular",
+            "medium",
+            "semibold",
+            "bold"
+          ]
+        },
+        "emphasis": {
+          "description": "The colour of the text.\n- **neutral** (default) the content colour, for copy that is read\n- **secondary** the weak content colour, for supporting copy\n- **primary** the accent colour",
+          "type": "string",
+          "enum": [
+            "neutral",
+            "secondary",
+            "primary"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

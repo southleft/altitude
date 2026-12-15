@@ -21,7 +21,7 @@ describe('al-list', () => {
     expect(ul.classList.contains('al-c-list--row')).toBe(true);
   });
 
-  it('indents nested rows by depth: 8px at the top level, 16px per level below', async () => {
+  it('indents nested rows by depth in the space ladder, and leaves top-level rows to the item', async () => {
     const el = await fixture<ALList>(html`
       <al-list>
         <al-list-item>
@@ -34,8 +34,8 @@ describe('al-list', () => {
     const nested = el.querySelector('al-list[slot="items"]') as ALList;
     await nested.updateComplete;
     const [top, child] = [...el.querySelectorAll('al-list-item')] as HTMLElement[];
-    expect(top.style.getPropertyValue('--al-list-item-link-padding-inline-start')).toBe('8px');
-    expect(child.style.getPropertyValue('--al-list-item-link-padding-inline-start')).toBe('16px');
+    expect(top.style.getPropertyValue('--al-list-item-link-padding-inline-start')).toBe('');
+    expect(child.style.getPropertyValue('--al-list-item-link-padding-inline-start')).toBe('calc(var(--al-semantic-space) * 1)');
   });
 
   it('switches to the overflow row after the first render, fades included', async () => {

@@ -14,8 +14,8 @@ own build already produced, or shells out to an existing script:
 | `altitude_list_components` | `libs/al-web-components/custom-elements.json` (CEM) + `.altitude/migration.json` + `dist/docs[/<project>]/guidance.json` |
 | `altitude_get_component` | CEM + `libs/al-web-components/schemas/*.schema.json` + migration state + `*.stories.ts` `title:` + `dist/docs[/<project>]/examples.json` (executed stories) + `dist/docs[/<project>]/guidance.json` + `libs/al-react/src/components/**` (wrapper + event props) + `.altitude/a11y/report.json` + the component contract |
 | `altitude_validate` | shells to `libs/al-web-components/cli/validate.mjs --json` |
-| `altitude_get_tokens` | `libs/al-web-components/dist/css/{tokens,aliases}.json` + `styles/tokens-dtcg/**` (for `cssType` and the `cssProperties` allow-list) + `.altitude/ai-readiness/tokens-digest.json` (for each token's derived `description`) |
-| `altitude_resolve_token` | `.altitude/ai-readiness/tokens-digest.json` — its `palette` block, which `scripts/ai-readiness/build-tokens-digest.mjs` derives from the emitted `styles/dist-v5/css/brand/tokens-<brand>-<mode>.css` bundles via `scripts/lib/token-describe.mjs` |
+| `altitude_get_tokens` | `libs/al-web-components/dist/css/{tokens,aliases}.json` + `styles/tokens/**` (for `cssType` and the `cssProperties` allow-list) + `.altitude/ai-readiness/tokens-digest.json` (for each token's derived `description`) |
+| `altitude_resolve_token` | `.altitude/ai-readiness/tokens-digest.json` — its `palette` block, which `scripts/ai-readiness/build-tokens-digest.mjs` derives from the emitted `styles/dist/css/brand/tokens-<brand>-<mode>.css` bundles via `scripts/lib/token-describe.mjs` |
 | `altitude_search_icons` | `libs/al-web-components/components/icon/catalog.ts` |
 | `altitude_generate_theme` | `libs/al-web-components/dist/theme-engine/index.js` (built barrel; falls back to `theme-engine/` TS source) |
 | `altitude_check_parity` | `.altitude/ds-projects.json` + the project's parity manifest (`.altitude/figma-sync/**/parity-manifest.json`) + live source hashing |
@@ -342,7 +342,7 @@ default root (`WARN_ROOT_MODE`), a page with no design-system stylesheet. Every 
 
 With no `tier`/`brand`/`mode`, queries the flat resolved `dist/css/tokens.json` — the default
 altitude build in **dark** mode, because dark is what every design system's stylesheet declares
-on `:root` (light is its `[data-al-mode='light']` block). Add `tier` (`1`|`2`|`3`), `brand`, or
+on `:root` (light is its `[data-al-color-scheme='light']` block). Add `tier` (`1`|`2`|`3`), `brand`, or
 `mode` to query the DTCG source tree instead — a token's CSS custom-property **name** is stable
 across brand/mode, only its **value** changes, so scoped results carry both the raw
 (possibly-aliased) value and a best-effort resolved value. Each token's derived `description`
@@ -350,7 +350,7 @@ quotes the values of the system named in `descriptionBrand`; asked about another
 response's `descriptionsNote` says so.
 
 `brand` is an enum of the two brands this repo ships — `altitude` and `southleft` — matching
-`styles/tokens-dtcg/tier-2/brand/*` and `.altitude/ds-projects.json`.
+`styles/tokens/tier-2/brand/*` and `.altitude/ds-projects.json`.
 
 ```jsonc
 // request

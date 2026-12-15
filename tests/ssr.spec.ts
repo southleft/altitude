@@ -44,18 +44,19 @@ test.describe('T5.2 — SSR fixture', () => {
 
     // Server-rendered, before a byte of JS runs.
     expect(html).toContain('shadowrootmode="open"');
-    // `data-al-mode` is serialized, not left to `updated()`. The component
-    // mirrors `mode` onto the host in a JavaScript lifecycle; the third test
+    // `data-al-color-scheme` is serialized, not left to `updated()`. The component
+    // mirrors `color-scheme` onto the host in a JavaScript lifecycle; the third test
     // below runs with JavaScript DISABLED, so without this in the markup the
-    // bundle's `[data-al-mode]` block would have nothing to match.
-    expect(html).toMatch(/<al-theme[^>]*data-al-mode="dark"/);
+    // bundle's `[data-al-color-scheme]` block would have nothing to match.
+    expect(html).toMatch(/<al-theme[^>]*data-al-color-scheme="dark"/);
     // And no `brand`: al-theme carries no palette any more. A design system is
     // the stylesheet the page loads, which is the link asserted below.
     expect(html).not.toMatch(/<al-theme[^>]*\sbrand=/);
-    // The DSD template really does carry the component's own CSS — the axes it
-    // still owns. This is the per-host serialization cost `.altitude/SSR.md`
-    // documents; if it stops happening, the axes stop working before hydration.
-    expect(html).toContain(':host([contrast=more])');
+    // The DSD template carries the host rule and nothing else: since #117 every
+    // axis is a `[data-al-*]` rule in the project bundle, so no axis CSS is
+    // serialized per host (`.altitude/SSR.md`).
+    expect(html).toMatch(/:host\s*\{\s*display:\s*contents/);
+    expect(html).not.toMatch(/:host\(\[(density|contrast|motion|shape)/);
     expect(html).toContain('<slot>');
 
     // Both stylesheets the page links must exist — the 404 that made this

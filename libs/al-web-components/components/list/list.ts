@@ -23,10 +23,12 @@ import styles from './list.scss';
  * `al-radio-group` or `al-checkbox-group`). Its children should be
  * `<al-list-item>` elements.
  *
- * Behaviour: on every update the list writes an inline
- * `--al-list-item-link-padding-inline-start` on each slotted item, 8px at the
- * top level and 16px per level of nesting, so nested rows indent. It skips this
- * when any item uses `behavior="flyout"`.
+ * Behaviour: on every update the list indents nested rows by writing an inline
+ * `--al-list-item-link-padding-inline-start` of `space` per level of nesting
+ * (16px at default density). Top-level rows get none, so they keep the item's
+ * own `space-xs` padding and follow density like everything around them, and
+ * a consumer's own value for the hook applies. It skips this when any item uses
+ * `behavior="flyout"`.
  *
  * Accessibility: renders `<ul role="list">`; each slotted item renders its own
  * list item.
@@ -220,11 +222,13 @@ export class ALList extends ALElement {
           }
           parent = parent.parentElement;
         }
-        // Apply indentation based on depth
+        // Indent by depth in the space ladder, so it follows density. The
+        // top level writes nothing: it used to write a literal 8px, which
+        // ignored density and beat a consumer's own value for the hook.
         if (depth === 0) {
-          listItem.style.setProperty('--al-list-item-link-padding-inline-start', `${8}px`);
+          listItem.style.removeProperty('--al-list-item-link-padding-inline-start');
         } else {
-          listItem.style.setProperty('--al-list-item-link-padding-inline-start', `${depth * 16}px`);
+          listItem.style.setProperty('--al-list-item-link-padding-inline-start', `calc(var(--al-semantic-space) * ${depth})`);
         }
       });
     }

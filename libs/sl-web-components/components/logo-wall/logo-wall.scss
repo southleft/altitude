@@ -51,8 +51,8 @@
     filter: var(--al-logo-wall-filter, brightness(0) invert(1)); /* 2, 4 */
     opacity: var(--al-logo-wall-opacity, 0.5);
     transition:
-      opacity var(--al-theme-animation-duration) var(--al-theme-animation-timing),
-      filter var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+      opacity var(--al-semantic-animation-duration) var(--al-semantic-animation-easing),
+      filter var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
   }
 
   ::slotted(img:hover),

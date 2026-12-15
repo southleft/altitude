@@ -176,7 +176,7 @@ lives, so it must translate correctly:
   anatomy therefore records the inner `div.al-c-layout`, not the host — that inner div
   is the node whose `display`/`gap`/`padding` facts you are reading.
 - The default flow variant is `display: flex; flex-direction: column; align-items:
-  stretch; gap: var(--al-theme-space)` → VERTICAL, MIN counter-align (stretch collapses),
+  stretch; gap: var(--al-layout-gap, var(--al-semantic-space))` → VERTICAL, MIN counter-align (stretch collapses),
   `itemSpacing` bound to the space token.
 - `variant="grid"` / `"bento"` are `display: grid` → HORIZONTAL + WRAP.
 - `variant="constrained"` is a three-track grid whose outer tracks are fluid GUTTERS,

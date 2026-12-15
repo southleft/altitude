@@ -146,7 +146,7 @@ test('LiveRuntime imports the stage-glyph module that astro.config serves', () =
   const runtime = fs.readFileSync(path.join(APP, 'src', 'components', 'LiveRuntime.astro'), 'utf8');
   const config = fs.readFileSync(path.join(APP, 'astro.config.mjs'), 'utf8');
   assert.ok(runtime.includes(`import '${stageGlyphs.STAGE_GLYPHS_ID}'`), 'LiveRuntime imports the module');
-  assert.match(config, /plugins:\s*\[\s*stageGlyphs\(\)\s*\]/);
+  assert.match(config, /plugins:\s*\[[^\]]*\bstageGlyphs\(\)/);
 });
 
 /* ------------------------------------------ pattern-eval-failure-swallowed */
@@ -221,7 +221,7 @@ test('the live stage carries no <main> or h1; the copyable markup is unchanged',
   }
   const page = fs.readFileSync(path.join(APP, 'src', 'components', 'pages', 'PatternDetailPage.astro'), 'utf8');
   assert.match(page, /set:html=\{story\.stageHtml/);
-  assert.match(page, /<pre class="code">\{story\.html\}<\/pre>/);
+  assert.match(page, /<pre data-al-color-scheme="dark" class="code">\{story\.html\}<\/pre>/);
 });
 
 /* --------------------------------------- a11y-totals-include-wip-announcement */

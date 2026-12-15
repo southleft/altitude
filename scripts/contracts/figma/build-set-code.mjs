@@ -3661,7 +3661,7 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
     // end-of-run text-style link, an instance a designer stretches) keep it
     // there. A placement that does not stick within half a pixel is named.
     // OWN OUTLINE (2026-11-30, fix-al-calendar). A box whose own CSS draws an
-    // outline (the measured state carries outline-color: al-focus on a
+    // outline (the measured state carries outline-color: al-recipe-focus-ring on a
     // calendar day) gets a 'Focus Ring': an ABSOLUTE, unfilled child grown
     // by offset + width on every side, its stroke bound to the outline
     // colour and width, its corners the box's plus that distance. An outline

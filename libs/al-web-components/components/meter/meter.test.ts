@@ -159,10 +159,10 @@ describe('al-meter', () => {
 
   it('paints the fill with the status token and sizes it to the fraction of the range', async () => {
     const tokens = {
-      info: '--al-theme-color-content-info-default',
-      success: '--al-theme-color-content-success-default',
-      warning: '--al-theme-color-content-warning-default',
-      danger: '--al-theme-color-content-danger-default'
+      info: '--al-semantic-color-content-info',
+      success: '--al-semantic-color-content-success',
+      warning: '--al-semantic-color-content-warning',
+      danger: '--al-semantic-color-content-danger'
     };
     for (const [status, token] of Object.entries(tokens)) {
       const el = await mount({ value: 30, min: 10, max: 90 }, { status });

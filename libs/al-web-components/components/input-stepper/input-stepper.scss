@@ -12,7 +12,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
   }
 
   /**
@@ -47,42 +47,31 @@
   .al-c-input-stepper__body {
     display: flex;
     align-items: stretch;
-    border: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-strong); /* control boundary, 3:1 (WCAG 1.4.11) */
-    border-radius: var(--al-theme-border-radius);
-    background-color: var(--al-theme-color-background-neutral-default);
-    block-size: var(--al-input-stepper-block-size, 40px);
+    /* The form-control recipe, frame and states: boundary (3:1, WCAG 1.4.11),
+     * fill, radius and height. The text inset belongs to the middle segment.
+     *
+     * The body reflects `data-invalid` and `data-disabled` (input-stepper.ts),
+     * so those states take the recipe's standard selectors and the one
+     * order every wearer gets (hover < focus < invalid < disabled; owner
+     * decision 2026-12-09): a focused stepper in error keeps the danger edge
+     * (the ring below still shows), and a disabled one is disabled.
+     * Hover keeps its own guard: not while focused (the focus ring owns the
+     * edge), in error (the danger edge must stay) or disabled (not
+     * interactive). Error and disabled are excluded rather than left to lose
+     * on specificity. Decision 2026-11-29 #8.
+     *
+     * Focus lands on the inner input, but the ring belongs to the whole
+     * segmented box: a ring around the middle segment alone would read as a
+     * separate control from the two buttons flanking it. */
+    @include al-recipe-form-control(
+      (min-height: --al-input-stepper-block-size),
+      (hover: '&:hover:not(:focus-within, [data-invalid], [data-disabled])', placeholder: null)
+    );
+    block-size: var(--al-input-stepper-block-size, var(--al-semantic-size-height));
     overflow: hidden;
 
-    .al-is-error & {
-      border-color: var(--al-theme-color-border-danger-default);
-    }
-
-    .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
-    }
-
-    /**
-     * Hover: the border-neutral-bold edge every other text control takes from
-     * the al-input mixin (general.scss). The stepper lost it when v2 moved the
-     * boundary from the input to this box. Decision 2026-11-29 #8.
-     *
-     * Not while focused (the focus ring owns the edge), in error (the danger
-     * edge must stay) or disabled (not interactive). Error and disabled are
-     * excluded on the ROOT rather than left to lose on specificity: this rule
-     * is (0,5,0) and would otherwise beat `.al-is-error &` (0,2,0).
-     */
-    .al-c-input-stepper:not(.al-is-error, .al-is-disabled) &:hover:not(:focus-within) {
-      border-color: var(--al-theme-color-border-neutral-bold);
-    }
-
-    /**
-     * Focus lands on the inner input, but the RING belongs to the whole
-     * segmented box — a ring drawn around the middle segment alone would read
-     * as a separate control from the two buttons flanking it.
-     */
     &:focus-within {
-      border-color: var(--al-theme-color-border-primary-default);
-      box-shadow: 0 0 0 3px var(--al-theme-color-border-primary-weak);
+      box-shadow: 0 0 0 var(--al-semantic-border-width-md) var(--al-semantic-color-border-primary-weak);
     }
   }
 
@@ -104,26 +93,22 @@
    * `__body`. Including it drew a second box inside the first.
    */
   .al-c-input-stepper__input {
-    @include al-theme-typography-body-sm;
-    line-height: 1;
-
     /**
-     * The value is metadata, so it takes the mono face — a proportional face
-     * makes the number jump sideways as digits change under the stepper
-     * buttons. Declared AFTER the typography include, which emits the `font`
-     * shorthand and would otherwise reset the family.
+     * The value is metadata, so it takes the code preset's mono face — a
+     * proportional face makes the number jump sideways as digits change under
+     * the stepper buttons.
      */
-    font-family: var(--al-font-family-mono);
+    @include al-recipe-typography-code-sm;
 
     appearance: none;
     border: 0;
     outline: none;
     background-color: transparent;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
     text-align: center;
     min-inline-size: var(--al-input-stepper-value-width, #{56px});
     inline-size: var(--al-input-stepper-value-width, #{56px});
-    padding-inline: var(--al-theme-space-xs);
+    padding-inline: var(--al-semantic-space-xs);
     order: 2;
   }
 
@@ -165,12 +150,12 @@
    */
   .al-c-input-stepper__button--left {
     order: 1;
-    border-inline-end: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+    border-inline-end: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
   }
 
   .al-c-input-stepper__button--right {
     order: 3;
-    border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+    border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
   }
 
   /**
@@ -209,7 +194,7 @@
       inline-size: auto;
       block-size: 100%;
       min-block-size: 0;
-      padding-inline: var(--al-theme-space-xs);
+      padding-inline: var(--al-semantic-space-xs);
     }
 
     /**
@@ -224,7 +209,7 @@
      */
     .al-c-input-stepper__button--right {
       grid-area: 1 / 2 / 2 / 3;
-      border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+      border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
       position: relative;
 
       &::after {
@@ -232,15 +217,15 @@
         position: absolute;
         inset-inline: 0;
         inset-block-end: 0;
-        block-size: var(--al-theme-border-width);
-        background-color: var(--al-theme-color-border-neutral-weak);
+        block-size: var(--al-semantic-border-width);
+        background-color: var(--al-semantic-color-border-weak);
         pointer-events: none;
       }
     }
 
     .al-c-input-stepper__button--left {
       grid-area: 2 / 2 / 3 / 3;
-      border-inline-start: var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-weak);
+      border-inline-start: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
       border-inline-end: 0;
     }
 
@@ -251,8 +236,8 @@
 
   .al-c-input-stepper__icon-add,
   .al-c-input-stepper__icon-minus {
-    --al-icon-width: #{var(--al-theme-icon)};
-    --al-icon-height: #{var(--al-theme-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
+    --al-icon-height: #{var(--al-semantic-size-icon)};
   }
 
   /**
@@ -266,7 +251,7 @@
      * 1. Ensures the error styles are still applied even if a slotted field note does not have ?isError applied
      */
     .al-is-error & {
-      --al-field-note-color: var(--al-theme-color-border-danger-default);
+      --al-field-note-color: var(--al-semantic-color-border-danger);
     }
 
     /**
@@ -274,7 +259,7 @@
      * 1. Ensures the disabled styles are still applied even if a slotted field note does not have ?isDisabled applied
      */
     .al-is-disabled & {
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 }

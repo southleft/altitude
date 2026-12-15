@@ -32,7 +32,7 @@ import styles from './empty-state.scss';
  *
  * @summary Centred "nothing here yet" placeholder with heading, description, icon and actions for zero-data states.
  *
- * @slot icon - Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically.
+ * @slot icon - Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-semantic-size-icon-2xl` and tinted with the weak content colour automatically.
  * @slot actions - Optional actions (`al-button`, `al-link`), rendered below the description in a centred row that wraps.
  *
  * @csspart container - The centred column (at most 32rem wide) that holds the icon, heading, description and actions.

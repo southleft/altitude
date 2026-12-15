@@ -32,7 +32,7 @@ const COMPONENTS = path.join(REPO, 'libs/al-web-components/components');
 // `:host([brand='x'][mode='y'])` scores exactly 0,3,0 and sits on the ceiling
 // with zero headroom, so this is the check that catches an emitter change that
 // adds a third attribute.
-const GENERATED_HOST = path.join(REPO, 'libs/al-web-components/styles/dist-v5/scss/host');
+const GENERATED_HOST = path.join(REPO, 'libs/al-web-components/styles/dist/scss/host');
 const MIGRATION = path.join(REPO, '.altitude/migration.json');
 const ALLOWLIST = path.join(REPO, '.altitude/css-specificity-allowlist.json');
 
@@ -135,13 +135,13 @@ function main() {
 
   // ---- generated host partials (the `@use` blind spot) ----
   //
-  // Skipped with a note rather than failed when absent: `styles/dist-v5/` is a
+  // Skipped with a note rather than failed when absent: `styles/dist/` is a
   // gitignored build artifact, so a checkout that has not run `build:tokens`
   // legitimately has nothing to lint. CI always builds first.
   let hostFiles = 0;
   if (!fs.existsSync(GENERATED_HOST)) {
     console.log(
-      '[css-layers] note — styles/dist-v5/scss/host/ not built; generated selectors not linted. ' +
+      '[css-layers] note — styles/dist/scss/host/ not built; generated selectors not linted. ' +
         'Run `pnpm --filter @southleft/al-web-components build:tokens`.'
     );
   } else {
@@ -168,56 +168,26 @@ function main() {
         continue;
       }
       errors += localErrors.length;
-      console.error(`[css-layers] FAIL — dist-v5/scss/host/${name}:`);
+      console.error(`[css-layers] FAIL — dist/scss/host/${name}:`);
       for (const e of localErrors.slice(0, 5)) console.error(`    ${e}`);
     }
   }
 
-  // ---- generated AXIS partials (density / contrast / motion / shape) ----
+  // ---- axes (density / contrast / motion / shape) ----
   //
-  // `scss/host/axis/*.scss` are the same blind spot by another route: theme.scss
-  // pulls them in with `meta.load-css()`. Unlike the brand/mode partials they
-  // are UNLAYERED by design — theme.scss loads them inside its own
-  // `@layer al.theme { … }` block so the compiled CSS keeps one layer block —
-  // so the layer rule is inverted here: a partial must NOT open a layer (it
-  // would nest as `al.theme.al.theme`), and theme.scss must load every one of
-  // them from inside `@layer al.theme`. Same budget and `:root` ban as above.
-  let axisFiles = 0;
+  // Every axis is a `[data-al-<axis>]` rule in the project bundles (lore
+  // decision/axes-are-data-attributes, #117); <al-theme> carries no axis CSS.
+  // Fail if a host axis partial reappears or theme.scss loads one again.
   const axisDir = path.join(GENERATED_HOST, 'axis');
-  if (fs.existsSync(axisDir)) {
-    const themeScss = fs.readFileSync(path.join(COMPONENTS, 'theme', 'theme.scss'), 'utf8');
-    const layerAt = themeScss.search(/@layer\s+al\.theme\s*\{/);
-    for (const name of fs.readdirSync(axisDir).sort()) {
-      if (!name.endsWith('.scss')) continue;
-      axisFiles++;
-      const text = fs.readFileSync(path.join(axisDir, name), 'utf8');
-      const localErrors = [];
-      if (/@layer\b/.test(text.replace(/\/\/.*$/gm, ''))) {
-        localErrors.push('axis partial must not open a layer — theme.scss loads it inside `@layer al.theme`');
-      }
-      const ref = themeScss.indexOf(`dist-v5/scss/host/axis/${name.replace(/\.scss$/, '')}'`);
-      if (ref === -1) localErrors.push('not loaded by components/theme/theme.scss');
-      else if (layerAt === -1 || ref < layerAt) localErrors.push('loaded by theme.scss outside its `@layer al.theme` block');
-      for (const sel of parseSelectors(text)) {
-        if (allow.has(sel)) continue;
-        const [i, c, t] = specificity(sel);
-        if (i > 0 || c > 3 || c + t > 3) {
-          localErrors.push(`selector exceeds 0,3,0 budget (specificity ${i},${c},${t}): '${sel}'`);
-        }
-        if (/(^|[^-\w]):root\b/.test(sel)) {
-          localErrors.push(`generated axis partial must not emit \`:root\`: '${sel}'`);
-        }
-      }
-      if (localErrors.length === 0) {
-        ok++;
-        continue;
-      }
-      errors += localErrors.length;
-      console.error(`[css-layers] FAIL — dist-v5/scss/host/axis/${name}:`);
-      for (const e of localErrors.slice(0, 5)) console.error(`    ${e}`);
-    }
+  const strayAxis = fs.existsSync(axisDir) ? fs.readdirSync(axisDir).filter((n) => n.endsWith('.scss')) : [];
+  const themeScssText = fs.readFileSync(path.join(COMPONENTS, 'theme', 'theme.scss'), 'utf8');
+  if (strayAxis.length || /host\/axis\//.test(themeScssText)) {
+    errors += 1;
+    console.error(
+      `[css-layers] FAIL — axis CSS belongs in the project bundles, not <al-theme>: ` +
+        `${strayAxis.length ? `dist/scss/host/axis/ holds ${strayAxis.join(', ')}` : 'theme.scss loads scss/host/axis/'}`
+    );
   }
-  hostFiles += axisFiles;
 
   if (errors === 0) {
     console.log(

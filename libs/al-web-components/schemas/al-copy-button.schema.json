@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-copy-button.schema.json",
+  "title": "ALCopyButton (al-copy-button)",
+  "description": "Copies a value to the clipboard: a code snippet, a token name, an element's\nmarkup. The button reports the result in its label for two seconds (Copied,\nor Copy failed when the browser refuses), announces it through a polite\nstatus region, and reflects it as `data-copy-state` on the host.\n\nWith `emphasis=\"bare\"` the slotted content is the button (a token name, an\nicon tile), so the content itself copies and stays as it is; the result is\nannounced and reflected but not written over it.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-copy-button",
+    "className": "ALCopyButton",
+    "module": "components/copy-button/copy-button.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "With `emphasis=\"bare\"`, the content that is the button. Unused otherwise.",
+        "name": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onCopyButtonCopy",
+        "description": "Fired after the value is written to the clipboard."
+      },
+      {
+        "name": "onCopyButtonError",
+        "description": "Fired when the clipboard write is refused or unavailable."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": []
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-copy-button"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "The text written to the clipboard.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The button's text at rest. With `emphasis=\"bare\"` the slotted content names the button instead.",
+          "type": "string"
+        },
+        "copiedLabel": {
+          "description": "The label while the copy is reported, and what the status region announces.",
+          "type": "string"
+        },
+        "failedLabel": {
+          "description": "The label and announcement when the browser refuses the write.",
+          "type": "string"
+        },
+        "emphasis": {
+          "description": "The button's weight.\n- **tertiary** (default) a small labelled button, beside a code block\n- **bare** no chrome: the slotted content is the button",
+          "type": "string",
+          "enum": [
+            "tertiary",
+            "bare"
+          ]
+        },
+        "size": {
+          "description": "The button's size, as `al-button`'s.",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

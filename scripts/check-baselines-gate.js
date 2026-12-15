@@ -9,7 +9,7 @@
  * The watch list is `WATCHED` below and is the single source of truth for it.
  * The self-test, scripts/__tests__/gate-self-test.mjs (`gate:self-test`),
  * names two of its entries — libs/al-web-components/vite.config.mjs and
- * styles/tokens-config.v5.mjs — and proves the gate fires on each. Keep those
+ * styles/tokens/token-build.mjs — and proves the gate fires on each. Keep those
  * two watched or change the test with them: the two drifted apart once already
  * (see the note on the webpack entry below), and a self-test that exercises a
  * file the gate no longer watches proves nothing. (This used to say the
@@ -50,11 +50,11 @@ const WATCHED = [
   /^pnpm-lock\.yaml$/,
   /^libs\/al-web-components\/tsconfig\.json$/,
   // The SD v3 config (`styles/tokens-config.js`) was deleted in T6.2; watching
-  // it was a permanently dead regex. `tokens-config.v5.mjs` is the sole token
+  // it was a permanently dead regex. `token-build.mjs` is the sole token
   // build config now — a brand added to its `brands` array changes the emitted
-  // token set without touching `styles/tokens-dtcg/`.
+  // token set without touching `styles/tokens/`.
   /^libs\/al-web-components\/styles\/tokens-config\.v5\.mjs$/,
-  /^libs\/al-web-components\/styles\/tokens-dtcg\//,
+  /^libs\/al-web-components\/styles\/tokens\//,
 ];
 
 const BASELINE_PREFIX = '.altitude/baselines/';

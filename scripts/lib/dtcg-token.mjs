@@ -1,6 +1,6 @@
 /**
  * dtcg-token.mjs — reading the DTCG token tree
- * (`libs/al-web-components/styles/tokens-dtcg/**.json`).
+ * (`libs/al-web-components/styles/tokens/**.json`).
  *
  * Shared by every consumer of the token source so the "which type do I mean?"
  * question is answered in ONE place.
@@ -30,6 +30,8 @@
  */
 
 /** True if `node` is a DTCG token leaf (as opposed to a group). */
+import { legacyLeaf } from '../../libs/al-web-components/cli/lib/token-value.mjs';
+
 export function isTokenLeaf(node) {
   return node !== null && typeof node === 'object' && !Array.isArray(node) && '$value' in node;
 }
@@ -56,6 +58,8 @@ export function authoredType(node) {
  * Every other key, `$extensions` included, is preserved.
  */
 export function normalizeLeaf(node) {
-  const { $value, $type: _$type, ...rest } = node;
+  // `value` is the pre-2025.10 CSS text those consumers were written for; the
+  // source holds DTCG 2025.10 objects (shared reader, `legacyLeaf()`).
+  const { $value, $type: _$type, ...rest } = legacyLeaf(node);
   return { ...rest, value: $value, type: authoredType(node) };
 }

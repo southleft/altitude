@@ -344,6 +344,7 @@ export class ALTimeSelectorList extends ALElement {
                           ${this.setActive(time) ? 'al-is-active' : ''}
                           ${this.setAvailable(time) ? 'al-is-available' : ''}"
                           aria-pressed=${this.setActive(time) ? 'true' : 'false'}
+                          ?data-selected=${this.setActive(time)}
                           @click=${() => this.handleOnClick(time)}
                           ?disabled=${!this.setAvailable(time)}
                           aria-label="${format(time.value, this.displayFormat)}"

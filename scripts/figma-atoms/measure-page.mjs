@@ -71,7 +71,7 @@ for (const route of ROUTES) {
   // The example site has ONE theme host (#sl-theme). The docs site mounts one per
   // preview (15 on a component page), so setting only the id misses every specimen.
   await page.evaluate((m) => {
-    for (const host of document.querySelectorAll('al-theme, #sl-theme')) host.setAttribute('mode', m);
+    for (const host of document.querySelectorAll('al-theme, #sl-theme')) host.setAttribute('color-scheme', m);
   }, MODE);
 
   // Docs previews mount CLIENT-SIDE — the markup ships a "Loading preview" placeholder

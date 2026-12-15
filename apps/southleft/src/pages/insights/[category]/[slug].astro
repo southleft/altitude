@@ -44,10 +44,10 @@ const jsonLd = {
       <al-breadcrumbs-item href={withBase(`/insights/${post.data.category}`)}>{post.data.categoryName}</al-breadcrumbs-item>
       <al-breadcrumbs-item isCurrent>{post.data.title}</al-breadcrumbs-item>
     </al-breadcrumbs>
-    <div class="sl-container--prose" style="margin-top: var(--al-theme-space-xl);">
+    <div class="sl-container--prose" style="margin-top: var(--al-semantic-space-xl);">
       <al-chip variant="secondary">{post.data.categoryName}</al-chip>
-      <al-heading tagName="h1" variant="display-sm" isBold={true} style="margin-top: var(--al-theme-space-sm);">{post.data.title}</al-heading>
-      <p class="al-u-theme-typography-body-sm" style="margin-top: var(--al-theme-space-sm);">{dateLabel}</p>
+      <al-heading tagName="h1" variant="display-sm" isBold={true} style="margin-top: var(--al-semantic-space-sm);">{post.data.title}</al-heading>
+      <p class="al-u-recipe-typography-body-sm" style="margin-top: var(--al-semantic-space-sm);">{dateLabel}</p>
     </div>
   </div>
 

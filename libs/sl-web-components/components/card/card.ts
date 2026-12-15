@@ -86,7 +86,7 @@ import styles from './card.scss';
  * @csspart excerpt - The clamped excerpt paragraph.
  * @csspart footer - The mono footer cue.
  *
- * @cssproperty --al-card-padding - The card's padding. Defaults to `--al-theme-space`; the brand's 40px step under `service`, `--al-theme-space-xl` under `tool`, and under `article`/`work` it moves off the surface and onto the content column.
+ * @cssproperty --al-card-padding - The card's padding. Defaults to `--al-semantic-space`; the brand's 40px step under `service`, `--al-semantic-space-xl` under `tool`, and under `article`/`work` it moves off the surface and onto the content column.
  * @cssproperty --al-card-media-aspect-ratio - The media region's ratio under `article`/`work`. Defaults to `16 / 9`, or `16 / 10` under `work`.
  * @cssproperty --al-card-line-clamp - Lines the excerpt is clamped to. Defaults to `3`, or `2` under `work`.
  */

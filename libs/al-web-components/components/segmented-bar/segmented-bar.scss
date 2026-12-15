@@ -19,13 +19,13 @@
 @layer al.component {
   .al-c-segmented-bar {
     /* 24px is the smallest pointer target (WCAG 2.5.8); the icon scale carries it exactly and does not move with density. */
-    --al-chart-plot-height: var(--al-theme-icon-lg);
-    --al-chart-bar-size: var(--al-theme-space-xs);
+    --al-chart-plot-height: var(--al-semantic-size-icon-lg);
+    --al-chart-bar-size: var(--al-semantic-space-xs);
   }
 
   .al-c-segmented-bar--tall {
-    --al-chart-plot-height: var(--al-theme-space-xl);
-    --al-chart-bar-size: var(--al-theme-space-xl);
+    --al-chart-plot-height: var(--al-semantic-space-xl);
+    --al-chart-bar-size: var(--al-semantic-space-xl);
   }
 
   .al-c-segmented-bar__segment {
@@ -41,16 +41,16 @@
    * label actually computes to.
    */
   .al-c-segmented-bar__share {
-    @include al-theme-typography-body-lg-bold;
+    @include al-recipe-typography-body-lg-bold;
     @include al-tabular-nums;
   }
 
   .al-c-segmented-bar__share--neutral {
-    fill: var(--al-theme-color-content-neutral-default);
+    fill: var(--al-semantic-color-content);
   }
 
   .al-c-segmented-bar__share--inverse {
-    fill: var(--al-theme-color-content-inverse-default);
+    fill: var(--al-semantic-color-content-on-secondary);
   }
 
   /*
@@ -65,8 +65,8 @@
   /* The part under the pointer or the keys: outlined in text ink. */
   .al-c-segmented-bar__outline {
     fill: none;
-    stroke: var(--al-theme-color-content-neutral-default);
-    stroke-width: var(--al-theme-border-width-md);
+    stroke: var(--al-semantic-color-content);
+    stroke-width: var(--al-semantic-border-width-md);
   }
 
   /* Forced colours keep SVG paint as authored; the outline follows the system text colour. */

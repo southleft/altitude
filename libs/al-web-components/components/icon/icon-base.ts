@@ -39,7 +39,7 @@ export class ALIconBase extends ALElement {
   /**
    * The icon's square size, from the icon token scale.
    * Unset renders `--al-icon-width` x `--al-icon-height` when a parent sets
-   * them, else 16px (`--al-theme-icon`). A set `size` wins over those custom
+   * them, else 16px (`--al-semantic-size-icon`). A set `size` wins over those custom
    * properties.
    * - **xs** 8px
    * - **sm** 12px

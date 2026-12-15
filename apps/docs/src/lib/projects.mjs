@@ -45,8 +45,13 @@ const REPO_ROOT = repoRoot();
 const RESERVED_SEGMENTS = new Set([
   'components',
   'get-started',
+  'templates',
+  'changelog',
+  'tokens',
+  // Retired routes that now redirect (pages-root/_redirects).
   'patterns',
   'foundations',
+  'recipes',
   'motion',
   'icons',
   'utilities',

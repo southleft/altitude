@@ -18,6 +18,7 @@ import Logo from '../Logo.astro';
 import { A11Y_REPORT } from '../../lib/a11y.mjs';
 import { PARITY_STATUS, totalsForProject } from '../../lib/parity.mjs';
 import { brandOverrides } from '../../lib/tokens.mjs';
+import { tierSummary } from '../../lib/token-tiers.mjs';
 import { SITE } from '../../lib/site.mjs';
 import { DEFAULT_CONTEXT } from '../../lib/context.mjs';
 import { COMPONENT_COUNT } from '../../lib/registry.mjs';
@@ -38,6 +39,7 @@ const { project, registry, site, href } = context;
  * examples are the first members of the tier this site actually documents.
  */
 const TIER_COPY = {
+  foundations: 'What every atom is made of: icons, layout and the theme host',
   atoms: 'Indivisible primitives, each mapping to one token contract',
   molecules: 'Atoms bonded into one function',
   organisms: 'Full sections of interface, and the hosts that frame them',
@@ -49,9 +51,12 @@ const examplesOf = (tier) =>
     .map((component) => component.name)
     .join(', ');
 
+/** The token layer's tiers (v3: primitive, semantic, recipe, component), counted, not typed. */
+const tierCount = tierSummary(context).length;
+
 const stats = [
   { value: registry.count, label: 'COMPONENTS' },
-  { value: 3, label: 'TOKEN TIERS' },
+  { value: tierCount, label: 'TOKEN TIERS' },
   { value: 2, label: 'THEMES' },
   { value: registry.stats.icons, label: 'ICON GLYPHS' },
 ];
@@ -62,11 +67,9 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
 <Shell context={context} title={site.name} active="overview">
   <div class="topbar">
-    <span>{site.fullName.toUpperCase()}</span>
-    <span class="micro--blue"
-      >{registry.count} COMPONENTS — 2 THEMES — 3 TOKEN TIERS</span
-    >
-    <span>BY {SITE.vendor}</span>
+    <al-kicker size="xs">{site.fullName.toUpperCase()}</al-kicker>
+    <al-kicker emphasis="primary" size="xs">{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</al-kicker>
+    <al-kicker size="xs">BY {SITE.vendor}</al-kicker>
   </div>
 
   <!--
@@ -87,30 +90,30 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <span class="blueprint__tick blueprint__tick--br">+</span>
     <al-layout variant="grid" noCollapse class="hero__grid">
       <div>
-        <div class="micro--lg">/// DOCUMENTATION SITE</div>
-        <h1 class="t-display-lg">
+        <al-kicker emphasis="primary" decoration="slashes">DOCUMENTATION SITE</al-kicker>
+        <al-heading tagName="h1" variant="display-lg" isBold class="hero-title">
           Design at {site.name.toLowerCase()}<span class="accent">.</span>
-        </h1>
-        <p class="t-body-lg hero__lede">
+        </al-heading>
+        <al-dek class="hero__lede">
           {registry.count} production components, three tiers of design tokens, light and dark themes.
           Built on Lit web components with React wrappers, organized by atomic design.
-        </p>
+        </al-dek>
         <div class="hero__actions">
           <al-layout direction="row" wrap class="hero__actions-row">
-            <a class="btn" href={href('/components')}>Browse components</a>
-            <a class="btn btn--outline" href={href('/foundations')}>Foundations</a>
-            <a class="btn btn--outline" href={href('/motion')}>Motion</a>
+            <al-button variant="primary" href={href(`/components/${registry.tiers[0]?.components[0]?.slug ?? ''}`)}>Browse components</al-button>
+            <al-button variant="tertiary" href={href('/tokens')}>Tokens</al-button>
+            <al-button variant="tertiary" href={href('/motion')}>Motion</al-button>
           </al-layout>
         </div>
       </div>
       <al-layout direction="row">
         <div class="hero__plate">
-          <span class="hero__plate-label hero__plate-label--tl">BRAND / {project.brand.toUpperCase()}</span>
-          <span class="hero__plate-label hero__plate-label--br">ACCENT: THEME-CONTENT-PRIMARY</span>
+          <al-kicker size="xs" class="hero__plate-label hero__plate-label--tl">BRAND / {project.brand.toUpperCase()}</al-kicker>
+          <al-kicker size="xs" class="hero__plate-label hero__plate-label--br">ACCENT: THEME-CONTENT-PRIMARY</al-kicker>
           <Logo project={project} variant="mark" class="hero__mark" />
           <div class="hero__measure">
             <span></span>
-            <span class="micro">project/{project.id}.css</span>
+            <al-kicker size="xs">project/{project.id}.css</al-kicker>
             <span></span>
           </div>
         </div>
@@ -122,10 +125,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" columns={4} gap="none" noCollapse>
       {
         stats.map((stat) => (
-          <div class="statbar__cell">
-            <div class="statbar__value">{stat.value}</div>
-            <div class="micro statbar__label">{stat.label}</div>
-          </div>
+          <al-stat class="statbar__cell" value={String(stat.value)} label={stat.label} />
         ))
       }
     </al-layout>
@@ -141,41 +141,43 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   {
     registry.scope.scoped && (
       <div class="stack-56">
-        <div class="micro--lg sect-kicker">/// SCOPE</div>
-        <h2 class="t-display-md sect-title">
+        <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">SCOPE</al-kicker>
+        <al-heading tagName="h2" variant="lg" isBold class="sect-title">
           {registry.count} of {COMPONENT_COUNT}.
-        </h2>
-        <p class="t-body-md sect-lede">
+        </al-heading>
+        <al-dek class="sect-lede">
           {site.fullName} is built on the same component library as{' '}
-          <a href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</a>, and documents the{' '}
+          <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</al-link>, and documents the{' '}
           {registry.count} components it actually ships. The list is declared in the design-system
           registry and re-derived from this brand's own site source by a CI gate, so a component
           earns a page here by being used — not by being available.
-        </p>
+        </al-dek>
       </div>
     )
   }
 
   <div class="stack-56">
-    <div class="micro--lg sect-kicker">/// ATOMIC BY DESIGN</div>
-    <h2 class="t-display-md sect-title sect-title--roomy">
-      Atoms make molecules. Molecules make organisms.
-    </h2>
+    <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">ATOMIC BY DESIGN</al-kicker>
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title sect-title--roomy">
+      Foundations make atoms. Atoms make molecules. Molecules make organisms.
+    </al-heading>
     <al-layout variant="grid" noCollapse class="tier-cards">
       {
         registry.tiers.map((tier, i) => (
-          <a class="hard-card" href={`${href('/components')}#${tier.id}`}>
+          <a class="card-link" href={href(`/components/${tier.components[0]?.slug ?? ''}`)}>
+<al-card>
             <div class="tier-cards__head">
-              <span class="micro">{String(i + 1).padStart(2, '0')}</span>
-              <span class="micro micro--blue">{tier.count} COMPONENTS</span>
+              <al-kicker size="xs">{String(i + 1).padStart(2, '0')}</al-kicker>
+              <al-kicker emphasis="primary" size="xs">{tier.count} COMPONENTS</al-kicker>
             </div>
             <div class="tier-cards__glyph" data-tier={tier.id} />
             <div class="t-heading-sm">{tier.label.charAt(0) + tier.label.slice(1).toLowerCase()}</div>
-            <p class="t-body-sm tier-cards__copy">
+            <al-text size="sm" emphasis="secondary" class="tier-cards__copy">
               {TIER_COPY[tier.id]} — {examplesOf(tier)}
               {tier.count > 4 ? ' and more' : ''}.
-            </p>
-          </a>
+            </al-text>
+          </al-card>
+</a>
         ))
       }
     </al-layout>
@@ -190,32 +192,29 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     panels reading as isolated warnings.
   -->
   <div class="stack-56">
-    <div class="micro--lg sect-kicker">/// SYSTEM STATUS</div>
-    <h2 class="t-display-md sect-title">Measured, not asserted.</h2>
-    <p class="t-body-md sect-lede sect-lede--roomy">
+    <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">SYSTEM STATUS</al-kicker>
+    <al-heading tagName="h2" variant="lg" isBold class="sect-title">Measured, not asserted.</al-heading>
+    <al-dek class="sect-lede sect-lede--roomy">
       Every number below is generated at build time from the artifact that produced it — the Figma
       parity manifests and an axe-core run over the component library's stories. Where something has
       not been measured, this says so instead of leaving it blank.
-    </p>
+    </al-dek>
 
     <al-layout variant="grid" noCollapse class="status-grid">
       {
         parityTotals.map((total) => (
-          <div class="hard-card status-card">
+          <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
             <div class="tier-cards__head">
-              <span class="micro">FIGMA PARITY</span>
-              <span class="micro micro--blue">{total.projectName.toUpperCase()}</span>
+              <al-kicker size="xs">FIGMA PARITY</al-kicker>
+              <al-kicker emphasis="primary" size="xs">{total.projectName.toUpperCase()}</al-kicker>
             </div>
-            <dl class="status-card__rows">
+            <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
               {Object.entries(total.counts)
                 .sort((a, b) => b[1] - a[1])
                 .map(([status, count]) => (
-                  <div>
-                    <dt>{PARITY_STATUS[status].label}</dt>
-                    <dd>{count}</dd>
-                  </div>
+                  <al-description-item><al-kicker slot="term" size="xs">{PARITY_STATUS[status].label}</al-kicker>{count}</al-description-item>
                 ))}
-            </dl>
+            </al-description-list>
             <p class="status-card__foot">
               {
                 /* Three genuinely different states, and "0 of 0 observed" is
@@ -234,23 +233,17 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         ))
       }
 
-      <div class="hard-card status-card">
+      <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
-          <span class="micro">BRAND</span>
-          <span class="micro micro--blue">{project.brand.toUpperCase()}</span>
+          <al-kicker size="xs">BRAND</al-kicker>
+          <al-kicker emphasis="primary" size="xs">{project.brand.toUpperCase()}</al-kicker>
         </div>
-        <dl class="status-card__rows">
-          <div>
-            <dt>TOKENS, LIGHT + DARK</dt>
-            <dd>{overrides.compared}</dd>
-          </div>
-          <div>
-            <dt>{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</dt>
-            <dd data-brand-overrides={overrides.properties.length}>
+        <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
+          <al-description-item><al-kicker slot="term" size="xs">TOKENS, LIGHT + DARK</al-kicker>{overrides.compared}</al-description-item>
+          <al-description-item data-brand-overrides={overrides.properties.length}><al-kicker slot="term" size="xs">{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</al-kicker>
               {overrides.isReference ? 'YES' : overrides.properties.length}
-            </dd>
-          </div>
-        </dl>
+            </al-description-item>
+        </al-description-list>
         <p class="status-card__foot">
           {
             overrides.reason ??
@@ -259,43 +252,28 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         </p>
       </div>
 
-      <div class="hard-card status-card">
+      <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
-          <span class="micro">ACCESSIBILITY</span>
-          <span class="micro micro--blue">
+          <al-kicker size="xs">ACCESSIBILITY</al-kicker>
+          <al-kicker emphasis="primary" size="xs">
             {A11Y_REPORT.available ? `AXE ${A11Y_REPORT.source.axeVersion}` : 'NOT MEASURED'}
-          </span>
+          </al-kicker>
         </div>
         {
           A11Y_REPORT.available ? (
             <>
-              <dl class="status-card__rows">
-                <div>
-                  <dt>CLEAN COMPONENTS</dt>
-                  <dd>
+              <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
+                <al-description-item><al-kicker slot="term" size="xs">CLEAN COMPONENTS</al-kicker>
                     {A11Y_REPORT.totals.componentsClean}/{A11Y_REPORT.totals.componentsMeasured}
-                  </dd>
-                </div>
-                <div>
-                  <dt>STORIES CHECKED</dt>
-                  <dd>{A11Y_REPORT.totals.stories}</dd>
-                </div>
-                <div>
-                  <dt>STRUCTURAL RULES FAILING</dt>
-                  <dd>{A11Y_REPORT.totals.structuralViolations}</dd>
-                </div>
-                <div>
-                  <dt>CONTRAST RULES FAILING</dt>
-                  <dd>{A11Y_REPORT.totals.contrastViolations}</dd>
-                </div>
-                <div>
-                  <dt>STORIES UNMEASURED</dt>
-                  <dd>{A11Y_REPORT.totals.storiesErrored}</dd>
-                </div>
-              </dl>
+                  </al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STORIES CHECKED</al-kicker>{A11Y_REPORT.totals.stories}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STRUCTURAL RULES FAILING</al-kicker>{A11Y_REPORT.totals.structuralViolations}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">CONTRAST RULES FAILING</al-kicker>{A11Y_REPORT.totals.contrastViolations}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STORIES UNMEASURED</al-kicker>{A11Y_REPORT.totals.storiesErrored}</al-description-item>
+              </al-description-list>
               <p class="status-card__foot">
                 {A11Y_REPORT.source.axeTags.join(' + ')} on {A11Y_REPORT.generated.slice(0, 10)}. The
-                CI gate excludes <code>{A11Y_REPORT.source.gateExcludes.join(', ')}</code>; this run
+                CI gate excludes <al-code>{A11Y_REPORT.source.gateExcludes.join(', ')}</al-code>; this run
                 does not. Measured on the library's own stories, under the reference brand — not
                 per brand.
               </p>
@@ -310,47 +288,49 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   <div class="split">
     <al-layout variant="grid" gap="none" noCollapse class="split__grid">
-      <a class="split__cell" href={href('/foundations')}>
-        <div class="micro">01 — FOUNDATIONS</div>
+      <a class="split__cell" href={href('/tokens')}>
+        <al-kicker size="xs">01 — FOUNDATIONS</al-kicker>
         <div class="split__swatches">
           <span class="swatch--accent"></span>
           <span class="swatch--accent-hover"></span>
           <span class="swatch--accent-soft"></span>
           <span class="swatch--ink"></span>
           <span class="swatch--line"></span>
-          <span class="split__aa">Aa</span>
+          <span class="split__aa" data-docs-specimen>Aa</span>
         </div>
         <div class="t-heading-sm">Color, type, space, elevation <span class="accent">→</span></div>
       </a>
       <a class="split__cell split__cell--second" href={href('/get-started')}>
-        <div class="micro">02 — GET STARTED</div>
-        <pre class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
+        <al-kicker size="xs">02 — GET STARTED</al-kicker>
+        <al-code-block data-al-color-scheme="dark" size="sm" class="split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</al-code-block>
         <div class="t-heading-sm">Stylesheets, registration, theme host <span class="accent">→</span></div>
       </a>
     </al-layout>
   </div>
 
   <div class="site-foot">
-    <span>© 2026 {SITE.vendor} LLC</span>
-    <span>TOKENS IN DTCG · STYLE DICTIONARY V5</span>
+    <al-kicker size="xs">© 2026 {SITE.vendor} LLC</al-kicker>
+    <al-kicker size="xs">TOKENS IN DTCG · STYLE DICTIONARY V5</al-kicker>
     {/* The default site's footer used to link a retired Storybook (404). It
         now links the machine map, which every site has; a non-default site
         keeps its link back to the reference system. */}
     {
       project.isDefault ? (
-        <a href={href('/llms.txt')} class="site-foot__link">
-          LLMS.TXT →
-        </a>
+        <al-kicker size="xs">
+          <al-link href={href('/llms.txt')}>LLMS.TXT →</al-link>
+        </al-kicker>
       ) : (
-        <a href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
-          {DEFAULT_CONTEXT.site.name.toUpperCase()} →
-        </a>
+        <al-kicker size="xs">
+          <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.name.toUpperCase()} →</al-link>
+        </al-kicker>
       )
     }
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   /*
    * Arrangement lives on <al-layout> (R4); these classes only CONFIGURE each
    * layout through its documented hooks (--al-layout-template for a track
@@ -361,7 +341,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
    */
   .status-grid {
     --al-layout-template: repeat(auto-fit, minmax(260px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .status-card {
@@ -369,81 +349,58 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     flex-direction: column;
   }
 
+  /* Rows of al-description-items: the divider sits above each pair, and the
+     counts read in the code role, through the components' hooks. */
   .status-card__rows {
-    margin: 22px 0 0;
-    display: grid;
-    gap: 0;
-  }
-
-  .status-card__rows > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 9px 0;
-    border-top: 1px solid var(--line-weak);
-  }
-
-  .status-card__rows dt {
-    font: 500 9px/1.4 var(--mono);
-    letter-spacing: 0.12em;
-    color: var(--fg-weak);
-  }
-
-  .status-card__rows dd {
-    margin: 0;
-    font: 500 15px/1 var(--mono);
+    margin: var(--al-semantic-space-lg) 0 0;
+    --al-component-description-list-gap: var(--al-semantic-space-none);
+    --al-component-description-item-border-width-divided: var(--al-semantic-border-width) 0 0;
+    @include al-recipe-typography-code-sm-hooks(--al-component-description-item-value);
   }
 
   .status-card__foot {
-    margin: 18px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    margin: var(--al-semantic-space-md) 0 0;
+    @include al-recipe-typography-body-xs;
+    color: var(--al-semantic-color-content-weak);
   }
 
-  .status-card__foot code {
-    font: 400 11px/1 var(--mono);
-  }
 
   .hero {
-    padding: 72px 64px;
-    border-bottom: 1px solid var(--line);
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-4xl);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .hero__grid {
     --al-layout-template: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    --al-layout-gap: 56px;
+    --al-layout-gap: var(--al-semantic-space-4xl);
   }
 
   .hero__lede {
-    margin: 24px 0 0;
+    margin: var(--al-semantic-space-lg) 0 0;
     max-width: 520px;
   }
 
   /* The wrapper owns the margin a display:contents layout host cannot;
    * the row's own 12px gap is the al-layout inside it. */
   .hero__actions {
-    margin-top: 32px;
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__actions-row {
-    --al-layout-gap: 12px;
+    --al-layout-gap: var(--al-semantic-space-sm);
   }
 
   .hero__plate {
     position: relative;
     width: 100%;
-    border: 1px dashed var(--al-border);
-    background: var(--bg);
-    box-shadow: 10px 10px 0 var(--blue);
-    padding: 56px 40px;
+    border: 1px dashed var(--al-semantic-color-border);
+    background: var(--al-semantic-color-background-weak);
+    box-shadow: 10px 10px 0 var(--al-semantic-color-content-primary);
+    padding: var(--al-semantic-space-4xl) var(--al-semantic-space-3xl);
   }
 
   .hero__plate-label {
     position: absolute;
-    font: 400 9px/1 var(--mono);
-    letter-spacing: 0.14em;
-    color: var(--fg-weak);
   }
 
   .hero__plate-label--tl {
@@ -459,14 +416,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   .hero__measure {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 32px;
+    gap: var(--al-semantic-space-xs);
+    margin-top: var(--al-semantic-space-2xl);
   }
 
   .hero__measure > span:first-child,
   .hero__measure > span:last-child {
     flex: 1;
-    border-top: 1px solid var(--fg);
+    border-top: 1px solid var(--al-semantic-color-content);
   }
 
   .hero__plate :global(.hero__mark) {
@@ -477,42 +434,42 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .accent {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .accent-hover {
-    color: var(--blue-hover);
+    color: var(--al-semantic-color-content-primary-strong);
   }
 
   .sect-kicker {
-    margin-bottom: 14px;
+    margin-bottom: var(--al-semantic-space);
   }
 
   .sect-title {
-    margin-bottom: 12px;
-    max-width: 640px;
+    margin-bottom: var(--al-semantic-space-sm);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-title--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .sect-lede {
     margin: 0;
-    max-width: 640px;
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .sect-lede--roomy {
-    margin-bottom: 36px;
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .tier-cards {
     --al-layout-template: repeat(auto-fit, minmax(240px, 1fr));
-    --al-layout-gap: 20px;
+    --al-layout-gap: var(--al-semantic-space-md);
   }
 
   .tier-cards__copy {
-    margin: 6px 0 0;
+    margin: var(--al-semantic-space-xs) 0 0;
   }
 
   .tier-cards__head {
@@ -525,14 +482,14 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--al-semantic-space-xs);
   }
 
   .tier-cards__glyph::before {
     content: '';
     width: 16px;
     height: 16px;
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
     display: block;
   }
 
@@ -541,18 +498,18 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     content: '';
     width: 16px;
     height: 16px;
-    border: 1.5px solid var(--fg);
+    border: 1.5px solid var(--al-semantic-color-content);
     display: block;
   }
 
   .tier-cards__glyph[data-tier='organisms']::before {
     box-shadow:
-      24px 0 0 var(--fg),
-      -24px 0 0 var(--blue);
+      24px 0 0 var(--al-semantic-color-content),
+      -24px 0 0 var(--al-semantic-color-content-primary);
   }
 
   .split {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__grid {
@@ -560,33 +517,30 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .split__code {
-    margin: 20px 0;
+    margin: var(--al-semantic-space-md) 0;
   }
 
-  .site-foot__link {
-    letter-spacing: 0.12em;
-  }
 
   .split__cell {
-    padding: 36px 40px;
+    padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
     color: inherit;
     display: block;
-    transition: background 0.15s;
+    transition: background var(--al-semantic-animation-duration-fast);
   }
 
   .split__cell:hover {
-    background: var(--bg2);
+    background: var(--al-semantic-color-background);
     color: inherit;
   }
 
   .split__cell--second {
-    border-left: 1px solid var(--line-weak);
+    border-left: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .split__swatches {
     display: flex;
-    gap: 4px;
-    margin: 20px 0;
+    gap: var(--al-semantic-space-2xs);
+    margin: var(--al-semantic-space-md) 0;
     align-items: center;
   }
 
@@ -596,28 +550,28 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   .swatch--accent {
-    background: var(--blue);
+    background: var(--al-semantic-color-content-primary);
   }
 
   .swatch--accent-hover {
-    background: var(--blue-hover);
+    background: var(--al-semantic-color-content-primary-strong);
   }
 
   .swatch--accent-soft {
-    background: var(--blue-soft);
+    background: var(--al-semantic-color-background-primary-weaker);
   }
 
   .swatch--ink {
-    background: var(--fg);
+    background: var(--al-semantic-color-content);
   }
 
   .swatch--line {
-    border: 1px solid var(--line);
+    border: 1px solid var(--al-semantic-color-border-strong);
   }
 
   .split__aa {
-    font: 700 26px/1 var(--sans);
-    margin-left: 12px;
+    @include al-recipe-typography-body-md-bold;
+    margin-left: var(--al-semantic-space-sm);
     width: auto !important;
     height: auto !important;
   }
@@ -630,12 +584,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     }
 
     .hero {
-      padding: 40px 20px;
+      padding: var(--al-semantic-space-3xl) var(--al-semantic-space-md);
     }
 
     .split__cell--second {
       border-left: none;
-      border-top: 1px solid var(--line-weak);
+      border-top: 1px solid var(--al-semantic-color-border-weak);
     }
   }
 </style>

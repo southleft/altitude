@@ -124,14 +124,14 @@ describe('al-range', () => {
   // ---- triage 2026-11-29 (forms lane) -------------------------------------
 
   it('sizes the value bubble and the handle labels from the type role at every density', async () => {
-    // Triage 2026-11-29: the readouts read font-size: var(--al-theme-space-sm)
-    // and line-height: var(--al-theme-space). space-sm is DENSITY-owned, so the
-    // number rendered at 4px under density="compact" and 8px under "cozy".
-    const role = await fixture<HTMLSpanElement>(html`<span style="font: var(--al-theme-typography-body-xs)">x</span>`);
+    // Triage 2026-11-29: the readouts read font-size: var(--al-semantic-space-sm)
+    // and line-height: var(--al-semantic-space). space-sm is DENSITY-owned, so the
+    // number rendered at 4px under density="compact" and 8px under the old "cozy".
+    const role = await fixture<HTMLSpanElement>(html`<span style="font: var(--al-semantic-typography-font-weight-regular) var(--al-semantic-typography-body-xs-font-size)/var(--al-semantic-typography-body-xs-line-height) var(--al-semantic-typography-body-xs-font-family)">x</span>`);
     const roleSize = getComputedStyle(role).fontSize;
     const seen = new Map<string, string>();
 
-    for (const density of ['comfortable', 'compact', 'cozy'] as const) {
+    for (const density of ['default', 'compact', 'comfortable'] as const) {
       const theme = await fixture<HTMLElement>(html`
         <al-theme density=${density}>
           <al-range label="Volume" hasTooltip value="40"></al-range>
@@ -167,7 +167,7 @@ describe('al-range', () => {
     // number field and its caption (al-input :disabled and `~ *`) and the field
     // note (isDisabled) each dimmed AGAIN inside it, to 0.16. al-input dims each
     // part once; a range now ends at the same 0.4 everywhere.
-    const disabled = Number(getComputedStyle(document.documentElement).getPropertyValue('--al-theme-opacity-disabled'));
+    const disabled = Number(getComputedStyle(document.documentElement).getPropertyValue('--al-semantic-opacity-disabled'));
     const fieldNoteText = async (el: ALRange) => {
       const note = [...el.shadowRoot!.querySelectorAll('*')].find((n) => n.localName.startsWith('al-field-note')) as
         | (HTMLElement & { updateComplete: Promise<unknown> })

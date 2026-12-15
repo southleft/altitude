@@ -21,6 +21,7 @@ import { dirname, join } from 'node:path';
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { rewriteScssImports } from '../al-web-components/vite-plugins/rewrite-scss-imports.mjs';
+import { componentTokenPlugins } from '../al-web-components/vite-plugins/component-tokens.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -60,6 +61,7 @@ export default defineConfig({
     },
   },
   css: {
+    postcss: { plugins: componentTokenPlugins() },
     preprocessorOptions: {
       scss: { api: 'modern-compiler' },
     },

@@ -41,8 +41,8 @@ export class ALSpinner extends ALElement {
   accessor inverted: boolean;
 
   /**
-   * Renders the small spinner (16px, the `--al-theme-icon` size) instead of
-   * the default 24px one (`--al-theme-icon-lg`).
+   * Renders the small spinner (16px, the `--al-semantic-size-icon` size) instead of
+   * the default 24px one (`--al-semantic-size-icon-lg`).
    */
   @property({ type: Boolean })
   accessor small = false;

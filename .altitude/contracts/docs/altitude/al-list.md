@@ -20,10 +20,12 @@ data (use `al-table`), for a menu of actions opened from a trigger (use
 `al-radio-group` or `al-checkbox-group`). Its children should be
 `<al-list-item>` elements.
 
-Behaviour: on every update the list writes an inline
-`--al-list-item-link-padding-inline-start` on each slotted item, 8px at the
-top level and 16px per level of nesting, so nested rows indent. It skips this
-when any item uses `behavior="flyout"`.
+Behaviour: on every update the list indents nested rows by writing an inline
+`--al-list-item-link-padding-inline-start` of `space` per level of nesting
+(16px at default density). Top-level rows get none, so they keep the item's
+own `space-xs` padding and follow density like everything around them, and
+a consumer's own value for the hook applies. It skips this when any item uses
+`behavior="flyout"`.
 
 Accessibility: renders `<ul role="list">`; each slotted item renders its own
 list item.

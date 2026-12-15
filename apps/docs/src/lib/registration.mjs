@@ -175,7 +175,7 @@ export function quickStart(context) {
                 text:
                   `import '${main}';\nimport '${sheet}';\n` +
                   `import { ALTheme, ${react} } from '${REACT_PACKAGE}';\n\n` +
-                  `export const App = () => (\n  <ALTheme mode="light">\n    <${react}>Save</${react}>\n  </ALTheme>\n);`,
+                  `export const App = () => (\n  <ALTheme colorScheme="light">\n    <${react}>Save</${react}>\n  </ALTheme>\n);`,
               },
             ]
           : []),
@@ -195,9 +195,9 @@ export function quickStart(context) {
       title: 'Wrap the app in one theme host',
       body: [
         '`<al-theme>` sets the colour mode and the density, contrast, motion and shape axes for everything inside it. It renders no box of its own. Wrap the app once at the root; nest another host only to change an axis for one region.',
-        `With no mode set anywhere, \`<al-theme>\` renders \`light\`. The stylesheet's own \`:root\` block carries the dark values, so a page with no theme host at all renders dark tokens. Set \`data-al-mode\` on \`<html>\` as well if the page background must follow the mode.`,
+        `With no mode set anywhere, \`<al-theme>\` renders \`light\`. The stylesheet's own \`:root\` block carries the dark values, so a page with no theme host at all renders dark tokens. Set \`data-al-color-scheme\` on \`<html>\` as well if the page background must follow the mode.`,
       ],
-      code: [{ label: 'HTML', lang: 'html', text: `<al-theme mode="light">\n  <${sampleTag}>Save</${sampleTag}>\n</al-theme>` }],
+      code: [{ label: 'HTML', lang: 'html', text: `<al-theme color-scheme="light">\n  <${sampleTag}>Save</${sampleTag}>\n</al-theme>` }],
     },
   ];
 
@@ -209,7 +209,7 @@ export function quickStart(context) {
     label: 'index.html, served by Vite',
     text: [
       '<!doctype html>',
-      '<html lang="en" data-al-mode="light">',
+      '<html lang="en" data-al-color-scheme="light">',
       '  <head>',
       '    <meta charset="utf-8" />',
       `    <link rel="stylesheet" href="${main}" />`,
@@ -221,7 +221,7 @@ export function quickStart(context) {
       '    </script>',
       '  </head>',
       '  <body>',
-      '    <al-theme mode="light">',
+      '    <al-theme color-scheme="light">',
       `      <${sampleTag}>Save</${sampleTag}>`,
       '    </al-theme>',
       '  </body>',

@@ -52,7 +52,7 @@ donts:
   - >-
     Don't treat `value`, or the value the form submits, as confirmed. It
     changes as soon as the user picks a day or a time, before Apply, and
-    `onDateTimePickerClose` fires the same way for Apply, Cancel, Escape and a
+    `onDateTimePickerClose` fires the same way for Apply, Cancel, [[Escape]] and a
     click outside. Validate the value when the form is submitted.
   - >-
     Don't rely on `setActiveDate` to highlight an initial day. The calendar
@@ -76,7 +76,7 @@ accessibility:
     reader. The popup is a dialog named by `label`.
   - >-
     Focus moves through the task for the user: picking a day moves it to the
-    time list, picking a time moves it to Apply, and Escape acts as Cancel and
+    time list, picking a time moves it to Apply, and [[Escape]] acts as Cancel and
     returns focus to the field.
   - >-
     The error note is not referenced by the field's `aria-describedby`, so a

@@ -67,7 +67,7 @@ about drift is now partly enforced rather than merely hoped for.
 | Docs coverage | `pnpm run gate:docs`, `pnpm run gate:guidance` (after `pnpm --filter al-app-docs build`) |
 | Migration ledger | Add the component to `.altitude/migration.json` — **all-or-nothing per PR**: if you emit any component file you must emit the whole `migration.json` entry too |
 
-Gates that will catch you in CI (`.github/workflows/v2-checks.yml`):
+Gates that will catch you in CI (`.github/workflows/checks.yml`):
 `check:jsdoc` (after `build:custom-elements.json`), `check:exports`, `lint`,
 `gate:coverage` (after `test:unit:coverage`), `check:sl-scope`, `test:brands`,
 `gate:token-usage`, `check:audit`, `gate:self-test`, `test:vrt`,
@@ -92,20 +92,19 @@ writing, run it directly with `node`.
 
 | Step | Command |
 |---|---|
-| Edit | `libs/al-web-components/styles/tokens-dtcg/**.json` — the only token source (tracked, hand-authored DTCG). Give every new token an `$extensions["org.altitude.token"].cssType`, or it gets no `cssProperties` allow-list |
+| Edit | `libs/al-web-components/styles/tokens/**.json` — the only token source (tracked, hand-authored DTCG). Give every new token an `$extensions["org.altitude.token"].cssType`, or it gets no `cssProperties` allow-list |
 | Build | `pnpm --filter @southleft/al-web-components build:tokens` |
-| Contract test | `pnpm --filter @southleft/al-web-components test:tokens` (or `node scripts/test-tokens-contract.js`) |
-| Rebaseline (only if the change is intentional) | `node scripts/capture-token-baseline.js` |
+| Snapshot (review the diff; commit it only if the change is intentional) | `pnpm run baselines:tokens` — CI fails on any difference from the committed snapshot |
 | Usage gate | `pnpm run gate:token-usage` — fails on a **phantom** token (read via `var()`, never emitted); dead tokens (emitted, unread) are a report only |
 
 Depth: `.altitude/TOKENS.md` (pipeline stages, DTCG conformance, rebaselining
 procedure, the frozen `core/variables.scss`).
 
-## Change brand tokens (tier-2 `brand/<brand>/`)
+## Change brand tokens (`tier-01-primitive/theme/theme.<brand>.json`)
 
 | Step | Command |
 |---|---|
-| Edit | `libs/al-web-components/styles/tokens-dtcg/tier-2/brand/<brand>/*.json` — references only, never literals; typography goes through `typography-primitives.json` (tier-1 exception), never `theme.space.{sm,md,lg}` |
+| Edit | `libs/al-web-components/styles/tokens/tier-01-primitive/theme/theme.<brand>.json` — one override file: restated `primitive.*` ramps, `semantic.*` rebinds (per scheme under `semantic.color-scheme.<scheme>`); typography rebinds are `semantic.typography.*` ( (tier-1 exception), never `theme.space.{sm,md,lg}` |
 | Build + verify | `pnpm --filter @southleft/al-web-components build:tokens && pnpm run test:brands` |
 | Rendered proof | `pnpm run brands:compare` (regenerates `.altitude/visual-compare/brands.dark.png`) |
 
@@ -126,11 +125,11 @@ brand — the quick start".** Shape of it:
 
 | Step | Where |
 |---|---|
-| Author the token set | `styles/tokens-dtcg/tier-2/brand/<brand>/*.json` — DTCG, references only, every token carrying a `cssType` (§9.1); `mode/<theme>/colors.json` for values that must flip with `mode` (§9.2). No registration step — the directory is globbed. |
-| The one config edit | `styles/tokens-config.v5.mjs` — the hardcoded `brands` array in `build()`: a light AND a dark entry, because the per-project bundle step reads both (§9.3) |
-| Build + sanity check | `build:tokens`, then confirm `dist-v5/css/project/<brand>.css` exists and its `:root, [data-al-project='<brand>']` block carries your values (§9.4). `theme.ts` / `theme.scss` need no edit. |
+| Author the token set | `styles/tokens/tier-01-primitive/theme/theme.<brand>.json` — DTCG, references only, every token carrying a `cssType` (§9.1); `mode/<theme>/colors.json` for values that must flip with `mode` (§9.2). No registration step — the directory is globbed. |
+| The one config edit | `styles/tokens/token-build.mjs` — the hardcoded `brands` array in `build()`: a light AND a dark entry, because the per-project bundle step reads both (§9.3) |
+| Build + sanity check | `build:tokens`, then confirm `dist/css/project/<brand>.css` exists and its `:root, [data-al-theme='<brand>']` block carries your values (§9.4). `theme.ts` / `theme.scss` need no edit. |
 | Widen the surfaces | `theme-presets.ts` (`PresetBundle` + a new presets array); the MCP `brand` `z.enum` in `libs/altitude-mcp/src/lib/tools.mjs`; a harness HTML + the `BRANDS` list in `build-brand-compare.mjs`; optionally `theme-switcher.ts` (§9.5) |
-| Verify | `test:brands`, `brands:compare`, `check:dataviz-palette`, `gate:token-usage`, **`node scripts/capture-token-baseline.js`** (G8, same PR) (§9.7) |
+| Verify | `test:brands`, `brands:compare`, `check:dataviz-palette`, `gate:token-usage`, **`node libs/al-web-components/styles/scripts/capture-token-baseline.cjs`** (G8, same PR) (§9.7) |
 | Optional | A `.altitude/ds-projects.json` entry — only for Figma parity + a scoped docs site. A brand does **not** require one (§9.8) |
 
 `altitude_generate_theme` (MCP) is **not** a brand generator — it is an
@@ -211,7 +210,7 @@ was retired 2026-08-25).
 | Generalises gate | `pnpm run gate:docs-generalises` (throwaway third project proves a new client brand costs a registry entry, not code) |
 
 **All four gates run in CI** — the `build-all` job in
-`.github/workflows/v2-checks.yml` runs them after `pnpm run build:all`
+`.github/workflows/checks.yml` runs them after `pnpm run build:all`
 (they need the built docs HTML). Run them locally after a docs build to
 catch failures before pushing.
 
@@ -255,14 +254,12 @@ same way any other doc does.
 
 ### Tokens
 
-- `lib/dtcg-token.mjs` — the one place that resolves a DTCG leaf's two types: `dtcgType()` (coarse `$type`) vs `authoredType()` (`$extensions["org.altitude.token"].cssType`). Read it before writing anything that walks `tokens-dtcg/`.
-- `test-tokens-contract.js` — name/file/count/value/dangling-ref checks vs `.altitude/baselines/tokens/snapshot.json`. `test:tokens`.
-- `capture-token-baseline.js` — rewrites the token snapshot baseline. `baselines:tokens`.
-- `generate-token-metadata.mjs` — writes the `$extensions` blocks (usage rules, `cssProperties`, lifecycle, uuid) into `tokens-dtcg/**.json`. `generate:token-metadata`. Idempotent.
+- `lib/dtcg-token.mjs` — the one place that resolves a DTCG leaf's two types: `dtcgType()` (coarse `$type`) vs `authoredType()` (`$extensions["org.altitude.token"].cssType`). Read it before writing anything that walks `tokens/`.
+- `capture-token-baseline.cjs` — rewrites the token snapshot baseline. `baselines:tokens`.
+- `gen-token-metadata.mjs` — writes the `$extensions` blocks (usage rules, `cssProperties`, lifecycle, uuid) into `tokens/**.json`. `generate:token-metadata`. Idempotent.
 - `check-token-metadata.mjs` — drift gate for those blocks (uuid presence/uniqueness/stability, resolvable `replacement` paths). `check:token-metadata`.
 - `codemod-deprecated-tokens.mjs` — rewrites `var()` call sites of deprecated tokens to their `replacement`. Dry run by default. `codemod:deprecated-tokens`.
-- `emit-token-types.js` — emits TypeScript types for tokens (part of `build:tokens`).
-- `copy-tokens-to-legacy-dist.js` — byte-copies `dist-v5/` to the legacy `dist/` import path (part of `build:tokens`).
+- `emit-token-types.cjs` — emits TypeScript types for tokens (part of `build:tokens`).
 - `check-token-usage.mjs` — phantom-vs-dead token report; `--fail-on-phantom` is `gate:token-usage`.
 - `check-css-layers.js` — cascade-layer specificity gate (G3).
 

@@ -22,7 +22,7 @@ them in the same PR as the code they describe.
 | `css-specificity-allowlist.json` | Sanctioned specificity escapes from the cascade-layer rule | `scripts/check-css-layers.js` (T4.1/T6.1) |
 | `judgement-ledger.json` | The 14 points where an agent JUDGES rather than computes — each with a file anchor, the wrong answer it guards against, and a disposition (gated / evaluated / open) | `scripts/check-judgement-ledger.mjs` (CI job `G2/G8 gate self-test`) |
 | `gates.json` | Declarative inventory of every gate (count: the length of its `gates` array): purpose, prerequisites (`needs`), tier, blocking flag, and the CI job each runs in | `scripts/run-gates.mjs` (`pnpm verify`, `pnpm run gates:check-ci`) |
-| `token-removals.json` | Tokens deleted on purpose, keyed by the uuid that went away, each with a date and reason. A uuid that vanishes without an entry fails the metadata gate | `scripts/check-token-metadata.mjs` |
+| `token-removals.json` | Tokens deleted on purpose, keyed by the uuid that went away, each with a date and reason. A uuid that vanishes without an entry fails the metadata gate | `libs/al-web-components/styles/scripts/check-token-metadata.mjs` |
 | `api-vocabulary.json` | The canonical public-prop vocabulary (axis names, value sets, boolean prefixes) plus the ledger of existing violations | `scripts/check-api-vocabulary.mjs`, ratchet at `baselines/api-vocabulary.json` |
 | `doc-anchors-allowlist.json` | Dated exceptions for the documentation-rot gate. An expired entry FAILS on purpose | `scripts/check-doc-anchors.mjs` |
 | `baselines/` | Legacy-stack baselines: `tokens/` snapshot, `bundle/` sizes, `screenshots/` VRT (G8) | `scripts/check-baselines-gate.js`, `scripts/capture-*-baseline.js`, Playwright VRT |

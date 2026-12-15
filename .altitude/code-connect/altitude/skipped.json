@@ -14,15 +14,22 @@
     }
   },
   "counts": {
-    "contracts": 102,
+    "contracts": 112,
     "componentsCovered": 59,
-    "componentsSkipped": 43,
+    "componentsSkipped": 53,
     "wcFiles": 59,
     "reactFiles": 59,
     "figmaProperties": 192,
-    "figmaPropertiesUnmapped": 55
+    "figmaPropertiesUnmapped": 56
   },
   "componentsWithoutFigmaNodeId": [
+    "al-callout",
+    "al-code",
+    "al-code-block",
+    "al-copy-button",
+    "al-dek",
+    "al-description-item",
+    "al-description-list",
     "al-focus-trap",
     "al-footer",
     "al-header",
@@ -63,8 +70,11 @@
     "al-icon-user",
     "al-icon-warning-circle",
     "al-icon-warning-triangle",
+    "al-kbd",
+    "al-kicker",
     "al-layout",
     "al-testimonial",
+    "al-text",
     "al-theme"
   ],
   "componentsWithoutProjectionEntry": [],
@@ -2106,6 +2116,12 @@
       "reason": "single-value axis [Default]: nothing to map"
     },
     {
+      "tag": "al-text-block",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "no `label` prop, and no default slot"
+    },
+    {
       "tag": "al-time-selector-list",
       "property": "Selected",
       "type": "VARIANT",
@@ -2910,12 +2926,6 @@
         "al-tab-panel"
       ],
       "anyExcept": null
-    },
-    {
-      "tag": "al-text-block",
-      "slot": "(default)",
-      "accepts": null,
-      "anyExcept": []
     },
     {
       "tag": "al-textarea",

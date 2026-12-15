@@ -66,6 +66,24 @@ console.log('\n2. Against a fixture artifact');
   assert('an image with no matching baseline is reported, not invented',
     /unmatched *: 1/.test(dry.stdout) && /not-a-component-actual\.png/.test(dry.stdout), dry.stdout);
 
+  // A component that exists in the library but has no baseline yet.
+  writeFileSync(join(art, 'component-zz-new-actual.png'), png('new-component'));
+  mkdirSync(join(REPO, 'libs/al-web-components/components/zz-new'), { recursive: true });
+  try {
+    const plain = run([join(WORK, 'artifact')]);
+    assert('without --new, a new component\'s image is unmatched and points at --new',
+      /unmatched *: 2/.test(plain.stdout) && /a new component: --new adopts it/.test(plain.stdout), plain.stdout);
+    const withNew = run([join(WORK, 'artifact'), '--new']);
+    assert('with --new, it is counted as an addition',
+      /would add {5}: 1/.test(withNew.stdout) && /component-zz-new\.png \(new\)/.test(withNew.stdout), withNew.stdout);
+    assert('and an image naming no component is still unmatched under --new',
+      /unmatched *: 1/.test(withNew.stdout) && /not-a-component-actual\.png/.test(withNew.stdout), withNew.stdout);
+    assert('a dry --new run writes no new baseline',
+      !existsSync(join(REPO, '.altitude/baselines/screenshots/component-zz-new.png')));
+  } finally {
+    rmSync(join(REPO, 'libs/al-web-components/components/zz-new'), { recursive: true, force: true });
+  }
+
   const before = readFileSync(join(REPO, '.altitude/baselines/screenshots', realBaseline));
   assert('and the real baseline on disk is untouched by a dry run',
     before.equals(readFileSync(join(REPO, '.altitude/baselines/screenshots', realBaseline))));

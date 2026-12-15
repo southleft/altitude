@@ -157,7 +157,7 @@
         {/each}
       </al-layout>
       <al-button slot="actions-start">Apply</al-button>
-      <div slot="actions-end" class="al-u-theme-typography-body-xs">{job.posted}</div>
+      <div slot="actions-end" class="al-u-recipe-typography-body-xs">{job.posted}</div>
     </al-card>
     {/each}
   </al-layout>

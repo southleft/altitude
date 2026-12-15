@@ -1,0 +1,39 @@
+---
+/**
+ * A docs reference table: an `<al-table>` from JSON columns and rows.
+ *
+ * Every plain table on the site (API tables, utility lists, the maturity
+ * matrix, the parity and accessibility details) goes through this, so they
+ * share one semantic `<table>`, one look and one behaviour. Prose columns set
+ * `isWrapping`; link and badge cells use the table's own `cellType`s.
+ *
+ * Specimen tables (colour ramps, type specimens, utility previews) are not
+ * tables of text and stay hand-built on their pages.
+ *
+ * `caption` names the table for assistive technology; it is visually hidden
+ * because each table already sits under a section rule that says what it is.
+ * Any other attribute (a gate's `data-*` marker, a class) is passed through to
+ * the `<al-table>` host.
+ */
+interface Props {
+  caption: string;
+  columns: Record<string, unknown>[];
+  rows: Record<string, unknown>[];
+  /** The row property that names each row for assistive technology. Defaults to the first column. */
+  rowLabelKey?: string;
+  [attribute: string]: unknown;
+}
+
+const { caption, columns, rows, rowLabelKey, ...rest } = Astro.props;
+const data = rows.map((row, index) => ({ id: String(index), ...row }));
+---
+
+<al-table
+  caption={caption}
+  isCaptionHidden
+  rowKey="id"
+  rowLabelKey={rowLabelKey ?? String(columns[0]?.key ?? '')}
+  columns={JSON.stringify(columns)}
+  data={JSON.stringify(data)}
+  {...rest}
+/>

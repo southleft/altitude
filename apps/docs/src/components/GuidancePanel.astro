@@ -81,7 +81,8 @@ const g = all.find((item) => item.id === entryId)?.data;
 const authored = all.length;
 
 /**
- * Inline `code` spans, the only markup guidance prose is allowed to carry.
+ * Inline `code` spans and [[Key]] key caps, the only markup guidance prose is
+ * allowed to carry.
  * Escaped first, then re-marked — so a backtick pair renders as code and
  * everything else renders as text, whatever an author types.
  */
@@ -89,7 +90,9 @@ const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const inline = (text: string) =>
-  escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+  escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<al-code>$1</al-code>')
+    .replace(/\[\[([^\]]+)\]\]/g, '<al-kbd>$1</al-kbd>');
 
 /**
  * The two judgement pairs read side by side — WHEN TO USE against WHEN NOT
@@ -117,10 +120,10 @@ const SINGLE = g
   <!-- A real heading, not a section rule: guidance is a movement of the
        page in its own right, and the rules below mark the folded reference. -->
   <div class="guidance-head">
-    <h2 class="t-display-md guidance-head__title">Guidance</h2>
-    <span class="micro guidance-head__meta">
+    <al-heading tagName="h2" variant="lg" isBold class="guidance-head__title">Guidance</al-heading>
+    <al-kicker size="xs" class="guidance-head__meta">
       {g ? 'AUTHORED · CITED TO SOURCE' : `NOT YET AUTHORED · ${authored} COMPONENTS COVERED`}
-    </span>
+    </al-kicker>
   </div>
 
   {
@@ -139,7 +142,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="when-to-use">
-            <p class="micro guidance__label guidance__label--yes">WHEN TO USE</p>
+            <al-kicker emphasis="primary" size="xs" class="guidance__label guidance__label--yes">WHEN TO USE</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.whenToUse.map((item) => (
                 <li set:html={inline(item)} />
@@ -147,15 +150,15 @@ const SINGLE = g
             </ul>
           </div>
           <div class="guidance__block" data-guidance-section="when-not-to-use">
-            <p class="micro guidance__label guidance__label--no">WHEN NOT TO USE</p>
+            <al-kicker size="xs" class="guidance__label guidance__label--no">WHEN NOT TO USE</al-kicker>
             <ul class="guidance__list guidance__list--no">
               {g.whenNotToUse.map((row) => (
                 <li>
                   <span set:html={inline(row.text)} />
                   {row.instead && (
-                    <a class="guidance__instead" href={siblingHref(row.instead)}>
+                    <al-link class="guidance__instead" href={siblingHref(row.instead)}>
                       USE {row.instead.toUpperCase()} →
-                    </a>
+                    </al-link>
                   )}
                 </li>
               ))}
@@ -165,7 +168,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="dos">
-            <p class="micro guidance__label guidance__label--yes">DO</p>
+            <al-kicker emphasis="primary" size="xs" class="guidance__label guidance__label--yes">DO</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.dos.map((item) => (
                 <li set:html={inline(item)} />
@@ -173,7 +176,7 @@ const SINGLE = g
             </ul>
           </div>
           <div class="guidance__block" data-guidance-section="donts">
-            <p class="micro guidance__label guidance__label--no">DON’T</p>
+            <al-kicker size="xs" class="guidance__label guidance__label--no">DON’T</al-kicker>
             <ul class="guidance__list guidance__list--no">
               {g.donts.map((item) => (
                 <li set:html={inline(item)} />
@@ -184,7 +187,7 @@ const SINGLE = g
 
         {SINGLE.map((section) => (
           <div class="guidance__block" data-guidance-section={section.id}>
-            <p class="micro guidance__label guidance__label--neutral">{section.label}</p>
+            <al-kicker size="xs" class="guidance__label guidance__label--neutral">{section.label}</al-kicker>
             <ul class="guidance__list guidance__list--neutral">
               {section.items.map((item) => (
                 <li set:html={inline(item)} />
@@ -194,29 +197,31 @@ const SINGLE = g
         ))}
 
         <div class="guidance__block guidance__block--sources" data-guidance-section="sources">
-          <p class="micro guidance__label">WHERE THIS CAME FROM</p>
+          <al-kicker size="xs" class="guidance__label">WHERE THIS CAME FROM</al-kicker>
           <ul class="guidance__sources">
             {g.sources.map((source) => (
               <li data-guidance-source={source.path} data-guidance-contains={source.contains}>
-                <code>{source.path}</code>
+                <al-code>{source.path}</al-code>
                 <span>{source.note}</span>
               </li>
             ))}
           </ul>
-          <p class="guidance__gate">
+          <al-callout size="xs" class="guidance__gate">
             Each line above names a file and a literal string that must still appear in it.
-            <code>pnpm gate:guidance</code> re-reads them from this built page, so guidance that has
+            <al-code hasBackground>pnpm gate:guidance</al-code> re-reads them from this built page, so guidance that has
             stopped being true fails a check rather than misleading you.
-          </p>
+          </al-callout>
         </div>
       </div>
     )
   }
 </section>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .guidance-section {
-    margin: 88px 0 64px;
+    margin: var(--al-semantic-space-4xl) 0 var(--al-semantic-space-4xl);
   }
 
   /* Same 16px inset as the collapsed sections below — heading and body alike —
@@ -225,53 +230,50 @@ const SINGLE = g
   .guidance,
   .guidance-section > .empty-note {
     margin-bottom: 0;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: var(--al-semantic-space);
+    padding-right: var(--al-semantic-space);
   }
 
   .guidance-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 20px;
+    gap: var(--al-semantic-space-md);
     flex-wrap: wrap;
-    margin-bottom: 32px;
+    margin-bottom: var(--al-semantic-space-2xl);
   }
 
   .guidance-head__title {
     margin: 0;
   }
 
-  .guidance-head__meta {
-    color: var(--fg-weak);
-  }
 
   .guidance-section > .empty-note {
     border-top: 0;
   }
 
   .guidance__purpose {
-    margin: 0 0 30px;
-    font: 400 16px/26px var(--sans);
-    color: var(--fg);
-    max-width: 660px;
+    margin: 0 0 var(--al-semantic-space-2xl);
+    @include al-recipe-typography-body-md;
+    color: var(--al-semantic-color-content);
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .guidance__block + .guidance__block,
   .guidance__pair + .guidance__pair,
   .guidance__pair + .guidance__block {
-    margin-top: 26px;
+    margin-top: var(--al-semantic-space-xl);
   }
 
   /* Two columns of judgement: the pair shares the purpose paragraph's measure
      doubled, so each column keeps roughly the single-column line length. */
   .guidance__pair {
-    max-width: 1100px;
+    max-width: var(--al-semantic-size-max-width-lg);
     /* Wider than the `gap` scale's top step (xl = 32px): two prose columns
        need a gutter that reads as a gutter, not a word space. The custom
        property is the layout's documented escape hatch for exactly this
        (layout.scss, `--al-layout-gap`). */
-    --al-layout-gap: 72px;
+    --al-layout-gap: var(--al-semantic-space-5xl);
   }
 
   .guidance__pair .guidance__list {
@@ -285,68 +287,61 @@ const SINGLE = g
   }
 
   .guidance__label {
-    margin: 0 0 10px;
+    margin: 0 0 var(--al-semantic-space-sm);
   }
 
-  .guidance__label--yes {
-    color: var(--blue);
-  }
 
   .guidance__label--no {
-    color: var(--fg);
+    --al-component-kicker-color: var(--al-semantic-color-content);
   }
 
   .guidance__list {
     margin: 0;
     padding: 0;
     list-style: none;
-    max-width: 660px;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .guidance__list li {
     position: relative;
-    padding: 0 0 0 22px;
-    margin: 0 0 10px;
-    font: 400 14px/23px var(--sans);
-    color: var(--fg-weak);
+    padding: 0 0 0 var(--al-semantic-space-lg);
+    margin: 0 0 var(--al-semantic-space-sm);
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__list li::before {
     position: absolute;
     left: 0;
     top: 0;
-    font: 500 13px/23px var(--mono);
+    @include al-recipe-typography-code-sm;
   }
 
   .guidance__list--yes li::before {
     content: '+';
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .guidance__list--no li::before {
     content: '×';
-    color: var(--fg);
+    color: var(--al-semantic-color-content);
   }
 
   .guidance__list--neutral li::before {
     content: '·';
-    color: var(--fg-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
-  .guidance__list code,
-  .guidance__purpose code,
-  .guidance__gate code {
-    font: 400 12px/1 var(--mono);
-    background: var(--bg2);
-    padding: 2px 4px;
+  /* The gate's literal sits on the wash without a border. */
+  .guidance__gate al-code {
+    --al-component-code-border-width: var(--al-semantic-border-width-none);
   }
 
   .guidance__instead {
     display: inline-block;
-    margin-left: 6px;
-    font: 500 10px/1 var(--mono);
-    letter-spacing: 0.08em;
-    color: var(--blue);
+    margin-left: var(--al-semantic-space-xs);
+    @include al-recipe-typography-kicker-xs-semibold;
+    color: var(--al-semantic-color-content-primary);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -356,43 +351,38 @@ const SINGLE = g
   }
 
   .guidance__block--sources {
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line-weak);
+    margin-top: var(--al-semantic-space-2xl);
+    padding-top: var(--al-semantic-space-md);
+    border-top: 1px solid var(--al-semantic-color-border-weak);
   }
 
   .guidance__sources {
     margin: 0;
     padding: 0;
     list-style: none;
-    max-width: 720px;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   .guidance__sources li {
     display: grid;
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-    gap: 6px 18px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line-weak);
+    gap: var(--al-semantic-space-xs) var(--al-semantic-space-md);
+    padding: var(--al-semantic-space-xs) 0;
+    border-bottom: 1px solid var(--al-semantic-color-border-weak);
   }
 
-  .guidance__sources code {
-    font: 400 11px/17px var(--mono);
+  .guidance__sources al-code {
     overflow-wrap: anywhere;
   }
 
   .guidance__sources span {
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
+    @include al-recipe-typography-body-xs;
+    color: var(--al-semantic-color-content-weak);
   }
 
   .guidance__gate {
-    margin: 16px 0 0;
-    font: 400 12px/19px var(--sans);
-    color: var(--fg-weak);
-    border-left: 2px solid var(--line-weak);
-    padding-left: 12px;
-    max-width: 660px;
+    margin: var(--al-semantic-space) 0 0;
+    max-width: var(--al-semantic-size-max-width-prose);
   }
 
   @media (max-width: 640px) {

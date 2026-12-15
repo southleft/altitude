@@ -60,7 +60,7 @@ Not automatic. The split that holds in this repo:
 
 | Kind of fact | Source of truth | Repair direction |
 |---|---|---|
-| Token **values** (a colour's hex, a space's px) | **code** (`styles/tokens-dtcg/`) | fix the Figma *variable* |
+| Token **values** (a colour's hex, a space's px) | **code** (`styles/tokens/`) | fix the Figma *variable* |
 | Which **token** a part uses | **code** (the component's `.scss`) | fix the Figma *binding* |
 | Variant **axis names and labels** | **canvas** (what a designer reads) | curate `pairWith` in the contract |
 | Whether a variant/state **exists at all** | **code** (the CEM / measured states) | add or delete the Figma variant |

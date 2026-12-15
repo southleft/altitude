@@ -68,11 +68,11 @@ function isSideNavItem(el: Element): el is ALSideNavItem {
  * @fires {CustomEvent<{ collapsed: boolean }>} onSideNavExpand - Fired when the rail becomes the full nav again: the collapse button, or `isCollapsed` cleared after the first render. `collapsed` is always `false`.
  * @fires {CustomEvent<{ value: string; href: string; item: HTMLElement; originalEvent: MouseEvent }>} onSideNavItemSelect - Bubbled from `<al-side-nav-item>` (bubbles and is composed) when an item is activated. Bind it here rather than on each item; `e.detail.value` names the item. The open off-canvas panel closes after it.
  *
- * @cssproperty --al-side-nav-width - Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-theme-space-super`).
+ * @cssproperty --al-side-nav-width - Width of the nav at lg and up, and of the off-canvas panel (which never covers more than the viewport minus 64px). Defaults to 256px (four times `--al-semantic-space-4xl`).
  * @cssproperty --al-side-nav-rail-width - Width of the collapsed rail. Defaults to the control height plus the nav's inline padding (64px at the default density).
  * @cssproperty --al-side-nav-inset-block-start - How far below the top of the viewport the sticky nav pins, for a page with a fixed bar above it; the nav's height shrinks by the same amount. Defaults to `0px`.
- * @cssproperty --al-side-nav-background - The nav's surface, docked and off-canvas. Defaults to `--al-theme-color-background-neutral-default`.
- * @cssproperty --al-side-nav-border-inline-end - The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-theme-color-border-neutral-default`; set `none` to drop it.
+ * @cssproperty --al-side-nav-background - The nav's surface, docked and off-canvas. Defaults to `--al-semantic-color-background`.
+ * @cssproperty --al-side-nav-border-inline-end - The rule between the docked nav and the page (a border shorthand). Defaults to a hairline in `--al-semantic-color-border`; set `none` to drop it.
  */
 export class ALSideNav extends ALElement {
   static el = 'al-side-nav';

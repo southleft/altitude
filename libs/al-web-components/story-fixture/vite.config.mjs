@@ -41,6 +41,7 @@ import { dirname, resolve } from 'node:path';
 import { readdirSync, existsSync, readFileSync } from 'node:fs';
 
 import { rewriteScssImports } from '../vite-plugins/rewrite-scss-imports.mjs';
+import { componentTokenPlugins } from '../vite-plugins/component-tokens.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LIBRARY = resolve(HERE, '..');
@@ -223,6 +224,7 @@ export default defineConfig({
     },
   },
   css: {
+    postcss: { plugins: componentTokenPlugins() },
     preprocessorOptions: {
       scss: { api: 'modern-compiler', quietDeps: true, silenceDeprecations: ['import'] },
     },

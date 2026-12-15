@@ -1,0 +1,1234 @@
+/*
+ * Altitude docs — design language.
+ *
+ * Ported verbatim from the approved Claude Design canvas at
+ * .mm/specs/2026-08-22-altitude-docs-site/visuals/altitude-ds-site.dc.html.
+ * Every custom property below appears in that file's `<helmet>` block with
+ * the same value; the type ramp, the hairline rules, the mono uppercase
+ * micro-labels and the 264px sidebar are its measurements, not new ones.
+ *
+ * Two font families, matching the v2 canvas: Public Sans (fetched by
+ * @southleft/al-web-components/css/main.css, styles/main.scss:11) and IBM Plex Mono
+ * (self-hosted in public/fonts/, same files and provenance as
+ * apps/southleft/public/fonts/README.md). IBM Plex Sans is ALSO imported below:
+ * it is no longer the base face, but southleft-branded previews on this site
+ * still resolve to it through that brand's `{font-family.plex}` pin.
+ *
+ * Dark mode is `[data-theme]` on <html>, exactly as the canvas drives it.
+ */
+
+@use 'sass:map';
+@use 'sass:meta';
+@use 'core/mixins/recipes' as *;
+
+/* ------------------------------------------------------------- typefaces */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap');
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/docs/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/docs/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Agrandir — the `southleft` brand's display face, reached ONLY through the
+ * brand token `font-family.secondary` (no docs rule sets `font-family:
+ * Agrandir`). Without this registration every southleft-branded preview and
+ * heading under `<al-theme brand="southleft">` silently fell back to
+ * `sans-serif` — the single largest docs↔site divergence (spec
+ * 2026-08-28-southleft-docs-parity-with-example-site, R1).
+ *
+ * Declared unconditionally because @font-face is inert until rendered text
+ * resolves to the family: altitude-brand pages never fetch it. The file is
+ * copied from the owning app at build time (scripts/copy-brand-assets.mjs),
+ * same one-source-of-truth arrangement as public/logos.
+ */
+@font-face {
+  font-family: 'Agrandir';
+  src:
+    url('/docs/brand-fonts/Agrandir-Variable.woff2') format('woff2-variations'),
+    url('/docs/brand-fonts/Agrandir-Variable.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- tokens */
+
+/*
+ * The docs chrome reads Altitude's semantic tokens directly
+ * (`--al-semantic-*`), the same names every consumer uses: there is no docs
+ * palette. Shell.astro links `main.css` before the design system's bundle, so
+ * `:root` carries that system's tokens, and `data-al-color-scheme` on <html> picks
+ * the light or dark values. Spacing and type read the semantic ladders too, so
+ * the chrome follows <al-theme density>. The sidebar width below is a layout
+ * measurement, not a design token.
+ */
+/* --------------------------------------------------------------- docs type */
+
+/*
+ * EVERY PIECE OF DOCS TEXT WEARS A TYPE RECIPE (owner, 2026-12-14): docs rules
+ * `@include al-recipe-typography-<preset>` exactly as components do, and
+ * `<al-*>` chrome reads the same recipes inside its shadow DOM. No docs rule
+ * sets font, font-size, font-weight, line-height or letter-spacing by hand
+ * (check:docs-type holds that).
+ *
+ * The docs' own look (southleft.com's) is applied ONCE, here, by assigning
+ * recipe slots on the shell: the Southleft faces for every role, whatever
+ * design system the page shows (owner: "Southleft fonts everywhere"), and the
+ * tighter tracking southleft.com sets on display type. Weights come from
+ * picking the preset (display-lg-semibold), sizes from the ladder.
+ *
+ * Specimens (component demos, template stages, token and type specimens) show
+ * the design system's OWN type, so the same slots are reset to `initial`
+ * there and every recipe falls back to the system's semantic token. Both
+ * blocks are generated from the maps below, so they cannot drift apart.
+ */
+$docs-faces: (
+  'display': ('Agrandir', 'IBM Plex Sans', system-ui, sans-serif),
+  'heading': ('Agrandir', 'IBM Plex Sans', system-ui, sans-serif),
+  'body': ('IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif),
+  'kicker': ('IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace),
+  'code': ('IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace),
+);
+$docs-sizes: (
+  'display': (sm, md, lg),
+  'heading': (sm, md, lg),
+  'body': (xs, sm, md, lg),
+  'kicker': (xs, sm),
+  'code': (xs, sm),
+);
+$docs-weights: (regular, medium, semibold, bold);
+
+/* Every slot the docs assign, name -> value. */
+$docs-slots: ();
+@each $role, $sizes in $docs-sizes {
+  @each $size in $sizes {
+    $docs-slots: map.set($docs-slots, '--al-recipe-typography-#{$role}-#{$size}-font-family', map.get($docs-faces, $role));
+  }
+}
+@each $size in map.get($docs-sizes, 'display') {
+  @each $weight in $docs-weights {
+    $docs-slots: map.set($docs-slots, '--al-recipe-typography-display-#{$size}-#{$weight}-letter-spacing', var(--al-semantic-typography-letter-spacing-tight));
+  }
+}
+
+.shell {
+  @each $slot, $value in $docs-slots {
+    #{$slot}: #{meta.inspect($value)};
+  }
+
+  /* Unclassed text inherits from here, in the docs face. */
+  @include al-recipe-typography-body-md;
+
+  /* The docs' notes rule in the weak border colour. */
+  --al-component-callout-border-color: var(--al-semantic-color-border-weak);
+}
+
+[data-pg-mount],
+[data-docs-specimen] {
+  @each $slot, $value in $docs-slots {
+    #{$slot}: initial;
+  }
+
+  /* …and inside a specimen, in the design system's own. */
+  @include al-recipe-typography-body-md;
+}
+
+:root {
+  --sidebar-w: 264px;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * Every filter on this site (sidebar component filter, components index,
+ * icons search) hides misses by setting the `hidden` ATTRIBUTE. The UA's
+ * `[hidden] { display: none }` has attribute-selector specificity, so any
+ * author `display:` on the same element (`.sidebar__link { display: block }`,
+ * `.icon-tile { display: flex }`) silently wins and nothing disappears.
+ * Re-assert it once, with !important, so `hidden` always means hidden.
+ */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--al-semantic-color-layer-base);
+  color: var(--al-semantic-color-content);
+  @include al-recipe-typography-body-md;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * `@southleft/al-web-components/css/main.css` is loaded for the token layer the live
+ * component previews need, and its `styles/core/base.scss` sets
+ * `body { display:flex; color; background; font }` UNLAYERED (core/layers.scss
+ * only declares the layer ORDER; base.scss is not wrapped in one). Equal
+ * specificity means source order would decide, so the docs chrome re-asserts
+ * its own page frame at `html body` — one notch higher — rather than relying
+ * on which stylesheet the bundler happens to emit second.
+ */
+html body {
+  display: block;
+  background: var(--al-semantic-color-layer-base);
+  color: var(--al-semantic-color-content);
+  @include al-recipe-typography-body-md;
+}
+
+/*
+ * `display: contents` in the light DOM too: the element's shadow style says
+ * the same, but only once it upgrades, and an un-upgraded `<al-theme>` is an
+ * inline box around the shell grid that reflows on hydration.
+ */
+al-theme {
+  display: contents;
+}
+
+a {
+  color: var(--al-semantic-color-content-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--al-semantic-color-content);
+}
+
+::selection {
+  background: var(--al-semantic-color-content-primary);
+  color: var(--al-semantic-color-content-on-primary);
+}
+
+:focus-visible {
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: var(--al-semantic-border-width-md);
+}
+
+input:focus {
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: calc(var(--al-semantic-border-width-md) * -1);
+}
+
+/* --------------------------------------------------------------- type ramp
+ * Named exactly as the Foundations artboard names them, so the token page and
+ * the pages that use the ramp cannot drift apart.
+ *
+ * HEADING VOICE IS THE BRAND'S; GEOMETRY IS THE CANVAS'S (spec
+ * 2026-08-28-southleft-docs-parity-with-example-site, R1/R3). The heading
+ * classes take their `font` shorthand from the brand's own display/heading
+ * tokens — family, weight and tracking — and then re-assert the canvas's
+ * responsive sizes and line-heights on top. Same reasoning the brand host
+ * block above applies to colour ("matching the canvas is not the goal; the
+ * canvas WAS one brand"): with the ramp frozen to `700 … var(--al-semantic-typography-font-family-primary)`, the
+ * southleft docs H1 rendered IBM Plex Sans 700 while southleft.com rendered
+ * Agrandir 600 — the largest visible docs↔site divergence. For the reference
+ * brand this moves headings from the canvas's 700/-0.03em to its own tokens'
+ * 600/0.01em — the brand's published display voice, not a regression.
+ *
+ * The ROLE TOKENS (semantic.typography.<role>.<size>.*), which each brand
+ * rebinds in its own bundle, so the southleft docs headings take Agrandir
+ * where the v2 aliases, declared only in the unscoped :root bundle, resolved
+ * the base presets before the value reached the brand host.
+ *
+ * Fallbacks are the DEFAULT BRAND'S RESOLVED VALUES (600 / 0.01em), per this
+ * file's boot-palette convention, so the flagship boots on what it ends on.
+ * Body classes stay literal: both brands' body face is IBM Plex Sans.
+ */
+
+/* al-heading's host has no display of its own; as a block it takes the
+   margins and max-widths the page templates set on titles. */
+al-heading {
+  display: block;
+}
+
+/* The home hero is the one title larger than the type ladder (48px): it sets
+   al-heading's generated display-lg size token to a fluid clamp. */
+.hero-title {
+  --al-component-heading-display-lg-font-size-bold: clamp(44px, 6.2vw, 74px);
+  --al-component-heading-display-lg-line-height-bold: 0.98;
+  text-wrap: balance;
+}
+
+.t-display-lg {
+  /* display-lg = preset-48 (heading.scss's own mapping). */
+  @include al-recipe-typography-display-lg-bold;
+  /* The one fluid size in the docs (the Overview hero): the recipe's own slots,
+       assigned on this element. */
+  --al-recipe-typography-display-lg-font-size: clamp(44px, 6.2vw, 74px);
+  --al-recipe-typography-display-lg-line-height: 0.98;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.t-page-title {
+  /* display-lg: 48px, the size page titles have always used. */
+  @include al-recipe-typography-display-lg-bold;
+  margin: var(--al-semantic-space) 0 var(--al-semantic-space-xs);
+}
+
+.t-display-md {
+  /* display-md: 36px. */
+  @include al-recipe-typography-display-md-bold;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.t-heading-sm {
+  /* heading-sm: 20px. */
+  @include al-recipe-typography-heading-sm-bold;
+  margin: 0;
+}
+
+/* Section rule: hairline + mono label, the canvas's section divider. */
+.section-rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--al-semantic-space-md);
+  border-top: 1px solid var(--al-semantic-color-border-strong);
+  padding-top: var(--al-semantic-space);
+  margin-bottom: var(--al-semantic-space);
+  --al-component-kicker-color: var(--al-semantic-color-content);
+}
+
+.section-rule > :last-child {
+  --al-component-kicker-color: var(--al-semantic-color-content-weak);
+}
+
+/* Import paths, tag names and token keys are case-significant — exempt them
+   from the section rule's uppercasing. */
+.section-rule__raw {
+  text-transform: none;
+}
+
+/*
+ * Collapsible sections (DocsSection.astro) are <al-accordion-panel>s inside an
+ * <al-accordion>; the component draws the header button, its chevron and the
+ * rules. The page only lays out the slotted header text (label left, meta
+ * right) and spaces the sections from the content around them.
+ */
+.docs-sections {
+  display: block;
+  margin-block: var(--al-semantic-space-lg);
+}
+
+.docs-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--al-semantic-space-sm);
+  inline-size: 100%;
+}
+
+.docs-section__body {
+  padding-block-start: var(--al-semantic-space-xs);
+}
+
+/* ----------------------------------------------------------------- shell */
+
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--al-semantic-color-layer-base);
+  color: var(--al-semantic-color-content);
+
+  /*
+   * THE BOOT BLUR. `<html data-booting>` ships set and is cleared once
+   * `<al-theme>` upgrades (Shell.astro), so this is the page's first-paint
+   * state and sharp is the resting one.
+   *
+   * The colours are final at first paint (the token stylesheets are linked in
+   * <head>); what the blur hides is the live previews and layout grids
+   * upgrading at different moments.
+   *
+   * On `.shell` rather than `body`: `<al-theme>` is `display: contents` and
+   * cannot take a filter, and `.shell` is the first real box inside it. Verified no `position: fixed` or `sticky` anywhere in
+   * this file — a filter would otherwise become their containing block and
+   * move them for the duration of the boot.
+   */
+  transition: filter var(--al-semantic-animation-duration-long) var(--al-semantic-animation-easing);
+}
+
+html[data-booting] .shell {
+  filter: blur(var(--al-semantic-effect-background-blur-lg));
+}
+
+/*
+ * Reduced motion keeps the blur and drops the ANIMATION. The blur is a static
+ * state, not movement, and removing it entirely would put the flash back —
+ * so what goes is the 320ms transition, leaving a clean cut to sharp.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    transition: none;
+  }
+}
+
+.shell__main {
+  flex: 1;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.page {
+  padding: var(--al-semantic-space-3xl) var(--al-semantic-space-4xl);
+  max-width: var(--al-semantic-size-max-width-2xl);
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--al-semantic-color-border-strong);
+}
+
+.sidebar__brand {
+  display: block;
+  padding: var(--al-semantic-space-lg) var(--al-semantic-space-md);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+  color: inherit;
+}
+
+.sidebar__brand:hover {
+  color: inherit;
+}
+
+.sidebar__brand svg {
+  width: 158px;
+  display: block;
+}
+
+.sidebar__eyebrow {
+  margin-top: var(--al-semantic-space-sm);
+}
+
+.sidebar__search {
+  padding: var(--al-semantic-space) var(--al-semantic-space) 0;
+}
+
+/*
+ * The field's height before <al-search> upgrades, so the nav below does not
+ * start 36px higher and drop when it does. The control height token is what
+ * the upgraded field measures at every density, on both systems (2026-12-10).
+ */
+.sidebar__search al-search:not(:defined) {
+  display: block;
+  min-block-size: var(--al-semantic-size-height);
+  overflow: hidden;
+}
+
+/*
+ * THE SIDEBAR SCROLLBAR — the last piece of this shell still drawn by the
+ * browser, and the one that gave away that the dark theme was paint rather
+ * than a theme: a default Chromium scrollbar is a light grey trough, so on a
+ * #101010 sidebar it read as a bright stripe down the edge of the nav.
+ *
+ * It reads the design system's semantic tokens, like every rule in this
+ * file, so the altitude and southleft sites get their own scrollbars from one
+ * rule, and a third design system gets a correct one with no edit here.
+ *
+ * WHICH TOKENS, AND WHY NOT THE OBVIOUS ONE. A scrollbar thumb is a user
+ * interface component, so WCAG 1.4.11 asks 3:1 against what it sits on. That
+ * rules out the intuitive pick: `border-default` is the token a thumb "should"
+ * use by name, and it fails. Contrast measured against each site's own sidebar
+ * background, both modes, both brands:
+ *
+ *   token                       alt light  alt dark  sl light  sl dark
+ *   border-default                 2.17       5.51      1.65      2.00   ✗
+ *   border-default-strong          2.08       9.16      9.53      6.75   ✗
+ *   content-disabled-default       6.19       3.07      6.19      3.07   ✓  ← rest
+ *   content-default-weak          11.37       9.16      7.14      6.75   ✓  ← hover
+ *   content-default               19.03      17.89     17.93     18.10   ✓
+ *
+ * `border-default` and `border-default-strong` each pass in ONE brand and fail
+ * in the other, which is the trap in a multi-brand system: a token that looks
+ * right on the site you are testing is not a token that is right. The two
+ * chosen clear 3:1 in all four combinations, and 3.07 is the tight one — the
+ * resting thumb on a dark sidebar. Anything quieter than that fails somewhere.
+ *
+ * The rest/hover split is also a light-vs-dark split in the values themselves:
+ * `content-default-weak` resolves #3a3a3a on the light altitude sidebar and
+ * #bdb39e on the dark one — it darkens against white and lightens against
+ * black, which is the thing a single literal grey cannot do.
+ */
+.sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space) var(--al-semantic-space-md);
+
+  /*
+   * NO `scrollbar-gutter: stable` HERE, and it was tried. The argument for it
+   * is real — the search field filters this nav in place, so narrowing 68 items
+   * to 3 removes the scrollbar and shifts every remaining item sideways — but
+   * the property reserves the gutter unconditionally, including on the
+   * platforms where the scrollbar is an OVERLAY and costs no layout space to
+   * begin with. Measured in this repo's Playwright Chromium: without it the
+   * nav's clientWidth is 263 whether the list overflows or not (no jump to
+   * fix); with it, 253 in both states — a permanent 10px of dead column bought
+   * to solve a shift that browser never had. It belongs here only once someone
+   * has confirmed the jump on a classic-scrollbar platform.
+   */
+
+  /*
+   * The standard properties. Chromium 121+, Firefox and Safari 18.2+ use these
+   * and IGNORE the `::-webkit-scrollbar` rules below once `scrollbar-width` is
+   * anything but `auto` — the two blocks are alternatives, not layers, which is
+   * why they are kept in sync by hand rather than one overriding the other.
+   */
+  scrollbar-width: thin;
+  scrollbar-color: var(--al-semantic-color-content-disabled) transparent;
+}
+
+/*
+ * Hovering the NAV, not the thumb: `scrollbar-color` has no thumb-level hover
+ * state, so this is the only hover the standard properties can express. It
+ * reads well anyway — the bar stays quiet until the pointer is in the column
+ * that owns it, then becomes solid enough to aim at.
+ */
+.sidebar__nav:hover {
+  scrollbar-color: var(--al-semantic-color-content-weak) transparent;
+}
+
+/*
+ * Safari before 18.2, which supports neither standard property. Same two
+ * tokens, so the two implementations cannot drift in colour — only in the
+ * shape, which the pseudo-elements can express and the standard ones cannot:
+ * a transparent border plus `background-clip: content-box` insets the thumb
+ * into a 4px pill instead of filling the full 10px trough.
+ */
+.sidebar__nav::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background-color: var(--al-semantic-color-content-disabled);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: var(--al-semantic-border-radius-pill);
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background-color: var(--al-semantic-color-content-weak);
+}
+
+.sidebar__nav {
+  /* A row's text inset: <al-list-item>'s margin plus its padding
+     (list-item.scss). Headings and nested groups are measured from it. */
+  --sidebar-row-inline: calc(var(--al-semantic-space-3xs) + var(--al-semantic-space-xs));
+}
+
+/*
+ * A group heading is a row like the items under it (owner QA 2026-12-14):
+ * the same block and inline padding, so its label sits on the rows' text
+ * column, and the caret at the row's far end, as on <al-accordion>.
+ */
+.sidebar__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--al-semantic-space-xs);
+  color: var(--al-semantic-color-content-weak);
+  margin: 0;
+  padding: var(--al-semantic-space-xs) var(--sidebar-row-inline);
+}
+
+/* Top-level sections are divided by a rule on the section, not the heading. */
+.sidebar__nav > .sidebar__section + .sidebar__section {
+  margin-block-start: var(--al-semantic-space-sm);
+  padding-block-start: var(--al-semantic-space-sm);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
+}
+
+/*
+ * The groups nested under COMPONENTS (FOUNDATIONS … TEMPLATES) indent by one
+ * text inset: each nested group's guide runs down its parent's text column,
+ * and its heading and rows share their own text column beside it.
+ */
+.sidebar__nested {
+  padding-inline-start: var(--sidebar-row-inline);
+}
+
+/* `al-list` is display: contents, so the guide sits on a wrapper. An inset
+   shadow, not a border, so it takes no width and the rows' text stays on the
+   heading's column. */
+.sidebar__branch {
+  box-shadow: inset var(--al-semantic-border-width) 0 0 var(--al-semantic-color-border-weak);
+}
+
+.sidebar__nav al-list:not(:defined) {
+  display: block;
+}
+
+.sidebar__nav al-list-item:not(:defined) {
+  display: block;
+  margin: 0 var(--al-semantic-space-3xs) 1px;
+  padding: var(--al-semantic-space-xs);
+  @include al-recipe-typography-body-sm;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar__nav al-list-item:not(:defined):last-child {
+  margin-block-end: 0;
+}
+
+/*
+ * The group header is the <summary> of a collapsible <details>
+ * (SidebarSection.astro). `display: flex` already drops Chromium's and
+ * Firefox's disclosure triangle; WebKit draws its own through the pseudo-
+ * element, so that goes too, and the caret below replaces both.
+ */
+summary.sidebar__group {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+summary.sidebar__group::-webkit-details-marker {
+  display: none;
+}
+
+summary.sidebar__group:hover {
+  color: var(--al-semantic-color-content);
+}
+
+/* Collapsed, the next group's top margin alone spaces the headers. */
+
+.sidebar__group-label {
+  min-width: 0;
+}
+
+/* Its size before <al-icon> upgrades too, or every group header grows 2px when
+   it does and the sidebar's restored scroll position drifts by that much. */
+.sidebar__group-caret:not(:defined) {
+  display: inline-block;
+  inline-size: var(--al-semantic-size-icon-sm);
+  block-size: var(--al-semantic-size-icon-sm);
+}
+
+.sidebar__group-caret {
+  transition: transform var(--al-semantic-animation-duration-fast) var(--al-semantic-animation-easing-standard);
+}
+
+.sidebar__section:not([open]) .sidebar__group-caret {
+  transform: rotate(-90deg);
+}
+
+.sidebar__foot {
+  border-top: 1px solid var(--al-semantic-color-border-strong);
+  padding: var(--al-semantic-space) var(--al-semantic-space);
+  display: flex;
+  flex-direction: column;
+  gap: var(--al-semantic-space-sm);
+}
+
+.sidebar__foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* FOR AGENTS — the llms.txt / Markdown-twin links at the sidebar foot. */
+.sidebar__agents {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--al-semantic-space-2xs) var(--al-semantic-space-sm);
+  @include al-recipe-typography-code-xs;
+}
+
+.sidebar__agents a {
+  color: var(--al-semantic-color-content-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--al-semantic-space-3xs);
+}
+
+/* ------------------------------------------------------------- blueprint */
+
+/*
+ * The grid is drawn at 60% of `--line-weak` rather than at full strength.
+ *
+ * `color-mix` and not `opacity`: the grid is a background-image ON the element,
+ * so an `opacity` here would fade the hero copy, the buttons and — on the
+ * playground stage, which is also a `.blueprint` — the live component sitting
+ * on top of it. Mixing toward transparent moves only the paint.
+ *
+ * It is 60% of a token rather than a fourth hardcoded grey, so it still tracks
+ * the brand: Altitude dark mixes from #616161, Southleft dark from #4a453a.
+ * The tick marks at the grid corners are the ACCENT (`.blueprint__tick`) and
+ * are deliberately left at full strength — they are the one part of this
+ * backdrop meant to be legible.
+ */
+.blueprint {
+  position: relative;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--al-semantic-color-border-weak) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--al-semantic-color-border-weak) 60%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.blueprint--sm {
+  background-size: 40px 40px;
+}
+
+.blueprint__tick {
+  position: absolute;
+  @include al-recipe-typography-code-sm;
+  color: var(--al-semantic-color-content-primary);
+}
+
+.blueprint__tick--tl {
+  top: 6px;
+  left: 10px;
+}
+
+.blueprint__tick--tr {
+  top: 6px;
+  right: 10px;
+}
+
+.blueprint__tick--bl {
+  bottom: 6px;
+  left: 10px;
+}
+
+.blueprint__tick--br {
+  bottom: 6px;
+  right: 10px;
+}
+
+/* ----------------------------------------------------------------- cards */
+
+/* A card that is a link: the <a> wraps an <al-card>, which draws the
+   surface. The page owns only the link and its hover lift. */
+.card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--al-semantic-animation-duration-short) var(--al-semantic-animation-easing);
+}
+
+.card-link > al-card {
+  block-size: 100%;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  transform: translate(calc(var(--al-semantic-space-3xs) * -1), calc(var(--al-semantic-space-3xs) * -1));
+  color: inherit;
+}
+
+/* The lift needs its hard offset shadow, or the card only jumps (it was
+   dropped when these became al-card). Set through the card's generated
+   Tier 4 hook, never by restyling the card. */
+.card-link:hover > al-card,
+.card-link:focus-visible > al-card {
+  --al-component-card-shadow: 6px 6px 0 var(--al-semantic-color-content-primary);
+}
+
+/* A component tile is a .card-link around an <al-card>; only its text is styled here.
+   A grid, so the card stretches to the row's height like the other tiles in it. */
+.card-link.tile {
+  display: grid;
+}
+
+.tile__name {
+  @include al-recipe-typography-body-sm-medium;
+}
+
+/* Arrangement lives on <al-layout variant="grid">; this is hooks-only
+ * (spec 2026-08-28-southleft-docs-parity-with-example-site, R4). The
+ * margin-bottom moved to .grid-tiles-wrap (ComponentsIndexPage.astro) since
+ * al-layout's :host is `display: contents` and cannot carry it. */
+.grid-tiles {
+  --al-layout-template: repeat(auto-fill, minmax(168px, 1fr));
+  --al-layout-gap: var(--al-semantic-space-sm);
+}
+
+.grid-tiles-wrap {
+  margin-bottom: var(--al-semantic-space-3xl);
+}
+
+/* --------------------------------------------------------------- top bar */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--al-semantic-space);
+  padding: var(--al-semantic-space-sm) var(--al-semantic-space-3xl);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+  color: var(--al-semantic-color-content-weak);
+}
+
+/* The four-up arrangement is an <al-layout variant="grid" columns="4"> inside
+ * this wrapper now (OverviewPage.astro, R4); the wrapper keeps the box-model a
+ * display:contents layout host cannot carry. */
+.statbar {
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+}
+
+/* Each cell is an <al-stat>, set to the bar's look through its hooks: a
+   body-md-semibold value over a kicker label, no tile. */
+.statbar__cell {
+  --al-component-stat-background: transparent;
+  --al-component-stat-border-radius: var(--al-semantic-border-radius-none);
+  --al-component-stat-padding: var(--al-semantic-space-xl) var(--al-semantic-space-3xl);
+  --al-component-stat-gap: var(--al-semantic-space-sm);
+  --al-component-stat-label-color: var(--al-semantic-color-content-weak);
+  @include al-recipe-typography-body-md-semibold-hooks(--al-component-stat-value);
+  @include al-recipe-typography-kicker-xs-hooks(--al-component-stat-label);
+}
+
+  /* No tile border; a weak rule between cells instead. */
+.statbar__cell {
+  --al-component-stat-border-width: var(--al-semantic-border-width-none);
+  --al-component-stat-border-color: var(--al-semantic-color-border-weak);
+}
+
+.statbar__cell + .statbar__cell {
+  --al-component-stat-border-width: 0 0 0 var(--al-semantic-border-width);
+}
+
+/* ------------------------------------------------------------------ code */
+
+
+.chip-tag {
+  @include al-recipe-typography-code-xs;
+  border: 1px solid var(--al-semantic-color-border-strong);
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space-xs);
+  white-space: nowrap;
+}
+
+.chip-tag--weak {
+  border-color: var(--al-semantic-color-border-weak);
+  color: var(--al-semantic-color-content-weak);
+}
+
+/* The "Open in Figma" chip sits in the same title row as the tag chips, so it
+   inherits their shape and only differs by being a link. Underline on hover
+   rather than always, so a row of chips still reads as one row. */
+.chip-tag--figma {
+  color: var(--al-semantic-color-content-primary);
+  border-color: var(--al-semantic-color-border-strong);
+  text-decoration: none;
+}
+
+.chip-tag--figma:hover,
+.chip-tag--figma:focus-visible {
+  text-decoration: underline;
+}
+
+/* -------------------------------------------------------------- playground */
+
+.pg {
+  border: 1px solid var(--al-semantic-color-border-strong);
+  display: grid;
+  /*
+   * `minmax(0, 1fr)` and not `1fr`. A grid track's default minimum is
+   * min-content, so a wide preview — a hero with a 72px display headline, a
+   * header with a full nav — pushes the track past the page instead of being
+   * constrained by it, and the whole playground scrolls sideways. Capping the
+   * minimum at 0 makes the track obey the container, which is what lets the
+   * component reflow the way it would on a real page.
+   */
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.pg__stage {
+  position: relative;
+  min-height: 280px;
+  background: var(--al-semantic-color-layer-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--al-semantic-space-4xl) var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);
+}
+
+/*
+ * Full-bleed stage for organisms (Playground.astro sets this from the derived
+ * tier). The default stage centres a shrink-wrapped element inside 40px of
+ * padding; a page section needs the whole column instead, top-aligned, with
+ * only the label's headroom kept so it does not sit on the component.
+ */
+/*
+ * A page section gets the whole row, with its controls stacked underneath
+ * rather than beside it. Sharing the row with a 280px control column leaves a
+ * hero, a header or a footer rendering at roughly two thirds of the measure —
+ * which is the one thing about an organism a preview has to get right.
+ */
+.pg--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pg--stacked .pg__controls {
+  border-left: 0;
+  border-top: 1px solid var(--al-semantic-color-border-strong);
+  max-height: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--al-semantic-space-xl);
+}
+
+/* Nothing to toggle — the stage takes the row rather than sitting beside a
+   280px column with a sentence in it. */
+.pg--no-controls {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pg__stage--full {
+  display: block;
+  align-items: initial;
+  justify-content: initial;
+  padding: var(--al-semantic-space-2xl) 0 0;
+}
+
+/*
+ * `<f-po>` is the base library's Storybook-only "flexible placeholder" element
+ * (.storybook/components/f-po/f-po). Seven stories slot one in to stand for
+ * "whatever the consumer puts here". It lives under the library's Storybook
+ * config rather than in its published exports, so it is not a component this
+ * site can register — an unregistered custom element renders as bare inline
+ * text, which reads like a bug rather than like a placeholder. Giving it the
+ * dashed box it has in Storybook restores the meaning without importing it.
+ */
+[data-pg-example] f-po {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--al-semantic-space-sm) var(--al-semantic-space);
+  border: 1px dashed var(--al-semantic-color-border-strong);
+  border-radius: var(--al-semantic-border-radius-xs);
+  @include al-recipe-typography-kicker-sm-semibold;
+  color: var(--al-semantic-color-content-weak);
+  text-transform: uppercase;
+}
+
+.pg__stage--full > [data-pg-mount] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The stage is also a grid ITEM, so it needs the same escape from min-content
+   sizing that the track above does. */
+.pg__stage {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pg__stage-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+}
+
+/*
+ * LOADING STATE.
+ *
+ * The stage is server-rendered with `data-pg-loading` set and the inline
+ * script in Playground.astro removes it once the element has upgraded AND
+ * painted. So these rules describe the page as it ARRIVES, and the default —
+ * the rules further up this file — is the finished state.
+ *
+ * What is being hidden is worth naming: an Altitude tag before its class is
+ * registered is an unknown element, which the browser lays out as an inline
+ * box containing its slotted text. A reader watching that window sees the
+ * word "Button" in body copy, then a button — which reads as a rendering bug
+ * rather than as loading. `visibility` and not `display`: the mount keeps its
+ * box, so nothing on the page moves when the preview appears.
+ */
+.pg__stage[data-pg-loading] [data-pg-mount] {
+  visibility: hidden;
+}
+
+.pg__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--al-semantic-space-sm);
+  /* Above the blueprint backdrop, below nothing else — the stage has no other
+     positioned children except its label, which sits in a corner. */
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pg__stage:not([data-pg-loading]) .pg__loading {
+  display: none;
+}
+
+.pg__loading-spinner {
+  width: 22px;
+  height: 22px;
+  border: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
+  border-top-color: var(--al-semantic-color-content-primary);
+  border-radius: 50%;
+  animation: pg-spin var(--al-semantic-animation-duration-loop) linear infinite;
+}
+
+@keyframes pg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * Reduced motion gets a slow pulse rather than nothing at all: the spinner's
+ * whole job is to say "this is still coming", and a frozen ring says the
+ * opposite. Opacity, not rotation — no vestibular trigger.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .pg__loading-spinner {
+    animation: pg-pulse var(--al-semantic-animation-duration-cinematic) ease-in-out infinite;
+    border-top-color: var(--al-semantic-color-border-weak);
+    background: var(--al-semantic-color-content-primary);
+  }
+
+  @keyframes pg-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+.pg__controls {
+  border-left: 1px solid var(--al-semantic-color-border-strong);
+  padding: var(--al-semantic-space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--al-semantic-space-md);
+  overflow-y: auto;
+  max-height: 520px;
+}
+
+.pg__control-label {
+  margin-bottom: var(--al-semantic-space-sm);
+}
+
+.pg__text {
+  width: 100%;
+  border: 1px solid var(--al-semantic-color-border-strong);
+  background: transparent;
+  color: var(--al-semantic-color-content);
+  @include al-recipe-typography-code-xs;
+  padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
+}
+
+.pg__flags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--al-semantic-space-xs);
+}
+
+/* Icon-slot toggles (T24) — one `.pg__flag` per before/after slot, each with
+   a compact <al-combobox> search revealed underneath once switched on. */
+.pg__icon-slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--al-semantic-space);
+}
+
+.pg__icon-slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--al-semantic-space-xs);
+  min-width: 0;
+}
+
+.pg__icon-search {
+  min-width: 0;
+}
+
+.pg__icon-search al-combobox {
+  display: block;
+  @include al-recipe-typography-code-xs;
+}
+
+.pg__code {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--al-semantic-color-border-strong);
+}
+
+/* The snippet's disclosure row — same mono voice and `+`/`−` glyph as the
+   page sections (DocsSection), sized to the playground's tab strip. */
+.pg__code-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--al-semantic-space-sm);
+  padding: var(--al-semantic-space-sm) var(--al-semantic-space-md);
+  @include al-recipe-typography-kicker-xs-semibold;
+  color: var(--al-semantic-color-content);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.pg__code-summary:hover {
+  color: var(--al-semantic-color-content-primary);
+}
+
+.pg__code-summary:focus-visible {
+  outline: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-focus-ring);
+  outline-offset: calc(var(--al-semantic-border-width-md) * -1);
+}
+
+/* The box that carries the rule under the code toolbar; the al-layout inside arranges it. */
+.pg__tabs {
+  border-bottom: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
+}
+
+/* ------------------------------------------------------------ data tables */
+
+.spec-table {
+  margin-bottom: var(--al-semantic-space-3xl);
+}
+
+.spec-table__head,
+.spec-table__row {
+  display: grid;
+  gap: var(--al-semantic-space);
+  align-items: baseline;
+}
+
+.spec-table--props .spec-table__head,
+.spec-table--props .spec-table__row {
+  grid-template-columns: 170px minmax(0, 1fr) 130px;
+}
+
+.spec-table--pair .spec-table__head,
+.spec-table--pair .spec-table__row {
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+
+.spec-table__head {
+  padding: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
+}
+
+.spec-table__row {
+  padding: var(--al-semantic-space-sm) 0;
+  border-top: 1px solid var(--al-semantic-color-border-weak);
+}
+
+.spec-table__name {
+  @include al-recipe-typography-code-xs;
+  color: var(--al-semantic-color-content-primary);
+  word-break: break-word;
+}
+
+.spec-table__type {
+  @include al-recipe-typography-code-xs;
+  color: var(--al-semantic-color-content-weak);
+  word-break: break-word;
+}
+
+.spec-table__default {
+  @include al-recipe-typography-code-xs;
+  word-break: break-word;
+}
+
+.spec-table__desc {
+  display: block;
+  @include al-recipe-typography-body-xs;
+  color: var(--al-semantic-color-content-weak);
+  margin-top: var(--al-semantic-space-xs);
+}
+
+.empty-note {
+  @include al-recipe-typography-code-xs;
+  color: var(--al-semantic-color-content-weak);
+  padding: var(--al-semantic-space) 0 var(--al-semantic-space-2xl);
+  border-top: 1px solid var(--al-semantic-color-border-weak);
+}
+
+/* ------------------------------------------------------------------ misc */
+
+.site-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--al-semantic-space);
+  padding: var(--al-semantic-space-md) var(--al-semantic-space-3xl);
+  color: var(--al-semantic-color-content-weak);
+}
+
+.stack-56 {
+  padding: var(--al-semantic-space-4xl) var(--al-semantic-space-4xl);
+  border-bottom: 1px solid var(--al-semantic-color-border-strong);
+}
+
+@media (max-width: 900px) {
+  .shell {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+
+    /*
+     * Fill the viewport so a page shorter than the screen ends on the
+     * shell's own surface rather than a strip of `<body>` below it.
+     */
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--al-semantic-color-border-strong);
+  }
+
+  .page {
+    padding: var(--al-semantic-space-2xl) var(--al-semantic-space-md);
+  }
+
+  .pg {
+    grid-template-columns: 1fr;
+  }
+
+  .pg__controls {
+    border-left: none;
+    border-top: 1px solid var(--al-semantic-color-border-strong);
+    max-height: none;
+  }
+
+  .statbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

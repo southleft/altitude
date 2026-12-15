@@ -26,16 +26,16 @@
    * Label row: what is measured at the start, the value as read at the end.
    */
   .al-c-meter__header {
-    @include al-theme-typography-body-sm;
+    @include al-recipe-typography-body-sm;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--al-theme-space-xs);
-    margin-block-end: var(--al-theme-space-xxs);
-    color: var(--al-theme-color-content-neutral-default);
+    gap: var(--al-semantic-space-xs);
+    margin-block-end: var(--al-semantic-space-2xs);
+    color: var(--al-semantic-color-content);
 
     .al-c-meter--sm & {
-      @include al-theme-typography-body-xs;
+      @include al-recipe-typography-body-xs;
     }
 
     .al-c-meter--label-hidden & {
@@ -51,7 +51,7 @@
   .al-c-meter__value {
     @include al-tabular-nums;
     flex: none;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   /**
@@ -60,14 +60,14 @@
    * colors drop backgrounds, and a meter is nothing but backgrounds.
    */
   .al-c-meter__track {
-    block-size: var(--al-theme-space-xs);
+    block-size: var(--al-semantic-space-xs);
     overflow: hidden;
-    border-radius: var(--al-theme-border-radius-pill);
-    background-color: var(--al-theme-color-border-neutral-weak);
-    outline: var(--al-theme-border-width) solid transparent;
+    border-radius: var(--al-semantic-border-radius-pill);
+    background-color: var(--al-semantic-color-border-weak);
+    outline: var(--al-semantic-border-width) solid transparent;
 
     .al-c-meter--sm & {
-      block-size: var(--al-theme-space-xxs);
+      block-size: var(--al-semantic-space-2xs);
     }
   }
 
@@ -79,24 +79,24 @@
    */
   .al-c-meter__fill {
     block-size: 100%;
-    border-block-start: var(--al-theme-space-xs) solid transparent;
+    border-block-start: var(--al-semantic-space-xs) solid transparent;
     border-radius: inherit;
-    background-color: var(--al-theme-color-content-info-default);
+    background-color: var(--al-semantic-color-content-info);
 
     .al-c-meter--sm & {
-      border-block-start-width: var(--al-theme-space-xxs);
+      border-block-start-width: var(--al-semantic-space-2xs);
     }
 
     .al-c-meter--success & {
-      background-color: var(--al-theme-color-content-success-default);
+      background-color: var(--al-semantic-color-content-success);
     }
 
     .al-c-meter--warning & {
-      background-color: var(--al-theme-color-content-warning-default);
+      background-color: var(--al-semantic-color-content-warning);
     }
 
     .al-c-meter--danger & {
-      background-color: var(--al-theme-color-content-danger-default);
+      background-color: var(--al-semantic-color-content-danger);
     }
   }
 }

@@ -27,7 +27,7 @@
  * artifacts: "a generated artifact is gated by re-running its generator, not by
  * a second, independently-drifting parser." gates.json is NOT generated — its
  * `purpose` and `needs` are human judgement — but its `ci` field is a pure fact
- * about .github/workflows/v2-checks.yml, so that half IS re-derived from the
+ * about .github/workflows/checks.yml, so that half IS re-derived from the
  * workflow and diffed, rather than trusted.
  *
  * Zero npm dependencies. Node built-ins only.
@@ -120,7 +120,7 @@ function parseArgs(argv) {
     usage(`--tier must be one of ${TIERS.join(' | ')} | all (got "${opts.tier}")`);
   }
   if (!opts.manifest) opts.manifest = join(opts.root, '.altitude', 'gates.json');
-  if (!opts.workflow) opts.workflow = join(opts.root, '.github', 'workflows', 'v2-checks.yml');
+  if (!opts.workflow) opts.workflow = join(opts.root, '.github', 'workflows', 'checks.yml');
   return opts;
 }
 
@@ -137,7 +137,7 @@ run-gates.mjs — run the gates declared in .altitude/gates.json
   --list                       print the inventory and exit
   --json                       machine-readable output
   --check-ci                   cross-check the manifest against
-                               ${'.github/workflows/v2-checks.yml'} in both directions
+                               ${'.github/workflows/checks.yml'} in both directions
   --timeout <ms>               per-gate timeout (default 900000)
 
 Manifest: ${MANIFEST}
@@ -246,11 +246,6 @@ function makeProbes(root) {
     tokens: async () => {
       const p = 'libs/al-web-components/styles/dist/tokens.json';
       return { ok: has(p), detail: has(p) ? `${p} present` : `${p} absent — run \`pnpm --filter @southleft/al-web-components build:tokens\`` };
-    },
-
-    'tokens-v5': async () => {
-      const p = 'libs/al-web-components/styles/dist-v5/css';
-      return { ok: has(p), detail: has(p) ? `${p}/ present` : `${p}/ absent — run \`pnpm --filter @southleft/al-web-components build:tokens\`` };
     },
 
     cem: async () => {

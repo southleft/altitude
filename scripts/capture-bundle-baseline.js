@@ -43,7 +43,7 @@ function walk(dir, rootStrip) {
     // reads as a full add/remove of the package, and `check-bundle-budget.js`'s
     // per-file lookup misses on every entry. The baseline must be identical
     // regardless of which platform captured it. Same class of bug as the one
-    // fixed in capture-token-baseline.js (`relPosix`).
+    // fixed in capture-token-baseline.cjs (`relPosix`).
     else out.push({ rel: path.relative(rootStrip, p).split(path.sep).join('/'), bytes: st.size });
   }
   return out;

@@ -5,17 +5,17 @@
  * (`MOTION_DESIGN.md` sections 4.2 and 10). Three changes on the way in:
  *
  * 1. TIMING REFS ARE RETARGETED onto Altitude's role tokens, each with a
- *    tier-1 fallback: `var(--al-theme-animation-duration-role-base,
- *    var(--al-animation-duration-2))`. That fallback shape is not decoration —
+ *    `:root` semantic fallback: `var(--al-semantic-animation-duration-base,
+ *    var(--al-semantic-animation-duration))`. That fallback shape is not decoration —
  *    Altitude's role tokens deliberately have NO `:root` default
- *    (`.altitude/AXES.md` section 2.3), so the tier-1 value is what an unthemed
+ *    (`.altitude/AXES.md` section 2.3), so the fallback is what an unthemed
  *    element actually gets, and the role token only wins when an `<al-theme>`
  *    declares it. The payoff: `motion="reduced"` zeroes the role duration and
  *    every sequence here collapses to instant, and `motion="expressive"`
  *    lengthens them and swaps in the spring curve — all without this file
  *    knowing the axis exists.
  *
- *    This also gives `--al-theme-animation-timing-role-emphasized` its first
+ *    This also gives `--al-semantic-animation-easing-emphasized` its first
  *    consumer; it was declared at `theme.scss:106` and read by nothing.
  *
  * 2. THE `choreography-` KEY PREFIX IS DROPPED. In the source it disambiguated
@@ -35,13 +35,13 @@
 // --- Duration refs: role token first, tier-1 default as the fallback ---------
 
 /** Micro-feedback. Unthemed: 0.1s. */
-const FAST = 'var(--al-theme-animation-duration-role-fast, var(--al-animation-duration-1))';
+const FAST = 'var(--al-semantic-animation-duration-fast, var(--al-semantic-animation-duration-short))';
 
 /** Standard UI transitions. Unthemed: 0.2s. */
-const BASE = 'var(--al-theme-animation-duration-role-base, var(--al-animation-duration-2))';
+const BASE = 'var(--al-semantic-animation-duration-base, var(--al-semantic-animation-duration))';
 
 /** Large surface open/close. Unthemed: 0.4s. */
-const SLOW = 'var(--al-theme-animation-duration-role-slow, var(--al-animation-duration-4))';
+const SLOW = 'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-long))';
 
 /**
  * Grand, deliberate reveals. Unthemed: 1.2s — the rung this spec added to
@@ -51,14 +51,14 @@ const SLOW = 'var(--al-theme-animation-duration-role-slow, var(--al-animation-du
  * vocabulary, and it is preferable to leaving the token axis-blind — which
  * would mean it kept animating for a full 1.2s under `motion="reduced"`.
  */
-const CINEMATIC = 'var(--al-theme-animation-duration-role-slow, var(--al-animation-duration-12))';
+const CINEMATIC = 'var(--al-semantic-animation-duration-slow, var(--al-semantic-animation-duration-cinematic))';
 
 // --- Easing refs -------------------------------------------------------------
 
-const ENTRANCE = 'var(--al-theme-animation-timing-role-standard, var(--al-animation-timing-entrance))';
-const EXIT = 'var(--al-theme-animation-timing-role-standard, var(--al-animation-timing-exit))';
-const GENTLE = 'var(--al-theme-animation-timing-role-standard, var(--al-animation-timing-gentle))';
-const EMPHASIZED = 'var(--al-theme-animation-timing-role-emphasized, var(--al-animation-timing-emphasized))';
+const ENTRANCE = 'var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing-entrance))';
+const EXIT = 'var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing-exit))';
+const GENTLE = 'var(--al-semantic-animation-easing-standard, var(--al-semantic-animation-easing-gentle))';
+const EMPHASIZED = 'var(--al-semantic-animation-easing-emphasized, var(--al-semantic-animation-easing-decelerate))';
 
 export type MotionDirection = 'forward' | 'reverse' | 'center-out' | 'edges-in';
 

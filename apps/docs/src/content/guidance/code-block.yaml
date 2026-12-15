@@ -1,0 +1,63 @@
+purpose: >-
+  A block of code, such as an install command, a snippet or a whole page. It
+  renders a real pre and code, keeps the text's whitespace and scrolls
+  sideways rather than wrapping, with an optional caption label and copy
+  button.
+
+whenToUse:
+  - >-
+    A snippet the reader copies or reads line by line: setup steps, an example
+    of an element's markup, a configuration file.
+  - >-
+    A command, with `label` naming the language or the step and `hasCopy` so
+    it can be pasted straight into a terminal.
+
+whenNotToUse:
+  - text: >-
+      One literal inside a sentence, such as a tag name or a token. That is
+      inline code.
+    instead: code
+  - text: >-
+      A keyboard shortcut. Keys are key caps.
+    instead: kbd
+
+dos:
+  - >-
+    Set `data-al-color-scheme="dark"` on the block for dark code in a light
+    page, as on any element.
+  - >-
+    Use `size="sm"` for short snippets inside a panel or beside a demo.
+
+donts:
+  - >-
+    Don't wrap long lines by hand; the block scrolls sideways so the code
+    stays exactly as written.
+  - >-
+    Don't put prose in it. Explain the code in the text around the block.
+
+accessibility:
+  - >-
+    With a `label` it is a figure whose caption names the code, so assistive
+    technology announces what the block is.
+  - >-
+    The copy button announces its result, so the reader knows the code was
+    copied without moving focus.
+
+content:
+  - >-
+    Make every snippet runnable as shown: real names, real values, no
+    placeholders the reader has to spot.
+
+sources:
+  - path: libs/al-web-components/components/code-block/code-block.ts
+    contains: keeps the slotted text
+    note: >-
+      The pre keeps whitespace and overflow scrolls.
+  - path: libs/al-web-components/components/code-block/code-block.ts
+    contains: the head IS the figure
+    note: >-
+      With a label the head is the figcaption of a figure.
+  - path: libs/al-web-components/components/code-block/code-block.ts
+    contains: copies the
+    note: >-
+      The copy button reads the code from the slotted text on every change.

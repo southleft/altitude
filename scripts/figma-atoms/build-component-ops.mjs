@@ -130,7 +130,7 @@ function simplify(node, v, depth = 0) {
     textColorLit: node.computed.fc || null,   // light-tree value; roots above prefer dark
     stroke: t['border-top-color'] ? { color: v(t['border-top-color']), width: v(t['border-top-width']) } : undefined,
     radius: t['border-top-left-radius'] ? v(t['border-top-left-radius']) : undefined,
-    // Focus rings (al-focus mixin = outline), disabled opacities and shadows land on
+    // Focus rings (al-recipe-focus-ring mixin = outline), disabled opacities and shadows land on
     // DESCENDANTS as often as on the root — without these the state signature is blind
     // to them (toggle's :focus-visible lives on its hidden input).
     opacity: t['opacity'] ? v(t['opacity']) : undefined,
@@ -272,7 +272,7 @@ for (const entry of scopePlan(PLAN, SC)) {
         gap: calcLit(root.authored['gap'] || root.authored['column-gap'], root.computed.gap)
           || v(t['column-gap'] || t['gap']),
         // Focus renders as a 2px stroke in this library, not a CSS outline.
-        // Width/colour come from the measured al-focus tokens; the literals are only
+        // Width/colour come from the measured al-recipe-focus-ring tokens; the literals are only
         // the fallback for components whose focus ring lives on an unmeasured node.
         focusRing: stateName === 'Focus'
           ? {

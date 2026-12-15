@@ -1,0 +1,55 @@
+purpose: >-
+  Key/value pairs on real description lists: status counts, a component's
+  facts, a token's properties. Each pair is an al-description-item that
+  renders its own dl, dt and dd, and every item takes the list's orientation
+  and dividers.
+
+whenToUse:
+  - >-
+    Facts about one thing, each a short value with a name, such as a
+    component's Figma set, variant count and last sync.
+  - >-
+    A short list of counts, as rows with `orientation="horizontal"` and
+    `hasDividers`.
+
+whenNotToUse:
+  - text: >-
+      Rows the reader compares column by column or sorts. That is a table.
+    instead: table
+  - text: >-
+      One headline number with a label and a trend.
+    instead: stat
+
+dos:
+  - >-
+    Nest the items in an `al-layout` inside the list for a grid or a wrapping
+    row; the list still reaches every item.
+  - >-
+    Keep terms short and values scannable: a number, a date, a literal.
+
+donts:
+  - >-
+    Don't put a description list inside an item; a nested pair is a sign the
+    data wants a table.
+  - >-
+    Don't arrange items with your own wrapper; use `al-layout`, which the list
+    still reaches.
+
+accessibility:
+  - >-
+    Each pair is a real dl with a dt and a dd, so each value is announced with
+    its term.
+
+content:
+  - >-
+    Write terms as nouns in sentence case, without a trailing colon.
+
+sources:
+  - path: libs/al-web-components/components/description-list/description-list.ts
+    contains: '`orientation` and `hasDividers`'
+    note: >-
+      The list hands orientation and hasDividers to each item.
+  - path: libs/al-web-components/components/description-list/description-list.ts
+    contains: however deep the al-layout nests it
+    note: >-
+      Items are found through a nested al-layout.

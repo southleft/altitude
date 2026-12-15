@@ -16,7 +16,7 @@ import '../text-block/text-block';
  *
  * It carries no palette. A design system's LOOK is the token bundle the page
  * loads (`@southleft/al-web-components/project/<id>.css`), one file per system,
- * and this element mirrors `mode` onto the host as `data-al-mode` so that
+ * and this element mirrors `mode` onto the host as `data-al-color-scheme` so that
  * bundle's blocks can match. There is no `brand` attribute: this fixture
  * renders Altitude because it loaded Altitude's tokens.
  *
@@ -30,9 +30,9 @@ export default {
   parameters: { status: { type: 'stable' } },
   argTypes: {
     mode: { control: 'radio', options: ['light', 'dark'] },
-    density: { control: 'radio', options: ['compact', 'cozy', 'comfortable'] },
-    contrast: { control: 'radio', options: ['normal', 'more'] },
-    motion: { control: 'radio', options: ['full', 'reduced', 'expressive'] },
+    density: { control: 'radio', options: ['default', 'compact', 'comfortable'] },
+    contrast: { control: 'radio', options: ['weak', 'default', 'strong'] },
+    motion: { control: 'radio', options: ['default', 'reduced', 'expressive'] },
     shape: { control: 'radio', options: ['default', 'sharp', 'pill'] },
   },
 };
@@ -66,8 +66,8 @@ Default.args = { mode: 'light' };
  */
 export const TwoThemesOneDocument = () => html`
   <al-layout variant="grid" .columns=${2} gutter="md">
-    <al-theme mode="light">${Panel()}</al-theme>
-    <al-theme mode="dark">${Panel()}</al-theme>
+    <al-theme color-scheme="light">${Panel()}</al-theme>
+    <al-theme color-scheme="dark">${Panel()}</al-theme>
   </al-layout>
 `;
 
@@ -77,7 +77,7 @@ export const TwoThemesOneDocument = () => html`
  * dark. (Before mode became inheritable, the inner host re-lit its subtree.)
  */
 export const NestedInheritsMode = () => html`
-  <al-theme mode="dark">
+  <al-theme color-scheme="dark">
     <al-layout direction="column" gap="md">
       ${Panel()}
       <al-theme density="compact">${Panel()}</al-theme>
@@ -85,42 +85,46 @@ export const NestedInheritsMode = () => html`
   </al-theme>
 `;
 
-/** `density` — compact and cozy shrink the sm/md/lg space steps. */
+/**
+ * `density` — `compact` moves every space rung and the control heights one
+ * primitive step down; `comfortable` moves the spacing one step up.
+ */
 export const Density = () => html`
   <al-layout variant="grid" .columns=${3} gutter="md">
-    <al-theme mode="light" density="compact">${Panel()}</al-theme>
-    <al-theme mode="light" density="cozy">${Panel()}</al-theme>
-    <al-theme mode="light" density="comfortable">${Panel()}</al-theme>
+    <al-theme color-scheme="light" density="compact">${Panel()}</al-theme>
+    <al-theme color-scheme="light">${Panel()}</al-theme>
+    <al-theme color-scheme="light" density="comfortable">${Panel()}</al-theme>
   </al-layout>
 `;
 
 /** `shape` — repoints the radius role tokens. */
 export const Shape = () => html`
   <al-layout variant="grid" .columns=${2} gutter="md">
-    <al-theme mode="light" shape="sharp">${Panel()}</al-theme>
-    <al-theme mode="light" shape="pill">${Panel()}</al-theme>
+    <al-theme color-scheme="light" shape="sharp">${Panel()}</al-theme>
+    <al-theme color-scheme="light" shape="pill">${Panel()}</al-theme>
   </al-layout>
 `;
 
 /**
- * `contrast="more"` — neutral borders drawn in `currentColor` and disabled
- * content at full opacity (so it clears AA text contrast).
+ * `contrast` — slides the neutral background window (weak, default, strong)
+ * one rung along the colour scheme's ladder: `weak` quieter, `strong` louder.
  */
-export const ContrastMore = () => html`
-  <al-layout variant="grid" .columns=${2} gutter="md">
-    <al-theme mode="light">${Panel()}</al-theme>
-    <al-theme mode="light" contrast="more">${Panel()}</al-theme>
+export const Contrast = () => html`
+  <al-layout variant="grid" .columns=${3} gutter="md">
+    <al-theme color-scheme="light" contrast="weak">${Panel()}</al-theme>
+    <al-theme color-scheme="light">${Panel()}</al-theme>
+    <al-theme color-scheme="light" contrast="strong">${Panel()}</al-theme>
   </al-layout>
 `;
 
 /**
  * A second design system is a second STYLESHEET, not a second attribute value.
- * Its bundle is `:root, [data-al-project='<id>']`, so loading two of them in
- * one document means scoping each subtree with `data-al-project` — the page
+ * Its bundle is `:root, [data-al-theme='<id>']`, so loading two of them in
+ * one document means scoping each subtree with `data-al-theme` — the page
  * below loads Altitude's only, which is why this story shows one system rather
  * than pretending to show two. `pnpm test:brands` and `pnpm run brands:compare`
  * load both, properly scoped, and are where cross-system identity is proven.
  */
 export const Brands = () => html`
-  <al-theme mode="light" data-al-project="altitude">${Panel()}</al-theme>
+  <al-theme color-scheme="light" data-al-theme="altitude">${Panel()}</al-theme>
 `;

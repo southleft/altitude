@@ -57,14 +57,14 @@ import styles from './list-item.scss';
  * @fires {CustomEvent<string | { label: string; value: any; [key: string]: unknown }>} select - Fired when a row without `href` is activated (a click, or Enter or Space on its button), including a row that only toggles its nested items. `e.detail` is the row's `value`, not an object wrapping it. Bubbles and is composed. Not fired for disabled rows or link rows. Note the name matches the native `select` event; the React wrapper exposes it as `onListItemSelect`.
  *
  * @cssproperty --al-list-item-link-hover-background - Background of the row on hover, focus, `aria-selected="true"` and active; also overrides the current (`isCurrent`) fill. Defaults to the neutral-strong background (the danger-weak tint for an `isError` row, primary for a current row).
- * @cssproperty --al-list-item-link-width - Width of the row's interactive area. Defaults to `calc(100% - var(--al-theme-space-xxs))`.
- * @cssproperty --al-list-item-link-margin-inline-start - Inline-start margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.
- * @cssproperty --al-list-item-link-margin-inline-end - Inline-end margin of the row's interactive area. Defaults to `var(--al-theme-space-xxxs)`.
+ * @cssproperty --al-list-item-link-width - Width of the row's interactive area. Defaults to `calc(100% - var(--al-semantic-space-2xs))`.
+ * @cssproperty --al-list-item-link-margin-inline-start - Inline-start margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.
+ * @cssproperty --al-list-item-link-margin-inline-end - Inline-end margin of the row's interactive area. Defaults to `var(--al-semantic-space-3xs)`.
  * @cssproperty --al-list-item-link-marign-inline-start - Deprecated misspelling, still honoured as the fallback for both margins. Use the `margin` names above.
- * @cssproperty --al-list-item-link-padding-block-start - Top padding of the row. Defaults to `var(--al-theme-space-xs)`.
- * @cssproperty --al-list-item-link-padding-block-end - Bottom padding of the row. Defaults to `var(--al-theme-space-xs)`.
+ * @cssproperty --al-list-item-link-padding-block-start - Top padding of the row. Defaults to `var(--al-semantic-space-xs)`.
+ * @cssproperty --al-list-item-link-padding-block-end - Bottom padding of the row. Defaults to `var(--al-semantic-space-xs)`.
  * @cssproperty --al-list-item-link-padding-inline-start - Leading padding of the row. Inside an `<al-list>` this is written inline on every item by the list's nesting indentation, so set it on the item element (inline style) or not at all.
- * @cssproperty --al-list-item-link-padding-inline-end - Trailing padding of the row. Defaults to `var(--al-theme-space-xs)`.
+ * @cssproperty --al-list-item-link-padding-inline-end - Trailing padding of the row. Defaults to `var(--al-semantic-space-xs)`.
  */
 export class ALListItem extends ALElement {
   static el = 'al-list-item';

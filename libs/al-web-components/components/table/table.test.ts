@@ -142,6 +142,29 @@ describe('al-table (data-driven mode)', () => {
 });
 
 describe('al-table numeric columns', () => {
+  it('wraps the cells of an isWrapping column and keeps every other column on one line', async () => {
+    const description = 'A long description that must wrap onto several lines rather than widen the table past its container.';
+    const el = await fixture<ALTable>(html`
+      <div style="inline-size: 320px">
+        <al-table
+          caption="Props"
+          .columns=${[
+            { key: 'name', label: 'Prop' },
+            { key: 'description', label: 'Description', isWrapping: true }
+          ]}
+          .data=${[{ id: 'a', name: 'isDisabled', description }]}
+        ></al-table>
+      </div>
+    `).then((wrap) => wrap.querySelector('al-table') as ALTable);
+    await settle(el);
+
+    const [name, prose] = cellsOf(bodyRows(el)[0]);
+    expect(getComputedStyle(prose).whiteSpace).toBe('normal');
+    expect(getComputedStyle(name).whiteSpace).toBe('nowrap');
+    // Wrapped, measured: the prose cell is taller than one line of its own text.
+    expect(prose.getBoundingClientRect().height).toBeGreaterThan(parseFloat(getComputedStyle(prose).lineHeight) * 2);
+  });
+
   it('end-aligns the header and cells of an isNumeric column and sets tabular figures', async () => {
     const el = await fixture<ALTable>(html`
       <al-table

@@ -14,7 +14,7 @@ export interface SanctionedFontPolicy {
 }
 
 /**
- * Altitude's `font-family` tokens (`libs/al-web-components/styles/tokens-dtcg/tier-1/
+ * Altitude's `font-family` tokens (`libs/al-web-components/styles/tokens/tier-1/
  * typography.json`), first family of each stack. Used when a document has not imported
  * the Altitude typography variables.
  */

@@ -22,14 +22,11 @@ import {
   SECONDARY_PEAK_C,
   STOPS,
   TARGETS,
-  TERTIARY_C,
-  TERTIARY_L,
-  TERTIARY_PEAK_C,
   stopIndex,
 } from './ramps';
+import { withV3Names } from './v3-names';
 import {
   BORDER_SCALES,
-  ELEVATION_SCALES,
   MOTION_SCALES,
   PERSONALITY_PRESETS,
   RADIUS_SCALES,
@@ -194,7 +191,10 @@ export function buildTheme({ prompt, variant = 0, direction }: BuildOptions): Th
   const tint = bgTint === 'vivid' ? 0.045 : bgTint === 'tinted' ? 0.02 : 0.004;
 
   const radius = direction?.radius ?? preset.radius;
-  const elevation = direction?.elevation ?? preset.elevation;
+  // `elevation` (direction / preset) is not applied: its only writes were the
+  // tier-1 `--al-box-shadow-N` composites, which no semantic token read even in
+  // v2, so the dial was already a no-op. Elevation is semantic.effect.box-shadow
+  // in v3; wiring the dial to it is a feature change, tracked in #98.
   const motion = direction?.motion ?? preset.motion;
   const borderWeight = direction?.borderWeight ?? preset.borderWeight;
 
@@ -279,9 +279,6 @@ export function buildTheme({ prompt, variant = 0, direction }: BuildOptions): Th
   // (mid-ramp peak) is scaled by the direction's tint, so `neutral` stays
   // near-achromatic and `vivid` carries the theme hue through the greys.
   const neutralC = NEUTRAL_C_SHAPE.map((shape) => tint * shape);
-  // A third accent point for the tertiary ramp, which tier-2 reads 32 times.
-  // Offset from the secondary's +145 so the three sit on distinct hues.
-  const tertiaryHue = (accentHue + 215) % 360;
 
   // 500-stop chroma for the three status hues — named so the WCAG enforcement
   // below can re-solve at the exact C/H `ramp()` painted them with, instead
@@ -300,12 +297,6 @@ export function buildTheme({ prompt, variant = 0, direction }: BuildOptions): Th
       SECONDARY_L,
       scaleChroma(SECONDARY_C, SECONDARY_PEAK_C, Math.min(chroma * 0.55, 0.12)),
       secondaryHue
-    ),
-    ...ramp(
-      '--al-color-tertiary',
-      TERTIARY_L,
-      scaleChroma(TERTIARY_C, TERTIARY_PEAK_C, Math.min(chroma * 0.7, 0.14)),
-      tertiaryHue
     ),
     // Status hues stay semantically legible (red/green/orange) but take the
     // theme's saturation so they sit in the same world as the accent. The
@@ -479,10 +470,6 @@ export function buildTheme({ prompt, variant = 0, direction }: BuildOptions): Th
   // `shadow.dark`. Pin `neutral` to the colour this mode actually paints so the
   // tier-2 chain lands on the derived value whichever alias a component follows.
   palette['--al-theme-color-shadow-neutral'] = shadowColour;
-  const shadows = ELEVATION_SCALES[elevation];
-  ['2', '4', '8', '16', '32', '48'].forEach((step, i) => {
-    palette[`--al-box-shadow-${step}`] = shadows[i].split('SHADOW').join(shadowColour);
-  });
 
   /* ---- motion ---- */
   const [d2, d4, d6, d8, timing] = MOTION_SCALES[motion];
@@ -530,7 +517,9 @@ export function buildTheme({ prompt, variant = 0, direction }: BuildOptions): Th
     personality,
     name: direction?.name || prompt,
     quip: direction?.quip || '',
-    palette,
+    // v3 (TOKEN-ARCHITECTURE.md): semantic tokens are var() chains to
+    // --al-primitive-*, so the primitives are written under those names too.
+    palette: withV3Names(palette),
     receipts,
     direction,
     layout,

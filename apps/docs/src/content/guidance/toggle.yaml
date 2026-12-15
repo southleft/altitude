@@ -40,8 +40,8 @@ dos:
     align="center" gap="sm">`, and mark that copy `aria-hidden="true"` so the
     name is not read twice. That is the reference pattern.
   - >-
-    Save on `onToggleChange` (`{ checked }`). It fires on click, Space and
-    Enter, and never when you set `isChecked` from code.
+    Save on `onToggleChange` (`{ checked }`). It fires on click, [[Space]] and
+    [[Enter]], and never when you set `isChecked` from code.
   - >-
     Inside a form, give it a `name`. It submits `name=on` while on and
     enabled, nothing otherwise, and `form.reset()` restores the state from the
@@ -67,14 +67,13 @@ accessibility:
     announced as a switch, on or off. The native `checked` state carries the
     value, with no separate `aria-checked`.
   - >-
-    Space (native) and Enter both flip it.
+    [[Space]] (native) and [[Enter]] both flip it.
   - >-
     The `label` is always visually hidden; it is the only accessible name the
     switch has.
   - >-
     `isDisabled` sets the native `disabled` attribute: the switch cannot be
-    focused or flipped, and it renders at the disabled opacity, which
-    `<al-theme contrast="more">` raises to full.
+    focused or flipped, and it renders at the disabled opacity.
 
 content:
   - >-

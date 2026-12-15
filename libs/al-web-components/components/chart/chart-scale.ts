@@ -5,7 +5,7 @@
  */
 
 /**
- * Categorical colour slots (`--al-theme-color-dataviz-categorical-1` to `-8`). Assigned in order
+ * Categorical colour slots (`--al-semantic-color-data-viz-categorical-1` to `-8`). Assigned in order
  * and never cycled: a mark past the eighth is drawn muted, never in a generated hue.
  */
 export const SLOT_COUNT = 8;

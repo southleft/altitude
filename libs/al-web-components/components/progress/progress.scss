@@ -13,7 +13,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    gap: var(--al-theme-space-xs);
+    gap: var(--al-semantic-space-xs);
   }
 
   /**
@@ -23,9 +23,9 @@
   .al-c-progress__track {
     height: var(--al-progress-track-height, 6px);
     width: 100%;
-    border-radius: var(--al-theme-border-radius-pill);
+    border-radius: var(--al-semantic-border-radius-pill);
     overflow: hidden;
-    background: var(--al-theme-color-border-neutral-weak);
+    background: var(--al-semantic-color-border-weak);
     position: relative;
   }
 
@@ -36,7 +36,7 @@
   .al-c-progress__fill {
     height: 100%;
     width: 100%;
-    background: var(--al-theme-color-content-primary-default);
+    background: var(--al-semantic-color-content-primary);
   }
 
   /**
@@ -48,8 +48,8 @@
     align-items: center;
     justify-content: center;
     background: none;
-    border-radius: var(--al-theme-border-radius-round);
-    border: var(--al-theme-space-xxxs) solid var(--al-theme-color-content-neutral-default);
+    border-radius: var(--al-semantic-border-radius-round);
+    border: var(--al-semantic-space-3xs) solid var(--al-semantic-color-content);
 
     /**
      * Small circular progress track — 16px, and what an omitted `circleSize`
@@ -58,35 +58,35 @@
      * of one.
      */
     .al-is-circle-sm & {
-      height: 16px;
-      width: 16px;
+      height: var(--al-semantic-size-icon);
+      width: var(--al-semantic-size-icon);
     }
 
     /**
      * Medium circular progress track
      */
     .al-is-circle-md & {
-      height: 24px;
-      width: 24px;
-      border-width: var(--al-theme-space-xxxs);
+      height: var(--al-semantic-size-icon-lg);
+      width: var(--al-semantic-size-icon-lg);
+      border-width: var(--al-semantic-space-3xs);
     }
 
     /**
      * Large circular progress track
      */
     .al-is-circle-lg & {
-      height: 32px;
-      width: 32px;
-      border-width: var(--al-theme-border-width-lg);
+      height: var(--al-semantic-size-icon-xl);
+      width: var(--al-semantic-size-icon-xl);
+      border-width: var(--al-semantic-border-width-lg);
     }
 
     /**
      * Extra-large circular progress track
      */
     .al-is-circle-xl & {
-      height: 40px;
-      width: 40px;
-      border-width: 4.8px;
+      height: var(--al-semantic-size-icon-3xl);
+      width: var(--al-semantic-size-icon-3xl);
+      border-width: var(--al-semantic-border-width-lg);
     }
   }
 
@@ -98,10 +98,10 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
-    height: 16px;
-    width: 16px;
+    height: var(--al-semantic-size-icon);
+    width: var(--al-semantic-size-icon);
     background: none;
-    border-radius: var(--al-theme-border-radius-round);
+    border-radius: var(--al-semantic-border-radius-round);
     transform-origin: top left;
 
     /**
@@ -138,12 +138,12 @@
      *
      * The label row is taller than the 16px circle, and the track is centred in
      * it, so the ring is centred the same way: half the row, less half its own
-     * 16px. This was `var(--al-theme-space-xxs)`, a fixed 4px that only matched
+     * 16px. This was `var(--al-semantic-space-2xs)`, a fixed 4px that only matched
      * a 24px label row; the label is now body-sm (20px), which put the ring 2px
      * below its track. The calc follows the row whatever the label's height.
      */
     .al-has-label.al-is-circle-sm & {
-      inset-block-start: calc(50% - 8px);
+      inset-block-start: calc(50% - var(--al-semantic-size-icon) / 2);
     }
   }
 
@@ -153,7 +153,7 @@
    */
   .al-c-progress__fill--circle > circle {
     fill: none;
-    stroke: var(--al-theme-color-content-primary-default);
+    stroke: var(--al-semantic-color-content-primary);
     transform: rotate(270deg) translate(-100%);
     position: absolute;
   }
@@ -166,9 +166,9 @@
    *    surrounded the bar, which on a default page is body-md (16/24).
    */
   .al-c-progress__label {
-    @include al-theme-typography-body-sm; /* 1 */
+    @include al-recipe-typography-body-sm; /* 1 */
     white-space: nowrap;
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 
   /**

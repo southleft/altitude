@@ -187,7 +187,7 @@ WithMenuWithGroups.parameters = {
 };
 
 const TemplateWithContent = (args) => html`
-  <div style="position: fixed; inset-block-end: var(--al-theme-space); inset-inline-end: var(--al-theme-space); z-index: var(--al-z-index-400);">
+  <div style="position: fixed; inset-block-end: var(--al-semantic-space); inset-inline-end: var(--al-semantic-space); z-index: var(--al-semantic-z-index-dropdown);">
     <al-popover ${spread(args)}>
       <al-toggle-button label="Help" slot="trigger" variant="background"><al-icon name="question" size="lg"></al-icon></al-toggle-button>
       <al-tabs variant="stretch">

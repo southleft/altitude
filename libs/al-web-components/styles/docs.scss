@@ -6,25 +6,25 @@
 section {
   display: flex;
   flex-direction: column;
-  gap: var(--al-theme-space-xxl);
+  gap: var(--al-semantic-space-2xl);
 }
 
 h1 {
-  @include al-theme-typography-heading-lg-bold;
-  margin-bottom: var(--al-theme-space);
-  padding-bottom: var(--al-theme-space);
+  @include al-recipe-typography-heading-lg-bold;
+  margin-bottom: var(--al-semantic-space);
+  padding-bottom: var(--al-semantic-space);
   /* Same reasoning as the table rules below: the content-border token is far
      too strong for a docs rule. */
-  border-bottom: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
+  border-bottom: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
 }
 
 h2 {
-  @include al-theme-typography-heading-md-bold;
+  @include al-recipe-typography-heading-md-bold;
 }
 
 h3 {
-  @include al-theme-typography-body-lg-bold;
-  margin-top: var(--al-theme-space);
+  @include al-recipe-typography-body-lg-bold;
+  margin-top: var(--al-semantic-space);
 }
 
 h3 + p {
@@ -32,24 +32,24 @@ h3 + p {
 }
 
 p {
-  margin-top: var(--al-theme-space);
-  max-width: var(--al-theme-layout-max-width-md);
+  margin-top: var(--al-semantic-space);
+  max-width: var(--al-semantic-size-max-width-md);
 }
 
 a {
-  color: var(--al-theme-color-content-neutral-weak);
+  color: var(--al-semantic-color-content-weak);
 
   &:hover {
-    color: var(--al-theme-color-content-neutral-default);
+    color: var(--al-semantic-color-content);
   }
 }
 
 caption {
-  padding-bottom: var(--al-theme-space-lg);
+  padding-bottom: var(--al-semantic-space-lg);
   text-align: left;
 
   pre {
-    margin-top: var(--al-theme-space);
+    margin-top: var(--al-semantic-space);
   }
 }
 
@@ -57,7 +57,7 @@ caption {
  *
  * Two fixes here, both visible on the Foundations/Tokens pages:
  *
- * 1. COLOUR. These used `--al-theme-color-border-neutral-default`, which resolves to
+ * 1. COLOUR. These used `--al-semantic-color-border`, which resolves to
  *    `#8a8a8a` in the dark theme. That token is a CONTENT border — sized to be
  *    clearly visible on inputs and dividers — so as table chrome it drew a
  *    light grey grid over a near-black page. `--al-docs-line` is the docs
@@ -75,16 +75,16 @@ caption {
 table {
   width: 100%;
   border-collapse: collapse;
-  border: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
+  border: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
 }
 
 th {
-  @include al-theme-typography-body-lg-bold;
+  @include al-recipe-typography-body-lg-bold;
   text-align: left;
   vertical-align: middle;
-  padding: var(--al-theme-space);
-  border-top: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
-  border-left: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
+  padding: var(--al-semantic-space);
+  border-top: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
+  border-left: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
   border-right: 0;
   border-bottom: 0;
 }
@@ -92,9 +92,9 @@ th {
 td {
   text-align: left;
   margin: 0;
-  padding: var(--al-theme-space);
-  border-top: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
-  border-left: var(--al-theme-border-width) solid var(--al-docs-line, #262629);
+  padding: var(--al-semantic-space);
+  border-top: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
+  border-left: var(--al-semantic-border-width) solid var(--al-docs-line, #262629);
   border-right: 0;
   border-bottom: 0;
   vertical-align: middle;
@@ -102,21 +102,21 @@ td {
 
 hr {
   width: 100%;
-  height: var(--al-theme-border-width);
+  height: var(--al-semantic-border-width);
   background-color: var(--al-docs-line, #262629);
   border: none;
 }
 
 code {
   font-family: monospace;
-  padding: var(--al-theme-space-xs);
-  border-radius: var(--al-theme-border-radius);
+  padding: var(--al-semantic-space-xs);
+  border-radius: var(--al-semantic-border-radius);
   position: relative;
   overflow: hidden;
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  gap: var(--al-theme-space-sm);
+  gap: var(--al-semantic-space-sm);
   width: fit-content;
 
   &::after {
@@ -128,7 +128,7 @@ code {
     position: absolute;
     inset-inline-start: 0;
     inset-block-start: 0;
-    background-color: var(--al-theme-color-border-neutral-default);
+    background-color: var(--al-semantic-color-border);
     opacity: 0.2;
     pointer-events: none;
   }

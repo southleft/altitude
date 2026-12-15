@@ -14,16 +14,16 @@
   .al-c-logo {
     display: flex;
     flex-direction: column;
-    gap: var(--al-theme-space-xxs);
+    gap: var(--al-semantic-space-2xs);
     justify-content: center;
     align-items: flex-start;
     text-decoration: none;
-    color: var(--al-theme-color-content-neutral-weak);
+    color: var(--al-semantic-color-content-weak);
   }
 
   .al-c-logo__tagline {
-    @include al-theme-typography-body-xs-semibold;
-    color: var(--al-theme-color-content-neutral-weak);
+    @include al-recipe-typography-body-xs-semibold;
+    color: var(--al-semantic-color-content-weak);
     margin-inline-start: var(--al-logo-tagline-margin-inline-start, 28px);
 
     .al-c-logo--southleft & {

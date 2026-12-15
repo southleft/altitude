@@ -45,15 +45,13 @@ import { publishedName } from '../src/lib/packages.mjs';
 import { llmsTxt, llmsTokens, llmsComponents, llmsA11y, llmsFull, statusJson } from '../src/lib/artifacts.mjs';
 import {
   overviewMarkdown,
-  componentsIndexMarkdown,
   componentMarkdown,
-  foundationsMarkdown,
+  tokensMarkdown,
   motionMarkdown,
   iconsMarkdown,
   utilitiesMarkdown,
   maturityMarkdown,
   getStartedMarkdown,
-  patternsIndexMarkdown,
 } from '../src/lib/markdown.mjs';
 
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -155,11 +153,9 @@ const artifacts = {
   'llms-full.txt': await llmsFull(context),
   'status.json': JSON.stringify(statusJson(context)),
   'get-started.md': getStartedMarkdown(context),
-  'patterns.md': await patternsIndexMarkdown(context),
   [`components/${registry.components[0].slug}.md`]: await componentMarkdown(registry.components[0], context),
   'index.md': overviewMarkdown(context),
-  'components.md': componentsIndexMarkdown(context),
-  'foundations.md': foundationsMarkdown(context),
+  'tokens.md': tokensMarkdown(context),
   'motion.md': motionMarkdown(context),
   'icons.md': iconsMarkdown(context),
   'utilities.md': utilitiesMarkdown(context),
@@ -282,7 +278,7 @@ OK — a third design system is a registry entry. What it costs:
   1. one object under "projects" in .altitude/ds-projects.json
      (id, name, brand, figma.*, paths.*, library.*, docs.*, prompts.*)
   2. optionally, its own token set — DTCG sources under
-     libs/al-web-components/styles/tokens-dtcg/, emitted as project/<id>.css;
+     libs/al-web-components/styles/tokens/, emitted as project/<id>.css;
      without one the system renders on the base bundle, which is what this
      fixture just did.
   3. optionally, src/brand-marks/<brand>.svg and <brand>.mark.svg;

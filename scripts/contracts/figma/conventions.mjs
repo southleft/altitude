@@ -76,7 +76,7 @@ export const FOCUS_RING_WEIGHT = 2;
  * box-shadow tokens are EFFECT STYLES in Figma, not variables (Figma variables
  * are COLOR | FLOAT | STRING | BOOLEAN only — scripts/build-figma-payload.mjs
  * routes `boxShadow` to `styles.effect`). A contract maps the elevation roles of
- * tokens-dtcg/tier-2/shadows.json (theme.box-shadow.{xs,sm,@,md,lg,xl}) to the
+ * tokens/tier-2/shadows.json (theme.box-shadow.{xs,sm,@,md,lg,xl}) to the
  * path `theme/box-shadow/<role>`, which is also what the Altitude file names its
  * six effect styles since the 2026-11-30 variable sync. `box-shadow/<role>` (the
  * 2026-08-30 rebuild's names) stays second, for a file not yet synced.

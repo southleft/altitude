@@ -283,7 +283,7 @@ describe('al-checkbox', () => {
     // out-specified `.al-is-error &` (0,2,0), so a CHECKED box in error drew
     // the primary edge and looked valid. Indeterminate + error was already red
     // (equal specificity, error later), so only the checked case changed.
-    const danger = await tokenColor('--al-theme-color-border-danger-default');
+    const danger = await tokenColor('--al-semantic-color-border-danger');
 
     const unchecked = await fixture<ALCheckbox>(html`<al-checkbox isError>Accept the terms</al-checkbox>`);
     expect(edge(unchecked), 'unchecked + error').toBe(danger);
@@ -296,7 +296,7 @@ describe('al-checkbox', () => {
 
     // The usual order in a form: the box is checked, validation flags it later.
     const flaggedLater = await fixture<ALCheckbox>(html`<al-checkbox isChecked>Accept the terms</al-checkbox>`);
-    expect(edge(flaggedLater), 'checked and valid').toBe(await tokenColor('--al-theme-color-border-primary-default'));
+    expect(edge(flaggedLater), 'checked and valid').toBe(await tokenColor('--al-semantic-color-border-primary'));
     flaggedLater.isError = true;
     await flaggedLater.updateComplete;
     expect(edge(flaggedLater), 'checked, then flagged').toBe(danger);

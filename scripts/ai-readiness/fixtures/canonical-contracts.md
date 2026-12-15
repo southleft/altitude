@@ -78,9 +78,9 @@ independent scaffolders produce visually-identical output.
 |---|---|
 | **Taxonomy** | `Atoms/Stat Card`. Composing internal `<al-icon>` atoms for decoration does NOT promote a display atom to a Molecule. Badge/chip/stat-card all remain Atoms. |
 | **Visual surface** | Bordered card (NOT a bare inline tile). Padding: `var(--al-theme-space-md)`. Border-radius: `var(--al-theme-border-radius)`. Border: `var(--al-theme-border-width) solid var(--al-theme-color-border-neutral-default)`. Background: `var(--al-theme-color-background-neutral-default)`. No shadow by default. |
-| **Value typography** | `@include al-theme-typography-display-sm-bold;` — do NOT hand-assemble from raw `--al-font-size-*` / `--al-font-weight-*` primitives. The mixin lives in `libs/al-web-components/styles/core/mixins/typography.scss`. |
-| **Label typography** | `@include al-theme-typography-body-sm;` with `color: var(--al-theme-color-content-neutral-weak);`. |
-| **Delta typography** | `@include al-theme-typography-body-xs;`. Color by trend (see Trend polarity row). |
+| **Value typography** | `@include al-recipe-typography-display-sm-bold;` — do NOT hand-assemble from raw `--al-font-size-*` / `--al-font-weight-*` primitives. The mixin lives in `libs/al-web-components/styles/core/mixins/typography.scss`. |
+| **Label typography** | `@include al-recipe-typography-body-sm;` with `color: var(--al-theme-color-content-neutral-weak);`. |
+| **Delta typography** | `@include al-recipe-typography-body-xs;`. Color by trend (see Trend polarity row). |
 | **Properties** | `value: string` (display numeric, consumer formats — see "Display numerics" in the Naming table), `label: string`, `trend: 'up' \| 'down' \| 'none'`, `delta: string` (e.g. `"+12%"`), `invertPolarity: boolean` (escape hatch for metrics where down=good — see Trend polarity below). |
 | **Owned override hooks** | Exactly ONE: `--al-stat-card-value-color` with `var(--al-theme-color-content-neutral-default)` fallback. Documented via `@cssproperty`. Do not invent additional hooks unless the consumer override case is documented. |
 | **Trend polarity** | Default: `trend='up'` uses `--al-theme-color-content-success-default`, `trend='down'` uses `--al-theme-color-content-danger-default`, `trend='none'` uses `--al-theme-color-content-neutral-weak` with NO direction icon. **`invertPolarity` flips ONLY the success/danger color mapping** for metrics where lower is better (cost, latency, churn, open tickets). The chevron direction, `iconTitle`, and `aria-label` ALWAYS reflect the literal `trend` value — a rising cost shows an up-chevron colored danger and says "Trending up". Inverting the icon or label would lie about which direction the number moved. |
@@ -108,7 +108,7 @@ scaffolders converge.
 | **Boolean props** | `isDismissible: boolean` (capability). If owning state: `isDismissed: boolean`. Same `is*` prefix as chip. |
 | **Dismissal model** | Same as `al-chip`: two acceptable shapes — owned `isDismissed` + `.al-is-dismissed` hide class OR controlled `close()` without owned state. Reviewers MUST NOT flag controlled-close as a violation (see CEM digest `doNotFlag` for this tag). |
 | **Close event** | `this.dispatch({ eventName: 'onTagClose', detailObj: { value: this.value } })`. The `value` mirrors `al-menu-item.value` for consumer pattern-matching. |
-| **Focus ring** | `&:focus-visible { @include al-focus; }` on the inner clickable element (blocker — same as the global rule). |
+| **Focus ring** | `&:focus-visible { @include al-recipe-focus-ring; }` on the inner clickable element (blocker — same as the global rule). |
 | **Tokens** | Padding `var(--al-theme-space-xxs) var(--al-theme-space-sm)`, gap `var(--al-theme-space-xs)`, radius `size(4)` (NOT `--al-theme-border-radius-round` which is 50% = circle), per-variant `color` from `--al-theme-color-content-<role>-default`. |
 | **Host display** | `:host { display: contents; }` — style the inner `.al-c-tag`, never the host. |
 | **Stories** | CSF3 object stories with `tags: ['autodocs']`, one story per variant + dismissible state. |

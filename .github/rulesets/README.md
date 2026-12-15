@@ -24,7 +24,7 @@ is the half that was missing: red now blocks.
 | Rule | Effect |
 |---|---|
 | `pull_request` | No direct pushes to `main`. Zero approvals required — this is a small team, and the point is the gate, not a second pair of eyes. All three merge methods stay allowed. |
-| `required_status_checks` | All 27 `v2-checks` jobs must pass. `strict` is **off**, so a PR does not have to be rebased every time `main` moves. |
+| `required_status_checks` | All 27 `checks` jobs must pass. `strict` is **off**, so a PR does not have to be rebased every time `main` moves. |
 | `non_fast_forward` | No force pushes. |
 | `deletion` | `main` cannot be deleted. |
 
@@ -39,14 +39,14 @@ above no longer have a gap to fall through, so they were left as they are.
 
 Every context in `main.json` was read off a **real** run
 (`gh run view <id> --json jobs --jq '.jobs[].name'`), not transcribed from
-`v2-checks.yml`. A required check whose name does not exactly match a job that
+`checks.yml`. A required check whose name does not exactly match a job that
 actually reports will never go green, and the PR blocks forever — so never
 hand-edit a context string here.
 
 Regenerate the list after renaming a job or adding one:
 
 ```sh
-gh run list --workflow=v2-checks.yml --limit 1 --json databaseId --jq '.[0].databaseId'
+gh run list --workflow=checks.yml --limit 1 --json databaseId --jq '.[0].databaseId'
 gh run view <that id> --json jobs --jq '.jobs[].name'
 ```
 
@@ -60,7 +60,7 @@ gh api -X PUT repos/southleft/altitude/rulesets/<id> --input .github/rulesets/ma
 ```
 
 **Renaming a CI job is a breaking change to this file.** The job's `name:` in
-`v2-checks.yml` is the check context; change one without the other and merges
+`checks.yml` is the check context; change one without the other and merges
 stop.
 
 ## Not required on purpose

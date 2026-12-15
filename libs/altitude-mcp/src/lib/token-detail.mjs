@@ -14,7 +14,7 @@
 //
 // Alongside it, `$extensions["com.salesforce.styling"].cssProperties` is the
 // DERIVED allow-list of concrete CSS properties the token may set
-// (scripts/generate-token-metadata.mjs). That is the machine-checkable form of
+// (libs/al-web-components/styles/scripts/gen-token-metadata.mjs). That is the machine-checkable form of
 // "which declarations is this token legal in", and it was not exposed at all.
 //
 // WHY THIS IS A DECORATOR AND NOT A REWRITE OF tokens.mjs. The query, the
@@ -26,6 +26,7 @@
 // custom-property NAME is stable across brand and mode, so the authored type of
 // `al-theme-space-md` is the same fact whichever build produced its value.
 
+import { nameFromSegments, v2Successors } from './token-names.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -46,7 +47,7 @@ function jsonFilesUnder(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...jsonFilesUnder(full));
-    else if (entry.name.endsWith('.json')) out.push(full);
+    else if (entry.name.endsWith('.json') && entry.name !== 'package.json') out.push(full);
   }
   return out;
 }
@@ -62,7 +63,7 @@ function jsonFilesUnder(dir) {
  */
 function walk(node, segments, out) {
   if (node && typeof node === 'object' && '$value' in node) {
-    const name = `al-${segments.join('-')}`;
+    const name = nameFromSegments(segments);
     const extensions = node.$extensions ?? {};
     const entry = out.get(name) ?? {};
     // `authoredType()`'s rule, applied here rather than imported: this package
@@ -104,6 +105,10 @@ export function loadTokenMetadata() {
       // which surfaces as `cssType: null` rather than as a dead tool.
     }
   }
+  // A v2 name answers with its v3 successor's metadata (the same token).
+  for (const [oldName, newName] of v2Successors()) {
+    if (!index.has(oldName) && index.has(newName)) index.set(oldName, index.get(newName));
+  }
   cache = index;
   cacheRoot = root;
   return index;
@@ -111,7 +116,7 @@ export function loadTokenMetadata() {
 
 // ── the DERIVED description layer (2026-09-03) ─────────────────────────────
 //
-// NOT ONE token in styles/tokens-dtcg/** carries a DTCG `$description`, and the
+// NOT ONE token in styles/tokens/** carries a DTCG `$description`, and the
 // `org.primer.llm.usage` strings a handful of tier-3 tokens carry are PROSE
 // about a value — the kind that goes stale the instant the value moves. So the
 // description a caller actually gets is COMPUTED: `scripts/lib/token-describe.mjs`

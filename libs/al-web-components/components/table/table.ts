@@ -50,6 +50,7 @@ const COLUMN_FIELDS = new Set([
   'width',
   'align',
   'isNumeric',
+  'isWrapping',
   'cellType',
   'hrefKey',
   'statusKey',
@@ -67,6 +68,8 @@ const COLUMN_FIELDS = new Set([
 const COLUMN_FIELD_ALIASES: Record<string, string> = {
   numeric: 'isNumeric',
   isNumber: 'isNumeric',
+  wrap: 'isWrapping',
+  isWrapped: 'isWrapping',
   sortable: 'isSortable',
   sort: 'isSortable',
   type: 'cellType',
@@ -108,6 +111,7 @@ interface ResolvedColumn {
   cellType: ALTableCellType;
   align: 'start' | 'center' | 'end';
   isNumeric: boolean;
+  isWrapping: boolean;
 }
 
 const isNode = (value: unknown): value is Node => typeof Node !== 'undefined' && value instanceof Node;
@@ -204,7 +208,7 @@ function resolveColumn(host: Element, raw: unknown, index: number): ResolvedColu
     }
   }
 
-  return { column, cellType, align, isNumeric };
+  return { column, cellType, align, isNumeric, isWrapping: column.isWrapping === true };
 }
 
 /**
@@ -294,6 +298,7 @@ export class ALTable extends ALElement {
    * - `label` (string): the header text.
    * - `isSortable` (boolean): the header becomes a sort button with `aria-sort`; re-sort `data` on `onTableSort`.
    * - `isNumeric` (boolean): end-aligned header and cells, digits in tabular figures. Defaults to true for `numeric` and `delta` cells.
+   * - `isWrapping` (boolean): the column's cells wrap onto several lines instead of staying on one, for prose such as descriptions. Other columns never wrap; pair it with `width` to set how wide the prose runs.
    * - `align` ('start' | 'center' | 'end'): defaults to 'end' for a numeric column, else 'start'.
    * - `width` (CSS length, e.g. "8rem"): give one to meter and sparkline columns.
    * - `cellType` ('text' | 'numeric' | 'link' | 'badge' | 'delta' | 'meter' | 'sparkline'): how each cell renders; see `data`. Defaults to 'text'.
@@ -642,6 +647,7 @@ export class ALTable extends ALElement {
     return {
       'al-c-table__cell': true,
       'al-c-table__cell--numeric': rc.isNumeric,
+      'al-c-table__cell--wrap': rc.isWrapping,
       'al-c-table__cell--align-center': rc.align === 'center',
       'al-c-table__cell--align-end': rc.align === 'end'
     };

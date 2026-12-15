@@ -38,14 +38,14 @@ const fixtureStyles = html`
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
       margin: 0;
     }
     .footer-blurb {
       margin: 0;
       font-size: 0.875rem;
       line-height: 1.625;
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
     }
     .footer-links {
       list-style: none;
@@ -57,15 +57,15 @@ const fixtureStyles = html`
       margin-block-start: 0.5rem;
     }
     .footer-link {
-      color: var(--al-theme-color-content-neutral-weak);
+      color: var(--al-semantic-color-content-weak);
       text-decoration: none;
-      transition: color var(--al-theme-animation-duration) var(--al-theme-animation-timing);
+      transition: color var(--al-semantic-animation-duration) var(--al-semantic-animation-easing);
     }
     .footer-link:hover {
-      color: var(--al-theme-color-content-neutral-default);
+      color: var(--al-semantic-color-content);
     }
     .footer-link:focus-visible {
-      outline: 2px solid var(--al-theme-color-content-info-default);
+      outline: 2px solid var(--al-semantic-color-content-info);
       outline-offset: 2px;
     }
   </style>

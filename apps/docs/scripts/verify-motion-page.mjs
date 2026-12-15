@@ -54,7 +54,7 @@ const counts = await page.evaluate(() => ({
 console.log(`  structure: ${JSON.stringify(counts)}\n`);
 
 check('one <al-theme> demo scope', counts.scope === 1);
-check('four axis choices', counts.axisButtons === 4);
+check('three axis choices (default, reduced, expressive)', counts.axisButtons === 3);
 check('replay buttons rendered', counts.replays >= 13, `${counts.replays} buttons`);
 check('preset tiles rendered', counts.presets === 28, `${counts.presets} tiles`);
 
@@ -110,12 +110,6 @@ check(
   expressive['timing-standard']
 );
 
-const full = await pick('full');
-check(
-  'full is byte-identical to default',
-  full['role-base'] === initial['role-base'] && full['role-slow'] === initial['role-slow'],
-  `${full['role-base']} / ${full['role-slow']}`
-);
 
 await page.click('[data-axis="default"]');
 const attrAfterDefault = await page.getAttribute('[data-motion-scope]', 'motion');

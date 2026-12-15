@@ -1,0 +1,66 @@
+purpose: >-
+  An inline code literal: a tag name, token, property, path or command set in
+  the code type role inside a line of text. It renders a real code element and
+  takes the colour of the text around it, so a literal in a muted paragraph
+  stays muted.
+
+whenToUse:
+  - >-
+    Naming something a reader types or reads in code, such as a token name, an
+    attribute or a file path, inside a sentence.
+  - >-
+    A literal in a table cell or a list, where the exact spelling matters.
+
+whenNotToUse:
+  - text: >-
+      A label above a section, even one that names a component. Labels are
+      kickers.
+    instead: kicker
+  - text: >-
+      Emphasis. A word set in code reads as something to type; use the text's
+      weight instead.
+    instead: text
+
+dos:
+  - >-
+    Copy the literal exactly, including its case; the component never changes
+    it.
+  - >-
+    Add `hasBackground` where the literal sits in prose and needs to stand
+    apart; leave it off in tables and dense lists.
+
+donts:
+  - >-
+    Don't put several lines in it. A block of code is a pre element with its
+    own scroll.
+  - >-
+    Don't restyle it from page CSS; the `--al-component-code-*` hooks set its
+    type, wash and padding.
+
+accessibility:
+  - >-
+    It renders a real code element, which assistive technology can identify
+    as code.
+
+content:
+  - >-
+    Write the literal, not a description of it: `al-button`, not "the button
+    tag".
+
+sources:
+  - path: libs/al-web-components/components/code/code.ts
+    contains: takes the colour of the text around it
+    note: >-
+      The code element sets color inherit.
+  - path: libs/al-web-components/components/code/code.ts
+    contains: it is never uppercased
+    note: >-
+      The slot's documented contract.
+  - path: libs/al-web-components/components/code/code.ts
+    contains: Sets the literal on a quiet wash
+    note: >-
+      hasBackground adds the background colour, a weak border and padding.
+  - path: libs/al-web-components/components/code/code.scss
+    contains: restyles its
+    note: >-
+      Every declaration is wrapped in a generated --al-component-code-* hook.

@@ -61,7 +61,7 @@ function makeRepo({ gates, workflow, files = {}, vocabulary }) {
   };
   const all = {
     '.altitude/gates.json': JSON.stringify(manifest, null, 2),
-    '.github/workflows/v2-checks.yml': workflow ?? 'name: x\njobs:\n',
+    '.github/workflows/checks.yml': workflow ?? 'name: x\njobs:\n',
     ...files,
   };
   for (const [rel, content] of Object.entries(all)) {
@@ -383,7 +383,7 @@ console.log('\n9. --check-ci against the REAL repo: the shipped manifest agrees 
     if (payload.drift.length) {
       for (const d of payload.drift) console.log(`      drift: [${d.direction}] ${d.gate}: ${d.message}`);
     }
-    assert('no drift between .altitude/gates.json and v2-checks.yml', payload.drift.length === 0);
+    assert('no drift between .altitude/gates.json and checks.yml', payload.drift.length === 0);
     assert('the workflow really was parsed (jobs found)', payload.jobs > 20);
     assert('every `pnpm run` script in the workflow is accounted for', payload.workflowScripts > 30);
     assert('the check is not vacuous — most gates declare a CI job', payload.declaredInCi > payload.localOnly);

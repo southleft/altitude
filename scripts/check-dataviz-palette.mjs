@@ -38,7 +38,7 @@
  *                        CVD distance is reported (the usage text says the pair
  *                        needs a sign or shape cue — this line is the evidence)
  *
- * Reads `styles/dist-v5/css/brand/tokens-<brand>-<mode>.css` — the full bundle
+ * Reads `styles/dist/css/brand/tokens-<brand>-<mode>.css` — the full bundle
  * per brand and mode — so a new brand is covered the moment the build emits it.
  * Surfaces: card = theme.color.background.neutral-default, page =
  * theme.color.body.background.
@@ -57,7 +57,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BRAND_DIR = join(REPO, 'libs/al-web-components/styles/dist-v5/css/brand');
+const BRAND_DIR = join(REPO, 'libs/al-web-components/styles/dist/css/brand');
 
 const argv = process.argv.slice(2);
 const opt = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
@@ -159,7 +159,7 @@ function loadBundle(file) {
 if (!existsSync(BRAND_DIR)) {
   console.error(
     `[dataviz-palette] MISSING ${BRAND_DIR}\n` +
-      '  styles/dist-v5/ is a build artifact and is gitignored. Run:\n' +
+      '  styles/dist/ is a build artifact and is gitignored. Run:\n' +
       '    pnpm --filter @southleft/al-web-components build:tokens'
   );
   process.exit(2);

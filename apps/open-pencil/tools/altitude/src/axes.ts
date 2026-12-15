@@ -13,7 +13,7 @@ import type { SceneGraph, Variable, VariableValue } from '@open-pencil/scene-gra
 import { canonicalCSSValue } from './css'
 
 /**
- * Axis parity: Altitude's `dist-v5/axes.json` (per axis: modes, default, and each role
+ * Axis parity: Altitude's `dist/axes.json` (per axis: modes, default, and each role
  * token's resolved value per mode, `null` meaning the base value applies) against the
  * imported variables resolved in that axis mode, with every other axis at its default.
  */

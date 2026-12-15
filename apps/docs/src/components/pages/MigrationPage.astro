@@ -66,23 +66,23 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   active="migration"
 >
   <div class="page">
-    <div class="micro">{indexEyebrow('migration')}</div>
+    <al-kicker size="xs">{indexEyebrow('migration')}</al-kicker>
 
     {
       MIGRATION.available ? (
         <>
-          <p class="t-body-md mig-provenance">
-            Rendered at build time from <code class="mono">{MIGRATION.path}</code> in the repository
+          <al-text emphasis="secondary" class="mig-provenance">
+            Rendered at build time from <al-code>{MIGRATION.path}</al-code> in the repository
             — the same file the repo's own guardrails cite, so this page cannot say something the
             source does not. Examples on it resolve under{' '}
-            <code class="mono">project/{context.project.id}.css</code>, and the
+            <al-code>project/{context.project.id}.css</al-code>, and the
             component names they use are the ones in{' '}
-            <a href={href('/components')}>this system's index</a>.
-          </p>
+            this system's component pages.
+          </al-text>
 
           {sections.length > 0 && (
-            <nav class="mig-toc" aria-label="Migration guide contents">
-              <div class="micro mig-toc__head">{sections.length} SECTIONS</div>
+            <nav class="mig-toc al-u-recipe-surface" data-al-appearance="surface" aria-label="Migration guide contents">
+              <al-kicker size="xs" class="mig-toc__head">{sections.length} SECTIONS</al-kicker>
               {/*
                 Unordered, and the markers are off: the guide numbers its own
                 steps in the heading text ("1. Wrap your tree in <al-theme>",
@@ -92,7 +92,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
               <ul class="mig-toc__list">
                 {sections.map((heading: any) => (
                   <li>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                    <al-link href={`#${heading.slug}`}>{heading.text}</al-link>
                   </li>
                 ))}
               </ul>
@@ -100,20 +100,22 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
           )}
 
           <article class="mig-body">
-            <Guide />
+            <al-text-block isRich>
+              <Guide />
+            </al-text-block>
           </article>
 
-          <p class="t-body-sm mig-foot">
+          <al-text size="sm" emphasis="secondary" class="mig-foot">
             Where a component named in this guide still exists, its current API is on its own page;
             where the guide says one was removed, the{' '}
-            <a href={href('/components')}>component index</a> is the authority on what replaced it.
+            component pages are the authority on what replaced it.
             Component-by-component progress against this migration is on the{' '}
-            <a href={href('/maturity')}>maturity matrix</a>.
-          </p>
+            <al-link href={href('/maturity')}>maturity matrix</al-link>.
+          </al-text>
         </>
       ) : (
         <>
-          <h1 class="t-page-title">Migration</h1>
+          <al-heading tagName="h1" variant="display-md" isBold>Migration</al-heading>
           <p class="empty-note">{MIGRATION.reason}</p>
         </>
       )
@@ -121,22 +123,21 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   </div>
 </Shell>
 
-<style>
+<style lang="scss">
+  @use 'core/mixins/recipes' as *;
+
   .mig-provenance {
-    margin: 0 0 28px;
-    max-width: 640px;
-    color: var(--fg-weak);
+    margin: 0 0 var(--al-semantic-space-xl);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   .mig-toc {
-    border: 1px solid var(--line-weak);
-    padding: 18px 22px 22px;
-    margin-bottom: 44px;
-    background: var(--bg2);
+    padding: var(--al-semantic-space-md) var(--al-semantic-space-lg) var(--al-semantic-space-lg);
+    margin-bottom: var(--al-semantic-space-3xl);
   }
 
   .mig-toc__head {
-    margin-bottom: 12px;
+    margin-bottom: var(--al-semantic-space-sm);
   }
 
   /* EXEMPT: CSS multi-column text reflow (`columns: 2`), not a grid/flex
@@ -146,11 +147,11 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
     padding: 0;
     list-style: none;
     columns: 2;
-    column-gap: 32px;
+    column-gap: var(--al-semantic-space-2xl);
   }
 
   .mig-toc__list li {
-    font: 400 12px/22px var(--sans);
+    @include al-recipe-typography-body-xs;
     break-inside: avoid;
   }
 
@@ -160,132 +161,40 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   .mig-toc__list a:hover {
-    color: var(--blue);
+    color: var(--al-semantic-color-content-primary);
   }
 
   .mig-foot {
-    margin: 32px 0 64px;
-    color: var(--fg-weak);
-    max-width: 640px;
+    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
+    max-width: var(--al-semantic-size-max-width-sm);
   }
 
   /*
-   * `<Guide />` is HTML produced by the markdown pipeline at build time, so
-   * Astro's scoping attribute is never applied to it — these have to be
-   * :global() under one wrapper rather than plain element selectors. Scoped to
-   * `.mig-body` so they cannot leak onto the generated pages, which style their
-   * own markup.
+   * The guide is rendered Markdown in <al-text-block isRich>, which styles the
+   * nested markup itself (lists, inline code, the `diff` blocks, tables, rules).
+   * The docs' look is set through the component's generated hooks; only the
+   * h2's rule line, which the component has no part for, is page CSS.
    */
   .mig-body {
-    max-width: 780px;
-  }
+    max-width: var(--al-semantic-size-max-width-md);
 
-  .mig-body :global(h1) {
-    font: 600 34px/40px var(--sans);
-    letter-spacing: -0.02em;
-    margin: 0 0 20px;
+    @include al-recipe-typography-display-md-semibold-hooks(--al-component-text-block-rich-h1);
+    @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h2);
+    @include al-recipe-typography-body-sm-semibold-hooks(--al-component-text-block-rich-h3);
+    @include al-recipe-typography-body-md-bold-hooks(--al-component-text-block-rich-h4);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-p);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-li);
+    @include al-recipe-typography-code-xs-hooks(--al-component-text-block-rich-table);
+    --al-component-text-block-rich-li-padding-block-end: var(--al-semantic-space-xs);
+    --al-component-text-block-rich-blockquote-color: var(--al-semantic-color-content-weak);
+    --al-component-text-block-rich-blockquote-border-width: 0 0 0 var(--al-semantic-border-width-md);
+    --al-component-text-block-rich-blockquote-border-color: var(--al-semantic-color-border-strong);
+    --al-component-text-block-rich-pre-padding-block: var(--al-semantic-space-md);
+    --al-component-text-block-rich-pre-padding-inline: var(--al-semantic-space-md);
   }
 
   .mig-body :global(h2) {
-    font: 600 20px/28px var(--sans);
-    letter-spacing: -0.01em;
-    margin: 52px 0 12px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-  }
-
-  .mig-body :global(h3) {
-    font: 600 14px/22px var(--sans);
-    margin: 32px 0 10px;
-  }
-
-  .mig-body :global(p),
-  .mig-body :global(li) {
-    font: 400 14px/24px var(--sans);
-  }
-
-  .mig-body :global(p) {
-    margin: 0 0 16px;
-  }
-
-  .mig-body :global(ul),
-  .mig-body :global(ol) {
-    margin: 0 0 18px;
-    padding-left: 22px;
-  }
-
-  .mig-body :global(li) {
-    margin-bottom: 6px;
-  }
-
-  .mig-body :global(a) {
-    color: var(--blue);
-  }
-
-  .mig-body :global(code) {
-    font: 400 12px/1.5 var(--mono);
-    background: var(--bg2);
-    border: 1px solid var(--line-weak);
-    padding: 1px 5px;
-  }
-
-  /*
-   * The guide is mostly `diff` blocks, and a diff only reads if the leading
-   * `-` / `+` column is preserved — hence `white-space: pre` and a horizontal
-   * scroller rather than wrapping. The inner <code> drops the inline chip
-   * styling it would otherwise inherit from the rule above.
-   */
-  .mig-body :global(pre) {
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
-    background: var(--code-bg);
-    color: var(--code-fg);
-    padding: 18px 20px;
-    overflow-x: auto;
-    white-space: pre;
-  }
-
-  .mig-body :global(pre code) {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-  }
-
-  .mig-body :global(table) {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0 0 20px;
-    font: 400 12px/20px var(--mono);
-  }
-
-  .mig-body :global(th),
-  .mig-body :global(td) {
-    border-bottom: 1px solid var(--line-weak);
-    padding: 8px 10px 8px 0;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .mig-body :global(th) {
-    font: 500 9px/1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-weak);
-  }
-
-  .mig-body :global(blockquote) {
-    margin: 0 0 18px;
-    padding-left: 16px;
-    border-left: 2px solid var(--line);
-    color: var(--fg-weak);
-  }
-
-  .mig-body :global(hr) {
-    border: 0;
-    border-top: 1px solid var(--line-weak);
-    margin: 32px 0;
+    border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
   }
 
   @media (max-width: 900px) {

@@ -134,7 +134,7 @@
     },
     {
       "name": "after",
-      "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-theme-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
+      "description": "Content after the link text, typically one decorative icon (`al-icon name=\"caret-right\"` or `name=\"arrow-square-out\"` for an external link). The link is `inline-flex` with a `--al-semantic-space-xs` gap and each size re-binds `--al-icon-width` / `--al-icon-height`, so the icon is sized for you; it takes the link's colour.",
       "figmaPlaceholder": "paper-plane"
     }
   ],
@@ -1615,32 +1615,68 @@
     "variant": {
       "lg": {
         "--al-icon-height": {
-          "code": "--al-theme-icon-lg",
-          "figma": "theme/icon/lg"
+          "code": "--al-semantic-size-icon-lg",
+          "figma": "theme/size/icon/lg"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon-lg",
-          "figma": "theme/icon/lg"
+          "code": "--al-semantic-size-icon-lg",
+          "figma": "theme/size/icon/lg"
+        },
+        "font-family": {
+          "code": "--al-semantic-typography-body-lg-font-family",
+          "figma": "theme/typography/body/lg/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-lg-font-size",
+          "figma": "theme/typography/body/lg/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-lg-line-height",
+          "figma": "theme/typography/body/lg/line-height"
         }
       },
       "sm": {
         "--al-icon-height": {
-          "code": "--al-theme-icon",
-          "figma": "theme/icon/@"
+          "code": "--al-semantic-size-icon",
+          "figma": "theme/size/icon/@"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon",
-          "figma": "theme/icon/@"
+          "code": "--al-semantic-size-icon",
+          "figma": "theme/size/icon/@"
+        },
+        "font-family": {
+          "code": "--al-semantic-typography-body-sm-font-family",
+          "figma": "theme/typography/body/sm/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-sm-font-size",
+          "figma": "theme/typography/body/sm/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-sm-line-height",
+          "figma": "theme/typography/body/sm/line-height"
         }
       },
       "xs": {
         "--al-icon-height": {
-          "code": "--al-theme-icon",
-          "figma": "theme/icon/@"
+          "code": "--al-semantic-size-icon",
+          "figma": "theme/size/icon/@"
         },
         "--al-icon-width": {
-          "code": "--al-theme-icon",
-          "figma": "theme/icon/@"
+          "code": "--al-semantic-size-icon",
+          "figma": "theme/size/icon/@"
+        },
+        "font-family": {
+          "code": "--al-semantic-typography-body-xs-font-family",
+          "figma": "theme/typography/body/xs/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-xs-font-size",
+          "figma": "theme/typography/body/xs/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-xs-line-height",
+          "figma": "theme/typography/body/xs/line-height"
         }
       }
     }

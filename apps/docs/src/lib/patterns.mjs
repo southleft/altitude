@@ -136,7 +136,7 @@ export async function patternsFrom(roots, context) {
       const clash = bySlug.get(slug);
       if (clash) {
         throw new Error(
-          `Two pattern files claim the route /patterns/${slug}: ${clash.source} and ${relative}. Rename one of them.`,
+          `Two pattern files claim the route /templates/${slug}: ${clash.source} and ${relative}. Rename one of them.`,
         );
       }
 

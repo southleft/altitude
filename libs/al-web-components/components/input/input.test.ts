@@ -269,16 +269,16 @@ describe('al-input', () => {
     // text-entry field, so this pins the whole family.
     const el = await fixture<ALInput>(html`<al-input label="Email" value="ada@example.com" isDisabled></al-input>`);
     const cs = getComputedStyle(inner(el));
-    const opacityDisabled = getComputedStyle(document.documentElement).getPropertyValue('--al-theme-opacity-disabled').trim();
+    const opacityDisabled = getComputedStyle(document.documentElement).getPropertyValue('--al-semantic-opacity-disabled').trim();
 
-    expect(cs.borderTopColor).toBe(await tokenColor('--al-theme-color-border-neutral-strong'));
-    expect(cs.borderTopColor).not.toBe(await tokenColor('--al-theme-color-content-neutral-default'));
+    expect(cs.borderTopColor).toBe(await tokenColor('--al-semantic-color-border-strong'));
+    expect(cs.borderTopColor).not.toBe(await tokenColor('--al-semantic-color-content'));
     expect(cs.opacity, 'the edge is dimmed by the field opacity, not by a different token').toBe(opacityDisabled);
   });
 
   it('starts the inset label where the value starts, in both writing directions', async () => {
     // Triage 2026-11-29: the inset label's inline offset fell back to
-    // --al-theme-space (16px) while the value starts after the 1px border and
+    // --al-semantic-space (16px) while the value starts after the 1px border and
     // the space-sm (12px) padding, so the label sat 3px inboard of its value.
     for (const dir of ['ltr', 'rtl'] as const) {
       const el = await fixture<ALInput>(

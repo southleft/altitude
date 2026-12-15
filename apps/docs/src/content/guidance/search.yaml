@@ -15,7 +15,7 @@ whenToUse:
     through and choose. Choosing one puts it in the field, closes the panel and
     fires `onSearchSelect`.
   - >-
-    The query should also be submittable as typed: Enter with nothing
+    The query should also be submittable as typed: [[Enter]] with nothing
     highlighted, or the Search button that `buttonText` renders, fires
     `onSearchSubmit` with the text.
 
@@ -62,7 +62,7 @@ donts:
     shows whatever you slotted, so a stale list reads as a wrong answer.
   - >-
     Don't rely on a surrounding `<form>`. The element is not form-associated:
-    its text is not in FormData, and Enter is consumed and reported as
+    its text is not in FormData, and [[Enter]] is consumed and reported as
     `onSearchSubmit` instead of submitting the form.
   - >-
     Don't add your own positioning or `z-index` workaround to keep the
@@ -80,16 +80,16 @@ accessibility:
     The field carries `role="combobox"`, `aria-expanded`, `aria-controls` and
     `aria-activedescendant`, but they are set on the `<al-input>` host, and
     al-input does not forward them to the inner `<input>` that takes focus. As
-    a result the highlighted result is not announced while arrowing. Enter
+    a result the highlighted result is not announced while arrowing. [[Enter]]
     still chooses it.
   - >-
     The component gives your `<al-list>` `role="listbox"` and each result
     `role="option"` plus an id, and re-applies them whenever the results
     change. Do not set those roles yourself.
   - >-
-    Keyboard: ArrowDown and ArrowUp move the highlight through enabled results
-    and wrap. Enter chooses the highlighted result, or submits when nothing is
-    highlighted. Escape and Tab close the panel, and Ctrl+Alt+Space opens it
+    Keyboard: [[ArrowDown]] and [[ArrowUp]] move the highlight through enabled results
+    and wrap. [[Enter]] chooses the highlighted result, or submits when nothing is
+    highlighted. [[Escape]] and Tab close the panel, and [[Ctrl+Alt+Space]] opens it
     without typing. Focus stays in the field throughout.
   - >-
     `fieldNote` and `errorNote` render under the field but are not referenced

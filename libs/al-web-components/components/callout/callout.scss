@@ -1,0 +1,35 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #CALLOUT
+\*------------------------------------*/
+
+/**
+ * Callout: body-sm (body-xs with size="xs") in the weak content colour, behind
+ * a medium rule down the leading edge. Slotted paragraphs lose their margins.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-callout {
+    @include al-recipe-typography-body-sm;
+    color: var(--al-semantic-color-content-weak);
+    border-width: 0 0 0 var(--al-semantic-border-width-md);
+    border-style: none none none solid;
+    border-color: var(--al-semantic-color-border);
+    padding-inline-start: var(--al-semantic-space-sm);
+
+    ::slotted(p) {
+      margin: 0;
+    }
+  }
+
+  .al-c-callout--xs {
+    @include al-recipe-typography-body-xs;
+  }
+
+  .al-c-callout--primary {
+    border-color: var(--al-semantic-color-content-primary);
+  }
+}

@@ -188,7 +188,14 @@ const tools = namesAndIntents(toolsSection.table);
 const resources = namesAndIntents(resourcesSection.table);
 const prompts = namesAndIntents(promptsSection.table);
 
-const doNotInvent = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+// Grammar rules listed; the removed v2 names summarised (each is in the digest).
+const doNotInventAll = tokensDigest.conventions?.notExistDoNotInvent ?? [];
+const isV3Rule = (e) => /^--al-(semantic|recipe|primitive|component)-/.test(e);
+const removedV2Count = doNotInventAll.filter((e) => !isV3Rule(e)).length;
+const doNotInvent = [
+  ...doNotInventAll.filter(isV3Rule),
+  ...(removedV2Count ? [`${removedV2Count} removed v2 names: each is in the tokens digest's notExistDoNotInvent with what to use instead`] : []),
+];
 const families = Object.keys(tokensDigest.groups).sort();
 
 /* ------------------------------------------------------------- the output */
@@ -230,8 +237,9 @@ ${caveatTags.length ? caveatTags.map(caveatBlock).join('\n') : '(none currently 
 From ${cite(tokensDigestPath)}: ${tokensDigest.total} tokens across ${families.length} families.
 
 - CSS variable prefix: \`${tokensDigest.conventions.cssVariablePrefix}\`
-- Semantic layer: ${tokensDigest.conventions.themeTokensPrefix}
-- Primitive layer: ${tokensDigest.conventions.primitiveTokensPrefix}
+${Object.entries(tokensDigest.conventions.tiers ?? {}).map(([tier, rule]) => `- ${tier[0].toUpperCase()}${tier.slice(1)}: ${rule}`).join('\n')}
+- Legacy: ${tokensDigest.conventions.legacy ?? ''}
+- Colour emphasis: ${(tokensDigest.conventions.emphasisLadder ?? '').split('. ')[0]}
 - Font sizes: ${tokensDigest.conventions.fontSizeNamingScheme}
 - Font weights: ${tokensDigest.conventions.fontWeights}
 

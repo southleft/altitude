@@ -88,7 +88,7 @@ _No events declared._
 
 | CSS property | Code token | Figma variable |
 | --- | --- | --- |
-| width | `--al-theme-border-width` | `theme/border/width/@` |
+| width | `--al-semantic-border-width` | `theme/border/width/@` |
 
 ## Code
 

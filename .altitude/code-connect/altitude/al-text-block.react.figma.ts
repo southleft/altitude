@@ -6,22 +6,15 @@
  * From .altitude/contracts/altitude/al-text-block.contract.json and the tracked canvas projection;
  * re-run `pnpm run code-connect`, gate with `pnpm run check:code-connect`.
  * Figma "Text Block" (3694:10744) -> React.
- * Mapped: Text -> default slot; nested components -> default slot.
- * Not mapped (reasons in skipped.json): State (VARIANT).
+ * Not mapped (reasons in skipped.json): State (VARIANT); Text (TEXT).
  * Omitted by the contract: maxWidth.
  */
 import figma from 'figma'
 
 const instance = figma.selectedInstance
 
-// Text (TEXT) -> the default slot
-const text = instance.getString('Text')
-// Nested instances with Code Connect -> the default slot
-const children = instance.findConnectedInstances((node) => true).map((node) => figma.code`
-  ${node.executeTemplate().example}`)
-
 export default {
-  example: figma.code`<ALTextBlock>${text}${children}${children.length ? '\n' : ''}</ALTextBlock>`,
+  example: figma.code`<ALTextBlock></ALTextBlock>`,
   imports: [
     'import { ALTextBlock } from \'altitude-react\'',
   ],

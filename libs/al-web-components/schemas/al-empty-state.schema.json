@@ -16,7 +16,7 @@
     },
     "slots": [
       {
-        "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-theme-icon-xxl` and tinted with the weak content colour automatically.",
+        "description": "Optional decorative icon or illustration, rendered above the heading. An `al-icon` placed here is sized to `--al-semantic-size-icon-2xl` and tinted with the weak content colour automatically.",
         "name": "icon"
       },
       {
@@ -31,7 +31,68 @@
         "name": "container"
       }
     ],
-    "cssProperties": []
+    "cssProperties": [
+      {
+        "name": "--al-component-empty-state-actions-gap",
+        "description": "Generated hook: gap of the actions part. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-empty-state-description-color",
+        "description": "Generated hook: color of the description part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-empty-state-description-font-family",
+        "description": "Generated hook: font-family of the description part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-empty-state-description-font-size",
+        "description": "Generated hook: font-size of the description part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-empty-state-description-font-weight",
+        "description": "Generated hook: font-weight of the description part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-empty-state-description-letter-spacing",
+        "description": "Generated hook: letter-spacing of the description part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-empty-state-description-line-height",
+        "description": "Generated hook: line-height of the description part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-empty-state-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-empty-state-heading-color",
+        "description": "Generated hook: color of the heading part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-empty-state-heading-font-family",
+        "description": "Generated hook: font-family of the heading part. Unset, it renders var(--al-recipe-typography-heading-sm-font-family, var(--al-semantic-typography-heading-sm-font-family))."
+      },
+      {
+        "name": "--al-component-empty-state-heading-font-size",
+        "description": "Generated hook: font-size of the heading part. Unset, it renders var(--al-recipe-typography-heading-sm-font-size, var(--al-semantic-typography-heading-sm-font-size))."
+      },
+      {
+        "name": "--al-component-empty-state-heading-font-weight",
+        "description": "Generated hook: font-weight of the heading part. Unset, it renders var(--al-recipe-typography-heading-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-empty-state-heading-letter-spacing",
+        "description": "Generated hook: letter-spacing of the heading part. Unset, it renders var(--al-recipe-typography-heading-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-empty-state-heading-line-height",
+        "description": "Generated hook: line-height of the heading part. Unset, it renders var(--al-recipe-typography-heading-sm-line-height, var(--al-semantic-typography-heading-sm-line-height))."
+      },
+      {
+        "name": "--al-component-empty-state-padding",
+        "description": "Generated hook: padding of the component. Unset, it renders calc(var(--al-semantic-space) * 3) var(--al-semantic-space)."
+      }
+    ]
   },
   "properties": {
     "tagName": {

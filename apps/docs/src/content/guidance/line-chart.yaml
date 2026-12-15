@@ -88,7 +88,7 @@ accessibility:
     by `description`, both shown in its `<figcaption>`.
   - >-
     The plot is one tab stop, a `role="slider"` over the data points. The arrow
-    keys, Home, End, Page Up and Page Down move the crosshair, and its
+    keys, [[Home]], [[End]], [[Page Up]] and [[Page Down]] move the crosshair, and its
     aria-valuetext reads the point and every series ("Nov 3: Received 1,875,
     Shipped 2,231"), so it is announced as it moves. A slider is a widget
     screen readers already know how to operate, so it needs no custom
@@ -149,7 +149,7 @@ sources:
     note: >-
       End labels for up to four series, dropped when two would collide.
   - path: libs/al-web-components/components/chart/chart-element.scss
-    contains: --al-theme-color-dataviz-categorical-1
+    contains: --al-semantic-color-data-viz-categorical-1
     note: >-
       Series colours come from the data-visualization tokens, in slot order.
   - path: libs/al-web-components/components/line-chart/line-chart.test.ts

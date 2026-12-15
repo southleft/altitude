@@ -95,8 +95,8 @@ function afterStartup(fn: () => void): void {
  *
  * @csspart svg - The rendered `svg` element (absent when the default slot is used instead of `name`).
  *
- * @cssproperty --al-icon-width - Icon width. Defaults to `--al-theme-icon` (16px); `size` overrides it.
- * @cssproperty --al-icon-height - Icon height. Defaults to `--al-theme-icon` (16px); `size` overrides it.
+ * @cssproperty --al-icon-width - Icon width. Defaults to `--al-semantic-size-icon` (16px); `size` overrides it.
+ * @cssproperty --al-icon-height - Icon height. Defaults to `--al-semantic-size-icon` (16px); `size` overrides it.
  * @cssproperty --al-icon-fill - Glyph colour. Defaults to `currentColor`, so the icon follows the surrounding text colour.
  */
 export class ALIcon extends ALIconBase {

@@ -1,0 +1,17 @@
+---
+/**
+ * ROUTE ONLY: the changelog for one design system. The release notes are the
+ * shared library's; the shell around them is this system's.
+ */
+import ChangelogPage from '../../components/pages/ChangelogPage.astro';
+import { projectPaths } from '../../lib/projects.mjs';
+import { contextFor } from '../../lib/context.mjs';
+
+export function getStaticPaths() {
+  return projectPaths();
+}
+
+const { project } = Astro.props;
+---
+
+<ChangelogPage context={contextFor(project)} />

@@ -323,8 +323,27 @@ export function cssLength(value: string, host: Element): number | null {
   return n;
 }
 
-/** The attributes that re-theme a subtree: `<al-theme>`'s axes and the mode mirror it writes. */
-const THEME_ATTRIBUTES = ['mode', 'data-al-mode', 'brand', 'density', 'contrast', 'shape'];
+/**
+ * The attributes that re-theme a subtree: `<al-theme>`'s props and the `data-al-*` mirrors
+ * they write, which any element can also carry directly. The v2 names (`mode`, `data-al-mode`,
+ * `data-al-project`) still select the project stylesheet through v3, so they are watched too.
+ */
+const THEME_ATTRIBUTES = [
+  'color-scheme',
+  'mode',
+  'density',
+  'text-size',
+  'contrast',
+  'shape',
+  'data-al-color-scheme',
+  'data-al-mode',
+  'data-al-theme',
+  'data-al-project',
+  'data-al-density',
+  'data-al-text-size',
+  'data-al-contrast',
+  'data-al-shape'
+];
 
 const themeListeners = new Set<() => void>();
 let themeObserver: MutationObserver | undefined;

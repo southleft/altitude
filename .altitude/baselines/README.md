@@ -8,7 +8,7 @@ baseline.
 | Subdir | What it captures | Captured by |
 |---|---|---|
 | `screenshots/` | Playwright VRT PNGs: one per component (its `Default` story in the story fixture) plus the 5 pilot components | `tests/components.vrt.spec.ts` and `tests/pilots.vrt.spec.ts` via `playwright.config.ts` |
-| `tokens/` | Deterministic JSON snapshot of every `--al-*` and `$al-*` variable in `styles/dist/`, plus a sha256 of the normalized stream | `scripts/capture-token-baseline.js` |
+| `tokens/` | Deterministic JSON snapshot of every `--al-*` and `$al-*` variable in `styles/dist/`, plus a sha256 of the normalized stream | `libs/al-web-components/styles/scripts/capture-token-baseline.cjs` |
 | `bundle/` | Per-file byte sizes of `libs/*/dist/` | `scripts/capture-bundle-baseline.js` |
 
 The JSON files at the top level are not G8 baselines. They are the pins of
@@ -66,19 +66,17 @@ The short version:
 
 ```bash
 pnpm --filter @southleft/al-web-components build:tokens   # styles/dist/ is gitignored; capture exits 1 without this
-node scripts/test-tokens-contract.js           # inspect the drift BEFORE overwriting
 pnpm run baselines:tokens                      # regenerate
-git diff --stat .altitude/baselines/tokens/snapshot.json
+git diff --stat .altitude/baselines/tokens/snapshot.json   # inspect the drift BEFORE committing
 ```
 
 Then commit `snapshot.json` in the **same PR** as the token change.
 
 Two things to know before you debug a failure:
 
-- The enforcing gate is `.github/workflows/v2-checks.yml:161-189`
-  (`baselines-tokens`), a **sha256 equality test with no tolerance**.
-  `ALTITUDE_TOKEN_TOLERANCE` relaxes the *count* checks in
-  `scripts/test-tokens-contract.js` only — never value drift, never the CI job.
+- The enforcing gate is `.github/workflows/checks.yml:161-189`
+  (`baselines-tokens`), a **sha256 equality test with no tolerance**. The same
+  job fails if `build:tokens` changes the tracked `styles/core/variables.scss`.
 - A one-brand addition produces a ~5000-line diff in `snapshot.json` because
   the sorted `variables` array shifts. Review `totalVariables`, `uniqueNames`,
   and the `byFile` key set, not the line diff.

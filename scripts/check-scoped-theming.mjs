@@ -27,7 +27,7 @@ try {
   const out={};
   for(const el of document.querySelectorAll('[data-probe]')) {
    const cs=getComputedStyle(el),button=el.querySelector('al-button').shadowRoot.querySelector('.al-c-button');
-   out[el.dataset.probe]={tag:el.localName,mode:el.getAttribute('data-al-mode'),
+   out[el.dataset.probe]={tag:el.localName,mode:el.getAttribute('data-al-color-scheme'),
     bg:cs.getPropertyValue('--al-theme-color-background-neutral-default').trim(),
     border:cs.getPropertyValue('--al-theme-color-border-neutral-default').trim(),
     paint:getComputedStyle(el.querySelector('.surface')).backgroundColor,

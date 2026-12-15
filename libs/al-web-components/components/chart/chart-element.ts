@@ -149,15 +149,15 @@ export interface ALChartTableModel {
 
 /** Spacing and type the geometry needs, read from the chart's own tokens at layout time. */
 export interface ALChartMetrics {
-  /** Space between an axis label and the plot, and between labels: `--al-theme-space-xs`. */
+  /** Space between an axis label and the plot, and between labels: `--al-semantic-space-xs`. */
   gap: number;
-  /** Radius of an end or crosshair dot: `--al-theme-space-xxs`. */
+  /** Radius of an end or crosshair dot: `--al-semantic-space-2xs`. */
   dotRadius: number;
-  /** Width of the surface ring around a dot, and of the surface gap between touching fills: `--al-theme-border-width-md`. */
+  /** Width of the surface ring around a dot, and of the surface gap between touching fills: `--al-semantic-border-width-md`. */
   ring: number;
   /** The thickest a bar, a candle body or a column may be drawn. */
   barSize: number;
-  /** The rounding of a bar's data end and of a segment's corners: `--al-theme-border-radius-xs`. */
+  /** The rounding of a bar's data end and of a segment's corners: `--al-semantic-border-radius-xs`. */
   radius: number;
   /** The axis label font, as a CSS `font` string, its size and its line height in pixels. */
   font: string;
@@ -197,7 +197,7 @@ export interface ALChartMetrics {
  * @csspart plot - The plot box: the focusable slider that holds the SVG and the readout, or the empty state.
  * @csspart readout - The crosshair readout.
  *
- * @cssproperty --al-chart-surface - The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-theme-color-background-neutral-default`, the card surface.
+ * @cssproperty --al-chart-surface - The colour behind the chart, drawn as a ring around dots and inside hollow marks (a candle that closed up), so marks stay legible where they meet. Defaults to `--al-semantic-color-background`, the card surface.
  */
 export abstract class ALChartFrame extends ALElement {
   static get styles() {
@@ -855,11 +855,11 @@ export abstract class ALChartFrame extends ALElement {
  *   arrays, an x dimension read by `xKey` and `xType`, and Intl formatting through
  *   `valueFormat`, `xFormat` and `locale`. Unreadable input is warned about by name and drawn as
  *   a gap or the empty state, never as a plausible wrong picture.
- * - **Colour from tokens.** Series take `--al-theme-color-dataviz-categorical-1` to `-8` in
+ * - **Colour from tokens.** Series take `--al-semantic-color-data-viz-categorical-1` to `-8` in
  *   order, `isMuted` takes the muted colour and `isSigned` the positive and negative colours.
  *   Text never takes a series colour.
  * - **A legend** whenever two or more series are drawn. One series needs none: the heading names it.
- * - **Size.** `size` sets the plot height from `--al-theme-layout-height-chart-sm|md|lg`. The
+ * - **Size.** `size` sets the plot height from `--al-semantic-size-height-chart-sm|md|lg`. The
  *   height includes the axes.
  */
 export abstract class ALChartElement extends ALChartFrame {
@@ -928,9 +928,9 @@ export abstract class ALChartElement extends ALChartFrame {
 
   /**
    * The plot height, axes included; the heading, legend and table sit outside it.
-   * - **sm** 160px (`--al-theme-layout-height-chart-sm`), for a chart in a narrow column
-   * - **md** (default) 240px (`--al-theme-layout-height-chart-md`)
-   * - **lg** 360px (`--al-theme-layout-height-chart-lg`), for the main chart of a view
+   * - **sm** 160px (`--al-semantic-size-height-chart-sm`), for a chart in a narrow column
+   * - **md** (default) 240px (`--al-semantic-size-height-chart-md`)
+   * - **lg** 360px (`--al-semantic-size-height-chart-lg`), for the main chart of a view
    */
   @property()
   accessor size: 'sm' | 'md' | 'lg' = 'md';

@@ -29,7 +29,7 @@
 #     -    629 raw CR bytes in the .svg / .hbs / .js assets that
 #       `scripts/copy-assets-to-dist.js` mirrors from source into dist/.
 #
-# Why that matters: `.github/workflows/v2-checks.yml` (`baselines-bundle`)
+# Why that matters: `.github/workflows/checks.yml` (`baselines-bundle`)
 # allows 1 % drift. The EOL delta ALONE is 1.094 %, so with a native-EOL
 # checkout `.altitude/baselines/bundle/snapshot.json` could only ever be
 # captured on Linux, and a Windows capture was guaranteed to fail CI in the

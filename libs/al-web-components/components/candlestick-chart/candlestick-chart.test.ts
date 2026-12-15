@@ -112,9 +112,9 @@ describe('al-candlestick-chart', () => {
     expect(down.classList.contains('al-c-candlestick-chart__candle--down')).toBe(true);
     const upBody = up.querySelector('.al-c-candlestick-chart__body')!;
     const downBody = down.querySelector('.al-c-candlestick-chart__body')!;
-    expect(getComputedStyle(upBody).stroke).toBe(await tokenColor('--al-theme-color-dataviz-positive'));
-    expect(getComputedStyle(upBody).fill).toBe(await tokenColor('--al-theme-color-background-neutral-default'));
-    expect(getComputedStyle(downBody).fill).toBe(await tokenColor('--al-theme-color-dataviz-negative'));
+    expect(getComputedStyle(upBody).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-positive'));
+    expect(getComputedStyle(upBody).fill).toBe(await tokenColor('--al-semantic-color-background'));
+    expect(getComputedStyle(downBody).fill).toBe(await tokenColor('--al-semantic-color-data-viz-negative'));
     // The wick spans the high to the low; the body the open to the close.
     const wick = up.querySelector('.al-c-candlestick-chart__wick')!;
     const bodyBox = (upBody as SVGRectElement).getBBox();
@@ -139,7 +139,7 @@ describe('al-candlestick-chart', () => {
     }
     // The volume bars are muted, and the legend names the pane with a swatch.
     const bar = root(el).querySelector('.al-c-candlestick-chart__volume-bar')!;
-    expect(getComputedStyle(bar).fill).toBe(await tokenColor('--al-theme-color-dataviz-muted'));
+    expect(getComputedStyle(bar).fill).toBe(await tokenColor('--al-semantic-color-data-viz-muted'));
     const legend = [...root(el).querySelectorAll('.al-c-chart__legend-item')].map((li) => li.textContent!.trim());
     expect(legend).toEqual(['Volume']);
   });
@@ -166,7 +166,7 @@ describe('al-candlestick-chart', () => {
     const el = await bars({ hasVolume: true, series: [{ key: 'sma', label: '3-bar average' }] });
     const overlay = root(el).querySelector('.al-c-candlestick-chart__overlay') as SVGPathElement;
     expect(overlay.getAttribute('d')!.match(/M/g)).toHaveLength(1);
-    expect(getComputedStyle(overlay).stroke).toBe(await tokenColor('--al-theme-color-dataviz-categorical-1'));
+    expect(getComputedStyle(overlay).stroke).toBe(await tokenColor('--al-semantic-color-data-viz-categorical-1'));
     const legend = [...root(el).querySelectorAll('.al-c-chart__legend-item')].map((li) => li.textContent!.trim());
     expect(legend).toEqual(['3-bar average', 'Volume']);
     await press(el, 'End');

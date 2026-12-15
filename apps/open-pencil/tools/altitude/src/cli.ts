@@ -70,7 +70,7 @@ try {
       )
     }
     if (!report.axesManifest)
-      console.log('  axes: dist-v5/axes.json not found; axis modes not checked')
+      console.log('  axes: dist/axes.json not found; axis modes not checked')
     for (const c of report.axes) {
       const matched = c.entries.filter((e) => e.status === 'match').length
       console.log(

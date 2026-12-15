@@ -21,8 +21,8 @@
    */
   .al-c-link {
     @include al-link;
-    --al-icon-height: #{var(--al-theme-icon-md)};
-    --al-icon-width: #{var(--al-theme-icon-md)};
+    --al-icon-height: #{var(--al-semantic-size-icon-md)};
+    --al-icon-width: #{var(--al-semantic-size-icon-md)};
 
     /**
      * Disabled state
@@ -37,13 +37,13 @@
      */
     &.al-is-disabled {
       cursor: not-allowed;
-      opacity: var(--al-theme-opacity-disabled);
+      opacity: var(--al-semantic-opacity-disabled);
     }
   }
 
   /**
    * Trailing slot ("after") — typically an icon. The link itself is already
-   * `inline-flex` with a `--al-theme-space-xs` gap (the `al-link` mixin), so this
+   * `inline-flex` with a `--al-semantic-space-xs` gap (the `al-link` mixin), so this
    * box only has to center the glyph on the text baseline box; its SIZE comes from
    * the `--al-icon-*` hooks each size variant re-binds above, and its COLOR from
    * `currentColor` (icon.scss `fill: var(--al-icon-fill, currentColor)`), which is
@@ -57,30 +57,42 @@
   }
 
   /**
+   * Link in running text (no `variant`, no trailing icon): inline, so it
+   * wraps with the sentence, and in the sentence's own type. It used to be an
+   * inline-flex body-md box, which set 16px text inside a 14px paragraph and
+   * could not break across lines.
+   */
+  .al-c-link--text {
+    display: inline;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /**
    * Link extra small
    */
   .al-c-link--xs {
-    @include al-theme-typography-body-xs;
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    @include al-recipe-typography-body-xs;
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
   }
 
   /**
    * Link small
    */
   .al-c-link--sm {
-    @include al-theme-typography-body-sm;
-    --al-icon-height: #{var(--al-theme-icon)};
-    --al-icon-width: #{var(--al-theme-icon)};
+    @include al-recipe-typography-body-sm;
+    --al-icon-height: #{var(--al-semantic-size-icon)};
+    --al-icon-width: #{var(--al-semantic-size-icon)};
   }
 
   /**
    * Link large
    */
   .al-c-link--lg {
-    @include al-theme-typography-body-lg;
-    --al-icon-height: #{var(--al-theme-icon-lg)};
-    --al-icon-width: #{var(--al-theme-icon-lg)};
+    @include al-recipe-typography-body-lg;
+    --al-icon-height: #{var(--al-semantic-size-icon-lg)};
+    --al-icon-width: #{var(--al-semantic-size-icon-lg)};
   }
 
   /*------------------------------------*\
@@ -98,27 +110,27 @@
      * same component, which meant a menu looked different depending on whether
      * its items happened to carry an href.
      */
-    @include al-theme-typography-body-sm;
-    font-size: var(--al-font-size-12);
-    font-weight: var(--al-font-weight-medium);
-    line-height: 1;
+    @include al-recipe-typography-body-xs-medium;
     position: relative;
     display: flex;
     justify-content: flex-start;
-    border-radius: var(--al-theme-border-radius-role-control, var(--al-theme-border-radius));
+    border-radius: var(--al-semantic-border-radius-control, var(--al-semantic-border-radius));
     width: 100%;
     height: var(--al-menu-item-height);
-    padding-block: var(--al-theme-space-xs);
-    padding-inline-end: var(--al-theme-space);
-    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-theme-space)});
-    color: var(--al-theme-color-content-neutral-default);
-    background: var(--al-theme-color-background-transparent-default);
+    padding-block: var(--al-semantic-space-xs);
+    padding-inline-end: var(--al-semantic-space);
+    padding-inline-start: var(--al-link-padding-inline-start, #{var(--al-semantic-space)});
+    /* The shared menu item treatment and its states. <al-menu-item> reflects
+     * `data-selected` here and the link reflects `data-disabled`, so the
+     * states take the recipe's standard selectors. Disabled stays out: the
+     * link dims itself (`&.al-is-disabled` above). */
+    @include al-recipe-surface-overlay-panel-item((), (highlighted: null, disabled: null));
 
     /**
      * Menu item link focus outline with rounded borders
      */
     &::before {
-      @include al-focus;
+      @include al-recipe-focus-ring;
       display: block;
       position: absolute;
       content: '';
@@ -129,7 +141,7 @@
       visibility: hidden;
       opacity: 0;
       background: transparent;
-      border-radius: var(--al-theme-border-radius-role-action, var(--al-theme-border-radius-xs));
+      border-radius: var(--al-semantic-border-radius-action, var(--al-semantic-border-radius-xs));
       z-index: 1;
       pointer-events: none;
     }
@@ -138,8 +150,6 @@
      * Menu item link hover state
      */
     &:hover:not(:active, .al-is-disabled) {
-      color: var(--al-theme-color-content-neutral-default);
-      background: var(--al-theme-color-background-neutral-bold);
       text-decoration: none;
     }
 
@@ -157,28 +167,12 @@
         opacity: 1;
       }
     }
-
-    /**
-     * Menu item link selected state
-     */
-    &.al-is-selected {
-      color: var(--al-theme-color-content-primary-weak);
-      background: var(--al-theme-color-background-primary-default);
-
-      /**
-       * Menu item link hover state on a selected menu item
-       */
-      &:hover:not(:active, .al-is-disabled) {
-        color: var(--al-theme-color-content-primary-weak);
-        background: var(--al-theme-color-background-primary-strong);
-      }
-    }
   }
 
   /**
    * Menu item link header
    */
   .al-c-menu-item-header-link {
-    @include al-theme-typography-body-md-semibold;
+    @include al-recipe-typography-body-md-semibold;
   }
 }

@@ -17,7 +17,7 @@ export default function Dashboard() {
           </ALToggleButton>
           <ALHeading slot="header" tagName="h3" variant="sm">Help Center</ALHeading>
           <p>Welcome to our Job Board Help Center! Whether you're a first-time user or seeking a refresher, this guide will walk you through the steps to navigate our platform with ease. Let's get started!</p>
-          <p className="al-u-theme-typography-body-xs" slot="footer">1 of 4</p>
+          <p className="al-u-recipe-typography-body-xs" slot="footer">1 of 4</p>
           <ALLayout slot="footer" direction="row" justify="end" grow>
             <ALButton variant="secondary">Learn More</ALButton>
             <ALButton>Next</ALButton>
@@ -92,25 +92,25 @@ export default function Dashboard() {
                   <ALLayout direction="column" gap="sm">
                     <ALCard variant="bare" layout="inline">
                       <ALAvatar slot="image" hasBadge={true} badgeVariant="success">KP</ALAvatar>
-                      <p className="al-u-theme-typography-body-sm"><strong>@kploransky</strong> sent you a message</p>
-                      <p className="al-u-theme-typography-body-xs">Thursday 4:20pm</p>
+                      <p className="al-u-recipe-typography-body-sm"><strong>@kploransky</strong> sent you a message</p>
+                      <p className="al-u-recipe-typography-body-xs">Thursday 4:20pm</p>
                       <ALBadge slot="actions-start" variant="warning" isDot={true}></ALBadge>
-                      <p slot="actions-end" className="al-u-theme-typography-body-xs">2 hours ago</p>
+                      <p slot="actions-end" className="al-u-recipe-typography-body-xs">2 hours ago</p>
                     </ALCard>
                     <ALDivider></ALDivider>
                     <ALCard variant="bare" layout="inline">
                       <ALAvatar slot="image">EB</ALAvatar>
-                      <p className="al-u-theme-typography-body-sm"><strong>@ebrown</strong> sent you a message</p>
-                      <p className="al-u-theme-typography-body-xs">Thursday 5:14pm</p>
+                      <p className="al-u-recipe-typography-body-sm"><strong>@ebrown</strong> sent you a message</p>
+                      <p className="al-u-recipe-typography-body-xs">Thursday 5:14pm</p>
                       <ALBadge slot="actions-start" variant="warning" isDot={true}></ALBadge>
-                      <p slot="actions-end" className="al-u-theme-typography-body-xs">3 hours ago</p>
+                      <p slot="actions-end" className="al-u-recipe-typography-body-xs">3 hours ago</p>
                     </ALCard>
                     <ALDivider></ALDivider>
                     <ALCard variant="bare" layout="inline">
                       <ALAvatar slot="image">BV</ALAvatar>
-                      <p className="al-u-theme-typography-body-sm"><strong>@bvoran</strong> invited you to a <strong>Design Systems Workshop</strong></p>
-                      <p className="al-u-theme-typography-body-xs">Wednesday 6:32pm</p>
-                      <p slot="actions-end" className="al-u-theme-typography-body-xs">1 day ago</p>
+                      <p className="al-u-recipe-typography-body-sm"><strong>@bvoran</strong> invited you to a <strong>Design Systems Workshop</strong></p>
+                      <p className="al-u-recipe-typography-body-xs">Wednesday 6:32pm</p>
+                      <p slot="actions-end" className="al-u-recipe-typography-body-xs">1 day ago</p>
                     </ALCard>
                   </ALLayout>
                   <ALButton slot="footer">Mark all as read</ALButton>

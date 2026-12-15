@@ -18,6 +18,7 @@
 
 import altitudeConventions from '../al-web-components/cem-plugins/al-conventions.mjs';
 import altitudeDeterministic from '../al-web-components/cem-plugins/al-deterministic.mjs';
+import altitudeComponentTokens from '../al-web-components/cem-plugins/al-component-tokens.mjs';
 
 export default {
   globs: ['components/**/*.ts'],
@@ -25,5 +26,6 @@ export default {
   outdir: '.',
   litelement: true,
   dev: false,
-  plugins: [altitudeConventions(), altitudeDeterministic()],
+  // Tier 4: this layer's generated hooks (.altitude/component-tokens.json `brandLayers.southleft`).
+  plugins: [altitudeConventions(), altitudeComponentTokens({ brandLayer: 'southleft' }), altitudeDeterministic()],
 };

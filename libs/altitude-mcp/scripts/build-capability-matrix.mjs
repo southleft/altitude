@@ -117,7 +117,7 @@ const METADATA = {
       'role/surface omitted -> ERR_INCOMPLETE_TOKEN_INTENT; a role or surface the token set does not ship ' +
       '-> ERR_UNKNOWN_TOKEN_ROLE / ERR_UNKNOWN_TOKEN_SURFACE, each naming the values that DO exist ' +
       '(token-resolve.mjs). No AI-readiness token digest -> ERR_MISSING_ARTIFACT naming ' +
-      '`node scripts/ai-readiness/build-tokens-digest.mjs`; a digest built with no styles/dist-v5 output ' +
+      '`node scripts/ai-readiness/build-tokens-digest.mjs`; a digest built with no styles/dist output ' +
       '-> the same code naming `build:tokens`, since that is the artifact actually missing',
   },
   altitude_search_icons: {

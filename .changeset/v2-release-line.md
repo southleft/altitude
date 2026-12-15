@@ -31,7 +31,7 @@ each additive and each rendering exactly what an omitted attribute already rende
 
 Parity tracking no longer counts the 37 `al-icon-*` per-glyph elements as components
 missing from Figma: `excluded` in `.altitude/ds-projects.json` now accepts a trailing-`*`
-prefix pattern (`excludedReasonFor()` in `libs/altitude-mcp/src/lib/ds-project.mjs`),
+prefix pattern (read by the Altitude MCP server),
 which drops `missing-in-figma` from 59 to 22 and makes every aggregate over that manifest
 mean what it says.
 

@@ -2,7 +2,7 @@ purpose: >-
   A read-only date field that opens a calendar popup: the user picks one day,
   and the field shows it in `dateFormat` (for example `Nov 29, 2026`). Picking a
   day fires `onDatePickerChange`, closes the popup and returns focus to the
-  field; Escape or a click outside closes it without a change. Inside a
+  field; [[Escape]] or a click outside closes it without a change. Inside a
   `<form>` it is form-associated: `name` is submitted with the displayed
   `value`.
 
@@ -77,8 +77,8 @@ accessibility:
     than on the native input that takes focus, so verify the announcement in
     your target screen reader.
   - >-
-    Enter or Space on the field opens the calendar; inside it, the grid is one
-    tab stop with arrow, Home/End and PageUp/PageDown keys; Escape closes it
+    [[Enter]] or [[Space]] on the field opens the calendar; inside it, the grid is one
+    tab stop with arrow, [[Home]]/[[End]] and [[PageUp]]/[[PageDown]] keys; [[Escape]] closes it
     and returns focus to the field. The popup is a dialog named by `label`.
   - >-
     The error note is not referenced by the field's `aria-describedby` (the
