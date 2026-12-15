@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: []
 code: [libs/al-web-components/styles/tokens/tier-01-primitive/typography.json]
-verified: 2026-12-07T11:21
+verified: 2026-12-15T12:15
 ---
 
 # Percent tracking is a number

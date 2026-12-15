@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [decision/tokens-mirror-mortar]
 code: [libs/al-web-components/styles/tokens/tier-01-primitive]
-verified: 2026-12-09T15:15
+verified: 2026-12-15T12:15
 ---
 
 # No scale levers

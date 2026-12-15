@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/tokens-mirror-mortar]
 related: [decision/docs-text-wears-type-recipes, decision/docs-text-uses-text-components]
 code: [libs/al-web-components/styles/tokens/tier-02-semantic/typography.json, libs/al-web-components/styles/tokens/tier-02-semantic/text-size, libs/al-web-components/styles/tokens/tier-01-primitive/typography.json, libs/al-web-components/styles/tokens/tier-01-primitive/theme/theme.southleft.json]
-verified: 2026-12-15T12:00
+verified: 2026-12-15T12:15
 ---
 
 # Body leading follows southleft.com
