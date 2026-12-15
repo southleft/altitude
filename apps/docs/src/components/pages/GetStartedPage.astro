@@ -46,7 +46,7 @@ const start = quickStart(context);
   active="get-started"
 >
   <div class="page">
-    <al-kicker size="xs" isBold>{indexEyebrow('get-started')}</al-kicker>
+    <al-kicker size="xs">{indexEyebrow('get-started')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Get started</al-heading>
     <p class="t-body-md gs-lede">
       Four things, in this order, before any component on this site renders in your app. Every
@@ -69,7 +69,7 @@ const start = quickStart(context);
             ))}
             {step.code.map((block) => (
               <figure class="gs-code">
-                <figcaption><al-kicker size="xs" isBold>{block.label.toUpperCase()}</al-kicker></figcaption>
+                <figcaption><al-kicker size="xs">{block.label.toUpperCase()}</al-kicker></figcaption>
                 <pre data-al-color-scheme="dark" class="code" data-lang={block.lang}>{block.text}</pre>
               </figure>
             ))}

@@ -550,7 +550,7 @@ const axisDefaults = JSON.stringify({
   active="tokens"
 >
   <div class="page" data-axis-defaults={axisDefaults}>
-    <al-kicker size="xs" isBold>{indexEyebrow('tokens')}</al-kicker>
+    <al-kicker size="xs">{indexEyebrow('tokens')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Tokens</al-heading>
     <p class="t-body-md foundations-lede">
       The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
@@ -586,7 +586,7 @@ const axisDefaults = JSON.stringify({
           autoComplete="off"
           placeholder={`Filter ${tiers.reduce((n: number, t: any) => n + t.count, 0)} tokens by name, path or value…`}
         ></al-input>
-        <al-kicker size="xs" isBold class="tree-status" data-search-status aria-live="polite"></al-kicker>
+        <al-kicker size="xs" class="tree-status" data-search-status aria-live="polite"></al-kicker>
       </al-layout>
     </div>
     <p class="empty-note" data-search-empty hidden>NO TOKEN MATCHES THAT FILTER.</p>
@@ -647,7 +647,7 @@ const axisDefaults = JSON.stringify({
                   {tier.families.map((family) => (
                     <Fragment>
                       {family.kicker && (
-                        <li class="tier-index__kicker" aria-hidden="true"><al-kicker size="xs" isBold>
+                        <li class="tier-index__kicker" aria-hidden="true"><al-kicker size="xs">
                           {family.kicker}
                         </al-kicker></li>
                       )}
@@ -688,7 +688,7 @@ const axisDefaults = JSON.stringify({
                       <al-heading tagName="h2" variant="sm" isBold>
                         {title(family.label)}
                       </al-heading>
-                      <al-kicker size="xs" isBold class="token-family__meta">
+                      <al-kicker size="xs" class="token-family__meta">
                         {plural(count(family.groups), 'token')}
                         {family.meta && ` · ${family.meta}`}
                       </al-kicker>
@@ -697,7 +697,7 @@ const axisDefaults = JSON.stringify({
                     {family.groups.map((group) => (
                       <section class="token-group" id={group.id} data-group>
                         {group.label && (family.groups.length > 1 || group.label !== family.label) && (
-                          <h3 class="token-group__head"><al-kicker size="xs" isBold>
+                          <h3 class="token-group__head"><al-kicker size="xs">
                             {group.label}
                             <span class="token-group__meta">
                               {count([group])}
@@ -729,7 +729,7 @@ const axisDefaults = JSON.stringify({
                       <al-heading tagName="h2" variant="sm" isBold>
                         Brand overrides — {project.brand}
                       </al-heading>
-                      <al-kicker size="xs" isBold class="token-family__meta">
+                      <al-kicker size="xs" class="token-family__meta">
                         {overrides.isReference ? 'reference system' : `${overrides.properties.length} of ${overrides.compared} tokens differ`}
                       </al-kicker>
                     </header>

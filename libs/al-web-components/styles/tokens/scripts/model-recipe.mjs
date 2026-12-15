@@ -120,7 +120,7 @@ const PROPERTY_GROUPS = new Set(['background', 'border', 'content', 'effect', 'p
  *   al-recipe-typography-<role>-<size>           reset, scale, default weight
  *   al-recipe-typography-<role>-<size>-<weight>  that, then the weight
  *
- * The default weight is `regular`, or the size's only weight (the kicker's
+ * The default weight is `regular`, or the size's first weight (the kicker's
  * semibold). The reset is what the v2 `font` shorthand cleared besides the
  * recipe properties, so a preset still clears an inherited italic. Each preset
  * on the `stepDown` ladder above its first rung takes the rung below's scale

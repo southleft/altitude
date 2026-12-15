@@ -34,8 +34,8 @@ dos:
     letter by letter.
   - >-
     Use `size="xs"` for dense chrome (sidebar groups, table captions) and
-    the default `sm` beside a section title. Add `isBold` for the semibold
-    weight.
+    the default `sm` beside a section title. A kicker is semibold; add
+    `isBold` only where one must stand out, for the role's bold weight.
   - >-
     Use `decoration` for the marks around a label: `brackets` draws
     `<label>` (the Southleft form), `slashes` draws `/// label`. The marks
@@ -84,8 +84,8 @@ sources:
   - path: libs/al-web-components/components/kicker/kicker.ts
     contains: Unset renders the
     note: >-
-      The sm size is the default; xs is the dense size, and isBold the
-      semibold weight.
+      The sm size is the default; xs is the dense size. Semibold is the
+      default weight and isBold the bold one.
   - path: libs/al-web-components/components/kicker/kicker.scss
     contains: restyles its kickers
     note: >-

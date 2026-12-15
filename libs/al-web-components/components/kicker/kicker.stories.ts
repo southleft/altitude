@@ -26,17 +26,17 @@ export const Default = { args: {} };
 
 export const Bold = { args: { isBold: true } };
 
-export const ExtraSmall = { args: { size: 'xs', isBold: true } };
+export const ExtraSmall = { args: { size: 'xs' } };
 
-export const Brackets = { args: { decoration: 'brackets', isBold: true } };
+export const Brackets = { args: { decoration: 'brackets' } };
 
-export const Slashes = { args: { decoration: 'slashes', isBold: true } };
+export const Slashes = { args: { decoration: 'slashes' } };
 
 /** The kicker's job: an eyebrow over the title it labels. */
 export const OverAHeading = {
   render: () => html`
     <al-layout direction="column" gap="xs">
-      <al-kicker isBold>Atomic by design</al-kicker>
+      <al-kicker>Atomic by design</al-kicker>
       <al-heading tagName="h2" variant="lg" isBold>Foundations make atoms</al-heading>
     </al-layout>
   `

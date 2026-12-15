@@ -66,7 +66,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   active="migration"
 >
   <div class="page">
-    <al-kicker size="xs" isBold>{indexEyebrow('migration')}</al-kicker>
+    <al-kicker size="xs">{indexEyebrow('migration')}</al-kicker>
 
     {
       MIGRATION.available ? (
@@ -82,7 +82,7 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
 
           {sections.length > 0 && (
             <nav class="mig-toc al-u-recipe-surface" data-al-appearance="surface" aria-label="Migration guide contents">
-              <al-kicker size="xs" isBold class="mig-toc__head">{sections.length} SECTIONS</al-kicker>
+              <al-kicker size="xs" class="mig-toc__head">{sections.length} SECTIONS</al-kicker>
               {/*
                 Unordered, and the markers are off: the guide numbers its own
                 steps in the heading text ("1. Wrap your tree in <al-theme>",

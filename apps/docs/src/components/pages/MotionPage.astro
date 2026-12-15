@@ -218,7 +218,7 @@ const TIERS = [
   active="motion"
 >
   <div class="page">
-    <al-kicker size="xs" isBold>{indexEyebrow('motion')}</al-kicker>
+    <al-kicker size="xs">{indexEyebrow('motion')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Motion</al-heading>
     <p class="t-body-md motion-lede">
       Three tiers, each with a different job: raw values, theme roles, and choreography. Every
@@ -235,11 +235,11 @@ const TIERS = [
         {
           TIERS.map((tier) => (
             <div class="tier-card al-u-recipe-surface" data-al-appearance="surface">
-              <al-kicker size="xs" isBold class="kicker--primary">TIER {tier.id}</al-kicker>
+              <al-kicker size="xs" class="kicker--primary">TIER {tier.id}</al-kicker>
               <div class="t-heading-sm tier-card__title">{tier.title}</div>
               <code class="tier-card__where">{tier.where}</code>
               <p class="t-body-sm tier-card__body">{tier.body}</p>
-              <al-kicker size="xs" isBold class="tier-card__count">
+              <al-kicker size="xs" class="tier-card__count">
                 {tier.count} {tier.unit}
               </al-kicker>
             </div>
@@ -306,13 +306,13 @@ const TIERS = [
   <al-theme data-motion-scope color-scheme={project.defaultMode} data-follow-mode>
     <div class="page page--continued">
       <div class="probe" data-motion-probe>
-        <al-kicker size="xs" isBold class="probe__head">RESOLVED AT THIS ELEMENT, RIGHT NOW</al-kicker>
+        <al-kicker size="xs" class="probe__head">RESOLVED AT THIS ELEMENT, RIGHT NOW</al-kicker>
         <!-- ARRANGEMENT IS <al-layout> (R4). -->
         <al-layout variant="grid" noCollapse class="probe__grid">
           {
             PROBES.map((probe) => (
               <div class="probe__cell">
-                <al-kicker size="xs" isBold>{probe.label}</al-kicker>
+                <al-kicker size="xs">{probe.label}</al-kicker>
                 <span class="mono probe__value" data-probe={probe.expr}>
                   —
                 </span>
@@ -492,7 +492,7 @@ const TIERS = [
                 </svg>
               ) : (
                 <div class="curve-card__plot curve-card__plot--none">
-                  <al-kicker size="xs" isBold>KEYWORD</al-kicker>
+                  <al-kicker size="xs">KEYWORD</al-kicker>
                 </div>
               )}
               <span class="track" data-track>
@@ -546,7 +546,7 @@ const TIERS = [
       {
         families.map((family) => (
           <div class="family">
-            <al-kicker size="xs" isBold class="family__head">{family.id.toUpperCase()}</al-kicker>
+            <al-kicker size="xs" class="family__head">{family.id.toUpperCase()}</al-kicker>
             {/* ARRANGEMENT IS <al-layout> (R4); .choreo-card stays CSS flex
                 — card internals, not section arrangement. */}
             <al-layout variant="grid" noCollapse class="choreo-grid">
@@ -627,36 +627,36 @@ const TIERS = [
 
                   <dl class="choreo-card__meta">
                     <div>
-                      <dt><al-kicker size="xs" isBold>pattern</al-kicker></dt>
+                      <dt><al-kicker size="xs">pattern</al-kicker></dt>
                       <dd class="mono">{token.pattern}</dd>
                     </div>
                     {token.keyframes && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>keyframes</al-kicker></dt>
+                        <dt><al-kicker size="xs">keyframes</al-kicker></dt>
                         <dd class="mono">{token.keyframes}</dd>
                       </div>
                     )}
                     {token.offset && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>offset</al-kicker></dt>
+                        <dt><al-kicker size="xs">offset</al-kicker></dt>
                         <dd class="mono">{token.offset}</dd>
                       </div>
                     )}
                     {token.direction && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>direction</al-kicker></dt>
+                        <dt><al-kicker size="xs">direction</al-kicker></dt>
                         <dd class="mono">{token.direction}</dd>
                       </div>
                     )}
                     {token.max && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>max</al-kicker></dt>
+                        <dt><al-kicker size="xs">max</al-kicker></dt>
                         <dd class="mono">{token.max}</dd>
                       </div>
                     )}
                     {token.tracks && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>tracks</al-kicker></dt>
+                        <dt><al-kicker size="xs">tracks</al-kicker></dt>
                         <dd class="mono">
                           {token.tracks.map((track) => `${track.selector} → ${track.keyframes}`).join(', ')}
                         </dd>
@@ -664,7 +664,7 @@ const TIERS = [
                     )}
                     {token.shared && (
                       <div>
-                        <dt><al-kicker size="xs" isBold>properties</al-kicker></dt>
+                        <dt><al-kicker size="xs">properties</al-kicker></dt>
                         <dd class="mono">{token.shared.properties.join(', ')}</dd>
                       </div>
                     )}
@@ -738,7 +738,7 @@ const TIERS = [
       <div class="usage-wrap">
         <al-layout variant="grid" columns={2} gap="xl" noCollapse class="usage">
           <div>
-            <al-kicker size="xs" isBold class="usage__head">FROM A LIT COMPONENT</al-kicker>
+            <al-kicker size="xs" class="usage__head">FROM A LIT COMPONENT</al-kicker>
             <p class="t-body-sm">
               The reactive controller scopes motion to your host, owns its{' '}
               <code>IntersectionObserver</code>, and tears it down in{' '}
@@ -749,7 +749,7 @@ const TIERS = [
             <pre data-al-color-scheme="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
-            <al-kicker size="xs" isBold class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
+            <al-kicker size="xs" class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
             <p class="t-body-sm">
               <code>run()</code> never rejects and no-ops on the server.{' '}
               <code>animatePreset()</code> is its single-element complement, using the same timing
@@ -760,7 +760,7 @@ const TIERS = [
         </al-layout>
       </div>
 
-      <al-kicker size="xs" isBold class="usage__head usage__head--spaced">THE ONE PIECE THAT MUST LIVE IN CSS</al-kicker>
+      <al-kicker size="xs" class="usage__head usage__head--spaced">THE ONE PIECE THAT MUST LIVE IN CSS</al-kicker>
       <p class="t-body-md motion-lede">
         A mask reveal needs an <code>overflow: hidden</code> wrapper for text to rise out from
         behind — WAAPI can translate the text but it cannot clip it. The wall and the mover have to

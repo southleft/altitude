@@ -20,7 +20,7 @@ No Figma component set is mapped for `al-kicker` in the **Altitude Design System
 | --- | --- | --- | --- | --- |
 | `decoration` | enum | `brackets`, `slashes` | — | — |
 | `isBold` | boolean | — | — | — |
-| `size` | enum | `sm`, `xs` | — | — |
+| `size` | enum | `sm`, `xs` | `'sm'` | — |
 
 #### `decoration`
 
@@ -33,13 +33,12 @@ without them. Write the label alone; never type the marks into the text.
 
 #### `isBold`
 
-Renders the label at the kicker role's semibold weight.
+Renders the label bold. A kicker is semibold by default; bold sets the
+kicker role's bold weight.
 
 #### `size`
 
-The size of the label.
-Unset renders the `sm` size, so `size="sm"` and no size look the
-same.
+The size of the label. Unset renders the `sm` size.
 - **sm** (default) kicker-sm: 12px / 20px
 - **xs** kicker-xs: 10px / 14px
 

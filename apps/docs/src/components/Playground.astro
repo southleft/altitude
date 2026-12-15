@@ -53,6 +53,15 @@ const { component, project, example = null } = Astro.props;
 
 /* Controls, in the canvas's order: enums, then the content field, then flags. */
 const enums = component.props.filter((p) => p.options.length >= 2);
+/**
+ * The option a prop renders when unset, if its source assigns one (`size =
+ * 'sm'`). That option IS the unset state, so it takes the "default" button's
+ * place: listing both showed two buttons that render identically.
+ */
+const declaredDefault = (p: { default: string; options: string[] }) => {
+  const value = String(p.default).replace(/^['"]|['"]$/g, '');
+  return p.options.includes(value) ? value : null;
+};
 const flags = component.props.filter((p) => p.isBoolean);
 const hasDefaultSlot = component.slots.some((s) => s.rawName === '');
 
@@ -210,7 +219,7 @@ const config = {
      copying the snippet should paste into their app. */
   exampleHtml: hasExample ? example.html : '',
   exampleStory: hasExample ? example.story : null,
-  enums: enums.map((p) => ({ name: p.name, field: p.field, options: p.options })),
+  enums: enums.map((p) => ({ name: p.name, field: p.field, options: p.options, default: declaredDefault(p) })),
   flags: flags.map((p) => ({ name: p.name, field: p.field })),
   iconSlots: iconSlots.map((s) => ({ name: s.rawName, default: iconDefaults[s.rawName] })),
   /*
@@ -364,12 +373,14 @@ const config = {
           <div class="pg__control-label">{control.name}</div>
           <al-toggle-button-group label={control.name} value="" data-enum={control.name}>
             <al-layout direction="row" wrap gap="xs">
-              <al-toggle-button variant="background" isSmall value="">
-                default
-              </al-toggle-button>
+              {!control.default && (
+                <al-toggle-button variant="background" isSmall value="">
+                  default
+                </al-toggle-button>
+              )}
               {control.options.map((option) => (
-                <al-toggle-button variant="background" isSmall value={option}>
-                  {option}
+                <al-toggle-button variant="background" isSmall value={option === control.default ? '' : option}>
+                  {option === control.default ? `${option} (default)` : option}
                 </al-toggle-button>
               ))}
             </al-layout>
@@ -524,7 +535,7 @@ const config = {
       hasExample: boolean;
       exampleHtml: string;
       exampleStory: string | null;
-      enums: { name: string; field: string; options: string[] }[];
+      enums: { name: string; field: string; options: string[]; default: string | null }[];
       flags: { name: string; field: string }[];
       iconSlots: { name: string; default: string }[];
       reactMap: Record<string, { react: string | null; fields: Record<string, { field: string; boolean: boolean }> }>;
@@ -573,7 +584,7 @@ const config = {
       enums: Object.fromEntries(
         config.enums.map((e) => {
           const v = storyAttr(e.name);
-          return [e.name, v !== null && e.options.includes(v) ? v : ''];
+          return [e.name, v !== null && e.options.includes(v) && v !== e.default ? v : ''];
         })
       ) as Record<string, string>,
       flags: Object.fromEntries(
