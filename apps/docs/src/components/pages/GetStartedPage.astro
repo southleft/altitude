@@ -60,9 +60,9 @@ const start = quickStart(context);
         start.steps.map((step, i) => (
           <li class="gs-step" id={step.id} data-gs-step={step.id}>
             <div class="section-rule">
-              <span>
+              <al-kicker>
                 {String(i + 1).padStart(2, '0')} — {step.title.toUpperCase()}
-              </span>
+              </al-kicker>
             </div>
             {step.body.map((line) => (
               <p class="t-body-md gs-body" set:html={inlineHtml(line)} />
@@ -79,8 +79,8 @@ const start = quickStart(context);
     </ol>
 
     <div class="section-rule">
-      <span>THE WHOLE PAGE</span>
-      <span>{start.page.label.toUpperCase()}</span>
+      <al-kicker>THE WHOLE PAGE</al-kicker>
+      <al-kicker>{start.page.label.toUpperCase()}</al-kicker>
     </div>
     <pre data-al-color-scheme="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
     <p class="t-body-sm gs-foot">
@@ -90,8 +90,8 @@ const start = quickStart(context);
     </p>
 
     <div class="section-rule">
-      <span>THE REGISTRATION MODEL</span>
-      <span>{REGISTRATION.path}</span>
+      <al-kicker>THE REGISTRATION MODEL</al-kicker>
+      <al-kicker>{REGISTRATION.path}</al-kicker>
     </div>
     {
       REGISTRATION.available && Guide ? (

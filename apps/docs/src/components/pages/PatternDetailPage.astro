@@ -65,22 +65,22 @@ const { href, project } = context;
       pattern.stories.map((story) => (
         <section class="pat-story" id={story.id} data-pattern-story={story.id}>
           <div class="section-rule">
-            <span>{story.name.toUpperCase()}</span>
-            <span>
+            <al-kicker>{story.name.toUpperCase()}</al-kicker>
+            <al-kicker>
               {story.ok
                 ? story.errors.length
                   ? `${story.errors.length} MANIFEST ERROR${story.errors.length === 1 ? '' : 'S'}`
                   : 'CHECKED AGAINST THE MANIFEST'
                 : 'NOT RENDERED'}
-            </span>
+            </al-kicker>
           </div>
           {story.description && <p class="t-body-md pat-story__lede" set:html={inlineHtml(story.description)} />}
           {story.ok ? (
             <>
               <div class="pg__stage pg__stage--full pat-stage">
-                <span class="pg__stage-label">
+                <al-kicker size="xs" class="pg__stage-label">
                   PATTERN / {pattern.slug} / {project.id.toUpperCase()}
-                </span>
+                </al-kicker>
                 {/* stageHtml: the page's own <main> and h1 stay the only ones (patterns.mjs stageMarkup). */}
                 <div data-pg-mount data-pg-example data-al-density="default" data-al-shape="default" set:html={story.stageHtml ?? story.html} />
               </div>

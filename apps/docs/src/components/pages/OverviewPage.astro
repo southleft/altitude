@@ -67,9 +67,9 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
 <Shell context={context} title={site.name} active="overview">
   <div class="topbar">
-    <span>{site.fullName.toUpperCase()}</span>
+    <al-kicker size="xs">{site.fullName.toUpperCase()}</al-kicker>
     <al-kicker emphasis="primary" size="xs">{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</al-kicker>
-    <span>BY {SITE.vendor}</span>
+    <al-kicker size="xs">BY {SITE.vendor}</al-kicker>
   </div>
 
   <!--
@@ -108,8 +108,8 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       </div>
       <al-layout direction="row">
         <div class="hero__plate">
-          <span class="hero__plate-label hero__plate-label--tl">BRAND / {project.brand.toUpperCase()}</span>
-          <span class="hero__plate-label hero__plate-label--br">ACCENT: THEME-CONTENT-PRIMARY</span>
+          <al-kicker size="xs" class="hero__plate-label hero__plate-label--tl">BRAND / {project.brand.toUpperCase()}</al-kicker>
+          <al-kicker size="xs" class="hero__plate-label hero__plate-label--br">ACCENT: THEME-CONTENT-PRIMARY</al-kicker>
           <Logo project={project} variant="mark" class="hero__mark" />
           <div class="hero__measure">
             <span></span>
@@ -216,7 +216,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
                 .sort((a, b) => b[1] - a[1])
                 .map(([status, count]) => (
                   <div>
-                    <dt>{PARITY_STATUS[status].label}</dt>
+                    <dt><al-kicker size="xs">{PARITY_STATUS[status].label}</al-kicker></dt>
                     <dd>{count}</dd>
                   </div>
                 ))}
@@ -246,11 +246,11 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         </div>
         <dl class="status-card__rows">
           <div>
-            <dt>TOKENS, LIGHT + DARK</dt>
+            <dt><al-kicker size="xs">TOKENS, LIGHT + DARK</al-kicker></dt>
             <dd>{overrides.compared}</dd>
           </div>
           <div>
-            <dt>{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</dt>
+            <dt><al-kicker size="xs">{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</al-kicker></dt>
             <dd data-brand-overrides={overrides.properties.length}>
               {overrides.isReference ? 'YES' : overrides.properties.length}
             </dd>
@@ -276,25 +276,25 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
             <>
               <dl class="status-card__rows">
                 <div>
-                  <dt>CLEAN COMPONENTS</dt>
+                  <dt><al-kicker size="xs">CLEAN COMPONENTS</al-kicker></dt>
                   <dd>
                     {A11Y_REPORT.totals.componentsClean}/{A11Y_REPORT.totals.componentsMeasured}
                   </dd>
                 </div>
                 <div>
-                  <dt>STORIES CHECKED</dt>
+                  <dt><al-kicker size="xs">STORIES CHECKED</al-kicker></dt>
                   <dd>{A11Y_REPORT.totals.stories}</dd>
                 </div>
                 <div>
-                  <dt>STRUCTURAL RULES FAILING</dt>
+                  <dt><al-kicker size="xs">STRUCTURAL RULES FAILING</al-kicker></dt>
                   <dd>{A11Y_REPORT.totals.structuralViolations}</dd>
                 </div>
                 <div>
-                  <dt>CONTRAST RULES FAILING</dt>
+                  <dt><al-kicker size="xs">CONTRAST RULES FAILING</al-kicker></dt>
                   <dd>{A11Y_REPORT.totals.contrastViolations}</dd>
                 </div>
                 <div>
-                  <dt>STORIES UNMEASURED</dt>
+                  <dt><al-kicker size="xs">STORIES UNMEASURED</al-kicker></dt>
                   <dd>{A11Y_REPORT.totals.storiesErrored}</dd>
                 </div>
               </dl>
@@ -336,20 +336,20 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   </div>
 
   <div class="site-foot">
-    <span>© 2026 {SITE.vendor} LLC</span>
-    <span>TOKENS IN DTCG · STYLE DICTIONARY V5</span>
+    <al-kicker size="xs">© 2026 {SITE.vendor} LLC</al-kicker>
+    <al-kicker size="xs">TOKENS IN DTCG · STYLE DICTIONARY V5</al-kicker>
     {/* The default site's footer used to link a retired Storybook (404). It
         now links the machine map, which every site has; a non-default site
         keeps its link back to the reference system. */}
     {
       project.isDefault ? (
-        <al-link href={href('/llms.txt')} class="site-foot__link">
-          LLMS.TXT →
-        </al-link>
+        <al-kicker size="xs">
+          <al-link href={href('/llms.txt')}>LLMS.TXT →</al-link>
+        </al-kicker>
       ) : (
-        <al-link href={DEFAULT_CONTEXT.href('/')} class="site-foot__link">
-          {DEFAULT_CONTEXT.site.name.toUpperCase()} →
-        </al-link>
+        <al-kicker size="xs">
+          <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.name.toUpperCase()} →</al-link>
+        </al-kicker>
       )
     }
   </div>
@@ -389,11 +389,6 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     gap: var(--al-semantic-space-sm);
     padding: var(--al-semantic-space-xs) 0;
     border-top: 1px solid var(--al-semantic-color-border-weak);
-  }
-
-  .status-card__rows dt {
-    @include al-recipe-typography-kicker-xs-semibold;
-    color: var(--al-semantic-color-content-weak);
   }
 
   .status-card__rows dd {
@@ -447,8 +442,6 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 
   .hero__plate-label {
     position: absolute;
-    @include al-recipe-typography-kicker-xs-semibold;
-    color: var(--al-semantic-color-content-weak);
   }
 
   .hero__plate-label--tl {
@@ -568,7 +561,6 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     margin: var(--al-semantic-space-md) 0;
   }
 
-  .site-foot__link {  }
 
   .split__cell {
     padding: var(--al-semantic-space-3xl) var(--al-semantic-space-3xl);

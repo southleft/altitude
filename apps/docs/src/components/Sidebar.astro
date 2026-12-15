@@ -51,7 +51,7 @@ const templateList = (await patternsFor(context)).patterns;
 <aside class="sidebar">
   <a class="sidebar__brand" href={href('/')} aria-label={`${site.name} home`}>
     <Logo project={project} variant="wordmark" />
-    <div class="sidebar__eyebrow">{site.eyebrow}</div>
+    <al-kicker size="xs" class="sidebar__eyebrow">{site.eyebrow}</al-kicker>
   </a>
 
   <div class="sidebar__search">
@@ -125,7 +125,7 @@ const templateList = (await patternsFor(context)).patterns;
             </div>
           </SidebarSection>
         ))}
-        <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
+        <al-kicker size="xs" class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</al-kicker>
         <SidebarSection id="templates" label="TEMPLATES" nested hasCurrent={Boolean(activeTemplate)}>
           <div class="sidebar__branch">
           <al-list class="sidebar__list">
@@ -321,7 +321,7 @@ const templateList = (await patternsFor(context)).patterns;
       <al-link variant="xs" href={href('/llms-full.txt')}>llms-full.txt</al-link>
       {markdownHref && <al-link variant="xs" href={markdownHref}>this page as Markdown</al-link>}
     </p>
-    <div class="sidebar__version">{site.footprint}</div>
+    <al-kicker size="xs" class="sidebar__version">{site.footprint}</al-kicker>
   </div>
 </aside>
 

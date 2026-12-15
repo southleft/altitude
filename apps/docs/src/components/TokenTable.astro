@@ -108,12 +108,14 @@ const dotted = (text: string) => text.split('.');
 <table class:list={['tt', isModal && 'tt--modal']}>
   <thead>
     <tr>
-      <th scope="col" class="tt-token-col">Token</th>
+      <th scope="col" class="tt-token-col"><al-kicker size="xs">Token</al-kicker></th>
       {
         columns.map((c) => (
           <th scope="col" class:list={[c.axis && 'tt-mode-col']} data-col-axis={c.axis} data-col-mode={c.mode}>
-            {c.label}
-            {c.axis && <span class="tt-current-mark">current</span>}
+            <al-kicker size="xs">
+              {c.label}
+              {c.axis && <span class="tt-current-mark">current</span>}
+            </al-kicker>
           </th>
         ))
       }
@@ -341,9 +343,6 @@ const dotted = (text: string) => text.split('.');
 
   .tt thead th {
     text-align: start;
-    @include al-recipe-typography-kicker-xs-semibold;
-    text-transform: uppercase;
-    color: var(--al-semantic-color-content-weak);
     padding: var(--al-semantic-space-2xs) var(--al-semantic-space-sm) var(--al-semantic-space-2xs) 0;
     border-block-end: 1px solid var(--al-semantic-color-border);
   }

@@ -39,9 +39,9 @@ const { id, label, count, first, nested, hasCurrent, tierId } = Astro.props;
   open
 >
   <summary class:list={['sidebar__group', { 'sidebar__group--first': first, 'sidebar__group--nested': nested }]}>
-    <span class="sidebar__group-label">{label}</span>
+    <al-kicker size="xs" class="sidebar__group-label">{label}</al-kicker>
     {count !== undefined && <span data-tier-count={tierId}>{count}</span>}
-    <al-icon name="caret-down" class="sidebar__group-caret"></al-icon>
+    <al-icon name="caret-down" size="sm" class="sidebar__group-caret"></al-icon>
   </summary>
   <slot />
 </details>

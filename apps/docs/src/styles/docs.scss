@@ -323,15 +323,6 @@ al-heading {
   text-transform: uppercase;
 }
 
-.micro--blue {
-  color: var(--al-semantic-color-content-primary);
-}
-
-.micro--lg {
-  @include al-recipe-typography-kicker-sm-semibold;
-  color: var(--al-semantic-color-content-primary);
-}
-
 .mono {
   @include al-recipe-typography-code-xs;
 }
@@ -345,12 +336,11 @@ al-heading {
   border-top: 1px solid var(--al-semantic-color-border-strong);
   padding-top: var(--al-semantic-space);
   margin-bottom: var(--al-semantic-space);
-  @include al-recipe-typography-kicker-sm-semibold;
-  text-transform: uppercase;
+  --al-component-kicker-color: var(--al-semantic-color-content);
 }
 
 .section-rule > :last-child {
-  color: var(--al-semantic-color-content-weak);
+  --al-component-kicker-color: var(--al-semantic-color-content-weak);
 }
 
 /* Import paths, tag names and token keys are case-significant — exempt them
@@ -462,8 +452,6 @@ html[data-booting] .shell {
 }
 
 .sidebar__eyebrow {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
   margin-top: var(--al-semantic-space-sm);
 }
 
@@ -596,7 +584,6 @@ html[data-booting] .shell {
   align-items: center;
   justify-content: space-between;
   gap: var(--al-semantic-space-xs);
-  @include al-recipe-typography-kicker-xs-semibold;
   color: var(--al-semantic-color-content-weak);
   margin: 0;
   padding: var(--al-semantic-space-xs) var(--sidebar-row-inline);
@@ -672,13 +659,11 @@ summary.sidebar__group:hover {
    it does and the sidebar's restored scroll position drifts by that much. */
 .sidebar__group-caret:not(:defined) {
   display: inline-block;
-  inline-size: 1.2em;
-  block-size: 1.2em;
+  inline-size: var(--al-semantic-size-icon-sm);
+  block-size: var(--al-semantic-size-icon-sm);
 }
 
 .sidebar__group-caret {
-  --al-icon-width: 1.2em;
-  --al-icon-height: 1.2em;
   transition: transform var(--al-semantic-animation-duration-fast) var(--al-semantic-animation-easing-standard);
 }
 
@@ -698,11 +683,6 @@ summary.sidebar__group:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.sidebar__version {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
 }
 
 /* FOR AGENTS — the llms.txt / Markdown-twin links at the sidebar foot. */
@@ -810,21 +790,8 @@ summary.sidebar__group:hover {
   display: grid;
 }
 
-.tile__kicker {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-primary);
-  margin-bottom: var(--al-semantic-space-xs);
-  text-transform: uppercase;
-}
-
 .tile__name {
   @include al-recipe-typography-body-sm-medium;
-}
-
-.tile__meta {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
-  margin-top: var(--al-semantic-space-2xs);
 }
 
 /* Arrangement lives on <al-layout variant="grid">; this is hooks-only
@@ -848,7 +815,6 @@ summary.sidebar__group:hover {
   gap: var(--al-semantic-space);
   padding: var(--al-semantic-space-sm) var(--al-semantic-space-3xl);
   border-bottom: 1px solid var(--al-semantic-color-border-strong);
-  @include al-recipe-typography-kicker-xs-semibold;
   color: var(--al-semantic-color-content-weak);
 }
 
@@ -1020,8 +986,6 @@ summary.sidebar__group:hover {
   position: absolute;
   top: 10px;
   left: 12px;
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
 }
 
 /*
@@ -1070,12 +1034,6 @@ summary.sidebar__group:hover {
   animation: pg-spin var(--al-semantic-animation-duration-loop) linear infinite;
 }
 
-.pg__loading-label {
-  @include al-recipe-typography-kicker-xs-semibold;
-  text-transform: uppercase;
-  color: var(--al-semantic-color-content-weak);
-}
-
 @keyframes pg-spin {
   to {
     transform: rotate(360deg);
@@ -1116,10 +1074,7 @@ summary.sidebar__group:hover {
 }
 
 .pg__control-label {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
   margin-bottom: var(--al-semantic-space-sm);
-  text-transform: uppercase;
 }
 
 .pg__text {
@@ -1219,9 +1174,6 @@ summary.sidebar__group:hover {
 
 .spec-table__head {
   padding: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
-  text-transform: uppercase;
 }
 
 .spec-table__row {
@@ -1267,7 +1219,6 @@ summary.sidebar__group:hover {
   justify-content: space-between;
   gap: var(--al-semantic-space);
   padding: var(--al-semantic-space-md) var(--al-semantic-space-3xl);
-  @include al-recipe-typography-kicker-xs-semibold;
   color: var(--al-semantic-color-content-weak);
 }
 

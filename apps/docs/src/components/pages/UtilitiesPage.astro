@@ -143,8 +143,8 @@ const fullLayout = [
     </p>
 
     <div class="section-rule">
-      <span>BREAKPOINTS — {bps.length}</span>
-      <span>THE @SUFFIX ON EVERY GRID CLASS</span>
+      <al-kicker>BREAKPOINTS — {bps.length}</al-kicker>
+      <al-kicker>THE @SUFFIX ON EVERY GRID CLASS</al-kicker>
     </div>
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
          display:contents host cannot carry. .util-bp stays CSS flex — card
@@ -163,8 +163,8 @@ const fullLayout = [
     </div>
 
     <div class="section-rule">
-      <span>GRID — {grid.columns} TRACKS</span>
-      <span>{alignment.length} ALIGNMENT CLASSES</span>
+      <al-kicker>GRID — {grid.columns} TRACKS</al-kicker>
+      <al-kicker>{alignment.length} ALIGNMENT CLASSES</al-kicker>
     </div>
     <DocsTable
       caption="Grid alignment classes"
@@ -173,8 +173,8 @@ const fullLayout = [
     />
 
     <div class="section-rule">
-      <span>GRID — GENERATED CLASSES</span>
-      <span>N = 1…{grid.columns} · @{grid.suffixes.join(' @')}</span>
+      <al-kicker>GRID — GENERATED CLASSES</al-kicker>
+      <al-kicker>N = 1…{grid.columns} · @{grid.suffixes.join(' @')}</al-kicker>
     </div>
     <p class="t-body-md util-lede">
       Four families, each emitted once bare and once inside every breakpoint, so
@@ -264,8 +264,8 @@ const fullLayout = [
     </div>
 
     <div class="section-rule">
-      <span>SPACING — {gaps.length} GAP CLASSES</span>
-      <span>SET ON THE PARENT</span>
+      <al-kicker>SPACING — {gaps.length} GAP CLASSES</al-kicker>
+      <al-kicker>SET ON THE PARENT</al-kicker>
     </div>
     <p class="t-body-md util-lede">
       A gap class makes its element a flex column and spaces the children. The value column below is
@@ -316,8 +316,8 @@ const fullLayout = [
     <pre data-al-color-scheme="dark" class="code code--inline util-code">{GAP_SAMPLE}</pre>
 
     <div class="section-rule">
-      <span>TYPOGRAPHY — {typography.length} CLASSES</span>
-      <span>ONE PER TYPE PRESET</span>
+      <al-kicker>TYPOGRAPHY — {typography.length} CLASSES</al-kicker>
+      <al-kicker>ONE PER TYPE PRESET</al-kicker>
     </div>
     <p class="t-body-md util-lede">
       Each class is a type preset of the typography recipe, the same one a component wears through
@@ -326,7 +326,7 @@ const fullLayout = [
       brand, a text size or a density setting is allowed to repoint.
     </p>
     <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>CLASS</span><span>SPECIMEN</span><span>RESOLVES TO</span></div>
+      <div class="spec-table__head"><al-kicker size="xs">CLASS</al-kicker><al-kicker size="xs">SPECIMEN</al-kicker><al-kicker size="xs">RESOLVES TO</al-kicker></div>
       {
         typography.map((row) => (
           <div class="spec-table__row">
@@ -339,11 +339,11 @@ const fullLayout = [
     </div>
 
     <div class="section-rule">
-      <span>NUMERIC — {numeric.length}</span>
-      <span>FOR DIGITS THAT ARE COMPARED</span>
+      <al-kicker>NUMERIC — {numeric.length}</al-kicker>
+      <al-kicker>FOR DIGITS THAT ARE COMPARED</al-kicker>
     </div>
     <div class="spec-table spec-table--props">
-      <div class="spec-table__head"><span>CLASS</span><span>SPECIMEN</span><span>DECLARES</span></div>
+      <div class="spec-table__head"><al-kicker size="xs">CLASS</al-kicker><al-kicker size="xs">SPECIMEN</al-kicker><al-kicker size="xs">DECLARES</al-kicker></div>
       {
         numeric.map((row) => (
           <div class="spec-table__row">
@@ -367,8 +367,8 @@ const fullLayout = [
     </p>
 
     <div class="section-rule">
-      <span>VISIBILITY — {visibility.length}</span>
-      <span>NO SUBSTITUTE FOR SEMANTICS</span>
+      <al-kicker>VISIBILITY — {visibility.length}</al-kicker>
+      <al-kicker>NO SUBSTITUTE FOR SEMANTICS</al-kicker>
     </div>
     <DocsTable
       caption="Visibility classes"

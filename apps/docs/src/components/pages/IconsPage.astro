@@ -126,8 +126,8 @@ import 'altitude-web-components/components/icon/lazy';`;
     </p>
 
     <div class="section-rule">
-      <span>CATALOG — {ICON_COUNT} GLYPHS</span>
-      <span data-icon-note>{Math.round(ARTWORK_BYTES / 1024)} KB OF INLINE ARTWORK</span>
+      <al-kicker>CATALOG — {ICON_COUNT} GLYPHS</al-kicker>
+      <al-kicker data-icon-note>{Math.round(ARTWORK_BYTES / 1024)} KB OF INLINE ARTWORK</al-kicker>
     </div>
 
     {
@@ -186,7 +186,7 @@ import 'altitude-web-components/components/icon/lazy';`;
             data-cat={` ${icon.categories.join(' ')} `}
           >
             <svg class="icon-tile__art" viewBox={icon.viewBox} aria-hidden="true" set:html={icon.body} />
-            <span class="icon-tile__name">{icon.name}</span>
+            <al-kicker size="xs" class="icon-tile__name">{icon.name}</al-kicker>
           </button>
         ))
       }
@@ -197,8 +197,8 @@ import 'altitude-web-components/components/icon/lazy';`;
     </p>
 
     <div class="section-rule">
-      <span>USAGE</span>
-      <span>REGISTER WHAT YOU USE</span>
+      <al-kicker>USAGE</al-kicker>
+      <al-kicker>REGISTER WHAT YOU USE</al-kicker>
     </div>
     <p class="t-body-md icons-lede">
       Registration is explicit and per-glyph. That is the whole reason the set can be this large
@@ -217,8 +217,8 @@ import 'altitude-web-components/components/icon/lazy';`;
     <pre data-al-color-scheme="dark" class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
 
     <div class="section-rule">
-      <span>DEPRECATED ELEMENTS — {LEGACY_COUNT}</span>
-      <span>PREFER &lt;AL-ICON NAME&gt;</span>
+      <al-kicker>DEPRECATED ELEMENTS — {LEGACY_COUNT}</al-kicker>
+      <al-kicker>PREFER &lt;AL-ICON NAME&gt;</al-kicker>
     </div>
     <p class="t-body-md icons-lede">
       The original <code class="mono">&lt;al-icon-*&gt;</code> elements still work and now render
@@ -328,8 +328,6 @@ import 'altitude-web-components/components/icon/lazy';`;
   }
 
   .icon-tile__name {
-    @include al-recipe-typography-kicker-xs-semibold;
-    color: var(--al-semantic-color-content-weak);
     word-break: break-word;
     text-align: center;
   }

@@ -88,8 +88,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     </p>
 
     <div class="section-rule">
-      <span>LIFECYCLE — {summary.lifecycle.length} PHASES</span>
-      <span>DECLARED BY EACH COMPONENT'S OWN STORY</span>
+      <al-kicker>LIFECYCLE — {summary.lifecycle.length} PHASES</al-kicker>
+      <al-kicker>DECLARED BY EACH COMPONENT'S OWN STORY</al-kicker>
     </div>
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
          display:contents host cannot carry. .mat-phase stays CSS flex —
@@ -110,8 +110,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     </div>
 
     <div class="section-rule">
-      <span>V2 MIGRATION</span>
-      <span>{summary.tracked} OF {summary.total} TRACKED</span>
+      <al-kicker>V2 MIGRATION</al-kicker>
+      <al-kicker>{summary.tracked} OF {summary.total} TRACKED</al-kicker>
     </div>
     {
       MIGRATION_MANIFEST.available ? (
@@ -151,10 +151,10 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     }
 
     <div class="section-rule">
-      <span>ACCESSIBILITY</span>
-      <span>
+      <al-kicker>ACCESSIBILITY</al-kicker>
+      <al-kicker>
         {summary.a11y.measured} MEASURED · {summary.a11y.clean} CLEAN · {summary.a11y.open} OPEN
-      </span>
+      </al-kicker>
     </div>
     <p class="t-body-md mat-lede">
       <em>Measured</em> means axe ran against this component; <em>clean</em> means it ran and found
@@ -164,8 +164,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     </p>
 
     <div class="section-rule">
-      <span>THE MATRIX — {summary.total} COMPONENTS</span>
-      <span>YES · NO · — NO ANSWER</span>
+      <al-kicker>THE MATRIX — {summary.total} COMPONENTS</al-kicker>
+      <al-kicker>YES · NO · — NO ANSWER</al-kicker>
     </div>
     <DocsTable
       id="maturity-table"
@@ -201,8 +201,8 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
       unanswered.length > 0 && (
         <>
           <div class="section-rule">
-            <span>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</span>
-            <span>WHY, RATHER THAN A BLANK</span>
+            <al-kicker>ROWS WITH NO MIGRATION ANSWER — {unanswered.length}</al-kicker>
+            <al-kicker>WHY, RATHER THAN A BLANK</al-kicker>
           </div>
           <DocsTable
             caption="Rows with no migration answer"

@@ -93,7 +93,7 @@ const outsideScope = untracked.kind === 'outside-scope';
               >
                 {status.label}
               </al-badge>
-              <span class="parity__project">{row.projectName}</span>
+              <al-kicker class="parity__project">{row.projectName}</al-kicker>
               {row.figmaSetName && (
                 <al-badge variant="neutral">
                   FIGMA SET · {row.figmaSetName}{row.figmaSetAbsent ? ' (NOT FOUND)' : ''}
@@ -266,10 +266,6 @@ const outsideScope = untracked.kind === 'outside-scope';
     flex-wrap: wrap;
   }
 
-  .parity__project {
-    @include al-recipe-typography-kicker-sm-semibold;
-  }
-
   .parity__blurb {
     margin: var(--al-semantic-space-sm) 0 0;
     @include al-recipe-typography-body-sm;
@@ -318,5 +314,8 @@ const outsideScope = untracked.kind === 'outside-scope';
 
   .parity__caveat {
     border-left-color: var(--al-semantic-color-content-primary);
+  }
+  .parity__project {
+    --al-component-kicker-color: var(--al-semantic-color-content);
   }
 </style>

@@ -257,8 +257,8 @@ const TIERS = [
       alone among the axes, for exactly this reason).
     -->
     <div class="section-rule">
-      <span>THE MOTION AXIS — LIVE</span>
-      <span data-reduced-note>RESOLVING…</span>
+      <al-kicker>THE MOTION AXIS — LIVE</al-kicker>
+      <al-kicker data-reduced-note>RESOLVING…</al-kicker>
     </div>
     <p class="t-body-md motion-lede">
       Every demo on this page runs inside one <code>&lt;al-theme&gt;</code>. Change its{' '}
@@ -326,8 +326,8 @@ const TIERS = [
         axis.available && (
           <>
             <div class="section-rule">
-              <span>WHAT THE AXIS REPOINTS</span>
-              <span>{axis.properties.length} PROPERTIES</span>
+              <al-kicker>WHAT THE AXIS REPOINTS</al-kicker>
+              <al-kicker>{axis.properties.length} PROPERTIES</al-kicker>
             </div>
             <p class="t-body-md motion-lede">
               Read from the motion axis tokens, <code>tokens/tier-02-semantic/motion/</code>, as
@@ -341,17 +341,17 @@ const TIERS = [
             {/* EXEMPT: TABULAR data (property × axis values) — stays CSS grid. */}
             <div class="axis-table">
               <div class="axis-table__head">
-                <span>PROPERTY</span>
-                <span>default</span>
+                <al-kicker size="xs">PROPERTY</al-kicker>
+                <al-kicker size="xs">default</al-kicker>
                 {axis.values.map((value) => (
-                  <span>{value.label}</span>
+                  <al-kicker size="xs">{value.label}</al-kicker>
                 ))}
               </div>
               {axis.properties.map((property) => (
                 <div class="axis-table__row">
                   <span class="axis-table__name">
                     {property.name}
-                    {property.role && <em class="axis-table__tag">role</em>}
+                    {property.role && <al-kicker size="xs" emphasis="primary" class="axis-table__tag">role</al-kicker>}
                   </span>
                   <span class={`axis-table__cell${property.base === null ? ' is-absent' : ''}`}>
                     {property.base ?? 'absent — fallback wins'}
@@ -403,8 +403,8 @@ const TIERS = [
       }
 
       <div class="section-rule">
-        <span>TIER 2 — IN CSS</span>
-        <span>NO JAVASCRIPT</span>
+        <al-kicker>TIER 2 — IN CSS</al-kicker>
+        <al-kicker>NO JAVASCRIPT</al-kicker>
       </div>
       <p class="t-body-md motion-lede">
         Simple state transitions — hover, focus, disclosure — never need the runtime. The Sass mixin
@@ -434,7 +434,7 @@ const TIERS = [
       </div>
 
       <div class="section-rule">
-        <span>TIER 1 — DURATION ({durations.length} STEPS)</span>
+        <al-kicker>TIER 1 — DURATION ({durations.length} STEPS)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="duration">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
@@ -461,7 +461,7 @@ const TIERS = [
       </div>
 
       <div class="section-rule">
-        <span>TIER 1 — EASING ({curves.length} CURVES)</span>
+        <al-kicker>TIER 1 — EASING ({curves.length} CURVES)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="easing">Race them</al-button>
       </div>
       <p class="t-body-md motion-lede">
@@ -507,7 +507,7 @@ const TIERS = [
       </div>
 
       <div class="section-rule">
-        <span>TIER 1 — TRAVEL ({distances.length} STEPS)</span>
+        <al-kicker>TIER 1 — TRAVEL ({distances.length} STEPS)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="distance">Play</al-button>
       </div>
       <p class="t-body-md motion-lede">
@@ -534,8 +534,8 @@ const TIERS = [
       </div>
 
       <div class="section-rule">
-        <span>TIER 3 — CHOREOGRAPHY ({CHOREOGRAPHY_COUNT} TOKENS)</span>
-        <span>{families.length} FAMILIES</span>
+        <al-kicker>TIER 3 — CHOREOGRAPHY ({CHOREOGRAPHY_COUNT} TOKENS)</al-kicker>
+        <al-kicker>{families.length} FAMILIES</al-kicker>
       </div>
       <p class="t-body-md motion-lede">
         Named sequences, run from JS. Entrances end <code>-enter</code>, exits <code>-exit</code>;
@@ -677,8 +677,8 @@ const TIERS = [
       }
 
       <div class="section-rule">
-        <span>TIER 3 — KEYFRAME PRESETS ({PRESET_COUNT})</span>
-        <span>CLICK A TILE TO PLAY IT</span>
+        <al-kicker>TIER 3 — KEYFRAME PRESETS ({PRESET_COUNT})</al-kicker>
+        <al-kicker>CLICK A TILE TO PLAY IT</al-kicker>
       </div>
       <p class="t-body-md motion-lede">
         Named SHAPES, independent of timing — the vocabulary the choreography tokens compose. Each
@@ -706,8 +706,8 @@ const TIERS = [
       </div>
 
       <div class="section-rule">
-        <span>REDUCED MOTION</span>
-        <span>TWO AUTHORITIES</span>
+        <al-kicker>REDUCED MOTION</al-kicker>
+        <al-kicker>TWO AUTHORITIES</al-kicker>
       </div>
       <p class="t-body-md motion-lede">
         There are two authorities for reduced motion and they do not always agree: the{' '}
@@ -726,8 +726,8 @@ const TIERS = [
       <pre data-al-color-scheme="dark" class="code">{REDUCED_SAMPLE}</pre>
 
       <div class="section-rule">
-        <span>USING IT</span>
-        <span>PICK THE LOWEST TIER THAT WORKS</span>
+        <al-kicker>USING IT</al-kicker>
+        <al-kicker>PICK THE LOWEST TIER THAT WORKS</al-kicker>
       </div>
       <p class="t-body-md motion-lede">
         Tiers 1 and 2 are pure CSS; reach for them for hover, focus and disclosure. Use tier 3 only
@@ -884,12 +884,6 @@ const TIERS = [
     align-items: baseline;
   }
 
-  .axis-table__head {
-    @include al-recipe-typography-kicker-xs-semibold;
-    text-transform: uppercase;
-    color: var(--al-semantic-color-content-weak);
-  }
-
   .axis-table__name {
     @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
@@ -897,8 +891,7 @@ const TIERS = [
   }
 
   .axis-table__tag {
-    @include al-recipe-typography-kicker-xs-semibold;
-    color: var(--al-semantic-color-content-primary);
+    display: inline-block;
     font-style: normal;
     margin-left: var(--al-semantic-space-xs);
   }

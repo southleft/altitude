@@ -252,8 +252,8 @@ const config = {
 ---
 
 <div class="section-rule">
-  <span>PLAYGROUND</span>
-  <span>{controlCount} {controlCount === 1 ? 'CONTROL' : 'CONTROLS'}</span>
+  <al-kicker>PLAYGROUND</al-kicker>
+  <al-kicker>{controlCount} {controlCount === 1 ? 'CONTROL' : 'CONTROLS'}</al-kicker>
 </div>
 
 <div class:list={['pg', fullBleed && 'pg--stacked', controlCount === 0 && 'pg--no-controls']}>
@@ -277,14 +277,14 @@ const config = {
     data-pg-loading
     data-pg-tag={component.tag}
   >
-    <span class="pg__stage-label">PREVIEW / {component.tag} / {project.id.toUpperCase()}</span>
+    <al-kicker size="xs" class="pg__stage-label">PREVIEW / {component.tag} / {project.id.toUpperCase()}</al-kicker>
     {/* Hand-rolled, not `<al-spinner>`: the one thing this has to survive is
         the window in which no Altitude element has upgraded yet, so a spinner
         that is itself an Altitude element would be the bug it exists to hide.
         Two divs and a keyframe in docs.css, owing nothing to the runtime. */}
     <div class="pg__loading" role="status">
       <span class="pg__loading-spinner" aria-hidden="true"></span>
-      <span class="pg__loading-label">Loading preview</span>
+      <al-kicker size="xs" class="pg__loading-label">Loading preview</al-kicker>
     </div>
     {/* Demos show the component as shipped: the chrome is compact and sharp
         (Shell.astro), and without this reset every preview inherited both. */}
@@ -370,7 +370,7 @@ const config = {
     {
       config.enums.map((control) => (
         <div>
-          <div class="pg__control-label">{control.name}</div>
+          <al-kicker size="xs" class="pg__control-label">{control.name}</al-kicker>
           <al-toggle-button-group label={control.name} value="" data-enum={control.name}>
             <al-layout direction="row" wrap gap="xs">
               {!control.default && (
@@ -400,7 +400,7 @@ const config = {
     {
       config.flags.length > 0 && (
         <div>
-          <div class="pg__control-label">FLAGS</div>
+          <al-kicker size="xs" class="pg__control-label">FLAGS</al-kicker>
           <al-layout direction="column" gap="xs" class="pg__flags">
             {config.flags.map((flag) => (
               <al-checkbox data-flag={flag.name} data-field={flag.field}>{flag.name}</al-checkbox>
@@ -420,7 +420,7 @@ const config = {
          on. */
       config.iconSlots.length > 0 && (
         <div>
-          <div class="pg__control-label">ICON SLOTS</div>
+          <al-kicker size="xs" class="pg__control-label">ICON SLOTS</al-kicker>
           <div class="pg__icon-slots">
             {config.iconSlots.map((slot) => (
               <div class="pg__icon-slot" data-icon-slot={slot.name}>
