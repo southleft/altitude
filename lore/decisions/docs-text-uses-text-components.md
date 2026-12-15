@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/docs-text-wears-type-recipes]
 related: [feature/dek-and-text-components, feature/code-component, feature/rich-text-text-block, decision/component-token-names-from-bem]
 code: [libs/al-web-components/components/kicker, libs/al-react/src/components/Kicker, apps/docs/src/components/ThemeRuntime.astro]
-verified: 2026-12-14T19:30
+verified: 2026-12-15T08:12
 ---
 
 # Docs text uses text components
@@ -16,7 +16,7 @@ After the docs wore the type recipes ([[decision/docs-text-wears-type-recipes]])
 
 ## Decision
 **Chose** (owner): build the missing text components and move the docs onto them, one end to end first.
-- `al-kicker` (2026-12-14): an eyebrow label, `size` sm (default) / xs, `isBold`; Mortar's and Figma's Kicker. `size`, not `variant`: the API vocabulary gate reserves `variant` (it already means emphasis, status, size and more across the library). The docs' 66 kickers use it; their colour variants are `--al-component-kicker-color` overrides (`.kicker--primary`), never a recoloured host.
+- `al-kicker` (2026-12-14): an eyebrow label, `size` sm (default) / xs, `isBold`; Mortar's and Figma's Kicker. `size`, not `variant`: the API vocabulary gate reserves `variant` (it already means emphasis, status, size and more across the library). The docs' 66 kickers use it; their colour variants are `--al-component-kicker-color` overrides (`.kicker--primary`), never a recoloured host. `decoration` (2026-12-15, owner) draws the marks: `brackets` is Southleft's `<label>`, `slashes` the docs' `/// label`; both render as aria-hidden spans, so the marks are never typed into the text.
 - Next: `al-dek` + `al-text`, `al-code`, and `al-text-block` extended to style nested Markdown ([[feature/dek-and-text-components]], [[feature/code-component]], [[feature/rich-text-text-block]]).
 - As each lands, its docs overrides move from recipe slots to the component's own hooks.
 

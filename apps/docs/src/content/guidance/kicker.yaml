@@ -37,6 +37,10 @@ dos:
     the default `sm` beside a section title. Add `isBold` for the semibold
     weight.
   - >-
+    Use `decoration` for the marks around a label: `brackets` draws
+    `<label>` (the Southleft form), `slashes` draws `/// label`. The marks
+    stay out of the text, so screen readers read the label alone.
+  - >-
     Restyle kickers on the component, through its `--al-component-kicker-*`
     hooks (colour, size, weight, tracking), the way an instance override
     works in Figma.
@@ -45,6 +49,9 @@ donts:
   - >-
     Don't use a kicker in place of a heading. Keep the real title in an
     `al-heading` and put the kicker above it.
+  - >-
+    Don't type `<`, `>` or `///` into the label. Set `decoration`, so the
+    marks are not read aloud and change with the component.
   - >-
     Don't style a kicker from page CSS. Its text is in the shadow root; colour,
     size and weight come from `size`, `isBold` and the component hooks.
@@ -84,3 +91,7 @@ sources:
     note: >-
       Every declaration is wrapped in a generated --al-component-kicker-* hook,
       the component-level override.
+  - path: libs/al-web-components/components/kicker/kicker.ts
+    contains: The marks are hidden from assistive technology
+    note: >-
+      Each mark renders in an aria-hidden span around the slot.

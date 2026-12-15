@@ -40,12 +40,30 @@ export class ALKicker extends ALElement {
   @property({ type: Boolean })
   accessor isBold: boolean;
 
+  /**
+   * Marks drawn around the label, in the kicker's own colour and type.
+   * - **brackets** `<label>`, the Southleft kicker form
+   * - **slashes** `/// label`, the docs' section kicker
+   *
+   * The marks are hidden from assistive technology, so the label is read
+   * without them. Write the label alone; never type the marks into the text.
+   */
+  @property()
+  accessor decoration: 'brackets' | 'slashes';
+
   render() {
     const componentClassNames = this.componentClassNames('al-c-kicker', {
       'al-c-kicker--xs': this.size === 'xs',
       'al-is-bold': this.isBold
     });
+    const mark = (text: string) => html`<span class="al-c-kicker__mark" aria-hidden="true">${text}</span>`;
 
+    if (this.decoration === 'brackets') {
+      return html`<span class="${componentClassNames}">${mark('<')}<slot></slot>${mark('>')}</span>`;
+    }
+    if (this.decoration === 'slashes') {
+      return html`<span class="${componentClassNames}">${mark('///')} <slot></slot></span>`;
+    }
     return html`<span class="${componentClassNames}"><slot></slot></span>`;
   }
 }

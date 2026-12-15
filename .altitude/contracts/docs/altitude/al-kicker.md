@@ -14,12 +14,22 @@ above, and `<al-badge>` for a status.
 
 No Figma component set is mapped for `al-kicker` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (2)
+## Props (3)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
+| `decoration` | enum | `brackets`, `slashes` | — | — |
 | `isBold` | boolean | — | — | — |
 | `size` | enum | `sm`, `xs` | — | — |
+
+#### `decoration`
+
+Marks drawn around the label, in the kicker's own colour and type.
+- **brackets** `<label>`, the Southleft kicker form
+- **slashes** `/// label`, the docs' section kicker
+
+The marks are hidden from assistive technology, so the label is read
+without them. Write the label alone; never type the marks into the text.
 
 #### `isBold`
 

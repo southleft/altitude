@@ -378,7 +378,7 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - events: onInputStepperChange
   - parts: none
 - `al-kicker`
-  - attrs: size, isBold
+  - attrs: size, isBold, decoration
   - slots: (default)
   - events: none
   - parts: none

@@ -15,6 +15,7 @@ const meta = {
   parameters: { status: { type: 'beta' } },
   argTypes: {
     size: { control: 'select', options: ['sm', 'xs'] },
+    decoration: { control: 'select', options: [undefined, 'brackets', 'slashes'] },
     isBold: { control: 'boolean' }
   },
   render: (args) => html`<al-kicker ${spread(args)} data-testid="kicker">Getting started</al-kicker>`
@@ -26,6 +27,10 @@ export const Default = { args: {} };
 export const Bold = { args: { isBold: true } };
 
 export const ExtraSmall = { args: { size: 'xs', isBold: true } };
+
+export const Brackets = { args: { decoration: 'brackets', isBold: true } };
+
+export const Slashes = { args: { decoration: 'slashes', isBold: true } };
 
 /** The kicker's job: an eyebrow over the title it labels. */
 export const OverAHeading = {

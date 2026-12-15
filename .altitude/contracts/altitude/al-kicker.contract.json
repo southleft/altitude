@@ -11,6 +11,22 @@
   },
   "props": [
     {
+      "name": "decoration",
+      "description": "Marks drawn around the label, in the kicker's own colour and type.\n- **brackets** `<label>`, the Southleft kicker form\n- **slashes** `/// label`, the docs' section kicker\n\nThe marks are hidden from assistive technology, so the label is read\nwithout them. Write the label alone; never type the marks into the text.",
+      "type": "enum",
+      "rawType": "'brackets' | 'slashes'",
+      "values": [
+        "brackets",
+        "slashes"
+      ],
+      "bindings": {
+        "code": {
+          "attribute": "decoration"
+        },
+        "figma": null
+      }
+    },
+    {
       "name": "isBold",
       "description": "Renders the label at the kicker role's semibold weight.",
       "type": "boolean",

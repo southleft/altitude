@@ -22635,6 +22635,15 @@
               },
               "description": "Renders the label at the kicker role's semibold weight.",
               "attribute": "isBold"
+            },
+            {
+              "kind": "field",
+              "name": "decoration",
+              "type": {
+                "text": "'brackets' | 'slashes'"
+              },
+              "description": "Marks drawn around the label, in the kicker's own colour and type.\n- **brackets** `<label>`, the Southleft kicker form\n- **slashes** `/// label`, the docs' section kicker\n\nThe marks are hidden from assistive technology, so the label is read\nwithout them. Write the label alone; never type the marks into the text.",
+              "attribute": "decoration"
             }
           ],
           "attributes": [
@@ -22653,6 +22662,14 @@
               },
               "description": "Renders the label at the kicker role's semibold weight.",
               "fieldName": "isBold"
+            },
+            {
+              "name": "decoration",
+              "type": {
+                "text": "'brackets' | 'slashes'"
+              },
+              "description": "Marks drawn around the label, in the kicker's own colour and type.\n- **brackets** `<label>`, the Southleft kicker form\n- **slashes** `/// label`, the docs' section kicker\n\nThe marks are hidden from assistive technology, so the label is read\nwithout them. Write the label alone; never type the marks into the text.",
+              "fieldName": "decoration"
             }
           ],
           "superclass": {
