@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/docs-text-wears-type-recipes]
 related: [feature/rich-text-text-block, decision/component-token-names-from-bem]
 code: [libs/al-web-components/components/text-block, libs/al-web-components/components/kicker, libs/al-web-components/components/text, libs/al-web-components/components/dek, libs/al-web-components/components/code, libs/al-react/src/components/Kicker, libs/al-react/src/components/Text, libs/al-react/src/components/Dek, libs/al-react/src/components/Code, apps/docs/src/components/ThemeRuntime.astro]
-verified: 2026-12-15T11:12
+verified: 2026-12-15T12:44
 ---
 
 # Docs text uses text components
@@ -26,3 +26,6 @@ After the docs wore the type recipes ([[decision/docs-text-wears-type-recipes]])
 ## Consequences
 - The docs chrome registers each text component in `ThemeRuntime.astro`; pages without live demos still upgrade them.
 - A new component's first CI run fails VRT; its baseline is CI's render, adopted with `node scripts/adopt-vrt-baselines.mjs <dir> --new --write`, never a local capture.
+
+**Amended (2026-12-15, gap audit; owner chose all five):** `al-code-block` (19 docs code blocks; the two captioned figures are its `label`, the install snippets add `hasCopy`), `al-kbd` (guidance prose marks keys as `[[Enter]]`: an al-kbd on the page, `<kbd>` in Markdown, plain in JSON), `al-callout` (the checks, guidance-gate and parity notes), `al-copy-button` (the playground and code blocks) and `al-description-list` + `al-description-item` (status cards, parity facts, Motion token facts; each item is its own dl, as a dl cannot hold a slot). The token table and icon tiles keep their own copy controls: ~3,500 and ~1,500 of them, where a component each costs first-render time (measured for al-code).
+

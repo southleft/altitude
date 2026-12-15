@@ -1,7 +1,7 @@
 purpose: >-
   A labelled drop zone plus the list of files the user picked, with a status
   per file. The whole zone is the native file input, so clicking it, or
-  pressing Enter or Space while it has focus, opens the file browser, and files
+  pressing [[Enter]] or [[Space]] while it has focus, opens the file browser, and files
   can be dropped onto it. It uploads nothing itself: your code reads each
   `File` from `onFileUploadFileUpload`, sends it, and reports the real outcome
   back through `uploadFiles`. Until you do, the progress bar and the success

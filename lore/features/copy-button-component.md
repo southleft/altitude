@@ -1,10 +1,10 @@
 ---
 title: Copy button component
 status: draft
-stage: building
+stage: shipped
 priority: now
 summary: al-copy-button: one copy-to-clipboard with Copied/failed feedback and a live announcement; the docs hand-build three (playground code, token names, icon tiles).
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: []
 related: [decision/docs-text-uses-text-components, component/example-and-site-apps]

@@ -130,6 +130,9 @@ $docs-slots: ();
 
   /* Unclassed text inherits from here, in the docs face. */
   @include al-recipe-typography-body-md;
+
+  /* The docs' notes rule in the weak border colour. */
+  --al-component-callout-border-color: var(--al-semantic-color-border-weak);
 }
 
 [data-pg-mount],
@@ -815,20 +818,6 @@ summary.sidebar__group:hover {
 
 /* ------------------------------------------------------------------ code */
 
-.code {
-  margin: 0;
-  @include al-recipe-typography-code-sm;
-  background: var(--al-semantic-color-background);
-  color: var(--al-semantic-color-content);
-  padding: var(--al-semantic-space-md) var(--al-semantic-space-lg);
-  overflow: auto;
-  white-space: pre;
-}
-
-.code--inline {
-  padding: var(--al-semantic-space) var(--al-semantic-space);
-  @include al-recipe-typography-code-xs;
-}
 
 .chip-tag {
   @include al-recipe-typography-code-xs;

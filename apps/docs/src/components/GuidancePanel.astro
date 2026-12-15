@@ -81,7 +81,8 @@ const g = all.find((item) => item.id === entryId)?.data;
 const authored = all.length;
 
 /**
- * Inline `code` spans, the only markup guidance prose is allowed to carry.
+ * Inline `code` spans and [[Key]] key caps, the only markup guidance prose is
+ * allowed to carry.
  * Escaped first, then re-marked — so a backtick pair renders as code and
  * everything else renders as text, whatever an author types.
  */
@@ -89,7 +90,9 @@ const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const inline = (text: string) =>
-  escapeHtml(text).replace(/`([^`]+)`/g, '<al-code>$1</al-code>');
+  escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<al-code>$1</al-code>')
+    .replace(/\[\[([^\]]+)\]\]/g, '<al-kbd>$1</al-kbd>');
 
 /**
  * The two judgement pairs read side by side — WHEN TO USE against WHEN NOT
@@ -203,11 +206,11 @@ const SINGLE = g
               </li>
             ))}
           </ul>
-          <p class="guidance__gate">
+          <al-callout size="xs" class="guidance__gate">
             Each line above names a file and a literal string that must still appear in it.
             <al-code hasBackground>pnpm gate:guidance</al-code> re-reads them from this built page, so guidance that has
             stopped being true fails a check rather than misleading you.
-          </p>
+          </al-callout>
         </div>
       </div>
     )
@@ -379,10 +382,6 @@ const SINGLE = g
 
   .guidance__gate {
     margin: var(--al-semantic-space) 0 0;
-    @include al-recipe-typography-body-xs;
-    color: var(--al-semantic-color-content-weak);
-    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
-    padding-left: var(--al-semantic-space-sm);
     max-width: var(--al-semantic-size-max-width-prose);
   }
 

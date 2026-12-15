@@ -10,8 +10,8 @@ whenToUse:
     You are presenting several destinations or item actions in one list — a
     kebab menu on a table row, an account menu, a navigation section.
   - >-
-    The list needs keyboard traversal: arrow keys move between items, Home and
-    End jump to the ends, and only one item holds a tab stop at a time.
+    The list needs keyboard traversal: arrow keys move between items, [[Home]] and
+    [[End]] jump to the ends, and only one item holds a tab stop at a time.
   - >-
     The items group under headers that expand and collapse. A header with a
     `groupId` owns the items after it, up to the next header, and renders an
@@ -96,8 +96,8 @@ accessibility:
     list item inside each shadow root.
   - >-
     Roving tabindex is why Tab does not walk every item: Tab enters the menu
-    at the current item and leaves it, while ArrowDown or ArrowRight and
-    ArrowUp or ArrowLeft move between items, wrapping at both ends.
+    at the current item and leaves it, while [[ArrowDown]] or [[ArrowRight]] and
+    [[ArrowUp]] or [[ArrowLeft]] move between items, wrapping at both ends.
   - >-
     `aria-label` is valid on a list, which is what makes `label` the right way
     to name the menu.

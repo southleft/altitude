@@ -462,10 +462,10 @@ const config = {
               {component.react && <al-toggle-button variant="background" isSmall value="react">REACT</al-toggle-button>}
             </al-layout>
           </al-toggle-button-group>
-          <al-button variant="tertiary" size="sm" data-pg-copy>Copy</al-button>
+          <al-copy-button data-pg-copy></al-copy-button>
         </al-layout>
       </div>
-      <pre data-al-color-scheme="dark" class="code" data-pg-code></pre>
+      <al-code-block data-al-color-scheme="dark" data-pg-code></al-code-block>
     </al-accordion-panel>
   </al-accordion>
 </div>
@@ -974,18 +974,10 @@ ${children}${indent}</${name}>
       render();
     });
 
-    const copy = document.querySelector<HTMLElement>('[data-pg-copy]');
-    copy?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(codeEl.textContent ?? '');
-        copy.textContent = 'Copied ✓';
-      } catch {
-        copy.textContent = 'Copy failed';
-      }
-      setTimeout(() => {
-        copy.textContent = 'Copy';
-      }, 1200);
-    });
+    // The copy button copies whatever the snippet reads now: render() rewrites
+    // the code, so the value follows it.
+    const copy = document.querySelector<HTMLElement & { value: string }>('[data-pg-copy]');
+    new MutationObserver(() => copy && (copy.value = codeEl.textContent ?? '')).observe(codeEl, { childList: true, characterData: true, subtree: true });
 
     render();
     // Re-run once the element class lands so the first paint reflects the

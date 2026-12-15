@@ -31,7 +31,7 @@ dos:
   - >-
     Set `href` for real page links, so they work without script and can open
     in a new tab. Without `href` the item is a `role="button"` control that
-    activates on click, Enter and Space.
+    activates on click, [[Enter]] and [[Space]].
   - >-
     Set `isSelected` on the current page (it renders `aria-current="page"`),
     and `isDisabled` on previous at the first page and on next at the last.
@@ -42,7 +42,7 @@ dos:
 donts:
   - >-
     Don't rely on `isDisabled` to stop your click handler. It takes the item
-    out of the tab order, drops its link and ignores Enter and Space, but a
+    out of the tab order, drops its link and ignores [[Enter]] and [[Space]], but a
     mouse click on it still dispatches `click`; check `isDisabled` in your
     handler.
   - >-
@@ -55,9 +55,9 @@ donts:
 
 accessibility:
   - >-
-    Without `href` the control is a focusable `role="button"`, and Enter and
-    Space fire a real `click` on it; with `href` it is a normal link and keeps
-    the browser's Enter behaviour.
+    Without `href` the control is a focusable `role="button"`, and [[Enter]] and
+    [[Space]] fire a real `click` on it; with `href` it is a normal link and keeps
+    the browser's [[Enter]] behaviour.
   - >-
     A disabled item gets `aria-disabled="true"` and `tabindex="-1"`, and a
     disabled link loses its `href`.

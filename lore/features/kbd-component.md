@@ -1,10 +1,10 @@
 ---
 title: Kbd component
 status: draft
-stage: building
+stage: shipped
 priority: now
 summary: al-kbd: an inline keyboard key cap; the command palette draws keys privately, the tooltip has a shortcut slot, and guidance prose writes Enter/Escape as plain words.
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: []
 related: [decision/docs-text-uses-text-components, component/example-and-site-apps]

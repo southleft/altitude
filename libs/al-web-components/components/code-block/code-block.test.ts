@@ -31,6 +31,12 @@ describe('al-code-block', () => {
     expect(copy.value).toBe('second');
   });
 
+  it('sets its code in the block type, not the browser monospace', async () => {
+    const el = await fixture<ALCodeBlock>(html`<al-code-block>x</al-code-block>`);
+    const pre = el.shadowRoot!.querySelector('pre')!;
+    expect(getComputedStyle(pre.querySelector('code')!).fontFamily).toBe(getComputedStyle(pre).fontFamily);
+  });
+
   it('uses the smaller code size with size="sm"', async () => {
     const md = await fixture<ALCodeBlock>(html`<al-code-block>x</al-code-block>`);
     const sm = await fixture<ALCodeBlock>(html`<al-code-block size="sm">x</al-code-block>`);

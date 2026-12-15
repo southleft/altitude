@@ -40,11 +40,12 @@ This component has no Figma `VARIANT`-bound prop — no variant axis to document
 
 _No interaction states recorded._
 
-## Slots (1)
+## Slots (2)
 
 | Slot | Description | Figma placeholder | Figma fan-out |
 | --- | --- | --- | --- |
 | `(default)` | The value: text, a number, a code literal, a link. | — | — |
+| `term` | The term as markup (a kicker, an icon and text), in place of the `term` property. | — | — |
 
 ## Events (0)
 

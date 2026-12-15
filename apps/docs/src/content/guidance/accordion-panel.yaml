@@ -14,7 +14,7 @@ whenToUse:
     under a form or the full specification under a product summary.
   - >-
     The section's content is expensive and should load when it is first
-    opened. `onAccordionPanelOpen` fires on a click, on Enter or Space, and on
+    opened. `onAccordionPanelOpen` fires on a click, on [[Enter]] or [[Space]], and on
     `open()`.
 
 whenNotToUse:
@@ -65,7 +65,7 @@ donts:
 accessibility:
   - >-
     The header is a native `<button>` with `aria-expanded` and `aria-controls`;
-    the body is a `role="region"` labelled by that button. Enter and Space
+    the body is a `role="region"` labelled by that button. [[Enter]] and [[Space]]
     toggle it, as on any button.
   - >-
     A collapsed body is `visibility: hidden`: its content is out of the tab

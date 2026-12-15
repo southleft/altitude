@@ -6,7 +6,7 @@ aliases: []
 code: [scripts/check-docs-type.mjs, apps]
 depends_on: []
 related: []
-verified: 2026-12-15T11:12
+verified: 2026-12-15T12:44
 ---
 
 # Example and site apps

@@ -1,10 +1,10 @@
 ---
 title: Description list component
 status: draft
-stage: building
+stage: shipped
 priority: now
 summary: al-description-list: key/value pairs on real dl/dt/dd semantics; the docs hand-style five dl blocks.
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: []
 related: [decision/docs-text-uses-text-components, component/example-and-site-apps]

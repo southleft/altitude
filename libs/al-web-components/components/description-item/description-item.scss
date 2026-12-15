@@ -18,8 +18,10 @@
     gap: var(--al-semantic-space-3xs);
 
     &.al-is-divided {
+      /* Solid on every side, drawn only where the width is: the width hook
+         moves the divider (above the pair: width 1px 0 0). */
       border-width: 0 0 var(--al-semantic-border-width);
-      border-style: none none solid;
+      border-style: solid;
       border-color: var(--al-semantic-color-border-weak);
       padding-block: var(--al-semantic-space-xs);
     }

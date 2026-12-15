@@ -105,17 +105,17 @@ const STATE_TONE = {
       </al-kicker>
 
       {checks.errored.length > 0 && (
-        <p class="checks__note">
+        <al-callout size="xs" class="checks__note">
           {checks.errored.length} of this component’s stories could not be measured:{' '}
           {checks.errored.map((e) => e.id).join(', ')}. Their result is unknown, not clean.
-        </p>
+        </al-callout>
       )}
 
       {!A11Y_MANUAL_AVAILABLE && (
-        <p class="checks__note">
+        <al-callout size="xs" class="checks__note">
           No manual test record store was found, so the screen-reader and keyboard rows have nothing
           to read. They report what the machine can see and nothing more.
-        </p>
+        </al-callout>
       )}
 
       <div class="section-rule checks__contrast-rule">
@@ -126,11 +126,11 @@ const STATE_TONE = {
         </al-kicker>
       </div>
 
-      <p class="checks__note checks__note--lead">
+      <al-callout size="xs" class="checks__note checks__note--lead">
         The CI gate disables <al-code>{A11Y_REPORT.source.contrastRule}</al-code> globally
         (<al-code>{A11Y_REPORT.source.gateConfig}</al-code>), so its result never reaches a test run. It is
         enabled for this measurement, and reported here whichever way it comes out.
-      </p>
+      </al-callout>
 
       {checks.contrastViolations.length === 0 ? (
         <p class="empty-note" data-a11y-contrast="clean">
@@ -170,10 +170,6 @@ const STATE_TONE = {
 
   .checks__note {
     margin: var(--al-semantic-space) 0 0;
-    @include al-recipe-typography-body-xs;
-    color: var(--al-semantic-color-content-weak);
-    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
-    padding-left: var(--al-semantic-space-sm);
     max-width: var(--al-semantic-size-max-width-sm);
   }
 

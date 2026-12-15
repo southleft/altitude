@@ -171,20 +171,25 @@ graph LR
   concept_component_token --- concept_recipe
   concept_recipe --- feature_token_architecture_v3
   feature_callout_component --- component_example_and_site_apps
+  feature_callout_component -. built by .-> decision_docs_text_uses_text_components
   feature_card_link_and_header --- component_example_and_site_apps
   feature_code_block_component --- decision_docs_text_uses_text_components
   feature_code_block_component --- component_example_and_site_apps
+  feature_code_block_component -. built by .-> decision_docs_text_uses_text_components
   feature_code_component --> decision_docs_text_uses_text_components
   feature_code_component --- component_example_and_site_apps
   feature_copy_button_component --- decision_docs_text_uses_text_components
   feature_copy_button_component --- component_example_and_site_apps
+  feature_copy_button_component -. built by .-> decision_docs_text_uses_text_components
   feature_dek_and_text_components --> decision_docs_text_uses_text_components
   feature_dek_and_text_components --- component_example_and_site_apps
   feature_description_list_component --- decision_docs_text_uses_text_components
   feature_description_list_component --- component_example_and_site_apps
+  feature_description_list_component -. built by .-> decision_docs_text_uses_text_components
   feature_divider_label --- component_example_and_site_apps
   feature_kbd_component --- decision_docs_text_uses_text_components
   feature_kbd_component --- component_example_and_site_apps
+  feature_kbd_component -. built by .-> decision_docs_text_uses_text_components
   feature_layout_outer_spacing --- component_example_and_site_apps
   feature_rich_text_text_block --> decision_docs_text_uses_text_components
   feature_rich_text_text_block --- component_example_and_site_apps

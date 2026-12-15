@@ -11,6 +11,7 @@ import styles from './description-item.scss';
  * @summary One term and its value (dt and dd) inside an al-description-list.
  *
  * @slot - The value: text, a number, a code literal, a link.
+ * @slot term - The term as markup (a kicker, an icon and text), in place of the `term` property.
  */
 export class ALDescriptionItem extends ALElement {
   static el = 'al-description-item';
@@ -37,7 +38,7 @@ export class ALDescriptionItem extends ALElement {
       'al-is-divided': this.hasDivider
     });
     return html`<dl class="${componentClassNames}">
-      <dt class="al-c-description-item__term">${this.term}</dt>
+      <dt class="al-c-description-item__term"><slot name="term">${this.term}</slot></dt>
       <dd class="al-c-description-item__value"><slot></slot></dd>
     </dl>`;
   }

@@ -211,16 +211,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
               <al-kicker size="xs">FIGMA PARITY</al-kicker>
               <al-kicker emphasis="primary" size="xs">{total.projectName.toUpperCase()}</al-kicker>
             </div>
-            <dl class="status-card__rows">
+            <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
               {Object.entries(total.counts)
                 .sort((a, b) => b[1] - a[1])
                 .map(([status, count]) => (
-                  <div>
-                    <dt><al-kicker size="xs">{PARITY_STATUS[status].label}</al-kicker></dt>
-                    <dd>{count}</dd>
-                  </div>
+                  <al-description-item><al-kicker slot="term" size="xs">{PARITY_STATUS[status].label}</al-kicker>{count}</al-description-item>
                 ))}
-            </dl>
+            </al-description-list>
             <p class="status-card__foot">
               {
                 /* Three genuinely different states, and "0 of 0 observed" is
@@ -244,18 +241,12 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
           <al-kicker size="xs">BRAND</al-kicker>
           <al-kicker emphasis="primary" size="xs">{project.brand.toUpperCase()}</al-kicker>
         </div>
-        <dl class="status-card__rows">
-          <div>
-            <dt><al-kicker size="xs">TOKENS, LIGHT + DARK</al-kicker></dt>
-            <dd>{overrides.compared}</dd>
-          </div>
-          <div>
-            <dt><al-kicker size="xs">{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</al-kicker></dt>
-            <dd data-brand-overrides={overrides.properties.length}>
+        <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
+          <al-description-item><al-kicker slot="term" size="xs">TOKENS, LIGHT + DARK</al-kicker>{overrides.compared}</al-description-item>
+          <al-description-item data-brand-overrides={overrides.properties.length}><al-kicker slot="term" size="xs">{overrides.isReference ? 'REFERENCE SYSTEM' : 'DIFFER FROM THE REFERENCE'}</al-kicker>
               {overrides.isReference ? 'YES' : overrides.properties.length}
-            </dd>
-          </div>
-        </dl>
+            </al-description-item>
+        </al-description-list>
         <p class="status-card__foot">
           {
             overrides.reason ??
@@ -274,30 +265,15 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         {
           A11Y_REPORT.available ? (
             <>
-              <dl class="status-card__rows">
-                <div>
-                  <dt><al-kicker size="xs">CLEAN COMPONENTS</al-kicker></dt>
-                  <dd>
+              <al-description-list class="status-card__rows" orientation="horizontal" hasDividers>
+                <al-description-item><al-kicker slot="term" size="xs">CLEAN COMPONENTS</al-kicker>
                     {A11Y_REPORT.totals.componentsClean}/{A11Y_REPORT.totals.componentsMeasured}
-                  </dd>
-                </div>
-                <div>
-                  <dt><al-kicker size="xs">STORIES CHECKED</al-kicker></dt>
-                  <dd>{A11Y_REPORT.totals.stories}</dd>
-                </div>
-                <div>
-                  <dt><al-kicker size="xs">STRUCTURAL RULES FAILING</al-kicker></dt>
-                  <dd>{A11Y_REPORT.totals.structuralViolations}</dd>
-                </div>
-                <div>
-                  <dt><al-kicker size="xs">CONTRAST RULES FAILING</al-kicker></dt>
-                  <dd>{A11Y_REPORT.totals.contrastViolations}</dd>
-                </div>
-                <div>
-                  <dt><al-kicker size="xs">STORIES UNMEASURED</al-kicker></dt>
-                  <dd>{A11Y_REPORT.totals.storiesErrored}</dd>
-                </div>
-              </dl>
+                  </al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STORIES CHECKED</al-kicker>{A11Y_REPORT.totals.stories}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STRUCTURAL RULES FAILING</al-kicker>{A11Y_REPORT.totals.structuralViolations}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">CONTRAST RULES FAILING</al-kicker>{A11Y_REPORT.totals.contrastViolations}</al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">STORIES UNMEASURED</al-kicker>{A11Y_REPORT.totals.storiesErrored}</al-description-item>
+              </al-description-list>
               <p class="status-card__foot">
                 {A11Y_REPORT.source.axeTags.join(' + ')} on {A11Y_REPORT.generated.slice(0, 10)}. The
                 CI gate excludes <al-code>{A11Y_REPORT.source.gateExcludes.join(', ')}</al-code>; this run
@@ -329,7 +305,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       </a>
       <a class="split__cell split__cell--second" href={href('/get-started')}>
         <al-kicker size="xs">02 — GET STARTED</al-kicker>
-        <pre data-al-color-scheme="dark" class="code code--inline split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</pre>
+        <al-code-block data-al-color-scheme="dark" size="sm" class="split__code"><span class="accent-hover">$</span> pnpm add {site.npmPackage}</al-code-block>
         <div class="t-heading-sm">Stylesheets, registration, theme host <span class="accent">→</span></div>
       </a>
     </al-layout>
@@ -376,24 +352,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     flex-direction: column;
   }
 
+  /* Rows of al-description-items: the divider sits above each pair, and the
+     counts read in the code role, through the components' hooks. */
   .status-card__rows {
     margin: var(--al-semantic-space-lg) 0 0;
-    display: grid;
-    gap: 0;
-  }
-
-  .status-card__rows > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--al-semantic-space-sm);
-    padding: var(--al-semantic-space-xs) 0;
-    border-top: 1px solid var(--al-semantic-color-border-weak);
-  }
-
-  .status-card__rows dd {
-    margin: 0;
-    @include al-recipe-typography-code-sm;
+    --al-component-description-list-gap: var(--al-semantic-space-none);
+    --al-component-description-item-border-width-divided: var(--al-semantic-border-width) 0 0;
+    @include al-recipe-typography-code-sm-hooks(--al-component-description-item-value);
   }
 
   .status-card__foot {

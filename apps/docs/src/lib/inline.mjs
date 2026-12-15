@@ -16,7 +16,9 @@ export function inlineHtml(text) {
     .map((part) =>
       part.startsWith('`') && part.endsWith('`') && part.length > 1
         ? `<al-code>${escapeHtml(part.slice(1, -1))}</al-code>`
-        : escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
+        : escapeHtml(part)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\[\[([^\]]+)\]\]/g, '<al-kbd>$1</al-kbd>'),
     )
     .join('');
 }

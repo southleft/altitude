@@ -2,8 +2,8 @@ purpose: >-
   A compact pill that labels a value the user applied or can remove: an active
   filter ("Category: Electronics"), a selected tag, a recipient. Every chip
   renders a native `<button>`, so it is a tab stop and fires the native
-  `click`; with `isDismissible` it shows an × that removes it, and Escape,
-  Delete or Backspace remove it while it has focus. Several chips sit in an
+  `click`; with `isDismissible` it shows an × that removes it, and [[Escape]],
+  [[Delete]] or [[Backspace]] remove it while it has focus. Several chips sit in an
   `<al-layout direction="row" gap="xs" wrap>`; there is no chip group.
 
 whenToUse:
@@ -72,7 +72,7 @@ accessibility:
   - >-
     The chip is a native button named by its label. The × is decorative to
     assistive technology and is not a separate tab stop; keyboard users remove
-    a dismissible chip with Escape, Delete or Backspace while it is focused.
+    a dismissible chip with [[Escape]], [[Delete]] or [[Backspace]] while it is focused.
   - >-
     Nothing announces that a chip can be removed or how. Say it in the
     surrounding text or the filter bar, and offer a "Clear filters" button that

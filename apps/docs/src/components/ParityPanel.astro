@@ -146,38 +146,27 @@ const outsideScope = untracked.kind === 'outside-scope';
 
             <p class="parity__blurb">{status.blurb}</p>
 
-            <dl class="parity__facts">
-              <div>
-                <dt><al-kicker size="xs">DECIDED BY</al-kicker></dt>
-                <dd data-parity-basis={row.driftBasis}>{basis.label}</dd>
-              </div>
-              <div>
-                <dt><al-kicker size="xs">FIGMA SIDE</al-kicker></dt>
-                <dd
-                  data-parity-observed={String(row.figmaObserved && !row.figmaSetAbsent)}
-                  data-parity-provenance={row.observationProvenance}
-                >
-                  {row.figmaSetAbsent
-                    ? 'SET NOT FOUND IN THE FILE'
-                    : row.figmaObserved
-                      ? 'OBSERVED'
-                      : row.observationProvenance === 'stale-file'
-                        ? 'STALE — READ FROM A DIFFERENT FILE'
-                        : 'NEVER OBSERVED'}
-                </dd>
-              </div>
-              <div>
-                <dt><al-kicker size="xs">LAST CONFIRMED SYNC</al-kicker></dt>
-                <dd>{row.lastSyncDate ? row.lastSyncDate.slice(0, 10) : 'NEVER'}</dd>
-              </div>
-              <div>
-                <dt><al-kicker size="xs">PUBLIC SURFACE</al-kicker></dt>
-                <dd data-parity-attributes={row.contractShape.attributes}>
-                  {row.contractShape.attributes} ATTR · {row.contractShape.slots} SLOT ·{' '}
-                  {row.contractShape.events} EVENT · {row.contractShape.cssParts} PART
-                </dd>
-              </div>
-            </dl>
+            <al-description-list class="parity__facts">
+              <al-layout variant="grid" gap="md">
+                <al-description-item data-parity-basis={row.driftBasis}><al-kicker slot="term" size="xs">DECIDED BY</al-kicker>{basis.label}</al-description-item>
+                <al-description-item
+                    data-parity-observed={String(row.figmaObserved && !row.figmaSetAbsent)}
+                    data-parity-provenance={row.observationProvenance}><al-kicker slot="term" size="xs">FIGMA SIDE</al-kicker>
+                    {row.figmaSetAbsent
+                      ? 'SET NOT FOUND IN THE FILE'
+                      : row.figmaObserved
+                        ? 'OBSERVED'
+                        : row.observationProvenance === 'stale-file'
+                          ? 'STALE — READ FROM A DIFFERENT FILE'
+                          : 'NEVER OBSERVED'}
+                  </al-description-item>
+                <al-description-item><al-kicker slot="term" size="xs">LAST CONFIRMED SYNC</al-kicker>{row.lastSyncDate ? row.lastSyncDate.slice(0, 10) : 'NEVER'}</al-description-item>
+                <al-description-item data-parity-attributes={row.contractShape.attributes}><al-kicker slot="term" size="xs">PUBLIC SURFACE</al-kicker>
+                    {row.contractShape.attributes} ATTR · {row.contractShape.slots} SLOT ·{' '}
+                    {row.contractShape.events} EVENT · {row.contractShape.cssParts} PART
+                  </al-description-item>
+              </al-layout>
+            </al-description-list>
 
             <p class="parity__basis">{basis.blurb}</p>
 
@@ -221,25 +210,25 @@ const outsideScope = untracked.kind === 'outside-scope';
               />
             )}
 
-            {row.note && <p class="parity__note">{row.note}</p>}
+            {row.note && <al-callout size="xs" class="parity__note">{row.note}</al-callout>}
             {!row.note && row.status === 'excluded' && (
-              <p class="parity__note">
+              <al-callout size="xs" class="parity__note">
                 Excluded by this system’s parity scope rules; the registry records no reason for this
                 component.
-              </p>
+              </al-callout>
             )}
           </div>
         );
       })}
 
       {unobserved.length > 0 && (
-        <p class="parity__caveat" data-parity-caveat>
+        <al-callout size="xs" emphasis="primary" class="parity__caveat" data-parity-caveat>
           {unobserved.length === rows.length
             ? 'The Figma side has never been read by the parity tooling.'
             : `The Figma side has never been read for ${unobserved.map((r) => r.projectName).join(', ')}.`}{' '}
           “Figma ahead of code” and “both changed” therefore cannot be reported at all — only the
           code half of this status is measured.
-        </p>
+        </al-callout>
       )}
     </div>
   )
@@ -273,22 +262,18 @@ const outsideScope = untracked.kind === 'outside-scope';
     max-width: var(--al-semantic-size-max-width-sm);
   }
 
+  /* The facts are al-description-items in an al-layout grid (the list's
+     arrangement); their values read in the code role through the hooks. */
   .parity__facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--al-semantic-space) var(--al-semantic-space-md);
     margin: var(--al-semantic-space-md) 0 0;
     padding: var(--al-semantic-space) 0 0;
-    border-top: 1px solid var(--al-semantic-color-border-weak);
+    border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-weak);
+    --al-component-description-item-gap: var(--al-semantic-space-xs);
+    @include al-recipe-typography-code-xs-hooks(--al-component-description-item-value);
   }
 
-  .parity__facts dt {
-    margin-bottom: var(--al-semantic-space-xs);
-  }
-
-  .parity__facts dd {
-    margin: 0;
-    @include al-recipe-typography-code-xs;
+  .parity__facts al-layout {
+    --al-layout-template: repeat(auto-fit, minmax(150px, 1fr));
   }
 
   .parity__basis {
@@ -305,16 +290,9 @@ const outsideScope = untracked.kind === 'outside-scope';
   .parity__note,
   .parity__caveat {
     margin: var(--al-semantic-space) 0 0;
-    @include al-recipe-typography-body-xs;
-    color: var(--al-semantic-color-content-weak);
-    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-weak);
-    padding-left: var(--al-semantic-space-sm);
     max-width: var(--al-semantic-size-max-width-sm);
   }
 
-  .parity__caveat {
-    border-left-color: var(--al-semantic-color-content-primary);
-  }
   .parity__project {
     --al-component-kicker-color: var(--al-semantic-color-content);
   }

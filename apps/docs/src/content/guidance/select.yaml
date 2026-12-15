@@ -105,14 +105,14 @@ accessibility:
     shadow root that actually takes focus, and al-input does not forward them.
     Verify the announcement in your target screen reader before relying on it.
   - >-
-    Keyboard: Enter, Space or ArrowDown on the field opens the panel and moves
-    focus to the selected option, or the first enabled one. ArrowUp, ArrowDown,
-    Home and End move between enabled options and wrap. Enter or Space picks
-    one. Escape closes the panel, and Tab past the last option closes it too.
+    Keyboard: [[Enter]], [[Space]] or [[ArrowDown]] on the field opens the panel and moves
+    focus to the selected option, or the first enabled one. [[ArrowUp]], [[ArrowDown]],
+    [[Home]] and [[End]] move between enabled options and wrap. [[Enter]] or [[Space]] picks
+    one. [[Escape]] closes the panel, and Tab past the last option closes it too.
   - >-
-    Picking an option or pressing Escape returns focus to the field. With
-    `hasSearch`, opening focuses the filter box, ArrowDown moves into the
-    options and Enter picks the first option still shown.
+    Picking an option or pressing [[Escape]] returns focus to the field. With
+    `hasSearch`, opening focuses the filter box, [[ArrowDown]] moves into the
+    options and [[Enter]] picks the first option still shown.
   - >-
     `aria-controls` is emitted only while the panel is open, which is correct:
     the panel it names does not exist when closed. The options stay un-roled on

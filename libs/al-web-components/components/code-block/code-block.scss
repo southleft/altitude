@@ -35,6 +35,11 @@
     white-space: pre;
     padding-block: var(--al-semantic-space-md);
     padding-inline: var(--al-semantic-space-lg);
+
+    /* The browser gives code its own monospace; the block's type wins. */
+    code {
+      font: inherit;
+    }
   }
 
   .al-c-code-block--sm {

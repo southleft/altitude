@@ -36,4 +36,12 @@ describe('al-description-list', () => {
     expect(item.orientation).toBe('vertical');
     expect(item.hasDivider).toBe(false);
   });
+
+  it('takes the term as markup from the term slot', async () => {
+    const el = await fixture<ALDescriptionList>(html`<al-description-list><al-description-item><b slot="term">Owner</b>T. Chen</al-description-item></al-description-list>`);
+    const item = el.querySelector('al-description-item') as ALDescriptionItem;
+    await item.updateComplete;
+    const slot = item.shadowRoot!.querySelector('dt slot[name="term"]') as HTMLSlotElement;
+    expect(slot.assignedElements()[0].textContent).toBe('Owner');
+  });
 });

@@ -205,14 +205,14 @@ import 'altitude-web-components/components/icon/lazy';`;
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
     <div class="icons-code-wrap">
       <al-layout variant="grid" columns={2} noCollapse class="icons-code">
-        <pre data-al-color-scheme="dark" class="code code--inline">{REGISTER_SAMPLE}</pre>
-        <pre data-al-color-scheme="dark" class="code code--inline">{MARKUP_SAMPLE}</pre>
+        <al-code-block data-al-color-scheme="dark" size="sm">{REGISTER_SAMPLE}</al-code-block>
+        <al-code-block data-al-color-scheme="dark" size="sm">{MARKUP_SAMPLE}</al-code-block>
       </al-layout>
     </div>
     <al-dek class="icons-lede">
       If icon names come from data you do not control, opt into the loader once — and only then.
     </al-dek>
-    <pre data-al-color-scheme="dark" class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
+    <al-code-block data-al-color-scheme="dark" size="sm" class="icons-code-wide">{LAZY_SAMPLE}</al-code-block>
 
     <div class="section-rule">
       <al-kicker>DEPRECATED ELEMENTS — {LEGACY_COUNT}</al-kicker>

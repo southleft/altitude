@@ -1,7 +1,7 @@
 purpose: >-
   A modal that interrupts the page: while it is open the rest of the page is
   inert, focus is trapped inside and page scroll is locked; it closes on
-  Escape, and returns focus to whatever opened it. It brings its own trigger —
+  [[Escape]], and returns focus to whatever opened it. It brings its own trigger —
   slot the control that opens it into the `trigger` slot — so the open state
   lives in one place rather than being synchronised by the page. Opening and
   closing run the same side effects and events whether they come from the
@@ -57,14 +57,14 @@ dos:
   - >-
     Listen for `onDialogClose` when you need to react to the dialog closing at
     all. `onDialogCloseButton` fires only for the close button — the backdrop
-    click and the Escape key do not reach it.
+    click and the [[Escape]] key do not reach it.
   - >-
     Keep `transitionDelay` in step with your open transition. It is how long the
     dialog waits before the focus trap moves focus in, so a value shorter than
     the transition traps focus before the dialog is visible.
   - >-
     Set `disableClickOutside` for a dialog the user must answer, so a stray
-    click on the backdrop cannot discard a half-finished decision; Escape and
+    click on the backdrop cannot discard a half-finished decision; [[Escape]] and
     the close button still close it.
 
 donts:
@@ -97,7 +97,7 @@ accessibility:
     `heading` always renders as an `<h1>`.
   - >-
     Focus returns to the invoking control on EVERY close path — close button,
-    backdrop, Escape, a programmatic `close()` and clearing `isActive`. The
+    backdrop, [[Escape]], a programmatic `close()` and clearing `isActive`. The
     programmatic case is called out in the source as a WCAG 2.4.3 fix: calling
     `close()` from code used to drop focus to `<body>`.
   - >-
@@ -106,10 +106,10 @@ accessibility:
     dialog opened — so focus is not lost when a trigger component does not
     expose a button.
   - >-
-    Escape is handled twice, by the dialog's own key listener and by the shared
+    [[Escape]] is handled twice, by the dialog's own key listener and by the shared
     DialogController at the document level; whichever runs first closes the
     dialog and the other finds it already closed. A trigger that is not
-    focusable on its own is given a tab stop and opens on Enter or Space.
+    focusable on its own is given a tab stop and opens on [[Enter]] or [[Space]].
 
 content:
   - >-

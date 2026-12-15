@@ -221,10 +221,7 @@ const installPaths = [
         )}
       </al-text>
       {installPaths.map((path) => (
-        <figure class="detail-install">
-          <figcaption><al-kicker size="xs">{path.label}</al-kicker></figcaption>
-          <pre data-al-color-scheme="dark" class="code code--inline">{path.code}</pre>
-        </figure>
+        <al-code-block data-al-color-scheme="dark" size="sm" class="detail-install" label={path.label} hasCopy>{path.code}</al-code-block>
       ))}
     </DocsSection>
 
@@ -458,15 +455,7 @@ const installPaths = [
     margin: 0 0 var(--al-semantic-space);
   }
 
-  .detail-install figcaption {
-    margin: 0 0 var(--al-semantic-space-xs);
-  }
 
-  .detail-install pre {
-    margin: 0;
-    white-space: pre;
-    overflow-x: auto;
-  }
 
   .detail-install-note,
   .detail-js-note {

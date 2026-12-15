@@ -149,7 +149,7 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - parts: none
 - `al-description-item`
   - attrs: term, orientation, hasDivider
-  - slots: (default)
+  - slots: (default), term
   - events: none
   - parts: none
 - `al-description-list`

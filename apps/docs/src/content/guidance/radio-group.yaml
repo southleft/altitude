@@ -44,8 +44,8 @@ dos:
     Preselect a sensible default when one exists. A radio group with nothing
     checked forces a choice the user may not have an opinion about.
   - >-
-    Listen for `onRadioGroupChange` on the group. It fires for a click, Space
-    or Enter on a radio and for the arrow keys, and its detail carries the
+    Listen for `onRadioGroupChange` on the group. It fires for a click, [[Space]]
+    or [[Enter]] on a radio and for the arrow keys, and its detail carries the
     newly checked radio's `checked`, `name` and `value`.
   - >-
     Lay the options out in a wrapping row with the group's own
@@ -84,7 +84,7 @@ accessibility:
     disabled radios, and the page does not scroll.
   - >-
     Moving the selection also moves focus: the newly checked radio's input is
-    focused directly. Enter checks the focused radio, as Space does.
+    focused directly. [[Enter]] checks the focused radio, as [[Space]] does.
   - >-
     The field note is referenced from the `legend` with `aria-describedby`,
     not from the fieldset or the radio inputs, so screen readers may not read

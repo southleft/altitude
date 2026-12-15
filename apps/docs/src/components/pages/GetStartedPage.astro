@@ -68,10 +68,7 @@ const start = quickStart(context);
               <al-text emphasis="secondary" class="gs-body" set:html={inlineHtml(line)} />
             ))}
             {step.code.map((block) => (
-              <figure class="gs-code">
-                <figcaption><al-kicker size="xs">{block.label.toUpperCase()}</al-kicker></figcaption>
-                <pre data-al-color-scheme="dark" class="code" data-lang={block.lang}>{block.text}</pre>
-              </figure>
+              <al-code-block data-al-color-scheme="dark" class="gs-code" label={block.label} hasCopy data-lang={block.lang}>{block.text}</al-code-block>
             ))}
           </li>
         ))
@@ -82,7 +79,7 @@ const start = quickStart(context);
       <al-kicker>THE WHOLE PAGE</al-kicker>
       <al-kicker>{start.page.label.toUpperCase()}</al-kicker>
     </div>
-    <pre data-al-color-scheme="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
+    <al-code-block data-al-color-scheme="dark" class="gs-page" data-lang={start.page.lang}>{start.page.text}</al-code-block>
     <al-text size="sm" emphasis="secondary" class="gs-foot">
       Then pick components from the sidebar — each page lists every
       attribute, slot and event the manifest declares — and whole compositions from{' '}
@@ -134,16 +131,7 @@ const start = quickStart(context);
     margin: 0 0 var(--al-semantic-space);
   }
 
-  .gs-code figcaption {
-    margin: 0 0 var(--al-semantic-space-xs);
-  }
 
-  .gs-code pre,
-  .gs-page {
-    margin: 0;
-    white-space: pre;
-    overflow-x: auto;
-  }
 
   .gs-foot {
     margin: var(--al-semantic-space) 0 var(--al-semantic-space-3xl);

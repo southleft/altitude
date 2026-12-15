@@ -1,10 +1,10 @@
 ---
 title: Callout component
 status: draft
-stage: building
+stage: shipped
 priority: now
 summary: A left-ruled note/callout component: the docs hand-build the same xs, weak, 2px-rule note in five places (checks, guidance, parity, prose blockquotes).
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: []
 related: [component/example-and-site-apps]

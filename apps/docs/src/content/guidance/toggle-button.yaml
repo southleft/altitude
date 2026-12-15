@@ -2,7 +2,7 @@ purpose: >-
   A button with a selected (pressed) state: one segment of a view switch or a
   range picker (Grid | List, 1D | 1W | 1M), a filter that stays on, or the
   trigger of a popover. It renders `role="button"` with `aria-pressed`, takes
-  focus, and responds to click, Enter and Space. Activating it SELECTS it and a
+  focus, and responds to click, [[Enter]] and [[Space]]. Activating it SELECTS it and a
   second activation keeps it selected, unless `hasToggle` is set. Sibling
   buttons do not coordinate on their own; put a set with one selection in an
   `<al-toggle-button-group>`.
@@ -75,7 +75,7 @@ accessibility:
     The inner container is `role="button"` with `tabindex="0"` (the group
     sets `-1` on all but one),
     `aria-pressed` set to "true" or "false", and `aria-label` from `label`
-    when it is set. Enter and Space activate it once per press, ignoring
+    when it is set. [[Enter]] and [[Space]] activate it once per press, ignoring
     key-repeat.
   - >-
     Outside a group every button is its own Tab stop. Inside
@@ -83,7 +83,7 @@ accessibility:
     between buttons.
   - >-
     Only a button that controls a popup (one hosting an `<al-popover>` or
-    `<al-menu>`, or the trigger of an `<al-popover>`) deselects on Escape and
+    `<al-menu>`, or the trigger of an `<al-popover>`) deselects on [[Escape]] and
     on a click outside. A plain button keeps its selection.
 
 content:

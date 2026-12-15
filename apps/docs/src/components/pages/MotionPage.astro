@@ -427,8 +427,8 @@ const TIERS = [
             <al-button variant="tertiary" size="sm" class="demo__replay" data-css-toggle>Toggle</al-button>
           </div>
           <div class="demo__code">
-            <pre data-al-color-scheme="dark" class="code">{SCSS_SAMPLE}</pre>
-            <pre data-al-color-scheme="dark" class="code">{CSS_SAMPLE}</pre>
+            <al-code-block data-al-color-scheme="dark">{SCSS_SAMPLE}</al-code-block>
+            <al-code-block data-al-color-scheme="dark">{CSS_SAMPLE}</al-code-block>
           </div>
         </al-layout>
       </div>
@@ -625,50 +625,31 @@ const TIERS = [
                     </div>
                   )}
 
-                  <dl class="choreo-card__meta">
-                    <div>
-                      <dt><al-kicker size="xs">pattern</al-kicker></dt>
-                      <dd><al-code>{token.pattern}</al-code></dd>
-                    </div>
-                    {token.keyframes && (
-                      <div>
-                        <dt><al-kicker size="xs">keyframes</al-kicker></dt>
-                        <dd><al-code>{token.keyframes}</al-code></dd>
-                      </div>
-                    )}
-                    {token.offset && (
-                      <div>
-                        <dt><al-kicker size="xs">offset</al-kicker></dt>
-                        <dd><al-code>{token.offset}</al-code></dd>
-                      </div>
-                    )}
-                    {token.direction && (
-                      <div>
-                        <dt><al-kicker size="xs">direction</al-kicker></dt>
-                        <dd><al-code>{token.direction}</al-code></dd>
-                      </div>
-                    )}
-                    {token.max && (
-                      <div>
-                        <dt><al-kicker size="xs">max</al-kicker></dt>
-                        <dd><al-code>{token.max}</al-code></dd>
-                      </div>
-                    )}
-                    {token.tracks && (
-                      <div>
-                        <dt><al-kicker size="xs">tracks</al-kicker></dt>
-                        <dd><al-code>
-                          {token.tracks.map((track) => `${track.selector} → ${track.keyframes}`).join(', ')}
-                        </al-code></dd>
-                      </div>
-                    )}
-                    {token.shared && (
-                      <div>
-                        <dt><al-kicker size="xs">properties</al-kicker></dt>
-                        <dd><al-code>{token.shared.properties.join(', ')}</al-code></dd>
-                      </div>
-                    )}
-                  </dl>
+                  <al-description-list class="choreo-card__meta">
+                    <al-layout direction="row" wrap gap="xs">
+                      <al-description-item><al-kicker slot="term" size="xs">pattern</al-kicker><al-code>{token.pattern}</al-code></al-description-item>
+                      {token.keyframes && (
+                        <al-description-item><al-kicker slot="term" size="xs">keyframes</al-kicker><al-code>{token.keyframes}</al-code></al-description-item>
+                      )}
+                      {token.offset && (
+                        <al-description-item><al-kicker slot="term" size="xs">offset</al-kicker><al-code>{token.offset}</al-code></al-description-item>
+                      )}
+                      {token.direction && (
+                        <al-description-item><al-kicker slot="term" size="xs">direction</al-kicker><al-code>{token.direction}</al-code></al-description-item>
+                      )}
+                      {token.max && (
+                        <al-description-item><al-kicker slot="term" size="xs">max</al-kicker><al-code>{token.max}</al-code></al-description-item>
+                      )}
+                      {token.tracks && (
+                        <al-description-item><al-kicker slot="term" size="xs">tracks</al-kicker><al-code>
+                            {token.tracks.map((track) => `${track.selector} → ${track.keyframes}`).join(', ')}
+                          </al-code></al-description-item>
+                      )}
+                      {token.shared && (
+                        <al-description-item><al-kicker slot="term" size="xs">properties</al-kicker><al-code>{token.shared.properties.join(', ')}</al-code></al-description-item>
+                      )}
+                    </al-layout>
+                  </al-description-list>
                 </div>
               ))}
             </al-layout>
@@ -723,7 +704,7 @@ const TIERS = [
         is <em>not</em> read as "motion is fine", because an unthemed element resolves to the
         un-zeroed <al-code>:root</al-code> default whatever the reader asked their OS for.
       </al-dek>
-      <pre data-al-color-scheme="dark" class="code">{REDUCED_SAMPLE}</pre>
+      <al-code-block data-al-color-scheme="dark">{REDUCED_SAMPLE}</al-code-block>
 
       <div class="section-rule">
         <al-kicker>USING IT</al-kicker>
@@ -746,7 +727,7 @@ const TIERS = [
               animation rather than a CSS class, so there is no window in which settled content
               flashes before the animation starts — and nothing to un-hide if JS never runs.
             </al-text>
-            <pre data-al-color-scheme="dark" class="code">{CONTROLLER_SAMPLE}</pre>
+            <al-code-block data-al-color-scheme="dark">{CONTROLLER_SAMPLE}</al-code-block>
           </div>
           <div>
             <al-kicker emphasis="primary" size="xs" class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
@@ -755,7 +736,7 @@ const TIERS = [
               <al-code>animatePreset()</al-code> is its single-element complement, using the same timing
               grammar so the axis governs both identically.
             </al-text>
-            <pre data-al-color-scheme="dark" class="code">{RUN_SAMPLE}</pre>
+            <al-code-block data-al-color-scheme="dark">{RUN_SAMPLE}</al-code-block>
           </div>
         </al-layout>
       </div>
@@ -767,7 +748,7 @@ const TIERS = [
         be separate elements: clipping the mover itself would move the clip region along with it and
         reveal nothing.
       </al-dek>
-      <pre data-al-color-scheme="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
+      <al-code-block data-al-color-scheme="dark">{TEXT_REVEAL_SAMPLE}</al-code-block>
     </div>
   </al-theme>
 </Shell>
@@ -1053,7 +1034,7 @@ const TIERS = [
     border-radius: 50%;
   }
 
-  .demo__code .code + .code {
+  .demo__code al-code-block + al-code-block {
     margin-top: var(--al-semantic-space-sm);
   }
 
@@ -1178,20 +1159,8 @@ const TIERS = [
     color: var(--al-semantic-color-content-weak);
   }
 
-  .choreo-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--al-semantic-space-2xs) var(--al-semantic-space);
-    margin: 0;
-  }
-
-  .choreo-card__meta dt {
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .choreo-card__meta dd {
-    margin: 0;
-    @include al-recipe-typography-code-xs;
+  /* Token facts: al-description-items in a wrapping al-layout row. */
+  .choreo-card__meta al-description-item {
     word-break: break-all;
   }
 

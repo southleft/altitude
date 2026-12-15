@@ -1,6 +1,6 @@
 purpose: >-
   A modal search over the app's actions, in the cmd/ctrl+K style: the user
-  types, the matching actions are fuzzy-ranked, and Enter or a click chooses
+  types, the matching actions are fuzzy-ranked, and [[Enter]] or a click chooses
   one ("Go to Orders", "Export inventory"). The palette only reports the
   choice, through `onCommandPaletteAction` with the chosen action; your handler
   performs it. Open it with a control in the `trigger` slot, with Cmd/Ctrl+K
@@ -81,8 +81,8 @@ accessibility:
   - >-
     The search field is a real `role="combobox"` with `aria-activedescendant`
     over a `listbox`, so the highlighted action is announced while focus stays
-    in the field. ArrowUp/ArrowDown and Home/End move the highlight, Enter
-    chooses, Escape closes, and a no-results message is a `role="status"`.
+    in the field. [[ArrowUp]]/[[ArrowDown]] and [[Home]]/[[End]] move the highlight, [[Enter]]
+    chooses, [[Escape]] closes, and a no-results message is a `role="status"`.
 
 content:
   - >-

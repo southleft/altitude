@@ -1,10 +1,10 @@
 ---
 title: Code block component
 status: draft
-stage: building
+stage: shipped
 priority: now
 summary: al-code-block: a block of code with a language label, optional caption, optional framework tabs and copy; the docs hand-build 19 pre.code blocks and the playground panel.
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: []
 related: [decision/docs-text-uses-text-components, component/example-and-site-apps]
