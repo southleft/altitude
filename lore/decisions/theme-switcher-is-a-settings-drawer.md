@@ -6,7 +6,7 @@ supersedes: []
 depends_on: [decision/scheme-and-theme-attributes, decision/axes-are-data-attributes]
 related: [component/example-and-site-apps]
 code: [libs/al-web-components/components/theme-switcher/, libs/al-react/src/components/ThemeSwitcher/, apps/docs/src/content/guidance/theme-switcher.yaml]
-verified: 2026-12-10T14:27
+verified: 2026-12-15T12:49
 ---
 
 # Theme switcher is a settings drawer
