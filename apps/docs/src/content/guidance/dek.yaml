@@ -1,0 +1,69 @@
+purpose: >-
+  The lede under a heading: one or two sentences that say what the page or
+  section is for. It renders a paragraph in the body type role, in the weak
+  content colour, with its lines balanced so the last one is not a single
+  word.
+
+whenToUse:
+  - >-
+    Directly under a page title, saying what the page covers, with
+    `size="lg"` under the largest titles.
+  - >-
+    Under a section heading that needs a sentence of framing before its
+    content.
+
+whenNotToUse:
+  - text: >-
+      The body copy that follows the lede. Several paragraphs of copy are text,
+      not a series of deks.
+    instead: text
+  - text: >-
+      A label above the heading, naming the kind of thing that follows.
+    instead: kicker
+  - text: >-
+      A title of its own. The lede explains the heading; it never replaces it.
+    instead: heading
+
+dos:
+  - >-
+    Keep it to one or two sentences that a reader could skim instead of the
+    section.
+  - >-
+    Set its width from the layout around it, so the lines stay a readable
+    length.
+
+donts:
+  - >-
+    Don't put a dek under every heading. A section that explains itself in its
+    first paragraph needs none.
+  - >-
+    Don't restyle it from page CSS; the `--al-component-dek-*` hooks set its
+    type and colour.
+
+accessibility:
+  - >-
+    It renders a real paragraph, so it is read as the paragraph after the
+    heading, in order.
+
+content:
+  - >-
+    Write a full sentence with a full stop, in sentence case. Say what the
+    reader gets, not what the page is.
+
+sources:
+  - path: libs/al-web-components/components/dek/dek.ts
+    contains: with its lines balanced so the last one is not a single
+    note: >-
+      The dek sets text-wrap pretty on its paragraph.
+  - path: libs/al-web-components/components/dek/dek.ts
+    contains: Keep it to one or two sentences
+    note: >-
+      The slot's documented length.
+  - path: libs/al-web-components/components/dek/dek.ts
+    contains: under a page title
+    note: >-
+      size lg is body-lg, for the largest titles; md, the default, is body-md.
+  - path: libs/al-web-components/components/dek/dek.scss
+    contains: restyles its ledes
+    note: >-
+      Every declaration is wrapped in a generated --al-component-dek-* hook.

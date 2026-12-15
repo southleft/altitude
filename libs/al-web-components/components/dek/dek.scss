@@ -1,0 +1,27 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #DEK
+\*------------------------------------*/
+
+/**
+ * Dek: the body type role (body-md by default, body-lg with size="lg") in the
+ * weak content colour, lines balanced. Every declaration is wrapped in a
+ * generated --al-component-dek-* hook, so a page restyles its ledes on the
+ * component, as an instance override would in Figma.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  .al-c-dek {
+    @include al-recipe-typography-body-md;
+    color: var(--al-semantic-color-content-weak);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .al-c-dek--lg {
+    @include al-recipe-typography-body-lg;
+  }
+}

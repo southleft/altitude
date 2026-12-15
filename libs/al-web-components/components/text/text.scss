@@ -1,0 +1,93 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #TEXT
+\*------------------------------------*/
+
+/**
+ * Text: the body type role (body-md by default) in the content colour. Every
+ * declaration is wrapped in a generated --al-component-text-* hook, so a page
+ * restyles its copy on the component, as an instance override would in Figma.
+ */
+@layer al.component {
+  :host {
+    display: block;
+  }
+
+  :host([tagname='span']) {
+    display: inline;
+  }
+
+  .al-c-text {
+    @include al-recipe-typography-body-md;
+    color: var(--al-semantic-color-content);
+    margin: 0;
+  }
+
+  .al-c-text--medium {
+    @include al-recipe-typography-body-md-medium;
+  }
+
+  .al-c-text--semibold {
+    @include al-recipe-typography-body-md-semibold;
+  }
+
+  .al-c-text--bold {
+    @include al-recipe-typography-body-md-bold;
+  }
+
+  .al-c-text--xs {
+    @include al-recipe-typography-body-xs;
+
+    &.al-c-text--medium {
+      @include al-recipe-typography-body-xs-medium;
+    }
+
+    &.al-c-text--semibold {
+      @include al-recipe-typography-body-xs-semibold;
+    }
+
+    &.al-c-text--bold {
+      @include al-recipe-typography-body-xs-bold;
+    }
+  }
+
+  .al-c-text--sm {
+    @include al-recipe-typography-body-sm;
+
+    &.al-c-text--medium {
+      @include al-recipe-typography-body-sm-medium;
+    }
+
+    &.al-c-text--semibold {
+      @include al-recipe-typography-body-sm-semibold;
+    }
+
+    &.al-c-text--bold {
+      @include al-recipe-typography-body-sm-bold;
+    }
+  }
+
+  .al-c-text--lg {
+    @include al-recipe-typography-body-lg;
+
+    &.al-c-text--medium {
+      @include al-recipe-typography-body-lg-medium;
+    }
+
+    &.al-c-text--semibold {
+      @include al-recipe-typography-body-lg-semibold;
+    }
+
+    &.al-c-text--bold {
+      @include al-recipe-typography-body-lg-bold;
+    }
+  }
+
+  .al-c-text--secondary {
+    color: var(--al-semantic-color-content-weak);
+  }
+
+  .al-c-text--primary {
+    color: var(--al-semantic-color-content-primary);
+  }
+}

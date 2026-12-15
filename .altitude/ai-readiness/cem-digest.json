@@ -1387,6 +1387,42 @@
       }
     ]
   },
+  "al-code": {
+    "tag": "al-code",
+    "attributes": [
+      {
+        "name": "size",
+        "type": "'xs' | 'sm'",
+        "description": "The size of the literal. Unset renders the `xs` size.\n- **xs** (default) code-xs: 12px / 16px\n- **sm** code-sm: 14px / 20px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem."
+      },
+      {
+        "name": "hasBackground",
+        "type": "boolean",
+        "description": "Sets the literal on a quiet wash: the background colour, a weak border\nand a little inline padding, so it stands apart from prose."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The literal. Keep it exact and case-significant; it is never uppercased."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-code-font-family",
+      "--al-component-code-font-size",
+      "--al-component-code-font-weight",
+      "--al-component-code-letter-spacing",
+      "--al-component-code-line-height",
+      "--al-component-code-sm-font-family",
+      "--al-component-code-sm-font-size",
+      "--al-component-code-sm-font-weight",
+      "--al-component-code-sm-letter-spacing",
+      "--al-component-code-sm-line-height"
+    ],
+    "doNotFlag": []
+  },
   "al-combobox": {
     "tag": "al-combobox",
     "attributes": [
@@ -2048,6 +2084,38 @@
       "--al-component-date-time-picker-popup-background",
       "--al-component-date-time-picker-popup-body-border-radius",
       "--al-component-date-time-picker-popup-body-shadow"
+    ],
+    "doNotFlag": []
+  },
+  "al-dek": {
+    "tag": "al-dek",
+    "attributes": [
+      {
+        "name": "size",
+        "type": "'md' | 'lg'",
+        "description": "The size of the lede. Unset renders the `md` size.\n- **md** (default) body-md: 16px / 24px, under a section heading\n- **lg** body-lg: 20px / 28px, under a page title\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The lede. Keep it to one or two sentences; inline links and code inherit its type."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-dek-color",
+      "--al-component-dek-font-family",
+      "--al-component-dek-font-size",
+      "--al-component-dek-font-weight",
+      "--al-component-dek-letter-spacing",
+      "--al-component-dek-lg-font-family",
+      "--al-component-dek-lg-font-size",
+      "--al-component-dek-lg-font-weight",
+      "--al-component-dek-lg-letter-spacing",
+      "--al-component-dek-lg-line-height",
+      "--al-component-dek-line-height"
     ],
     "doNotFlag": []
   },
@@ -6841,6 +6909,125 @@
       "--al-component-text-block-gap",
       "--al-component-text-block-letter-spacing",
       "--al-component-text-block-max-width-sm-max-width"
+    ],
+    "doNotFlag": []
+  },
+  "al-text": {
+    "tag": "al-text",
+    "attributes": [
+      {
+        "name": "tagName",
+        "type": "'p' | 'span' | 'div'",
+        "description": "The element to render. A paragraph by default; `span` sits inside a\nline of other text, `div` holds block children.\n\nThis property shadows the native `Element.tagName`, so use `localName`\nto read `\"al-text\"`."
+      },
+      {
+        "name": "size",
+        "type": "'xs' | 'sm' | 'md' | 'lg'",
+        "description": "The size of the text. Unset renders the `md` size.\n- **xs** body-xs: 12px / 20px\n- **sm** body-sm: 14px / 20px\n- **md** (default) body-md: 16px / 24px\n- **lg** body-lg: 20px / 28px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem."
+      },
+      {
+        "name": "weight",
+        "type": "'regular' | 'medium' | 'semibold' | 'bold'",
+        "description": "The weight of the text: one of the body role's four weights."
+      },
+      {
+        "name": "emphasis",
+        "type": "'neutral' | 'secondary' | 'primary'",
+        "description": "The colour of the text.\n- **neutral** (default) the content colour, for copy that is read\n- **secondary** the weak content colour, for supporting copy\n- **primary** the accent colour"
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The text. Inline children (links, code, strong) inherit its type and colour."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-text-bold-font-family",
+      "--al-component-text-bold-font-size",
+      "--al-component-text-bold-font-weight",
+      "--al-component-text-bold-letter-spacing",
+      "--al-component-text-bold-line-height",
+      "--al-component-text-color",
+      "--al-component-text-font-family",
+      "--al-component-text-font-size",
+      "--al-component-text-font-weight",
+      "--al-component-text-letter-spacing",
+      "--al-component-text-lg-bold-font-family",
+      "--al-component-text-lg-bold-font-size",
+      "--al-component-text-lg-bold-font-weight",
+      "--al-component-text-lg-bold-letter-spacing",
+      "--al-component-text-lg-bold-line-height",
+      "--al-component-text-lg-font-family",
+      "--al-component-text-lg-font-size",
+      "--al-component-text-lg-font-weight",
+      "--al-component-text-lg-letter-spacing",
+      "--al-component-text-lg-line-height",
+      "--al-component-text-lg-medium-font-family",
+      "--al-component-text-lg-medium-font-size",
+      "--al-component-text-lg-medium-font-weight",
+      "--al-component-text-lg-medium-letter-spacing",
+      "--al-component-text-lg-medium-line-height",
+      "--al-component-text-lg-semibold-font-family",
+      "--al-component-text-lg-semibold-font-size",
+      "--al-component-text-lg-semibold-font-weight",
+      "--al-component-text-lg-semibold-letter-spacing",
+      "--al-component-text-lg-semibold-line-height",
+      "--al-component-text-line-height",
+      "--al-component-text-medium-font-family",
+      "--al-component-text-medium-font-size",
+      "--al-component-text-medium-font-weight",
+      "--al-component-text-medium-letter-spacing",
+      "--al-component-text-medium-line-height",
+      "--al-component-text-primary-color",
+      "--al-component-text-secondary-color",
+      "--al-component-text-semibold-font-family",
+      "--al-component-text-semibold-font-size",
+      "--al-component-text-semibold-font-weight",
+      "--al-component-text-semibold-letter-spacing",
+      "--al-component-text-semibold-line-height",
+      "--al-component-text-sm-bold-font-family",
+      "--al-component-text-sm-bold-font-size",
+      "--al-component-text-sm-bold-font-weight",
+      "--al-component-text-sm-bold-letter-spacing",
+      "--al-component-text-sm-bold-line-height",
+      "--al-component-text-sm-font-family",
+      "--al-component-text-sm-font-size",
+      "--al-component-text-sm-font-weight",
+      "--al-component-text-sm-letter-spacing",
+      "--al-component-text-sm-line-height",
+      "--al-component-text-sm-medium-font-family",
+      "--al-component-text-sm-medium-font-size",
+      "--al-component-text-sm-medium-font-weight",
+      "--al-component-text-sm-medium-letter-spacing",
+      "--al-component-text-sm-medium-line-height",
+      "--al-component-text-sm-semibold-font-family",
+      "--al-component-text-sm-semibold-font-size",
+      "--al-component-text-sm-semibold-font-weight",
+      "--al-component-text-sm-semibold-letter-spacing",
+      "--al-component-text-sm-semibold-line-height",
+      "--al-component-text-xs-bold-font-family",
+      "--al-component-text-xs-bold-font-size",
+      "--al-component-text-xs-bold-font-weight",
+      "--al-component-text-xs-bold-letter-spacing",
+      "--al-component-text-xs-bold-line-height",
+      "--al-component-text-xs-font-family",
+      "--al-component-text-xs-font-size",
+      "--al-component-text-xs-font-weight",
+      "--al-component-text-xs-letter-spacing",
+      "--al-component-text-xs-line-height",
+      "--al-component-text-xs-medium-font-family",
+      "--al-component-text-xs-medium-font-size",
+      "--al-component-text-xs-medium-font-weight",
+      "--al-component-text-xs-medium-letter-spacing",
+      "--al-component-text-xs-medium-line-height",
+      "--al-component-text-xs-semibold-font-family",
+      "--al-component-text-xs-semibold-font-size",
+      "--al-component-text-xs-semibold-font-weight",
+      "--al-component-text-xs-semibold-letter-spacing",
+      "--al-component-text-xs-semibold-line-height"
     ],
     "doNotFlag": []
   },

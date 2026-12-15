@@ -1,0 +1,75 @@
+purpose: >-
+  Authored body copy: a paragraph, or a run of text inside one, in the body
+  type role. Its size, weight and colour come from properties, so the copy
+  stays on the type scale and a page restyles it through the component's
+  hooks rather than its own CSS.
+
+whenToUse:
+  - >-
+    A paragraph of copy that is read, such as the explanation under a section
+    title or the body of a card.
+  - >-
+    A short run of text that needs its own weight or colour inside a line,
+    such as a timestamp in semibold, as `tagName="span"`.
+
+whenNotToUse:
+  - text: >-
+      A title. A heading belongs in the document outline, and body copy does
+      not enter it.
+    instead: heading
+  - text: >-
+      The one-sentence lede directly under a page or section title. It has its
+      own muted colour and balanced lines.
+    instead: dek
+  - text: >-
+      A run of authored Markdown with headings, lists and paragraphs together.
+    instead: text-block
+
+dos:
+  - >-
+    Use `emphasis="secondary"` for supporting copy beside a title, and leave
+    copy that carries the content in the default `neutral` colour.
+  - >-
+    Pick `size` for the density of the surface: `md` for reading, `sm` in
+    dense panels, `xs` for notes and captions.
+  - >-
+    Put links and inline code straight into the slot; they inherit the
+    text's type and colour.
+
+donts:
+  - >-
+    Don't restyle copy from page CSS. Size, weight and colour come from
+    `size`, `weight`, `emphasis` and the `--al-component-text-*` hooks.
+  - >-
+    Don't use `weight="bold"` to make a heading. A bold paragraph is still a
+    paragraph to a screen reader; use `al-heading`.
+
+accessibility:
+  - >-
+    It renders a real paragraph by default, so the copy is announced as a
+    paragraph; `span` and `div` add no semantics of their own.
+  - >-
+    Colour alone never carries meaning here: `primary` and `secondary` change
+    emphasis, not what the text says.
+
+content:
+  - >-
+    Write in sentence case and keep paragraphs short; one idea per paragraph.
+
+sources:
+  - path: libs/al-web-components/components/text/text.ts
+    contains: Inline children (links, code, strong) inherit its type and colour
+    note: >-
+      The slotted content inherits the shadow paragraph's type and colour.
+  - path: libs/al-web-components/components/text/text.ts
+    contains: Any other value renders the declared default, so the text never vanishes
+    note: >-
+      tagName renders p by default; span and div are the other choices.
+  - path: libs/al-web-components/components/text/text.ts
+    contains: for supporting copy
+    note: >-
+      emphasis secondary is the weak content colour; neutral the content colour.
+  - path: libs/al-web-components/components/text/text.scss
+    contains: restyles its copy
+    note: >-
+      Every declaration is wrapped in a generated --al-component-text-* hook.

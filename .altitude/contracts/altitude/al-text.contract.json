@@ -1,0 +1,212 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-text",
+  "name": "Text",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "Authored body copy: a paragraph, or a run of text inside one, in the body\ntype role. Pick its size, weight and colour from properties rather than\npage CSS, so the copy stays on the type scale and restyles through the\ncomponent's hooks.\n\nUse `<al-heading>` for a title, `<al-dek>` for the lede under one,\n`<al-kicker>` for an eyebrow label and `<al-text-block>` for a run of\nauthored Markdown (headings, lists and paragraphs together).",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "emphasis",
+      "description": "The colour of the text.\n- **neutral** (default) the content colour, for copy that is read\n- **secondary** the weak content colour, for supporting copy\n- **primary** the accent colour",
+      "type": "enum",
+      "rawType": "'neutral' | 'secondary' | 'primary'",
+      "values": [
+        "neutral",
+        "primary",
+        "secondary"
+      ],
+      "default": "'neutral'",
+      "bindings": {
+        "code": {
+          "attribute": "emphasis"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "The size of the text. Unset renders the `md` size.\n- **xs** body-xs: 12px / 20px\n- **sm** body-sm: 14px / 20px\n- **md** (default) body-md: 16px / 24px\n- **lg** body-lg: 20px / 28px\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+      "type": "enum",
+      "rawType": "'xs' | 'sm' | 'md' | 'lg'",
+      "values": [
+        "lg",
+        "md",
+        "sm",
+        "xs"
+      ],
+      "default": "'md'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "tagName",
+      "description": "The element to render. A paragraph by default; `span` sits inside a\nline of other text, `div` holds block children.\n\nThis property shadows the native `Element.tagName`, so use `localName`\nto read `\"al-text\"`.",
+      "type": "enum",
+      "rawType": "'p' | 'span' | 'div'",
+      "values": [
+        "div",
+        "p",
+        "span"
+      ],
+      "default": "'p'",
+      "bindings": {
+        "code": {
+          "attribute": "tagName"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "weight",
+      "description": "The weight of the text: one of the body role's four weights.",
+      "type": "enum",
+      "rawType": "'regular' | 'medium' | 'semibold' | 'bold'",
+      "values": [
+        "bold",
+        "medium",
+        "regular",
+        "semibold"
+      ],
+      "default": "'regular'",
+      "bindings": {
+        "code": {
+          "attribute": "weight"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The text. Inline children (links, code, strong) inherit its type and colour."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "emphasis": {
+      "primary": {
+        "color": {
+          "code": "--al-semantic-color-content-primary",
+          "figma": "theme/color/content/primary/@"
+        }
+      },
+      "secondary": {
+        "color": {
+          "code": "--al-semantic-color-content-weak",
+          "figma": "theme/color/content/weak"
+        }
+      }
+    },
+    "size": {
+      "lg": {
+        "font-family": {
+          "code": "--al-semantic-typography-body-lg-font-family",
+          "figma": "theme/typography/body/lg/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-lg-font-size",
+          "figma": "theme/typography/body/lg/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-lg-line-height",
+          "figma": "theme/typography/body/lg/line-height"
+        }
+      },
+      "sm": {
+        "font-family": {
+          "code": "--al-semantic-typography-body-sm-font-family",
+          "figma": "theme/typography/body/sm/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-sm-font-size",
+          "figma": "theme/typography/body/sm/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-sm-line-height",
+          "figma": "theme/typography/body/sm/line-height"
+        }
+      },
+      "xs": {
+        "font-family": {
+          "code": "--al-semantic-typography-body-xs-font-family",
+          "figma": "theme/typography/body/xs/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-xs-font-size",
+          "figma": "theme/typography/body/xs/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-xs-line-height",
+          "figma": "theme/typography/body/xs/line-height"
+        }
+      }
+    },
+    "weight": {
+      "bold": {
+        "font-weight": {
+          "code": "--al-semantic-typography-font-weight-bold",
+          "figma": "theme/typography/font-weight/bold"
+        },
+        "letter-spacing": {
+          "code": "--al-semantic-typography-letter-spacing-loose",
+          "figma": "theme/typography/letter-spacing/loose"
+        }
+      },
+      "medium": {
+        "font-weight": {
+          "code": "--al-semantic-typography-font-weight-medium",
+          "figma": "theme/typography/font-weight/medium"
+        },
+        "letter-spacing": {
+          "code": "--al-semantic-typography-letter-spacing-normal",
+          "figma": "theme/typography/letter-spacing/normal"
+        }
+      },
+      "semibold": {
+        "font-weight": {
+          "code": "--al-semantic-typography-font-weight-semibold",
+          "figma": "theme/typography/font-weight/semibold"
+        },
+        "letter-spacing": {
+          "code": "--al-semantic-typography-letter-spacing-loose",
+          "figma": "theme/typography/letter-spacing/loose"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/text/text.ts",
+      "tagName": "al-text",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

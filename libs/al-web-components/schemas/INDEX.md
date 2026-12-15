@@ -22,10 +22,12 @@ The schemas are consumed by the T3.4 contract validator.
 | `checkbox` | scoped-complete | ALCheckbox | [`al-checkbox.schema.json`](./al-checkbox.schema.json) |
 | `checkbox-group` | scoped-complete | ALCheckboxGroup | [`al-checkbox-group.schema.json`](./al-checkbox-group.schema.json) |
 | `chip` | scoped-complete | ALChip | [`al-chip.schema.json`](./al-chip.schema.json) |
+| `code` | scoped-complete | ALCode | [`al-code.schema.json`](./al-code.schema.json) |
 | `combobox` | scoped-complete | ALCombobox | [`al-combobox.schema.json`](./al-combobox.schema.json) |
 | `command-palette` | scoped-complete | ALCommandPalette | [`al-command-palette.schema.json`](./al-command-palette.schema.json) |
 | `date-picker` | scoped-complete | ALDatePicker | [`al-date-picker.schema.json`](./al-date-picker.schema.json) |
 | `date-time-picker` | scoped-complete | ALDateTimePicker | [`al-date-time-picker.schema.json`](./al-date-time-picker.schema.json) |
+| `dek` | scoped-complete | ALDek | [`al-dek.schema.json`](./al-dek.schema.json) |
 | `delta` | scoped-complete | ALDelta | [`al-delta.schema.json`](./al-delta.schema.json) |
 | `dialog` | scoped-complete | ALDialog | [`al-dialog.schema.json`](./al-dialog.schema.json) |
 | `divider` | scoped-complete | ALDivider | [`al-divider.schema.json`](./al-divider.schema.json) |
@@ -74,6 +76,7 @@ The schemas are consumed by the T3.4 contract validator.
 | `table` | scoped-complete | ALTable | [`al-table.schema.json`](./al-table.schema.json) |
 | `tabs` | scoped-complete | ALTabs | [`al-tabs.schema.json`](./al-tabs.schema.json) |
 | `testimonial` | scoped-complete | ALTestimonial | [`al-testimonial.schema.json`](./al-testimonial.schema.json) |
+| `text` | scoped-complete | ALText | [`al-text.schema.json`](./al-text.schema.json) |
 | `text-block` | scoped-complete | ALTextBlock | [`al-text-block.schema.json`](./al-text-block.schema.json) |
 | `textarea` | scoped-complete | ALTextarea | [`al-textarea.schema.json`](./al-textarea.schema.json) |
 | `theme` | scoped-complete | ALTheme | [`al-theme.schema.json`](./al-theme.schema.json) |

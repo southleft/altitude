@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-dek.schema.json",
+  "title": "ALDek (al-dek)",
+  "description": "The lede under a heading: one or two sentences that say what the page or\nsection is for. It renders a paragraph in the body type role, in the weak\ncontent colour, with its lines balanced so the last one is not a single\nword. Use `<al-text>` for the copy that follows it and `<al-kicker>` for the\nlabel above the heading.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-dek",
+    "className": "ALDek",
+    "module": "components/dek/dek.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The lede. Keep it to one or two sentences; inline links and code inherit its type.",
+        "name": ""
+      }
+    ],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-dek-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-dek-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-md-font-family, var(--al-semantic-typography-body-md-font-family))."
+      },
+      {
+        "name": "--al-component-dek-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-md-font-size, var(--al-semantic-typography-body-md-font-size))."
+      },
+      {
+        "name": "--al-component-dek-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-dek-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-md-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-dek-lg-font-family",
+        "description": "Generated hook: font-family of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-family, var(--al-semantic-typography-body-lg-font-family))."
+      },
+      {
+        "name": "--al-component-dek-lg-font-size",
+        "description": "Generated hook: font-size of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-font-size, var(--al-semantic-typography-body-lg-font-size))."
+      },
+      {
+        "name": "--al-component-dek-lg-font-weight",
+        "description": "Generated hook: font-weight of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-dek-lg-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-dek-lg-line-height",
+        "description": "Generated hook: line-height of the component (lg). Unset, it renders var(--al-recipe-typography-body-lg-line-height, var(--al-semantic-typography-body-lg-line-height))."
+      },
+      {
+        "name": "--al-component-dek-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-md-line-height, var(--al-semantic-typography-body-md-line-height))."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-dek"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "description": "The size of the lede. Unset renders the `md` size.\n- **md** (default) body-md: 16px / 24px, under a section heading\n- **lg** body-lg: 20px / 28px, under a page title\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+          "type": "string",
+          "enum": [
+            "md",
+            "lg"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

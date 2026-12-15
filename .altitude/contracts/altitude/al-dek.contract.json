@@ -1,0 +1,81 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-dek",
+  "name": "Dek",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "The lede under a heading: one or two sentences that say what the page or\nsection is for. It renders a paragraph in the body type role, in the weak\ncontent colour, with its lines balanced so the last one is not a single\nword. Use `<al-text>` for the copy that follows it and `<al-kicker>` for the\nlabel above the heading.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "size",
+      "description": "The size of the lede. Unset renders the `md` size.\n- **md** (default) body-md: 16px / 24px, under a section heading\n- **lg** body-lg: 20px / 28px, under a page title\n\nPixel values are the Altitude project's; a brand stylesheet may restate\nthem.",
+      "type": "enum",
+      "rawType": "'md' | 'lg'",
+      "values": [
+        "lg",
+        "md"
+      ],
+      "default": "'md'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The lede. Keep it to one or two sentences; inline links and code inherit its type."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "size": {
+      "lg": {
+        "font-family": {
+          "code": "--al-semantic-typography-body-lg-font-family",
+          "figma": "theme/typography/body/lg/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-lg-font-size",
+          "figma": "theme/typography/body/lg/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-lg-line-height",
+          "figma": "theme/typography/body/lg/line-height"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/dek/dek.ts",
+      "tagName": "al-dek",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}
