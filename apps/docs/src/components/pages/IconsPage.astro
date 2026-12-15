@@ -117,13 +117,11 @@ import 'altitude-web-components/components/icon/lazy';`;
   <div class="page">
     <al-kicker size="xs">{indexEyebrow('icons')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Icons</al-heading>
-    <p class="t-body-md icons-lede">
+    <al-dek class="icons-lede">
       {ICON_COUNT} glyphs from <al-link href="https://phosphoricons.com">Phosphor</al-link> at
-      regular weight, MIT licensed — the payload of <code class="mono">&lt;al-icon&gt;</code>, not
-      components of their own. Search matches names <em>and</em> tags, so “settings” finds <code
-        class="mono">gear</code
-      >. Click any tile to copy its element.
-    </p>
+      regular weight, MIT licensed — the payload of <al-code>&lt;al-icon&gt;</al-code>, not
+      components of their own. Search matches names <em>and</em> tags, so “settings” finds <al-code>gear</al-code>. Click any tile to copy its element.
+    </al-dek>
 
     <div class="section-rule">
       <al-kicker>CATALOG — {ICON_COUNT} GLYPHS</al-kicker>
@@ -134,11 +132,11 @@ import 'altitude-web-components/components/icon/lazy';`;
       /* An icon in the catalog with no glyph module is invisible on a page of
          1,512 boxes, so it is stated rather than left to be noticed. */
       MISSING_ARTWORK.length > 0 && (
-        <p class="t-body-sm icons-warn">
+        <al-text size="sm" emphasis="secondary" class="icons-warn">
           {MISSING_ARTWORK.length} catalog {MISSING_ARTWORK.length === 1 ? 'entry has' : 'entries have'}{' '}
           no glyph module and {MISSING_ARTWORK.length === 1 ? 'is' : 'are'} not shown:{' '}
           {MISSING_ARTWORK.join(', ')}.
-        </p>
+        </al-text>
       )
     }
 
@@ -192,18 +190,18 @@ import 'altitude-web-components/components/icon/lazy';`;
       }
       </al-layout>
     </div>
-    <p class="t-body-sm icons-empty" data-icon-empty hidden>
+    <al-text size="sm" emphasis="secondary" class="icons-empty" data-icon-empty hidden>
       No icon matches that name or tag.
-    </p>
+    </al-text>
 
     <div class="section-rule">
       <al-kicker>USAGE</al-kicker>
       <al-kicker>REGISTER WHAT YOU USE</al-kicker>
     </div>
-    <p class="t-body-md icons-lede">
+    <al-dek class="icons-lede">
       Registration is explicit and per-glyph. That is the whole reason the set can be this large
       without costing anything: the glyphs you never name are never bundled.
-    </p>
+    </al-dek>
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
     <div class="icons-code-wrap">
       <al-layout variant="grid" columns={2} noCollapse class="icons-code">
@@ -211,21 +209,21 @@ import 'altitude-web-components/components/icon/lazy';`;
         <pre data-al-color-scheme="dark" class="code code--inline">{MARKUP_SAMPLE}</pre>
       </al-layout>
     </div>
-    <p class="t-body-md icons-lede">
+    <al-dek class="icons-lede">
       If icon names come from data you do not control, opt into the loader once — and only then.
-    </p>
+    </al-dek>
     <pre data-al-color-scheme="dark" class="code code--inline icons-code-wide">{LAZY_SAMPLE}</pre>
 
     <div class="section-rule">
       <al-kicker>DEPRECATED ELEMENTS — {LEGACY_COUNT}</al-kicker>
       <al-kicker>PREFER &lt;AL-ICON NAME&gt;</al-kicker>
     </div>
-    <p class="t-body-md icons-lede">
-      The original <code class="mono">&lt;al-icon-*&gt;</code> elements still work and now render
+    <al-dek class="icons-lede">
+      The original <al-code>&lt;al-icon-*&gt;</al-code> elements still work and now render
       Phosphor artwork, but they are deprecated. The alias table is consulted only after a lookup
       against the catalog above MISSES, so a legacy name can never shadow a real Phosphor icon —
       which is what the warning on one row below is about.
-    </p>
+    </al-dek>
     <DocsTable
       caption="Deprecated icon elements"
       columns={[
@@ -239,11 +237,11 @@ import 'altitude-web-components/components/icon/lazy';`;
         note: row.shadowed ? `name="${row.legacy}" is a different Phosphor icon` : '—',
       }))}
     />
-    <p class="t-body-sm icons-foot">
-      Rendered under <code class="mono">{`project/${project.id}.css`}</code>. An icon
-      inherits <code class="mono">currentColor</code>, so it takes whatever content colour the theme
+    <al-text size="sm" emphasis="secondary" class="icons-foot">
+      Rendered under <al-code>{`project/${project.id}.css`}</al-code>. An icon
+      inherits <al-code>currentColor</al-code>, so it takes whatever content colour the theme
       resolves at the element it sits in.
-    </p>
+    </al-text>
   </div>
 </Shell>
 
@@ -257,12 +255,10 @@ import 'altitude-web-components/components/icon/lazy';`;
 
   .icons-warn {
     margin: 0 0 var(--al-semantic-space-md);
-    color: var(--al-semantic-color-content-weak);
   }
 
   .icons-foot {
     margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space-4xl);
-    color: var(--al-semantic-color-content-weak);
     max-width: var(--al-semantic-size-max-width-sm);
   }
 
@@ -334,7 +330,6 @@ import 'altitude-web-components/components/icon/lazy';`;
 
   .icons-empty {
     margin: var(--al-semantic-space-lg) 0 0;
-    color: var(--al-semantic-color-content-weak);
   }
 
   /* The wrapper owns the margin; 2px is off al-layout's gap scale. */

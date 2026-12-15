@@ -1,14 +1,14 @@
 ---
 title: Dek and Text components
 status: draft
-stage: planned
+stage: shipped
 priority: next
 summary: al-dek (the muted lede under a heading, default and lg) and al-text (authored body copy, as p or span, sizes xs to lg), as Mortar's Dek and Text; the docs hand-build ~85 ledes and paragraphs.
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: [decision/docs-text-uses-text-components]
 related: [component/example-and-site-apps]
-verified: 2026-12-14T19:30
+verified: 2026-12-15T10:46
 ---
 
 # Dek and Text components

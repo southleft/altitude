@@ -156,7 +156,10 @@ const dotted = (text: string) => text.split('.');
               const inline = !row.style && INLINE.has(kind);
               const text = (t: Text, extra?: string) => (
                 <span class:list={['tt-text', extra]}>
-                  <code class="tt-value">
+                  {/* A plain <code> wearing the code recipe's utility class, not
+                      <al-code>: the table renders ~3,500 values, and a component
+                      each cost ~100ms of first render (measured 2026-12-15). */}
+                  <code class="tt-value al-u-recipe-typography-code-xs">
                     {t.value.split(',').map((part, i) => (
                       <Fragment>
                         {i > 0 && ','}
@@ -449,7 +452,6 @@ const dotted = (text: string) => text.split('.');
   }
 
   .tt-value {
-    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content);
   }
 

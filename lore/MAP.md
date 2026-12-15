@@ -87,8 +87,6 @@ graph LR
   decision_component_token_names_from_bem --- concept_component_token
   decision_docs_navigation_follows_atomic_design --- decision_kicker_is_mortars_name
   decision_docs_text_uses_text_components --> decision_docs_text_wears_type_recipes
-  decision_docs_text_uses_text_components --- feature_dek_and_text_components
-  decision_docs_text_uses_text_components --- feature_code_component
   decision_docs_text_uses_text_components --- feature_rich_text_text_block
   decision_docs_text_uses_text_components --- decision_component_token_names_from_bem
   decision_docs_text_wears_type_recipes --> decision_kicker_is_mortars_name

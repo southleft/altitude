@@ -127,8 +127,8 @@ const STATE_TONE = {
       </div>
 
       <p class="checks__note checks__note--lead">
-        The CI gate disables <code>{A11Y_REPORT.source.contrastRule}</code> globally
-        (<code>{A11Y_REPORT.source.gateConfig}</code>), so its result never reaches a test run. It is
+        The CI gate disables <al-code>{A11Y_REPORT.source.contrastRule}</al-code> globally
+        (<al-code>{A11Y_REPORT.source.gateConfig}</al-code>), so its result never reaches a test run. It is
         enabled for this measurement, and reported here whichever way it comes out.
       </p>
 
@@ -177,9 +177,6 @@ const STATE_TONE = {
     max-width: var(--al-semantic-size-max-width-sm);
   }
 
-  .checks__note code {
-    @include al-recipe-typography-code-xs;
-  }
 
   .checks__contrast-rule {
     margin-top: var(--al-semantic-space-3xl);

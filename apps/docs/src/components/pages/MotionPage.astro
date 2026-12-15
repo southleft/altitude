@@ -220,12 +220,12 @@ const TIERS = [
   <div class="page">
     <al-kicker size="xs">{indexEyebrow('motion')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Motion</al-heading>
-    <p class="t-body-md motion-lede">
+    <al-dek class="motion-lede">
       Three tiers, each with a different job: raw values, theme roles, and choreography. Every
       number below is read at build time from the token layer, the theme stylesheet and the
       published motion runtime — {MOTION_TOKEN_COUNT} motion tokens, {CHOREOGRAPHY_COUNT} choreography
       tokens, {PRESET_COUNT} keyframe presets.
-    </p>
+    </al-dek>
 
     <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin a
          display:contents host cannot carry. .tier-card stays CSS flex —
@@ -237,8 +237,8 @@ const TIERS = [
             <div class="tier-card al-u-recipe-surface" data-al-appearance="surface">
               <al-kicker emphasis="primary" size="xs">TIER {tier.id}</al-kicker>
               <div class="t-heading-sm tier-card__title">{tier.title}</div>
-              <code class="tier-card__where">{tier.where}</code>
-              <p class="t-body-sm tier-card__body">{tier.body}</p>
+              <al-code class="tier-card__where">{tier.where}</al-code>
+              <al-text size="sm" emphasis="secondary" class="tier-card__body">{tier.body}</al-text>
               <al-kicker emphasis="primary" size="xs" class="tier-card__count">
                 {tier.count} {tier.unit}
               </al-kicker>
@@ -260,11 +260,11 @@ const TIERS = [
       <al-kicker>THE MOTION AXIS — LIVE</al-kicker>
       <al-kicker data-reduced-note>RESOLVING…</al-kicker>
     </div>
-    <p class="t-body-md motion-lede">
-      Every demo on this page runs inside one <code>&lt;al-theme&gt;</code>. Change its{' '}
-      <code>motion</code> attribute here and the whole page changes with it — including the tier-1
-      demos. If <code>reduced</code> appears to stop the page working, that is the axis working.
-    </p>
+    <al-dek class="motion-lede">
+      Every demo on this page runs inside one <al-code>&lt;al-theme&gt;</al-code>. Change its{' '}
+      <al-code>motion</al-code> attribute here and the whole page changes with it — including the tier-1
+      demos. If <al-code>reduced</al-code> appears to stop the page working, that is the axis working.
+    </al-dek>
 
     <!-- The bar is a bordered box; the arrangement inside it is al-layout, and
          the choices are an <al-toggle-button-group>. -->
@@ -281,7 +281,7 @@ const TIERS = [
             }
           </al-layout>
         </al-toggle-button-group>
-        <code class="axis-bar__attr" data-axis-attr>&lt;al-theme&gt;</code>
+        <al-code class="axis-bar__attr" data-axis-attr>&lt;al-theme&gt;</al-code>
       </al-layout>
     </div>
   </div>
@@ -313,9 +313,9 @@ const TIERS = [
             PROBES.map((probe) => (
               <div class="probe__cell">
                 <al-kicker size="xs">{probe.label}</al-kicker>
-                <span class="mono probe__value" data-probe={probe.expr}>
+                <al-code class="probe__value" data-probe={probe.expr}>
                   —
-                </span>
+                </al-code>
               </div>
             ))
           }
@@ -329,15 +329,15 @@ const TIERS = [
               <al-kicker>WHAT THE AXIS REPOINTS</al-kicker>
               <al-kicker>{axis.properties.length} PROPERTIES</al-kicker>
             </div>
-            <p class="t-body-md motion-lede">
-              Read from the motion axis tokens, <code>tokens/tier-02-semantic/motion/</code>, as
+            <al-dek class="motion-lede">
+              Read from the motion axis tokens, <al-code>tokens/tier-02-semantic/motion/</al-code>, as
               the token build emits them. Every block asserts the complete
               set even where a value is unchanged — custom properties inherit, so a partial block
-              would mean "adopt whatever an outer <code>&lt;al-theme&gt;</code> decided" rather than
-              "leave those alone". <code>initial</code> is not a value: it computes to the
+              would mean "adopt whatever an outer <al-code>&lt;al-theme&gt;</al-code> decided" rather than
+              "leave those alone". <al-code>initial</al-code> is not a value: it computes to the
               guaranteed-invalid value, so a component's{' '}
-              <code>var(--role, var(--legacy))</code> takes its fallback.
-            </p>
+              <al-code>var(--role, var(--legacy))</al-code> takes its fallback.
+            </al-dek>
             {/* EXEMPT: TABULAR data (property × axis values) — stays CSS grid. */}
             <div class="axis-table">
               <div class="axis-table__head">
@@ -368,7 +368,7 @@ const TIERS = [
                 </div>
               ))}
             </div>
-            <p class="t-body-sm motion-note">
+            <al-text size="sm" emphasis="secondary" class="motion-note">
               <strong>This brand — {project.brand}.</strong>{' '}
               {
                 !brandMotion.available
@@ -377,7 +377,7 @@ const TIERS = [
                     ? `project/${project.id}.css gives none of these a different value from the reference system, so the matrix above is what ${project.brand} actually resolves — in light and in dark alike. Motion is one of the few layers a brand does not move: brands change the look, the motion axis changes the feel.`
                     : `This system's own stylesheet gives ${brandMotion.properties.length} of these a different value, so the matrix above is the base bundle rather than what project/${project.id}.css resolves.`
               }
-            </p>
+            </al-text>
             {
               brandMotion.properties.length > 0 && (
                 <DocsTable
@@ -391,13 +391,13 @@ const TIERS = [
                 />
               )
             }
-            <p class="t-body-sm motion-note">
+            <al-text size="sm" emphasis="secondary" class="motion-note">
               <strong>OS reduce</strong> is the media-query rule, not a value you can set:{' '}
-              <code>@media (prefers-reduced-motion: reduce) &#123; :root, [data-al-motion] &#125;</code>.
+              <al-code>@media (prefers-reduced-motion: reduce) &#123; :root, [data-al-motion] &#125;</al-code>.
               It is declared last so it beats every mode at equal specificity, as in Mortar: no
-              mode overrides the OS preference. <code>full</code> is a deprecated alias of{' '}
-              <code>default</code>.
-            </p>
+              mode overrides the OS preference. <al-code>full</al-code> is a deprecated alias of{' '}
+              <al-code>default</al-code>.
+            </al-text>
           </>
         )
       }
@@ -406,15 +406,15 @@ const TIERS = [
         <al-kicker>TIER 2 — IN CSS</al-kicker>
         <al-kicker>NO JAVASCRIPT</al-kicker>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         Simple state transitions — hover, focus, disclosure — never need the runtime. The Sass mixin
         is how the library itself authors them and is not part of the published package; the CSS
         beside it is what a consumer writes, and needs no mixin. Either way it
         expands at the call site, which is what keeps it axis-aware: a{' '}
-        <code>--al-semantic-animation-use-*</code> token declared on <code>:root</code> would resolve
-        its <code>var()</code> chain once, at <code>:root</code>, and go blind to every{' '}
-        <code>&lt;al-theme motion&gt;</code> below it.
-      </p>
+        <al-code>--al-semantic-animation-use-*</al-code> token declared on <al-code>:root</al-code> would resolve
+        its <al-code>var()</al-code> chain once, at <al-code>:root</al-code>, and go blind to every{' '}
+        <al-code>&lt;al-theme motion&gt;</al-code> below it.
+      </al-dek>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper (.demo) owns the
            margin a display:contents host cannot carry. The 1fr / 1.4fr split
            isn't equal columns, so it rides --al-layout-template. -->
@@ -437,10 +437,10 @@ const TIERS = [
         <al-kicker>TIER 1 — DURATION ({durations.length} STEPS)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="duration">Race them</al-button>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         The rungs. A component should not reach for these directly — it reads a tier-2 role token,
         which points at one of these and moves when the axis moves.
-      </p>
+      </al-dek>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin.
            .track-row stays CSS grid — TABULAR data, not section arrangement. -->
       <div class="scale-list-wrap">
@@ -453,7 +453,7 @@ const TIERS = [
                 <span class="track" data-track>
                   <span class="track__dot" data-dot />
                 </span>
-                <code class="track-row__token">--{step.key}</code>
+                <al-code class="track-row__token">--{step.key}</al-code>
               </div>
             ))
           }
@@ -464,11 +464,11 @@ const TIERS = [
         <al-kicker>TIER 1 — EASING ({curves.length} CURVES)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="easing">Race them</al-button>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         Every curve below runs over the same {CURVE_MS}ms, so what differs is the shape. The plots
         share one scale — a control point outside the unit box is an overshoot, and{' '}
-        <code>spring</code> is the only one that has one.
-      </p>
+        <al-code>spring</al-code> is the only one that has one.
+      </al-dek>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin.
            .curve-card stays CSS flex — card internals, not section arrangement. -->
       <div class="curve-grid-wrap">
@@ -498,8 +498,8 @@ const TIERS = [
               <span class="track" data-track>
                 <span class="track__dot" data-dot />
               </span>
-              <code class="curve-card__value">{curve.value}</code>
-              <code class="curve-card__token">--{curve.key}</code>
+              <al-code class="curve-card__value">{curve.value}</al-code>
+              <al-code class="curve-card__token">--{curve.key}</al-code>
             </div>
           ))
         }
@@ -510,11 +510,11 @@ const TIERS = [
         <al-kicker>TIER 1 — TRAVEL ({distances.length} STEPS)</al-kicker>
         <al-button variant="tertiary" size="sm" data-play="distance">Play</al-button>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         How far a thing moves. Referenced by the keyframe presets rather than baked into them, so a
         wrapper can retune intensity locally with{' '}
-        <code>style="--al-semantic-animation-distance-md: 48px"</code> and no new preset.
-      </p>
+        <al-code>style="--al-semantic-animation-distance-md: 48px"</al-code> and no new preset.
+      </al-dek>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
       <div class="scale-list-wrap">
         <al-layout class="scale-list">
@@ -526,7 +526,7 @@ const TIERS = [
                 <span class="track" data-track>
                   <span class="track__dot" data-dot />
                 </span>
-                <code class="track-row__token">--{step.key}</code>
+                <al-code class="track-row__token">--{step.key}</al-code>
               </div>
             ))
           }
@@ -537,11 +537,11 @@ const TIERS = [
         <al-kicker>TIER 3 — CHOREOGRAPHY ({CHOREOGRAPHY_COUNT} TOKENS)</al-kicker>
         <al-kicker>{families.length} FAMILIES</al-kicker>
       </div>
-      <p class="t-body-md motion-lede">
-        Named sequences, run from JS. Entrances end <code>-enter</code>, exits <code>-exit</code>;
-        discrete list sequences use <code>-reveal</code> / <code>-dismiss</code>. Each card below
+      <al-dek class="motion-lede">
+        Named sequences, run from JS. Entrances end <al-code>-enter</al-code>, exits <al-code>-exit</al-code>;
+        discrete list sequences use <al-code>-reveal</al-code> / <al-code>-dismiss</al-code>. Each card below
         replays the real token against a real stage — nothing is re-implemented for the docs.
-      </p>
+      </al-dek>
 
       {
         families.map((family) => (
@@ -553,7 +553,7 @@ const TIERS = [
               {family.tokens.map((token) => (
                 <div class="choreo-card al-u-recipe-surface" data-al-appearance="surface">
                   <div class="choreo-card__head">
-                    <code class="choreo-card__name">{token.name}</code>
+                    <al-code class="choreo-card__name">{token.name}</al-code>
                     {token.stage === 'none' ? (
                       <al-badge variant="neutral">DOC ONLY</al-badge>
                     ) : (
@@ -615,57 +615,57 @@ const TIERS = [
 
                   {token.stage === 'none' && (
                     <div class="choreo-stage choreo-stage--none">
-                      <p class="t-body-sm">
-                        <code>document.startViewTransition</code> captures the whole document, so
+                      <al-text size="sm" emphasis="secondary">
+                        <al-code>document.startViewTransition</al-code> captures the whole document, so
                         replaying it here would animate this page. Set{' '}
-                        <code>view-transition-name</code> on{' '}
-                        <code>{token.shared?.from}</code> and <code>{token.shared?.to}</code>, then
-                        pass the DOM change as <code>update</code>.
-                      </p>
+                        <al-code>view-transition-name</al-code> on{' '}
+                        <al-code>{token.shared?.from}</al-code> and <al-code>{token.shared?.to}</al-code>, then
+                        pass the DOM change as <al-code>update</al-code>.
+                      </al-text>
                     </div>
                   )}
 
                   <dl class="choreo-card__meta">
                     <div>
                       <dt><al-kicker size="xs">pattern</al-kicker></dt>
-                      <dd class="mono">{token.pattern}</dd>
+                      <dd><al-code>{token.pattern}</al-code></dd>
                     </div>
                     {token.keyframes && (
                       <div>
                         <dt><al-kicker size="xs">keyframes</al-kicker></dt>
-                        <dd class="mono">{token.keyframes}</dd>
+                        <dd><al-code>{token.keyframes}</al-code></dd>
                       </div>
                     )}
                     {token.offset && (
                       <div>
                         <dt><al-kicker size="xs">offset</al-kicker></dt>
-                        <dd class="mono">{token.offset}</dd>
+                        <dd><al-code>{token.offset}</al-code></dd>
                       </div>
                     )}
                     {token.direction && (
                       <div>
                         <dt><al-kicker size="xs">direction</al-kicker></dt>
-                        <dd class="mono">{token.direction}</dd>
+                        <dd><al-code>{token.direction}</al-code></dd>
                       </div>
                     )}
                     {token.max && (
                       <div>
                         <dt><al-kicker size="xs">max</al-kicker></dt>
-                        <dd class="mono">{token.max}</dd>
+                        <dd><al-code>{token.max}</al-code></dd>
                       </div>
                     )}
                     {token.tracks && (
                       <div>
                         <dt><al-kicker size="xs">tracks</al-kicker></dt>
-                        <dd class="mono">
+                        <dd><al-code>
                           {token.tracks.map((track) => `${track.selector} → ${track.keyframes}`).join(', ')}
-                        </dd>
+                        </al-code></dd>
                       </div>
                     )}
                     {token.shared && (
                       <div>
                         <dt><al-kicker size="xs">properties</al-kicker></dt>
-                        <dd class="mono">{token.shared.properties.join(', ')}</dd>
+                        <dd><al-code>{token.shared.properties.join(', ')}</al-code></dd>
                       </div>
                     )}
                   </dl>
@@ -680,11 +680,11 @@ const TIERS = [
         <al-kicker>TIER 3 — KEYFRAME PRESETS ({PRESET_COUNT})</al-kicker>
         <al-kicker>CLICK A TILE TO PLAY IT</al-kicker>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         Named SHAPES, independent of timing — the vocabulary the choreography tokens compose. Each
-        tile is an <code>overflow: hidden</code> wall around a mover, which is the structure the
+        tile is an <al-code>overflow: hidden</al-code> wall around a mover, which is the structure the
         clip-path and mask shapes need; the rest work with or without it.
-      </p>
+      </al-dek>
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
       <div class="preset-grid-wrap">
         <al-layout variant="grid" noCollapse class="preset-grid">
@@ -694,11 +694,11 @@ const TIERS = [
                 <span class="preset-tile__wall">
                   <span class="preset-tile__mover" data-preset-mover />
                 </span>
-                <span class="preset-tile__name mono">{preset.name}</span>
-                <span class="micro preset-tile__props">
+                <al-code class="preset-tile__name">{preset.name}</al-code>
+                <al-code class="preset-tile__props">
                   {preset.properties.join(' · ')}
                   {preset.multiFrame ? ` · ${preset.frames} frames` : ''}
-                </span>
+                </al-code>
               </button>
             ))
           }
@@ -709,64 +709,64 @@ const TIERS = [
         <al-kicker>REDUCED MOTION</al-kicker>
         <al-kicker>TWO AUTHORITIES</al-kicker>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         There are two authorities for reduced motion and they do not always agree: the{' '}
-        <code>&lt;al-theme motion&gt;</code> axis, and the OS query itself. The OS query matters on
-        its own because the axis only zeroes tokens on <code>:host</code> — content that is not
-        wrapped in an <code>&lt;al-theme&gt;</code> gets no treatment from the token layer at all.
+        <al-code>&lt;al-theme motion&gt;</al-code> axis, and the OS query itself. The OS query matters on
+        its own because the axis only zeroes tokens on <al-code>:host</al-code> — content that is not
+        wrapped in an <al-code>&lt;al-theme&gt;</al-code> gets no treatment from the token layer at all.
         Either authority reducing is enough: the OS setting wins over every mode, as in Mortar.
-      </p>
-      <p class="t-body-md motion-lede">
-        So <code>isReducedMotion()</code> reads the tokens first — which encodes the whole cascade
+      </al-dek>
+      <al-dek class="motion-lede">
+        So <al-code>isReducedMotion()</al-code> reads the tokens first — which encodes the whole cascade
         without duplicating a selector in JS — and only falls back to the raw OS query for content
         no theme governs. Note the asymmetry: a zeroed token is authoritative, but a non-zero token
         is <em>not</em> read as "motion is fine", because an unthemed element resolves to the
-        un-zeroed <code>:root</code> default whatever the reader asked their OS for.
-      </p>
+        un-zeroed <al-code>:root</al-code> default whatever the reader asked their OS for.
+      </al-dek>
       <pre data-al-color-scheme="dark" class="code">{REDUCED_SAMPLE}</pre>
 
       <div class="section-rule">
         <al-kicker>USING IT</al-kicker>
         <al-kicker>PICK THE LOWEST TIER THAT WORKS</al-kicker>
       </div>
-      <p class="t-body-md motion-lede">
+      <al-dek class="motion-lede">
         Tiers 1 and 2 are pure CSS; reach for them for hover, focus and disclosure. Use tier 3 only
         when more than one element has to move in a coordinated way.
-      </p>
+      </al-dek>
 
       <!-- ARRANGEMENT IS <al-layout> (R4); the wrapper owns the margin. -->
       <div class="usage-wrap">
         <al-layout variant="grid" columns={2} gap="xl" noCollapse class="usage">
           <div>
             <al-kicker emphasis="primary" size="xs" class="usage__head">FROM A LIT COMPONENT</al-kicker>
-            <p class="t-body-sm">
+            <al-text size="sm" emphasis="secondary">
               The reactive controller scopes motion to your host, owns its{' '}
-              <code>IntersectionObserver</code>, and tears it down in{' '}
-              <code>hostDisconnected()</code>. It arms a reveal with a paused, backwards-filled WAAPI
+              <al-code>IntersectionObserver</al-code>, and tears it down in{' '}
+              <al-code>hostDisconnected()</al-code>. It arms a reveal with a paused, backwards-filled WAAPI
               animation rather than a CSS class, so there is no window in which settled content
               flashes before the animation starts — and nothing to un-hide if JS never runs.
-            </p>
+            </al-text>
             <pre data-al-color-scheme="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
             <al-kicker emphasis="primary" size="xs" class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
-            <p class="t-body-sm">
-              <code>run()</code> never rejects and no-ops on the server.{' '}
-              <code>animatePreset()</code> is its single-element complement, using the same timing
+            <al-text size="sm" emphasis="secondary">
+              <al-code>run()</al-code> never rejects and no-ops on the server.{' '}
+              <al-code>animatePreset()</al-code> is its single-element complement, using the same timing
               grammar so the axis governs both identically.
-            </p>
+            </al-text>
             <pre data-al-color-scheme="dark" class="code">{RUN_SAMPLE}</pre>
           </div>
         </al-layout>
       </div>
 
       <al-kicker emphasis="primary" size="xs" class="usage__head usage__head--spaced">THE ONE PIECE THAT MUST LIVE IN CSS</al-kicker>
-      <p class="t-body-md motion-lede">
-        A mask reveal needs an <code>overflow: hidden</code> wrapper for text to rise out from
+      <al-dek class="motion-lede">
+        A mask reveal needs an <al-code>overflow: hidden</al-code> wrapper for text to rise out from
         behind — WAAPI can translate the text but it cannot clip it. The wall and the mover have to
         be separate elements: clipping the mover itself would move the clip region along with it and
         reveal nothing.
-      </p>
+      </al-dek>
       <pre data-al-color-scheme="dark" class="code">{TEXT_REVEAL_SAMPLE}</pre>
     </div>
   </al-theme>
@@ -783,7 +783,6 @@ const TIERS = [
   .motion-note {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-3xl);
     max-width: var(--al-semantic-size-max-width-prose);
-    color: var(--al-semantic-color-content-weak);
   }
 
   .page--continued {
@@ -813,7 +812,6 @@ const TIERS = [
   .track-row__token,
   .curve-card__value,
   .curve-card__token {
-    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
     word-break: break-all;
   }
@@ -833,7 +831,6 @@ const TIERS = [
   }
 
   .axis-bar__attr {
-    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
   }
 
@@ -1090,10 +1087,6 @@ const TIERS = [
     gap: var(--al-semantic-space-xs);
   }
 
-  .choreo-card__name {
-    @include al-recipe-typography-code-xs;
-  }
-
   .choreo-stage {
     background: var(--al-semantic-color-background);
     border: 1px solid var(--al-semantic-color-border-weak);
@@ -1251,7 +1244,6 @@ const TIERS = [
   .preset-tile__props {
     color: var(--al-semantic-color-content-weak);
     text-transform: none;
-    @include al-recipe-typography-code-xs;
   }
 
   /* ---------------------------------------------------------------- usage */
@@ -1270,7 +1262,7 @@ const TIERS = [
     margin-top: var(--al-semantic-space-xs);
   }
 
-  .usage p {
+  .usage al-text {
     margin: 0 0 var(--al-semantic-space-sm);
   }
 

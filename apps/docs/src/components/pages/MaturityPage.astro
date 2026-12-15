@@ -75,17 +75,17 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
   <div class="page">
     <al-kicker size="xs">{indexEyebrow('maturity')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Maturity</al-heading>
-    <p class="t-body-md mat-lede">
+    <al-dek class="mat-lede">
       One view of where all {summary.total} components stand. Nothing on this page is maintained
       here: the phases come from the registry, the migration columns from
-      <code class="mono">{MANIFEST_PATH}</code> with their vocabulary read from
-      <code class="mono">{SCHEMA_PATH}</code>, and the accessibility column from the same axe report
+      <al-code>{MANIFEST_PATH}</al-code> with their vocabulary read from
+      <al-code>{SCHEMA_PATH}</al-code>, and the accessibility column from the same axe report
       each component's own checks panel reads.
-    </p>
-    <p class="t-body-md mat-lede">
+    </al-dek>
+    <al-dek class="mat-lede">
       A <strong>—</strong> is not a <em>no</em>. It means the row has no answer, and every row with
       one is listed at the foot of the page with the reason.
-    </p>
+    </al-dek>
 
     <div class="section-rule">
       <al-kicker>LIFECYCLE — {summary.lifecycle.length} PHASES</al-kicker>
@@ -141,12 +141,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     }
     {
       summary.deprecateAliasesBy && (
-        <p class="t-body-sm mat-foot">
-          The compat budget in <code class="mono">{MANIFEST_PATH}</code> allows the legacy aliases —
+        <al-text size="sm" emphasis="secondary" class="mat-foot">
+          The compat budget in <al-code>{MANIFEST_PATH}</al-code> allows the legacy aliases —
           v1 token names and tag suffixes — to be removed in{' '}
           <strong>{summary.deprecateAliasesBy}</strong>. Until then both spellings resolve; after it,
           only the v2 one does.
-        </p>
+        </al-text>
       )
     }
 
@@ -156,12 +156,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
         {summary.a11y.measured} MEASURED · {summary.a11y.clean} CLEAN · {summary.a11y.open} OPEN
       </al-kicker>
     </div>
-    <p class="t-body-md mat-lede">
+    <al-dek class="mat-lede">
       <em>Measured</em> means axe ran against this component; <em>clean</em> means it ran and found
       nothing. Neither is a certification — the screen-reader and keyboard rows on each component's
       page need a human, and a row nobody has recorded is counted as unrecorded here rather than as
       a pass.
-    </p>
+    </al-dek>
 
     <div class="section-rule">
       <al-kicker>THE MATRIX — {summary.total} COMPONENTS</al-kicker>
@@ -215,12 +215,12 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
     {
       summary.manifestOnly.length > 0 && (
-        <p class="t-body-sm mat-foot">
+        <al-text size="sm" emphasis="secondary" class="mat-foot">
           {MANIFEST_PATH} also tracks {summary.manifestOnly.length} component
           {summary.manifestOnly.length === 1 ? '' : 's'} this design system does not document. It
           documents a declared subset of the shared library, so that is the normal case rather than a
           gap.
-        </p>
+        </al-text>
       )
     }
   </div>
@@ -236,7 +236,6 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
 
   .mat-foot {
     margin: var(--al-semantic-space-sm) 0 var(--al-semantic-space-xs);
-    color: var(--al-semantic-color-content-weak);
     max-width: var(--al-semantic-size-max-width-sm);
   }
 

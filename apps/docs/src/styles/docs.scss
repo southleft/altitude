@@ -299,34 +299,6 @@ al-heading {
   margin: 0;
 }
 
-/* The lead paragraph under a page title: body-md, balanced. */
-.t-lead {
-  @include al-recipe-typography-body-md;
-  color: var(--al-semantic-color-content-weak);
-  text-wrap: pretty;
-}
-
-.t-body-md {
-  @include al-recipe-typography-body-md;
-  color: var(--al-semantic-color-content-weak);
-}
-
-.t-body-sm {
-  @include al-recipe-typography-body-sm;
-  color: var(--al-semantic-color-content-weak);
-}
-
-/* The mono uppercase micro-label — the canvas's most-repeated element. */
-.micro {
-  @include al-recipe-typography-kicker-xs-semibold;
-  color: var(--al-semantic-color-content-weak);
-  text-transform: uppercase;
-}
-
-.mono {
-  @include al-recipe-typography-code-xs;
-}
-
 /* Section rule: hairline + mono label, the canvas's section divider. */
 .section-rule {
   display: flex;

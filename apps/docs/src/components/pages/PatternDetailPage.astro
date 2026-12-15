@@ -37,7 +37,7 @@ const { href, project } = context;
       <al-breadcrumbs-item isCurrent>{pattern.name}</al-breadcrumbs-item>
     </al-breadcrumbs>
     <al-heading tagName="h1" variant="display-md" isBold class="pat-title">{pattern.name}</al-heading>
-    {pattern.description && <p class="t-body-md pat-lede" set:html={inlineHtml(pattern.description)} />}
+    {pattern.description && <al-dek class="pat-lede" set:html={inlineHtml(pattern.description)} />}
 
     {
       pattern.reason && (
@@ -47,19 +47,19 @@ const { href, project } = context;
       )
     }
 
-    <p class="t-body-sm pat-uses" data-pattern-components>
+    <al-text size="sm" emphasis="secondary" class="pat-uses" data-pattern-components>
       <al-kicker size="xs">USES</al-kicker>{' '}
       {pattern.components.map((component, i) => (
         <>
           {i > 0 && ' · '}
           {component.slug ? (
-            <al-link href={href(`/components/${component.slug}`)}><code class="mono">&lt;{component.tag}&gt;</code></al-link>
+            <al-link href={href(`/components/${component.slug}`)}><al-code>&lt;{component.tag}&gt;</al-code></al-link>
           ) : (
-            <code class="mono">&lt;{component.tag}&gt;</code>
+            <al-code>&lt;{component.tag}&gt;</al-code>
           )}
         </>
       ))}
-    </p>
+    </al-text>
 
     {
       pattern.stories.map((story) => (
@@ -74,7 +74,7 @@ const { href, project } = context;
                 : 'NOT RENDERED'}
             </al-kicker>
           </div>
-          {story.description && <p class="t-body-md pat-story__lede" set:html={inlineHtml(story.description)} />}
+          {story.description && <al-dek class="pat-story__lede" set:html={inlineHtml(story.description)} />}
           {story.ok ? (
             <>
               <div class="pg__stage pg__stage--full pat-stage">

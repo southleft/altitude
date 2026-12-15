@@ -1,14 +1,14 @@
 ---
 title: Code component
 status: draft
-stage: planned
+stage: shipped
 priority: next
 summary: al-code: an inline code literal in the mono role on a quiet wash, as Mortar's Code; the docs write ~103 bare code elements.
-implemented_by: []
+implemented_by: [decision/docs-text-uses-text-components]
 code: []
 depends_on: [decision/docs-text-uses-text-components]
 related: [component/example-and-site-apps]
-verified: 2026-12-14T19:30
+verified: 2026-12-15T10:46
 ---
 
 # Code component

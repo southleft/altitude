@@ -42,13 +42,13 @@ const released = await Promise.all(
   <div class="page">
     <al-kicker size="xs">{indexEyebrow('changelog')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Changelog</al-heading>
-    <p class="t-body-md cl-lede">What changed in each release, and what is waiting for the next one.</p>
+    <al-dek class="cl-lede">What changed in each release, and what is waiting for the next one.</al-dek>
 
     <section class="cl-section" aria-labelledby="cl-upcoming">
       <al-heading tagName="h2" id="cl-upcoming" variant="md" isBold>Upcoming</al-heading>
-      <p class="t-body-sm cl-note">
-        {pending.length} change{pending.length === 1 ? '' : 's'} waiting in <code class="mono">{CHANGESET_DIR}/</code>, released together in the next version.
-      </p>
+      <al-text size="sm" emphasis="secondary" class="cl-note">
+        {pending.length} change{pending.length === 1 ? '' : 's'} waiting in <al-code>{CHANGESET_DIR}/</al-code>, released together in the next version.
+      </al-text>
       {
         pending.length ? (
           <ul class="cl-pending">
@@ -57,7 +57,7 @@ const released = await Promise.all(
                 <al-layout direction="row" gap="xs" wrap align="center">
                   <al-badge variant={BUMP_VARIANT[change.bump] ?? 'neutral'}>{BUMP_LABEL[change.bump] ?? change.bump}</al-badge>
                   {Object.keys(change.packages).map((name) => (
-                    <code class="mono cl-pkg">{name.replace('@southleft/', '')}</code>
+                    <al-code class="cl-pkg">{name.replace('@southleft/', '')}</al-code>
                   ))}
                 </al-layout>
                 <div class="cl-body">
@@ -67,7 +67,7 @@ const released = await Promise.all(
             ))}
           </ul>
         ) : (
-          <p class="t-body-md">Nothing is waiting for the next release.</p>
+          <al-text emphasis="secondary">Nothing is waiting for the next release.</al-text>
         )
       }
     </section>
@@ -76,7 +76,7 @@ const released = await Promise.all(
       released.filter(Boolean).map((log: any) => (
         <section class="cl-section" aria-labelledby={`cl-${log.id}`}>
           <al-heading tagName="h2" id={`cl-${log.id}`} variant="md" isBold>
-            {log.label} <code class="mono cl-pkg">{log.pkg}</code>
+            {log.label} <al-code class="cl-pkg">{log.pkg}</al-code>
           </al-heading>
           <div class="cl-body">
             <log.Content />
@@ -90,8 +90,13 @@ const released = await Promise.all(
 <style lang="scss">
   @use 'core/mixins/recipes' as *;
 
+  /* A paragraph's default margins, kept now that these are components. */
+  .cl-lede,
+  .cl-note {
+    margin-block: var(--al-semantic-space);
+  }
+
   .cl-lede {
-    color: var(--al-semantic-color-content-weak);
     max-width: 68ch;
   }
 
@@ -101,9 +106,6 @@ const released = await Promise.all(
     margin-block-start: var(--al-semantic-space-3xl);
   }
 
-  .cl-note {
-    color: var(--al-semantic-color-content-weak);
-  }
 
   .cl-pending {
     list-style: none;
@@ -121,7 +123,6 @@ const released = await Promise.all(
   }
 
   .cl-pkg {
-    @include al-recipe-typography-code-xs;
     color: var(--al-semantic-color-content-weak);
   }
 

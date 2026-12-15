@@ -94,10 +94,10 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         <al-heading tagName="h1" variant="display-lg" isBold class="hero-title">
           Design at {site.name.toLowerCase()}<span class="accent">.</span>
         </al-heading>
-        <p class="t-lead hero__lede">
+        <al-dek class="hero__lede">
           {registry.count} production components, three tiers of design tokens, light and dark themes.
           Built on Lit web components with React wrappers, organized by atomic design.
-        </p>
+        </al-dek>
         <div class="hero__actions">
           <al-layout direction="row" wrap class="hero__actions-row">
             <al-button variant="primary" href={href(`/components/${registry.tiers[0]?.components[0]?.slug ?? ''}`)}>Browse components</al-button>
@@ -148,13 +148,13 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
         <al-heading tagName="h2" variant="lg" isBold class="sect-title">
           {registry.count} of {COMPONENT_COUNT}.
         </al-heading>
-        <p class="t-body-md sect-lede">
+        <al-dek class="sect-lede">
           {site.fullName} is built on the same component library as{' '}
           <al-link href={DEFAULT_CONTEXT.href('/')}>{DEFAULT_CONTEXT.site.fullName}</al-link>, and documents the{' '}
           {registry.count} components it actually ships. The list is declared in the design-system
           registry and re-derived from this brand's own site source by a CI gate, so a component
           earns a page here by being used — not by being available.
-        </p>
+        </al-dek>
       </div>
     )
   }
@@ -175,10 +175,10 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
             </div>
             <div class="tier-cards__glyph" data-tier={tier.id} />
             <div class="t-heading-sm">{tier.label.charAt(0) + tier.label.slice(1).toLowerCase()}</div>
-            <p class="t-body-sm tier-cards__copy">
+            <al-text size="sm" emphasis="secondary" class="tier-cards__copy">
               {TIER_COPY[tier.id]} — {examplesOf(tier)}
               {tier.count > 4 ? ' and more' : ''}.
-            </p>
+            </al-text>
           </al-card>
 </a>
         ))
@@ -197,11 +197,11 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   <div class="stack-56">
     <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">SYSTEM STATUS</al-kicker>
     <al-heading tagName="h2" variant="lg" isBold class="sect-title">Measured, not asserted.</al-heading>
-    <p class="t-body-md sect-lede sect-lede--roomy">
+    <al-dek class="sect-lede sect-lede--roomy">
       Every number below is generated at build time from the artifact that produced it — the Figma
       parity manifests and an axe-core run over the component library's stories. Where something has
       not been measured, this says so instead of leaving it blank.
-    </p>
+    </al-dek>
 
     <al-layout variant="grid" noCollapse class="status-grid">
       {
@@ -300,7 +300,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
               </dl>
               <p class="status-card__foot">
                 {A11Y_REPORT.source.axeTags.join(' + ')} on {A11Y_REPORT.generated.slice(0, 10)}. The
-                CI gate excludes <code>{A11Y_REPORT.source.gateExcludes.join(', ')}</code>; this run
+                CI gate excludes <al-code>{A11Y_REPORT.source.gateExcludes.join(', ')}</al-code>; this run
                 does not. Measured on the library's own stories, under the reference brand — not
                 per brand.
               </p>
@@ -402,9 +402,6 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     color: var(--al-semantic-color-content-weak);
   }
 
-  .status-card__foot code {
-    @include al-recipe-typography-code-xs;
-  }
 
   .hero {
     padding: var(--al-semantic-space-4xl) var(--al-semantic-space-4xl);

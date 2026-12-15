@@ -165,18 +165,16 @@ const installPaths = [
 
     {/* The CEM description is Markdown-ish prose (`code` spans); render the
         code spans rather than printing the backticks. Escaped by inlineHtml. */}
-    <p
-      class="t-body-md detail-lede"
+    <al-dek class="detail-lede"
       set:html={inlineHtml(
         lede ||
           `No description has been written for this component yet. Its API below is generated from the custom elements manifest — ${component.props.length} properties, ${component.slots.length} slots, ${component.events.length} events.`,
-      )}
-    />
+      )} />
     {
       component.deprecationNote && (
-        <p class="t-body-md detail-lede detail-deprecated" data-deprecated>
+        <al-dek class="detail-lede detail-deprecated" data-deprecated>
           <strong>Deprecated.</strong> {component.deprecationNote}
-        </p>
+        </al-dek>
       )
     }
 
@@ -205,23 +203,23 @@ const installPaths = [
 
     <DocsSection id="install" label="INSTALL" meta={component.importPath} rawMeta>
       {component.unreleased && (
-        <p class="t-body-sm detail-install-note detail-unreleased" data-unreleased={component.unreleased.version}>
+        <al-text size="sm" class="detail-install-note detail-unreleased" data-unreleased={component.unreleased.version}>
           <strong>{unreleasedSentence(component.unreleased)}</strong>
-        </p>
+        </al-text>
       )}
-      <p class="t-body-sm detail-install-note">
-        Load <code class="mono">{pkg}/css/main.css</code> and then{' '}
-        <code class="mono">{pkg}/project/{project.id}.css</code> once per page, then register by ONE of
+      <al-text size="sm" emphasis="secondary" class="detail-install-note">
+        Load <al-code>{pkg}/css/main.css</al-code> and then{' '}
+        <al-code>{pkg}/project/{project.id}.css</al-code> once per page, then register by ONE of
         these paths — never two in one document. The full model is on{' '}
         <al-link href={href('/get-started')}>Get started</al-link>.
         {replacesBase && (
           <>
-            {' '}This component REPLACES the base <code class="mono">&lt;{component.tag}&gt;</code> under the
+            {' '}This component REPLACES the base <al-code>&lt;{component.tag}&gt;</al-code> under the
             same tag: import this module, never the base one as well, and evaluate it first —{' '}
-            <code class="mono">customElements.define</code> is first-come.
+            <al-code>customElements.define</al-code> is first-come.
           </>
         )}
-      </p>
+      </al-text>
       {installPaths.map((path) => (
         <figure class="detail-install">
           <figcaption><al-kicker size="xs">{path.label}</al-kicker></figcaption>
@@ -254,25 +252,25 @@ const installPaths = [
         >
           {component.jsProps.length > 0 ? (
             <>
-              <p class="t-body-sm detail-js-note">
+              <al-text size="sm" emphasis="secondary" class="detail-js-note">
                 Public fields with no attribute: set or read them from JavaScript, never in markup.
-              </p>
+              </al-text>
               <PropsTable rows={component.jsProps.map((p) => ({ ...p, default: p.readonly ? 'read-only' : p.default }))} />
             </>
           ) : (
             <p class="empty-note">EVERY PUBLIC PROPERTY OF THIS COMPONENT HAS AN ATTRIBUTE.</p>
           )}
           {component.elementReferences.length > 0 && (
-            <p class="t-body-sm detail-js-note" data-element-references={component.elementReferences.length}>
+            <al-text size="sm" emphasis="secondary" class="detail-js-note" data-element-references={component.elementReferences.length}>
               Also public in the manifest, and not API:{' '}
               {component.elementReferences.map((name, i) => (
                 <>
                   {i > 0 && ', '}
-                  <code class="mono">{name}</code>
+                  <al-code>{name}</al-code>
                 </>
               ))}{' '}
               — element references the component keeps on its own render tree. Do not set them.
-            </p>
+            </al-text>
           )}
         </DocsSection>
       )
@@ -329,13 +327,13 @@ const installPaths = [
     >
       {componentTokens.length ? (
         <>
-          <p class="t-body-sm detail-js-note">
+          <al-text size="sm" emphasis="secondary" class="detail-js-note">
             Tier 4: generated from this component's stylesheet, never authored, and unset by every
             stylesheet — so an unset hook renders the fallback exactly. Set one on{' '}
-            <code class="mono">:root</code>, an ancestor or the element to override this component
+            <al-code>:root</al-code>, an ancestor or the element to override this component
             only; to restyle every component that shares a role, change the semantic token or assign
             a <al-link href={`${href('/tokens')}#tier-3`}>recipe</al-link> slot instead. A name not listed here does nothing.
-          </p>
+          </al-text>
           <DocsTable
             caption="Component tokens"
             data-component-tokens={componentTokens.length}
@@ -378,10 +376,10 @@ const installPaths = [
           meta={String(authoredProperties.length)}
         >
           {successors.size > 0 && (
-            <p class="t-body-sm detail-js-note">
+            <al-text size="sm" emphasis="secondary" class="detail-js-note">
               Hand-written v2 hooks. Each still works through v3, inside the generated component token
               named below it; prefer setting that token.
-            </p>
+            </al-text>
           )}
           <DocsTable
             caption="CSS custom properties"
@@ -474,11 +472,6 @@ const installPaths = [
   .detail-js-note {
     margin: 0 0 var(--al-semantic-space);
     max-width: var(--al-semantic-size-max-width-prose);
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .detail-unreleased {
-    color: var(--al-semantic-color-content);
   }
 
   .detail-deprecated {

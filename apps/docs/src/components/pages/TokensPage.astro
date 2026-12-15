@@ -552,13 +552,13 @@ const axisDefaults = JSON.stringify({
   <div class="page" data-axis-defaults={axisDefaults}>
     <al-kicker size="xs">{indexEyebrow('tokens')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Tokens</al-heading>
-    <p class="t-body-md foundations-lede">
+    <al-dek class="foundations-lede">
       The token layer in four tiers. Read primitives never; read semantic tokens always; assign a
       recipe slot to restyle every component that wears it; set a component hook to override one
       component. Tables list one column per mode, drawn live from this design system's stylesheet,{' '}
-      <code class="mono">project/{project.id}.css</code>; the column you are viewing in is marked
+      <al-code>project/{project.id}.css</al-code>; the column you are viewing in is marked
       current. Click a token name to copy it.
-    </p>
+    </al-dek>
 
     <!-- EXEMPT: the sticky bar is intrinsic to this page's own toolbar (its
          position and backdrop); the arrangement inside it is al-layout. -->
@@ -596,45 +596,45 @@ const axisDefaults = JSON.stringify({
         <section class="tier-view" data-tier={tier.id} aria-label={tier.label} hidden={i > 0 || undefined}>
           <div class="tier-intro">
             {tier.id === 'tier-1' && (
-              <p class="t-body-md foundations-lede" data-never-read>
-                Raw values in complete ramps, emitted as <code class="mono">--al-primitive-*</code> so the
+              <al-dek class="foundations-lede" data-never-read>
+                Raw values in complete ramps, emitted as <al-code>--al-primitive-*</al-code> so the
                 runtime theme engine can re-theme a page by writing them. <strong>Never read one.</strong>{' '}
-                No component or app stylesheet may write <code class="mono">var(--al-primitive-…)</code>{' '}
-                (<code class="mono">altitude/primitive-ref</code> fails it): read the semantic token that
-                aliases it. A dimension ramp is keyed by its value (<code class="mono">primitive.space.16</code>{' '}
+                No component or app stylesheet may write <al-code>var(--al-primitive-…)</al-code>{' '}
+                (<al-code>altitude/primitive-ref</al-code> fails it): read the semantic token that
+                aliases it. A dimension ramp is keyed by its value (<al-code>primitive.space.16</al-code>{' '}
                 is 16px); a colour ramp by its step.
-              </p>
+              </al-dek>
             )}
             {tier.id === 'tier-2' && (
-              <p class="t-body-md foundations-lede">
+              <al-dek class="foundations-lede">
                 Roles, not values: what a value is <em>for</em>. Read these in component and app CSS. They
                 are grouped as Figma groups variables, by <strong>collection</strong>: the colour scheme and
                 each theme axis is a collection whose modes are the columns; the rest have one value. Each
-                ladder's default is the unnamed <code class="mono">@</code> member, dropped from the CSS
-                name — <code class="mono">semantic.space.@</code> is <code class="mono">--al-semantic-space</code>.
-              </p>
+                ladder's default is the unnamed <al-code>@</al-code> member, dropped from the CSS
+                name — <al-code>semantic.space.@</al-code> is <al-code>--al-semantic-space</al-code>.
+              </al-dek>
             )}
             {tier.id === 'tier-3' && (
-              <p class="t-body-md foundations-lede">
+              <al-dek class="foundations-lede">
                 A recipe names the semantic roles several components wear together. Components
                 wear it through a generated SCSS mixin; a page <strong>assigns</strong> a slot
-                (<code class="mono">.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</code>) and
+                (<al-code>.my-form {'{'} --al-recipe-form-control-border-radius: 0; {'}'}</al-code>) and
                 every wearer in that subtree follows. Never read a slot and never declare one on{' '}
-                <code class="mono">:root</code> as a <code class="mono">var()</code>: unassigned, each wearer
+                <al-code>:root</al-code> as a <al-code>var()</al-code>: unassigned, each wearer
                 falls back to the semantic token, resolved where it is worn. Pages and apps assign slots;
                 brands and themes change primitives, and the recipes follow.
-              </p>
+              </al-dek>
             )}
             {tier.id === 'tier-4' && (
-              <p class="t-body-md foundations-lede" data-hook-components={hooks.components.length}>
+              <al-dek class="foundations-lede" data-hook-components={hooks.components.length}>
                 The build wraps each component declaration that reads a token in a hook named from its BEM
                 selector:{' '}
-                <code class="mono">--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</code>.
+                <al-code>--al-component-&lt;component&gt;[-&lt;variant&gt;][-&lt;part&gt;]-&lt;property&gt;[-&lt;state&gt;]</al-code>.
                 No stylesheet sets one, so unset it renders the authored value exactly, shown here as the
-                value it lands on. Set one on <code class="mono">:root</code>, an ancestor or the element to
+                value it lands on. Set one on <al-code>:root</al-code>, an ancestor or the element to
                 override that one component; prefer a semantic change (a brand) or a recipe slot (every
                 wearer) when either fits. A name not listed here does nothing.
-              </p>
+              </al-dek>
             )}
           </div>
 
@@ -693,7 +693,7 @@ const axisDefaults = JSON.stringify({
                         {family.meta && ` · ${family.meta}`}
                       </al-kicker>
                     </header>
-                    {family.note && <p class="t-body-sm foundations-note">{family.note}</p>}
+                    {family.note && <al-text size="sm" emphasis="secondary" class="foundations-note">{family.note}</al-text>}
                     {family.groups.map((group) => (
                       <section class="token-group" id={group.id} data-group>
                         {group.label && (family.groups.length > 1 || group.label !== family.label) && (
@@ -706,9 +706,9 @@ const axisDefaults = JSON.stringify({
                           </al-kicker></h3>
                         )}
                         {group.note && (
-                          <p class="t-body-sm foundations-note" data-value-only>
+                          <al-text size="sm" emphasis="secondary" class="foundations-note" data-value-only>
                             {group.note}
-                          </p>
+                          </al-text>
                         )}
                         {group.tables.map((table) => (
                           <TokenTable label={table.label} rows={table.rows} columns={table.columns ?? family.columns} />
@@ -733,10 +733,10 @@ const axisDefaults = JSON.stringify({
                         {overrides.isReference ? 'reference system' : `${overrides.properties.length} of ${overrides.compared} tokens differ`}
                       </al-kicker>
                     </header>
-                    <p class="t-body-md foundations-lede" data-brand-overrides={overrides.properties.length}>
+                    <al-dek class="foundations-lede" data-brand-overrides={overrides.properties.length}>
                       {overrides.reason ??
                         `A brand is one theme file, tier-01-primitive/theme/theme.${project.brand}.json: it restates whole primitive ramps, and rebinds a semantic colour only where a role needs a different rung. This system's stylesheet, ${overrides.file}, resolves these ${overrides.properties.length} tier 1 and tier 2 tokens to a different value from ${overrides.reference.name}'s — in the mode named — and every other one to the same value.`}
-                    </p>
+                    </al-dek>
                     {overrides.properties.length > 0 && (
                       <DocsTable
                         caption="Tokens this design system resolves differently"
@@ -771,7 +771,6 @@ const axisDefaults = JSON.stringify({
   .foundations-note {
     margin: 0 0 var(--al-semantic-space-sm);
     max-width: var(--al-semantic-size-max-width-sm);
-    color: var(--al-semantic-color-content-weak);
   }
 
   .foundations-lede {

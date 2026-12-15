@@ -71,14 +71,14 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
     {
       MIGRATION.available ? (
         <>
-          <p class="t-body-md mig-provenance">
-            Rendered at build time from <code class="mono">{MIGRATION.path}</code> in the repository
+          <al-text emphasis="secondary" class="mig-provenance">
+            Rendered at build time from <al-code>{MIGRATION.path}</al-code> in the repository
             — the same file the repo's own guardrails cite, so this page cannot say something the
             source does not. Examples on it resolve under{' '}
-            <code class="mono">project/{context.project.id}.css</code>, and the
+            <al-code>project/{context.project.id}.css</al-code>, and the
             component names they use are the ones in{' '}
             this system's component pages.
-          </p>
+          </al-text>
 
           {sections.length > 0 && (
             <nav class="mig-toc al-u-recipe-surface" data-al-appearance="surface" aria-label="Migration guide contents">
@@ -103,13 +103,13 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
             <Guide />
           </article>
 
-          <p class="t-body-sm mig-foot">
+          <al-text size="sm" emphasis="secondary" class="mig-foot">
             Where a component named in this guide still exists, its current API is on its own page;
             where the guide says one was removed, the{' '}
             component pages are the authority on what replaced it.
             Component-by-component progress against this migration is on the{' '}
             <al-link href={href('/maturity')}>maturity matrix</al-link>.
-          </p>
+          </al-text>
         </>
       ) : (
         <>
@@ -127,7 +127,6 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   .mig-provenance {
     margin: 0 0 var(--al-semantic-space-xl);
     max-width: var(--al-semantic-size-max-width-sm);
-    color: var(--al-semantic-color-content-weak);
   }
 
   .mig-toc {
@@ -165,7 +164,6 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
 
   .mig-foot {
     margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-4xl);
-    color: var(--al-semantic-color-content-weak);
     max-width: var(--al-semantic-size-max-width-sm);
   }
 

@@ -48,12 +48,12 @@ const start = quickStart(context);
   <div class="page">
     <al-kicker size="xs">{indexEyebrow('get-started')}</al-kicker>
     <al-heading tagName="h1" variant="display-md" isBold>Get started</al-heading>
-    <p class="t-body-md gs-lede">
+    <al-dek class="gs-lede">
       Four things, in this order, before any component on this site renders in your app. Every
       package name and path below is read from the repository at build time for{' '}
       {site.fullName}; the registration rules are the repository's own
-      <code class="mono">{REGISTRATION.path}</code>, rendered in full at the foot of the page.
-    </p>
+      <al-code>{REGISTRATION.path}</al-code>, rendered in full at the foot of the page.
+    </al-dek>
 
     <ol class="gs-steps">
       {
@@ -65,7 +65,7 @@ const start = quickStart(context);
               </al-kicker>
             </div>
             {step.body.map((line) => (
-              <p class="t-body-md gs-body" set:html={inlineHtml(line)} />
+              <al-text emphasis="secondary" class="gs-body" set:html={inlineHtml(line)} />
             ))}
             {step.code.map((block) => (
               <figure class="gs-code">
@@ -83,11 +83,11 @@ const start = quickStart(context);
       <al-kicker>{start.page.label.toUpperCase()}</al-kicker>
     </div>
     <pre data-al-color-scheme="dark" class="code gs-page" data-lang={start.page.lang}>{start.page.text}</pre>
-    <p class="t-body-sm gs-foot">
+    <al-text size="sm" emphasis="secondary" class="gs-foot">
       Then pick components from the sidebar — each page lists every
       attribute, slot and event the manifest declares — and whole compositions from{' '}
-      Templates in the sidebar. Stylesheet: <code class="mono">project/{project.id}.css</code>.
-    </p>
+      Templates in the sidebar. Stylesheet: <al-code>project/{project.id}.css</al-code>.
+    </al-text>
 
     <div class="section-rule">
       <al-kicker>THE REGISTRATION MODEL</al-kicker>
@@ -146,7 +146,6 @@ const start = quickStart(context);
   .gs-foot {
     margin: var(--al-semantic-space) 0 var(--al-semantic-space-3xl);
     max-width: var(--al-semantic-size-max-width-prose);
-    color: var(--al-semantic-color-content-weak);
   }
 
   /* The guide is HTML from the markdown pipeline, so Astro's scoping attribute
