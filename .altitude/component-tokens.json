@@ -12784,11 +12784,29 @@
           "legacyHooks": []
         },
         {
+          "name": "--al-component-stat-border-color",
+          "property": "border-color",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-color-border)"
+          ],
+          "legacyHooks": []
+        },
+        {
           "name": "--al-component-stat-border-radius",
           "property": "border-radius",
           "fallbackKind": "semantic",
           "fallbacks": [
             "var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius))"
+          ],
+          "legacyHooks": []
+        },
+        {
+          "name": "--al-component-stat-border-width",
+          "property": "border-width",
+          "fallbackKind": "semantic",
+          "fallbacks": [
+            "var(--al-semantic-border-width)"
           ],
           "legacyHooks": []
         },

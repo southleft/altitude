@@ -800,20 +800,26 @@ summary.sidebar__group:hover {
   border-bottom: 1px solid var(--al-semantic-color-border-strong);
 }
 
+/* Each cell is an <al-stat>, set to the bar's look through its hooks: a
+   body-md-semibold value over a kicker label, no tile. */
 .statbar__cell {
-  padding: var(--al-semantic-space-xl) var(--al-semantic-space-3xl);
+  --al-component-stat-background: transparent;
+  --al-component-stat-border-radius: var(--al-semantic-border-radius-none);
+  --al-component-stat-padding: var(--al-semantic-space-xl) var(--al-semantic-space-3xl);
+  --al-component-stat-gap: var(--al-semantic-space-sm);
+  --al-component-stat-label-color: var(--al-semantic-color-content-weak);
+  @include al-recipe-typography-body-md-semibold-hooks(--al-component-stat-value);
+  @include al-recipe-typography-kicker-xs-hooks(--al-component-stat-label);
 }
 
-.statbar__label {
-  margin-top: var(--al-semantic-space-sm);
+  /* No tile border; a weak rule between cells instead. */
+.statbar__cell {
+  --al-component-stat-border-width: var(--al-semantic-border-width-none);
+  --al-component-stat-border-color: var(--al-semantic-color-border-weak);
 }
 
 .statbar__cell + .statbar__cell {
-  border-left: 1px solid var(--al-semantic-color-border-weak);
-}
-
-.statbar__value {
-  @include al-recipe-typography-body-md-semibold;
+  --al-component-stat-border-width: 0 0 0 var(--al-semantic-border-width);
 }
 
 /* ------------------------------------------------------------------ code */

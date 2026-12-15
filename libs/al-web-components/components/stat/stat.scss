@@ -18,7 +18,10 @@
     gap: var(--al-semantic-space-xs);
     padding: var(--al-semantic-space-md);
     border-radius: var(--al-semantic-border-radius-surface, var(--al-semantic-border-radius));
-    border: var(--al-semantic-border-width) solid var(--al-semantic-color-border);
+    /* Longhands, so the width and colour are hooks (a shorthand is not). */
+    border-width: var(--al-semantic-border-width);
+    border-style: solid;
+    border-color: var(--al-semantic-color-border);
     background-color: var(--al-semantic-color-layer-raised);
   }
 

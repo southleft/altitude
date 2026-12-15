@@ -125,10 +125,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <al-layout variant="grid" columns={4} gap="none" noCollapse>
       {
         stats.map((stat) => (
-          <div class="statbar__cell">
-            <div class="statbar__value">{stat.value}</div>
-            <al-kicker size="xs" class="statbar__label">{stat.label}</al-kicker>
-          </div>
+          <al-stat class="statbar__cell" value={String(stat.value)} label={stat.label} />
         ))
       }
     </al-layout>
