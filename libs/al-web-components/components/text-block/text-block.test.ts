@@ -49,4 +49,34 @@ describe('al-text-block', () => {
     await el.updateComplete;
     expect(typeOf(block(el)).slice(0, 3)).toEqual(['serif', '24px', '32px']);
   });
+
+  it('styles nested markup only with isRich, adopting its sheet into the root once', async () => {
+    const flat = await fixture<ALTextBlock>(html`<al-text-block><ul><li>One <code>x</code></li></ul></al-text-block>`);
+    expect(flat.classList.contains('al-c-text-block--rich')).toBe(false);
+    expect(getComputedStyle(flat.querySelector('code')!).borderTopStyle).toBe('none');
+
+    const rich = await fixture<ALTextBlock>(html`<al-text-block isRich><ul><li>One <code>x</code></li></ul></al-text-block>`);
+    await rich.updateComplete;
+    expect(rich.classList.contains('al-c-text-block--rich')).toBe(true);
+    expect(getComputedStyle(rich.querySelector('code')!).borderTopStyle).toBe('solid');
+
+    const before = document.adoptedStyleSheets.length;
+    await fixture<ALTextBlock>(html`<al-text-block isRich><p>Again</p></al-text-block>`);
+    expect(document.adoptedStyleSheets.length, 'one sheet per root').toBe(before);
+
+    rich.isRich = false;
+    await rich.updateComplete;
+    expect(rich.classList.contains('al-c-text-block--rich')).toBe(false);
+  });
+
+  it('adopts into the shadow root it sits in', async () => {
+    const host = await fixture<HTMLElement>(html`<div></div>`);
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<al-text-block isRich><table><tr><th>Head</th></tr></table></al-text-block>';
+    const el = root.querySelector('al-text-block') as ALTextBlock;
+    await el.updateComplete;
+    expect(root.adoptedStyleSheets.length).toBe(1);
+    expect(getComputedStyle(root.querySelector('th')!).textTransform).toBe('uppercase');
+  });
 });
+
