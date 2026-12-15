@@ -132,7 +132,11 @@ and lands in the CEM (`.altitude/COMPONENT-TOKENS.md`). Write SCSS against
 `--al-component-*` fails the build (`tier4-hook-in-source`), and a new
 `--al-<name>-<role>` hook is v2 style (AGENTS.md rule 4). After changing a
 component's SCSS, run `pnpm tokens:component` (the manifest is gated by
-`check:component-tokens`).
+`check:component-tokens`), and only THEN rebuild the CEM: the CEM's
+`cssProperties` are read from that manifest, so a CEM built first misses the
+new hook and CI's "Generated output differs" check fails (2026-12-15,
+al-kicker `emphasis`). CI's own order is
+`build:tokens && build:custom-elements.json`.
 
 ### Trap: composites register sub-components differently than apps
 
