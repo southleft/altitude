@@ -235,8 +235,12 @@ console.log('\n8. --exec through a MOCK figma-console shim (ephemeral port, neve
   let activeKey = fake.figma.fileKey;
   const calls = [];
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk;
+    // Buffers joined, then decoded once: decoding chunk by chunk splits a
+    // multi-byte character (the em dash in the font-weight descriptions) at a
+    // chunk boundary into two U+FFFD, which made the post-write dry run flaky.
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString('utf8');
     const { name, arguments: args } = JSON.parse(body);
     calls.push(name);
     let text = JSON.stringify({ success: true });
@@ -258,6 +262,8 @@ console.log('\n8. --exec through a MOCK figma-console shim (ephemeral port, neve
     new Promise((r) => {
       const child = spawn(process.execPath, [SCRIPT, '--exec', '--port', port, '--out-dir', outDir, ...args], { cwd: ROOT });
       let out = '';
+      child.stdout.setEncoding('utf8');
+      child.stderr?.setEncoding('utf8');
       child.stdout.on('data', (d) => (out += d));
       child.stderr.on('data', (d) => (out += d));
       child.on('close', (code) => r({ code, out }));
@@ -269,8 +275,10 @@ console.log('\n8. --exec through a MOCK figma-console shim (ephemeral port, neve
   assert('dry run writes nothing and saves its report', fake.mutations() === 0 && report('exec-dry-run.json').counts.create > 0);
   const wrote = await exec(['--write']);
   assert('--write applies and its read-back verify is clean', wrote.code === 0 && fake.mutations() > 0 && report('exec-write.json').verify.failed.length === 0, wrote.out.slice(-300));
-  await exec([]);
-  assert('a dry run after the write plans zero changes', report('exec-dry-run.json').counts.changes === 0);
+  const again = await exec([]);
+  const againCounts = report('exec-dry-run.json').counts;
+  assert('a dry run after the write plans zero changes', again.code === 0 && againCounts.changes === 0,
+    `exit ${again.code}, counts ${JSON.stringify(againCounts)} :: ${again.out.slice(-400)}`);
   activeKey = 'NGpu9IJj2pRhNru1QTGmuF';
   calls.length = 0;
   const refused = await exec(['--write']);
@@ -373,8 +381,12 @@ console.log('\n11. --exec REFUSES when any check of the run failed — before th
   writeFileSync(livePath, JSON.stringify(inv));
   const calls = [];
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk;
+    // Buffers joined, then decoded once: decoding chunk by chunk splits a
+    // multi-byte character (the em dash in the font-weight descriptions) at a
+    // chunk boundary into two U+FFFD, which made the post-write dry run flaky.
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString('utf8');
     calls.push(JSON.parse(body).name);
     res.end(JSON.stringify({ text: JSON.stringify({ success: true }) }));
   });
@@ -383,6 +395,8 @@ console.log('\n11. --exec REFUSES when any check of the run failed — before th
   const res = await new Promise((r) => {
     const child = spawn(process.execPath, [SCRIPT, '--exec', '--write', '--live', livePath, '--port', port, '--out-dir', dir], { cwd: ROOT });
     let out = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr?.setEncoding('utf8');
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (out += d));
     child.on('close', (code) => r({ code, out }));
@@ -596,8 +610,12 @@ console.log('\n14. CLI: a duplicate collection fails --live, and a snippet refus
   const calls = [];
   let shape = 'success-false';
   const server = createServer(async (req, res) => {
-    let body = '';
-    for await (const chunk of req) body += chunk;
+    // Buffers joined, then decoded once: decoding chunk by chunk splits a
+    // multi-byte character (the em dash in the font-weight descriptions) at a
+    // chunk boundary into two U+FFFD, which made the post-write dry run flaky.
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks).toString('utf8');
     const { name, arguments: args } = JSON.parse(body);
     calls.push(name);
     let text = JSON.stringify({ success: true });
@@ -623,6 +641,8 @@ console.log('\n14. CLI: a duplicate collection fails --live, and a snippet refus
     new Promise((r) => {
       const child = spawn(process.execPath, [SCRIPT, '--exec', '--port', port, '--out-dir', dir, ...args], { cwd: ROOT });
       let out = '';
+      child.stdout.setEncoding('utf8');
+      child.stderr?.setEncoding('utf8');
       child.stdout.on('data', (d) => (out += d));
       child.stderr.on('data', (d) => (out += d));
       child.on('close', (code) => r({ code, out }));

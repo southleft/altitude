@@ -114,8 +114,12 @@ export function runChild(bin, args, opts = {}) {
     });
     let stdout = '';
     let stderr = '';
-    child.stdout.on('data', (d) => { stdout += d.toString(); });
-    child.stderr.on('data', (d) => { stderr += d.toString(); });
+    // setEncoding decodes across chunk boundaries; d.toString() per chunk
+    // splits a multi-byte character in two.
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
     child.on('close', (code) => resolve({ exitCode: code, stdout, stderr }));
     child.on('error', (err) => resolve({ exitCode: -1, stdout, stderr: String(err) }));
   });

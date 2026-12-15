@@ -6,7 +6,7 @@ aliases: []
 code: [.altitude/gates.json, scripts/adopt-vrt-baselines.mjs, .github/workflows/, .github/rulesets/, scripts/run-gates.mjs, scripts/check-judgement-ledger.mjs, scripts/check-publishable.mjs, scripts/check-react-wrapper-contract.js, scripts/check-ruleset-contexts.mjs, scripts/check-baselines-gate.js, scripts/capture-bundle-baseline.js, scripts/check-brand-distinctiveness.js, tests/unit/]
 depends_on: []
 related: []
-verified: 2026-12-14T17:10
+verified: 2026-12-15T09:18
 ---
 
 # Repo gates
@@ -22,6 +22,7 @@ verified: 2026-12-14T17:10
 ## Gotchas
 - `pnpm run test:token-pipeline` is a `verify` gate but not in `test:scripts`; run both after touching the token build.
 - The canvas parity job (`open-pencil.yml`) is `continue-on-error`; GitHub may still show it red on a PR.
+- Decode a stream once, never chunk by chunk: `body += chunk` (or `d.toString()` per `data` event) splits a multi-byte character at a chunk boundary into two U+FFFD. It made `variable-sync-plan.test.mjs` fail about 3 runs in 4 (the em dash in the font-weight descriptions), which read as an intermittent `test:scripts` failure in `verify`. Join Buffers with `Buffer.concat`, or `setEncoding('utf8')` on child output.
 
 ## VRT baselines come from CI
 Component screenshot baselines are CI's Linux renders, never local captures (Windows rasterises text differently). `scripts/adopt-vrt-baselines.mjs <downloaded playwright-report>` overwrites baselines from a failing run's `-actual.png` images; `--new` also adds a brand-new component's first baseline, only when `libs/al-web-components/components/<slug>/` exists.

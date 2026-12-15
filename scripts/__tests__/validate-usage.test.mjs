@@ -627,6 +627,7 @@ console.log('\n==> a report larger than the pipe buffer arrives whole');
   const got = await new Promise((done) => {
     const child = spawn(process.execPath, [CLI, '--json', big], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
+    child.stdout.setEncoding('utf8');
     child.stdout.on('data', (d) => (out += d));
     child.on('close', (code) => done({ out, code }));
   });
