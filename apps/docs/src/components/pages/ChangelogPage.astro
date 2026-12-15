@@ -60,9 +60,9 @@ const released = await Promise.all(
                     <al-code class="cl-pkg">{name.replace('@southleft/', '')}</al-code>
                   ))}
                 </al-layout>
-                <div class="cl-body">
+                <al-text-block isRich class="cl-body">
                   <change.Content />
-                </div>
+                </al-text-block>
               </li>
             ))}
           </ul>
@@ -78,9 +78,9 @@ const released = await Promise.all(
           <al-heading tagName="h2" id={`cl-${log.id}`} variant="md" isBold>
             {log.label} <al-code class="cl-pkg">{log.pkg}</al-code>
           </al-heading>
-          <div class="cl-body">
+          <al-text-block isRich class="cl-body">
             <log.Content />
-          </div>
+          </al-text-block>
         </section>
       ))
     }
@@ -127,32 +127,20 @@ const released = await Promise.all(
   }
 
   /* The Markdown is compiled at build time, so it is styled from here. */
+  /* Each changeset is rendered Markdown in <al-text-block isRich>; its look is
+     set through the component's generated hooks. */
   .cl-body {
     max-width: 80ch;
-  }
 
-  .cl-body :global(h3) {
-    @include al-recipe-typography-body-lg-semibold;
-    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-xs);
-  }
-
-  .cl-body :global(h4) {
-    @include al-recipe-typography-body-md-semibold;
-    margin: var(--al-semantic-space-lg) 0 var(--al-semantic-space-2xs);
-  }
-
-  .cl-body :global(p),
-  .cl-body :global(li) {
-    @include al-recipe-typography-body-sm;
-    margin: 0 0 var(--al-semantic-space-xs);
-  }
-
-  .cl-body :global(ul) {
-    padding-inline-start: var(--al-semantic-space-lg);
-    margin: 0 0 var(--al-semantic-space-sm);
-  }
-
-  .cl-body :global(code) {
-    @include al-recipe-typography-code-xs;
+    @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h3);
+    @include al-recipe-typography-body-md-semibold-hooks(--al-component-text-block-rich-h4);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-p);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-li);
+    --al-component-text-block-rich-li-padding-block-end: var(--al-semantic-space-xs);
+    /* Literals here are plain mono, without the wash. */
+    --al-component-text-block-rich-code-background: transparent;
+    --al-component-text-block-rich-code-border-width: var(--al-semantic-border-width-none);
+    --al-component-text-block-rich-code-padding-block: var(--al-semantic-space-none);
+    --al-component-text-block-rich-code-padding-inline: var(--al-semantic-space-none);
   }
 </style>

@@ -6,7 +6,7 @@ aliases: []
 code: [.altitude/gates.json, scripts/adopt-vrt-baselines.mjs, .github/workflows/, .github/rulesets/, scripts/run-gates.mjs, scripts/check-judgement-ledger.mjs, scripts/check-publishable.mjs, scripts/check-react-wrapper-contract.js, scripts/check-ruleset-contexts.mjs, scripts/check-baselines-gate.js, scripts/capture-bundle-baseline.js, scripts/check-brand-distinctiveness.js, tests/unit/]
 depends_on: []
 related: []
-verified: 2026-12-15T09:18
+verified: 2026-12-15T11:12
 ---
 
 # Repo gates

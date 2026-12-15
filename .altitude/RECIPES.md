@@ -78,6 +78,18 @@ Mortar's paths (`background.color`, `border.radius`) are never units.
 | `recipe.surface-overlay-panel.item` | `al-recipe-surface-overlay-panel-item` | hover, highlighted, selected, selected-hover, disabled |
 | `recipe.focus-ring.inset` | `al-recipe-focus-ring-inset` | (wears `al-recipe-focus-ring`) |
 
+Every **type preset** also gets `<mixin>-hooks($prefix)`, which sets
+`<prefix>-font-family`, `-font-size`, `-line-height`, `-font-weight` and
+`-letter-spacing` to the chains that preset wears (its base scale; the
+narrow-viewport step-down is not included). A consumer switches an element's
+type role through a component's generated hooks without copying the chains:
+
+```scss
+.mig-body {
+  @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h2);
+}
+```
+
 A component wears one include per element it styles, and reflects its states
 on that element as the standard attributes (`data-invalid`, `data-disabled`,
 `data-checked`, `data-indeterminate`, `data-selected`, `data-highlighted`,

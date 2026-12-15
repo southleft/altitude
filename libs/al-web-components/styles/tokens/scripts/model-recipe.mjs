@@ -367,6 +367,18 @@ export function renderRecipeMixins(files) {
       out.push('    }', '  }');
     }
     out.push('}');
+    // A TYPE PRESET's values for a component's type hooks: `-hooks($prefix)`
+    // sets <prefix>-font-family … -letter-spacing to the chains this preset
+    // wears, so a consumer switches an element's type role through the
+    // generated hooks (`--al-component-text-block-h2`) without copying them.
+    const typeSet = preset ? [...base, ...weightSlots] : presetOf ? [...byMixin.get(presetOf.mixin).filter((x) => !x.state && !x.selector), ...base] : null;
+    if (typeSet) {
+      const pick = (property) => typeSet.filter((x) => x.property === property).at(-1);
+      const props = ['font-family', 'font-size', 'line-height', 'font-weight', 'letter-spacing'].map((pr) => [pr, pick(pr)]).filter(([, x]) => x);
+      out.push('', `@mixin ${u.mixin}-hooks($prefix) {`);
+      for (const [pr, x] of props) out.push(`  #{$prefix}-${pr}: ${value(x, byPath)};`);
+      out.push('}');
+    }
   }
   return { text: out.join('\n') + '\n', slots, units, findings };
 }

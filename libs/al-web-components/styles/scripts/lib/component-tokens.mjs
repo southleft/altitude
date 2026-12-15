@@ -22,7 +22,9 @@
  *   --al-component-<component>[-<variant>…][-<part>]-<property>[-<state>…]
  *   component  the folder (components/<component>/<component>.scss)
  *   variant    each .al-c-<component>--<variant> in the selector
- *   part       the subject's .al-c-<component>__<part>, plus a pseudo-element
+ *   part       the subject's .al-c-<component>__<part>, plus a pseudo-element;
+ *              with `elementParts`, an element subject under the block names
+ *              its element (`::slotted(h2)`, or `h2` in a rich-text rule)
  *   property   VOCABULARY[css property]
  *   state      the subject's :hover / :focus-visible / … and every .al-is-<x>
  * `overrides` (tier-04-component/components.json) renames a part or state.
@@ -170,7 +172,7 @@ export function analyseSelector(selector, component, overrides = {}) {
   const block = BLOCK_PREFIXES.map((p) => `${p}${component}`).find((b) => all.some((c) => c === b || c.startsWith(`${b}__`) || c.startsWith(`${b}--`))) ?? `al-c-${component}`;
   const host = /^:host\b/.test(subject);
   const own = subjectClasses.filter((c) => c === block || c.startsWith(`${block}__`) || c.startsWith(`${block}--`));
-  if (!host && !own.length) return null;
+  if (!host && !own.length) return elementSubject(compounds, subject, all, block, overrides);
 
   // A BEM element modifier (`__cell--header`) is the element's part plus a variant.
   const elementMods = subjectClasses.filter((c) => c.startsWith(`${block}__`) && c.includes('--', block.length + 2)).map((c) => c.slice(c.indexOf('--', block.length + 2) + 2));
@@ -198,6 +200,35 @@ export function analyseSelector(selector, component, overrides = {}) {
   for (let st of attributeStates) {
     st = overrides.states?.[st] ?? st;
     if (!states.includes(st)) states.push(st);
+  }
+  return { variants, part, states };
+}
+
+/**
+ * `elementParts` (component-tokens.json, per component): a subject that is an
+ * HTML element under the block — slotted (`.al-c-text-block ::slotted(h2)`) or
+ * a descendant in a rich-text rule (`.al-c-text-block--rich li`) — takes the
+ * element's name as its part, so authored markup the component styles gets
+ * hooks like the component's own parts. Off by default: an element subject
+ * elsewhere (an icon's svg) is still not a hook.
+ */
+function elementSubject(compounds, subject, all, block, overrides) {
+  if (!overrides.elementParts) return null;
+  const ancestors = compounds.slice(0, -1).flatMap((c) => [...stripFunctionalArgs(c).matchAll(/\.([a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
+  if (!ancestors.some((c) => c === block || c.startsWith(`${block}--`))) return null;
+  const slotted = /^::slotted\(([^)]*)\)/.exec(subject);
+  const inner = slotted ? slotted[1] : subject;
+  const el = /^([a-z][a-z0-9]*)/.exec(inner)?.[1];
+  if (!el) return null;
+  const rest = slotted ? `${inner}${subject.slice(slotted[0].length)}` : inner;
+  const rawPseudo = /::(-?[a-z-]+)/.exec(stripFunctionalArgs(rest))?.[1] ?? null;
+  let part = [el, rawPseudo].filter(Boolean).join('-');
+  if (overrides.parts?.[part]) part = overrides.parts[part];
+  const variants = [...new Set(all.filter((c) => c.startsWith(`${block}--`)).map((c) => c.slice(block.length + 2)))];
+  const states = [];
+  for (const m of stripFunctionalArgs(rest).matchAll(/(?<!:):([a-z-]+)/g)) {
+    const st = STATES[m[1]];
+    if (st && !states.includes(st)) states.push(st);
   }
   return { variants, part, states };
 }

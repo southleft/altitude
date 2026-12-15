@@ -558,8 +558,8 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - events: none
   - parts: none
 - `al-text-block`
-  - attrs: maxWidth
-  - slots: (default)
+  - attrs: maxWidth, isRich
+  - slots: none
   - events: none
   - parts: none
 - `al-textarea`

@@ -135,3 +135,160 @@
     max-width: var(--al-semantic-size-max-width-sm);
   }
 }
+
+/**
+ * RICH TEXT (isRich). ::slotted() reaches direct children only, so a list
+ * item, a code span inside a paragraph or a table cell kept the browser's
+ * styling. With isRich the host carries .al-c-text-block--rich and the element
+ * adopts THIS stylesheet into its root (the document, or the shadow root it
+ * sits in), where these rules reach the nested markup. They match nothing in
+ * the component's own shadow root. Every token-valued declaration gets a
+ * generated component hook named for the element (elementParts).
+ */
+@layer al.component {
+  .al-c-text-block--rich {
+    /* Headings anywhere in the markup, on the same scale as the slotted ones. */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 0;
+      padding-block-start: var(--al-semantic-space);
+    }
+
+    h1 {
+      @include al-recipe-typography-display-lg-semibold;
+    }
+
+    h2 {
+      @include al-recipe-typography-display-md-semibold;
+    }
+
+    h3 {
+      @include al-recipe-typography-display-sm-semibold;
+    }
+
+    h4 {
+      @include al-recipe-typography-heading-lg-semibold;
+    }
+
+    h5 {
+      @include al-recipe-typography-heading-md-semibold;
+    }
+
+    h6 {
+      @include al-recipe-typography-heading-sm-semibold;
+    }
+
+    /* A link in running text keeps the text's type and wraps with it. */
+    a {
+      color: var(--al-semantic-color-content-primary);
+      text-decoration: underline;
+      border-radius: var(--al-semantic-border-radius-xs);
+    }
+
+    a:focus-visible {
+      @include al-recipe-focus-ring;
+    }
+
+    p {
+      @include al-recipe-typography-body-md;
+      margin: 0;
+    }
+
+    ul,
+    ol {
+      margin-block: 0;
+      padding-inline-start: var(--al-semantic-space-lg);
+    }
+
+    li {
+      @include al-recipe-typography-body-md;
+      padding-block-end: var(--al-semantic-space-2xs);
+    }
+
+    a:hover {
+      color: var(--al-semantic-color-content-primary-strong);
+    }
+
+    strong {
+      font-weight: var(--al-semantic-typography-font-weight-semibold);
+    }
+
+    code {
+      @include al-recipe-typography-code-xs;
+      background-color: var(--al-semantic-color-background);
+      border-width: var(--al-semantic-border-width);
+      border-style: solid;
+      border-color: var(--al-semantic-color-border-weak);
+      padding-block: var(--al-semantic-space-3xs);
+      padding-inline: var(--al-semantic-space-2xs);
+    }
+
+    pre {
+      @include al-recipe-typography-code-xs;
+      align-self: stretch;
+      margin: 0;
+      overflow-x: auto;
+      background-color: var(--al-semantic-color-background);
+      color: var(--al-semantic-color-content);
+      padding-block: var(--al-semantic-space-sm);
+      padding-inline: var(--al-semantic-space);
+    }
+
+    /* A block of code drops the inline literal's wash. */
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+    }
+
+    table {
+      @include al-recipe-typography-body-sm;
+      align-self: stretch;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: start;
+      vertical-align: top;
+      border-width: 0 0 var(--al-semantic-border-width);
+      border-style: none none solid;
+      border-color: var(--al-semantic-color-border-weak);
+      padding-block: var(--al-semantic-space-xs);
+      padding-inline: 0 var(--al-semantic-space-sm);
+    }
+
+    th {
+      @include al-recipe-typography-kicker-xs;
+      color: var(--al-semantic-color-content-weak);
+    }
+
+    blockquote {
+      @include al-recipe-typography-body-md;
+      color: var(--al-semantic-color-content);
+      margin: 0;
+      border-width: 0 0 0 var(--al-semantic-border-width);
+      border-style: none none none solid;
+      border-color: var(--al-semantic-color-border);
+      padding-inline-start: var(--al-semantic-space);
+    }
+
+    > :first-child {
+      padding-block-start: 0;
+    }
+
+    hr {
+      align-self: stretch;
+      margin: 0;
+      border-width: var(--al-semantic-border-width) 0 0;
+      border-style: solid none none;
+      border-color: var(--al-semantic-color-border-weak);
+    }
+  }
+}

@@ -6,7 +6,7 @@ supersedes: []
 depends_on: []
 related: [feature/token-architecture-v3, concept/component-token]
 code: [libs/al-web-components/styles/scripts/lib/component-tokens.mjs, libs/al-web-components/styles/component-tokens.json, .altitude/COMPONENT-TOKENS.md]
-verified: 2026-12-09T15:30
+verified: 2026-12-15T11:12
 ---
 
 # Component token names from BEM
@@ -33,3 +33,5 @@ Checked against the references (owner confirmed, 2026-12-03): Mortar, Figma and 
 Renaming a BEM class renames its hooks; `check:component-tokens` fails until the manifest is regenerated, so the API change shows in review. See .altitude/COMPONENT-TOKENS.md.
 
 **Amended (2026-12-09, owner):** the Southleft brand layer gets Tier 4 with the BASE names (`--al-component-header-*`, not a `sl-` segment): every brand component registers the base `al-*` tag and one design system is loaded per page, so the hook API is the tag's, whichever layer implements it. `.sl-c-<component>` is accepted as the block beside `.al-c-<component>` (`BLOCK_PREFIXES` in `libs/al-web-components/styles/scripts/lib/component-tokens.mjs`); the manifest keeps brand hooks under `brandLayers.<project>`.
+
+**Amended (2026-12-15, rich text):** `components.json` may also set `"elementParts": true` for a component. An HTML element under the block then names its own part (`.al-c-text-block ::slotted(h2)` → `…-text-block-h2-*`, `.al-c-text-block--rich li` → `…-text-block-rich-li-*`), so markup the component styles but does not own gets hooks. Opt-in because an element subject elsewhere (an icon's `svg`) is mechanism, not API; only `al-text-block` uses it.

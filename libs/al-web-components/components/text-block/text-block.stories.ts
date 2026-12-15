@@ -65,3 +65,27 @@ export const LeadParagraph = () => html`
     <p>Every warehouse, every SKU, one view of what is in stock and what needs reordering today.</p>
   </al-text-block>
 `;
+
+/**
+ * Rendered Markdown with `isRich`: list items, inline code, a code block, a
+ * table and a rule nested in the markup, all on the system.
+ */
+export const Rich = {
+  render: () => html`
+    <al-text-block isRich>
+      <h2>Upgrading to v3</h2>
+      <p>Rename <code>data-al-mode</code> to <code>data-al-color-scheme</code>, then <a href="#">rebuild the tokens</a>.</p>
+      <ul>
+        <li>Load <code>css/main.css</code> first, then the project bundle.</li>
+        <li><strong>One design system per page</strong>: the later bundle wins.</li>
+      </ul>
+      <pre><code>pnpm add @southleft/al-web-components</code></pre>
+      <table>
+        <thead><tr><th>Old</th><th>New</th></tr></thead>
+        <tbody><tr><td><code>mode</code></td><td><code>color-scheme</code></td></tr></tbody>
+      </table>
+      <hr />
+      <blockquote>The old names work until v4.</blockquote>
+    </al-text-block>
+  `
+};

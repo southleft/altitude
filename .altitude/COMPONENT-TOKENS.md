@@ -48,6 +48,14 @@ derived from the BEM selector of the declaration:
 | property | the vocabulary: `background-color` → `background`, `box-shadow` → `shadow`, the rest keep their CSS name (`color`, `border-color`, `border-radius`, `padding-inline` …) |
 | state | the subject's `:hover` → `hover`, `:active`, `:focus` / `:focus-visible` / `:focus-within` → `focus`, `:disabled`, `:checked`, and every `.al-is-<state>` |
 
+**Element parts** (`"elementParts": true` per component in
+`styles/component-tokens.json`): an HTML element under the block is a part named
+for the element, so markup the component styles but does not own gets hooks.
+`.al-c-text-block ::slotted(h2)` → `--al-component-text-block-h2-font-size`;
+`.al-c-text-block--rich li` → `--al-component-text-block-rich-li-padding-block-end`.
+Only `al-text-block` opts in (2026-12-15, rich text); elsewhere an element
+subject (an icon's `svg`) is still not a hook.
+
 A selector list that names different hooks (`:active, :focus, :focus-visible`)
 takes the name most of its selectors share. `styles/component-tokens.json`
 renames a part or state per component where the derived name reads badly

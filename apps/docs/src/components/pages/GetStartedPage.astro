@@ -96,7 +96,9 @@ const start = quickStart(context);
     {
       REGISTRATION.available && Guide ? (
         <article class="gs-guide">
-          <Guide />
+          <al-text-block isRich>
+            <Guide />
+          </al-text-block>
         </article>
       ) : (
         <p class="empty-note">{REGISTRATION.reason}</p>
@@ -148,94 +150,30 @@ const start = quickStart(context);
     max-width: var(--al-semantic-size-max-width-prose);
   }
 
-  /* The guide is HTML from the markdown pipeline, so Astro's scoping attribute
-     never reaches it — :global() under one wrapper, as on the Migration page. */
+  /* The guide is rendered Markdown in <al-text-block isRich>, which styles the
+     nested markup itself. The docs' look is set through the component's
+     generated hooks (its overrides); only the h2's rule line, which the
+     component has no part for, is page CSS. */
   .gs-guide {
     max-width: var(--al-semantic-size-max-width-md);
     margin-bottom: var(--al-semantic-space-4xl);
-  }
 
-  .gs-guide :global(h1) {
-    @include al-recipe-typography-heading-lg-semibold;
-    margin: var(--al-semantic-space-xs) 0 var(--al-semantic-space);
+    @include al-recipe-typography-heading-lg-semibold-hooks(--al-component-text-block-rich-h1);
+    @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h2);
+    @include al-recipe-typography-body-sm-semibold-hooks(--al-component-text-block-rich-h3);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-p);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-li);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-blockquote);
+    @include al-recipe-typography-code-xs-hooks(--al-component-text-block-rich-table);
+    --al-component-text-block-rich-blockquote-color: var(--al-semantic-color-content-weak);
+    --al-component-text-block-rich-blockquote-border-width: 0 0 0 var(--al-semantic-border-width-md);
+    --al-component-text-block-rich-blockquote-border-color: var(--al-semantic-color-border-strong);
+    --al-component-text-block-rich-pre-padding-block: var(--al-semantic-space-md);
+    --al-component-text-block-rich-pre-padding-inline: var(--al-semantic-space-md);
+    --al-component-text-block-rich-th-padding-inline: var(--al-semantic-space-sm);
   }
 
   .gs-guide :global(h2) {
-    @include al-recipe-typography-body-lg-semibold;
-    margin: var(--al-semantic-space-3xl) 0 var(--al-semantic-space-sm);
-    padding-top: var(--al-semantic-space-md);
-    border-top: 1px solid var(--al-semantic-color-border-strong);
-  }
-
-  .gs-guide :global(h3) {
-    @include al-recipe-typography-body-sm-semibold;
-    margin: var(--al-semantic-space-xl) 0 var(--al-semantic-space-sm);
-  }
-
-  .gs-guide :global(p),
-  .gs-guide :global(li),
-  .gs-guide :global(blockquote) {
-    @include al-recipe-typography-body-sm;
-  }
-
-  .gs-guide :global(p) {
-    margin: 0 0 var(--al-semantic-space);
-  }
-
-  .gs-guide :global(blockquote) {
-    margin: 0 0 var(--al-semantic-space);
-    padding-left: var(--al-semantic-space);
-    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .gs-guide :global(ul),
-  .gs-guide :global(ol) {
-    margin: 0 0 var(--al-semantic-space-md);
-    padding-left: var(--al-semantic-space-lg);
-  }
-
-  .gs-guide :global(a) {
-    color: var(--al-semantic-color-content-primary);
-  }
-
-  .gs-guide :global(code) {
-    @include al-recipe-typography-code-xs;
-    background: var(--al-semantic-color-background);
-    border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 1px var(--al-semantic-space-2xs);
-  }
-
-  .gs-guide :global(pre) {
-    margin: 0 0 var(--al-semantic-space-md);
-    @include al-recipe-typography-code-xs;
-    background: var(--al-semantic-color-background);
-    color: var(--al-semantic-color-content);
-    padding: var(--al-semantic-space-md) var(--al-semantic-space-md);
-    overflow-x: auto;
-    white-space: pre;
-  }
-
-  .gs-guide :global(pre code) {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-  }
-
-  .gs-guide :global(table) {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0 0 var(--al-semantic-space-md);
-    @include al-recipe-typography-code-xs;
-  }
-
-  .gs-guide :global(th),
-  .gs-guide :global(td) {
-    border: 1px solid var(--al-semantic-color-border-weak);
-    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm);
-    text-align: left;
-    vertical-align: top;
+    border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
   }
 </style>

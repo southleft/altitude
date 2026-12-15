@@ -72,6 +72,23 @@ console.log('\nstate attributes');
   ok(names(o).includes('--al-component-chip-color-active'), 'overrides rename an attribute state too');
 }
 
+console.log('\nelement parts (elementParts)');
+{
+  const css = `.al-c-chip ::slotted(h2) { font-size: var(--al-semantic-typography-heading-sm-font-size); }
+.al-c-chip--rich li { padding-block-end: var(--al-semantic-space-2xs); }
+.al-c-chip--rich a:hover { color: var(--al-semantic-color-content-primary); }
+.al-c-chip--rich li::marker { color: var(--al-semantic-color-content-weak); }
+.al-c-chip svg { color: var(--al-semantic-color-content); }`;
+  const off = run(css);
+  ok(off.hooks.length === 0, 'without elementParts an element subject is not a hook');
+  const on = names(run(css, { elementParts: true }));
+  ok(on.includes('--al-component-chip-h2-font-size'), 'a slotted element names its part');
+  ok(on.includes('--al-component-chip-rich-li-padding-block-end'), 'a descendant under a block variant names the variant and the element');
+  ok(on.includes('--al-component-chip-rich-a-color-hover'), 'a state on the element is read');
+  ok(on.includes('--al-component-chip-rich-li-marker-color'), 'a pseudo-element joins the part');
+  ok(on.includes('--al-component-chip-svg-color'), 'any element under the block is a part once the component opts in');
+}
+
 console.log('\nfindings');
 {
   let r = run(`.al-c-chip { color: var(--al-component-chip-color, red); }`);

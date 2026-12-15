@@ -5,8 +5,8 @@ summary: Docs text is built from text components (al-kicker now; al-dek, al-text
 supersedes: []
 depends_on: [decision/docs-text-wears-type-recipes]
 related: [feature/rich-text-text-block, decision/component-token-names-from-bem]
-code: [libs/al-web-components/components/kicker, libs/al-web-components/components/text, libs/al-web-components/components/dek, libs/al-web-components/components/code, libs/al-react/src/components/Kicker, libs/al-react/src/components/Text, libs/al-react/src/components/Dek, libs/al-react/src/components/Code, apps/docs/src/components/ThemeRuntime.astro]
-verified: 2026-12-15T10:46
+code: [libs/al-web-components/components/text-block, libs/al-web-components/components/kicker, libs/al-web-components/components/text, libs/al-web-components/components/dek, libs/al-web-components/components/code, libs/al-react/src/components/Kicker, libs/al-react/src/components/Text, libs/al-react/src/components/Dek, libs/al-react/src/components/Code, apps/docs/src/components/ThemeRuntime.astro]
+verified: 2026-12-15T11:12
 ---
 
 # Docs text uses text components
@@ -19,7 +19,8 @@ After the docs wore the type recipes ([[decision/docs-text-wears-type-recipes]])
 - `al-kicker` (2026-12-14): an eyebrow label, `size` sm (default) / xs, semibold by default with `isBold` for the kicker role's bold weight (added 2026-12-15: the role had only semibold, so isBold changed nothing); Mortar's and Figma's Kicker. `size`, not `variant`: the API vocabulary gate reserves `variant` (it already means emphasis, status, size and more across the library). The docs' 66 kickers use it; its colour is `emphasis` (2026-12-15, owner asked for a colour prop; `color` is a reserved name, and the accent is visual weight): `neutral` (default, weak content) or `primary` (accent). The docs' 17 accent kickers use `emphasis="primary"`; the two full-content-colour labels stay `--al-component-kicker-color` overrides. `decoration` (2026-12-15, owner) draws the marks: `brackets` is Southleft's `<label>`, `slashes` the docs' `/// label`; both render as aria-hidden spans, so the marks are never typed into the text.
 - `al-text`, `al-dek`, `al-code` (2026-12-15): the docs' 45 ledes are `al-dek`, the `t-body-*` paragraphs `al-text` (`emphasis="secondary"`), and every inline literal `al-code` (both inline renderers emit it). The bare `<code>` in guidance prose had rendered in the browser's monospace (14-16px), never the code role; it is now 12px Plex Mono like the rest. `t-lead`, `t-body-*`, `.micro` and `.mono` are gone.
 - Exception: the token table's ~3,500 values stay `<code class="al-u-recipe-typography-code-xs">`; a component each cost ~100ms of first render.
-- Next: `al-text-block` extended to style nested Markdown ([[feature/rich-text-text-block]]).
+- `al-text-block isRich` (2026-12-15, [[feature/rich-text-text-block]]): `::slotted()` reaches direct children only, so the element adopts its own stylesheet into its root (document or enclosing shadow root) and rules under `.al-c-text-block--rich` (a class it puts on its host) style nested lists, code, pre, tables, rules, quotes, links and headings. Opt-in, so southleft.com's ~20 text blocks are unchanged. The Get started guide, Migration guide and every changeset render in it; their looks are hook overrides, with one page rule each for the h2 rule line (no part for it).
+- Two generic tools came with it: `elementParts` in the hook transform (an element under the block is a part, opt-in per component) and a generated `<type-preset>-hooks($prefix)` mixin that sets a component's five type hooks to a preset's chains (.altitude/COMPONENT-TOKENS.md, .altitude/RECIPES.md).
 - As each lands, its docs overrides move from recipe slots to the component's own hooks.
 
 ## Consequences

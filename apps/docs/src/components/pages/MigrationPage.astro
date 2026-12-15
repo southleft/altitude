@@ -100,7 +100,9 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
           )}
 
           <article class="mig-body">
-            <Guide />
+            <al-text-block isRich>
+              <Guide />
+            </al-text-block>
           </article>
 
           <al-text size="sm" emphasis="secondary" class="mig-foot">
@@ -168,119 +170,31 @@ const sections = (rendered?.headings ?? []).filter((heading: any) => heading.dep
   }
 
   /*
-   * `<Guide />` is HTML produced by the markdown pipeline at build time, so
-   * Astro's scoping attribute is never applied to it — these have to be
-   * :global() under one wrapper rather than plain element selectors. Scoped to
-   * `.mig-body` so they cannot leak onto the generated pages, which style their
-   * own markup.
+   * The guide is rendered Markdown in <al-text-block isRich>, which styles the
+   * nested markup itself (lists, inline code, the `diff` blocks, tables, rules).
+   * The docs' look is set through the component's generated hooks; only the
+   * h2's rule line, which the component has no part for, is page CSS.
    */
   .mig-body {
     max-width: var(--al-semantic-size-max-width-md);
-  }
 
-  .mig-body :global(h1) {
-    @include al-recipe-typography-display-md-semibold;
-    margin: 0 0 var(--al-semantic-space-md);
+    @include al-recipe-typography-display-md-semibold-hooks(--al-component-text-block-rich-h1);
+    @include al-recipe-typography-body-lg-semibold-hooks(--al-component-text-block-rich-h2);
+    @include al-recipe-typography-body-sm-semibold-hooks(--al-component-text-block-rich-h3);
+    @include al-recipe-typography-body-md-bold-hooks(--al-component-text-block-rich-h4);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-p);
+    @include al-recipe-typography-body-sm-hooks(--al-component-text-block-rich-li);
+    @include al-recipe-typography-code-xs-hooks(--al-component-text-block-rich-table);
+    --al-component-text-block-rich-li-padding-block-end: var(--al-semantic-space-xs);
+    --al-component-text-block-rich-blockquote-color: var(--al-semantic-color-content-weak);
+    --al-component-text-block-rich-blockquote-border-width: 0 0 0 var(--al-semantic-border-width-md);
+    --al-component-text-block-rich-blockquote-border-color: var(--al-semantic-color-border-strong);
+    --al-component-text-block-rich-pre-padding-block: var(--al-semantic-space-md);
+    --al-component-text-block-rich-pre-padding-inline: var(--al-semantic-space-md);
   }
 
   .mig-body :global(h2) {
-    @include al-recipe-typography-body-lg-semibold;
-    margin: var(--al-semantic-space-4xl) 0 var(--al-semantic-space-sm);
-    padding-top: var(--al-semantic-space-md);
-    border-top: 1px solid var(--al-semantic-color-border-strong);
-  }
-
-  .mig-body :global(h3) {
-    @include al-recipe-typography-body-sm-semibold;
-    margin: var(--al-semantic-space-2xl) 0 var(--al-semantic-space-sm);
-  }
-
-  .mig-body :global(p),
-  .mig-body :global(li) {
-    @include al-recipe-typography-body-sm;
-  }
-
-  .mig-body :global(p) {
-    margin: 0 0 var(--al-semantic-space);
-  }
-
-  .mig-body :global(ul),
-  .mig-body :global(ol) {
-    margin: 0 0 var(--al-semantic-space-md);
-    padding-left: var(--al-semantic-space-lg);
-  }
-
-  .mig-body :global(li) {
-    margin-bottom: var(--al-semantic-space-xs);
-  }
-
-  .mig-body :global(a) {
-    color: var(--al-semantic-color-content-primary);
-  }
-
-  .mig-body :global(code) {
-    @include al-recipe-typography-code-xs;
-    background: var(--al-semantic-color-background);
-    border: 1px solid var(--al-semantic-color-border-weak);
-    padding: 1px var(--al-semantic-space-2xs);
-  }
-
-  /*
-   * The guide is mostly `diff` blocks, and a diff only reads if the leading
-   * `-` / `+` column is preserved — hence `white-space: pre` and a horizontal
-   * scroller rather than wrapping. The inner <code> drops the inline chip
-   * styling it would otherwise inherit from the rule above.
-   */
-  .mig-body :global(pre) {
-    margin: 0 0 var(--al-semantic-space-md);
-    @include al-recipe-typography-code-xs;
-    background: var(--al-semantic-color-background);
-    color: var(--al-semantic-color-content);
-    padding: var(--al-semantic-space-md) var(--al-semantic-space-md);
-    overflow-x: auto;
-    white-space: pre;
-  }
-
-  .mig-body :global(pre code) {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-  }
-
-  .mig-body :global(table) {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0 0 var(--al-semantic-space-md);
-    @include al-recipe-typography-code-xs;
-  }
-
-  .mig-body :global(th),
-  .mig-body :global(td) {
-    border-bottom: 1px solid var(--al-semantic-color-border-weak);
-    padding: var(--al-semantic-space-xs) var(--al-semantic-space-sm) var(--al-semantic-space-xs) 0;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .mig-body :global(th) {
-    @include al-recipe-typography-kicker-xs-semibold;
-    text-transform: uppercase;
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .mig-body :global(blockquote) {
-    margin: 0 0 var(--al-semantic-space-md);
-    padding-left: var(--al-semantic-space);
-    border-left: var(--al-semantic-border-width-md) solid var(--al-semantic-color-border-strong);
-    color: var(--al-semantic-color-content-weak);
-  }
-
-  .mig-body :global(hr) {
-    border: 0;
-    border-top: 1px solid var(--al-semantic-color-border-weak);
-    margin: var(--al-semantic-space-2xl) 0;
+    border-top: var(--al-semantic-border-width) solid var(--al-semantic-color-border-strong);
   }
 
   @media (max-width: 900px) {

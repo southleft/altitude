@@ -20,7 +20,7 @@
     "wcFiles": 59,
     "reactFiles": 59,
     "figmaProperties": 192,
-    "figmaPropertiesUnmapped": 55
+    "figmaPropertiesUnmapped": 56
   },
   "componentsWithoutFigmaNodeId": [
     "al-code",
@@ -2110,6 +2110,12 @@
       "reason": "single-value axis [Default]: nothing to map"
     },
     {
+      "tag": "al-text-block",
+      "property": "Text",
+      "type": "TEXT",
+      "reason": "no `label` prop, and no default slot"
+    },
+    {
       "tag": "al-time-selector-list",
       "property": "Selected",
       "type": "VARIANT",
@@ -2914,12 +2920,6 @@
         "al-tab-panel"
       ],
       "anyExcept": null
-    },
-    {
-      "tag": "al-text-block",
-      "slot": "(default)",
-      "accepts": null,
-      "anyExcept": []
     },
     {
       "tag": "al-textarea",
