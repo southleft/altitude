@@ -1,6 +1,6 @@
 {
   "source": "libs/al-web-components/styles/dist/tokens.json",
-  "total": 1505,
+  "total": 1507,
   "conventions": {
     "cssVariablePrefix": "--al-",
     "tiers": {
@@ -6157,9 +6157,19 @@
         "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 1.25rem in light and dark alike."
       },
       {
+        "name": "--al-primitive-typography-line-height-22",
+        "value": "22px",
+        "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 1.375rem in light and dark alike."
+      },
+      {
         "name": "--al-primitive-typography-line-height-24",
         "value": "24px",
         "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 1.5rem in light and dark alike."
+      },
+      {
+        "name": "--al-primitive-typography-line-height-26",
+        "value": "26px",
+        "description": "LineHeights token in the primitive layer (emitted so themes can write it; never read it) (tier 1), legal in line-height/font; resolves to 1.625rem in light and dark alike."
       },
       {
         "name": "--al-primitive-typography-line-height-28",
@@ -8513,8 +8523,8 @@
       },
       {
         "name": "--al-semantic-typography-body-lg-line-height",
-        "value": "var(--al-primitive-typography-line-height-28)",
-        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 1.75rem in light and dark alike."
+        "value": "var(--al-primitive-typography-line-height-32)",
+        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 2rem in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-body-md-font-family",
@@ -8528,8 +8538,8 @@
       },
       {
         "name": "--al-semantic-typography-body-md-line-height",
-        "value": "var(--al-primitive-typography-line-height-24)",
-        "description": "LineHeights token in the semantic layer (tier 1), legal in line-height/font; resolves to 1.5rem in light and dark alike."
+        "value": "var(--al-primitive-typography-line-height-26)",
+        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 1.625rem in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-body-sm-font-family",
@@ -8543,8 +8553,8 @@
       },
       {
         "name": "--al-semantic-typography-body-sm-line-height",
-        "value": "var(--al-primitive-typography-line-height-20)",
-        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 1.25rem in light and dark alike."
+        "value": "var(--al-primitive-typography-line-height-22)",
+        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 1.375rem in light and dark alike."
       },
       {
         "name": "--al-semantic-typography-body-xs-font-family",
@@ -8559,7 +8569,7 @@
       {
         "name": "--al-semantic-typography-body-xs-line-height",
         "value": "var(--al-primitive-typography-line-height-20)",
-        "description": "LineHeights token in the semantic layer (tier 1), legal in line-height/font; resolves to 1.25rem in light and dark alike."
+        "description": "LineHeights token in the semantic layer (tier 2), legal in line-height/font; resolves to 1.25rem in light and dark alike."
       }
     ],
     "semantic-typography-display": [
@@ -10014,12 +10024,12 @@
       {
         "name": "--al-theme-typography-body-lg",
         "value": "var(--al-typography-preset-body-lg)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-lg-bold",
         "value": "var(--al-typography-preset-body-lg-bold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-lg-bold-letter-spacing",
@@ -10034,7 +10044,7 @@
       {
         "name": "--al-theme-typography-body-lg-medium",
         "value": "var(--al-typography-preset-body-lg-medium)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-lg-medium-letter-spacing",
@@ -10044,7 +10054,7 @@
       {
         "name": "--al-theme-typography-body-lg-semibold",
         "value": "var(--al-typography-preset-body-lg-semibold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-lg-semibold-letter-spacing",
@@ -10054,12 +10064,12 @@
       {
         "name": "--al-theme-typography-body-md",
         "value": "var(--al-typography-preset-body-md)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-md-bold",
         "value": "var(--al-typography-preset-body-md-bold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-md-bold-letter-spacing",
@@ -10074,7 +10084,7 @@
       {
         "name": "--al-theme-typography-body-md-medium",
         "value": "var(--al-typography-preset-body-md-medium)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-md-medium-letter-spacing",
@@ -10084,7 +10094,7 @@
       {
         "name": "--al-theme-typography-body-md-semibold",
         "value": "var(--al-typography-preset-body-md-semibold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-md-semibold-letter-spacing",
@@ -10094,12 +10104,12 @@
       {
         "name": "--al-theme-typography-body-sm",
         "value": "var(--al-typography-preset-body-sm)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 400 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-sm-bold",
         "value": "var(--al-typography-preset-body-sm-bold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 700 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-sm-bold-letter-spacing",
@@ -10114,7 +10124,7 @@
       {
         "name": "--al-theme-typography-body-sm-medium",
         "value": "var(--al-typography-preset-body-sm-medium)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 500 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-sm-medium-letter-spacing",
@@ -10124,7 +10134,7 @@
       {
         "name": "--al-theme-typography-body-sm-semibold",
         "value": "var(--al-typography-preset-body-sm-semibold)",
-        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "description": "Token in the legacy v2 semantic layer (use the --al-semantic-* successor); resolves to 600 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-theme-typography-body-sm-semibold-letter-spacing",
@@ -10419,13 +10429,13 @@
     "typography-preset-body": [
       {
         "name": "--al-typography-preset-body-lg",
-        "value": "400 1.25rem/1.75rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 400 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "value": "400 1.25rem/2rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 400 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-lg-bold",
-        "value": "700 1.25rem/1.75rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 700 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "value": "700 1.25rem/2rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 700 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-lg-bold-letter-spacing",
@@ -10439,8 +10449,8 @@
       },
       {
         "name": "--al-typography-preset-body-lg-medium",
-        "value": "500 1.25rem/1.75rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 500 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "value": "500 1.25rem/2rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 500 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-lg-medium-letter-spacing",
@@ -10449,8 +10459,8 @@
       },
       {
         "name": "--al-typography-preset-body-lg-semibold",
-        "value": "600 1.25rem/1.75rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 600 1.25rem/1.75rem Public Sans, sans-serif in light and dark alike."
+        "value": "600 1.25rem/2rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 600 1.25rem/2rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-lg-semibold-letter-spacing",
@@ -10459,13 +10469,13 @@
       },
       {
         "name": "--al-typography-preset-body-md",
-        "value": "400 1rem/1.5rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 400 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "value": "400 1rem/1.625rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 400 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-md-bold",
-        "value": "700 1rem/1.5rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 700 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "value": "700 1rem/1.625rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 700 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-md-bold-letter-spacing",
@@ -10479,8 +10489,8 @@
       },
       {
         "name": "--al-typography-preset-body-md-medium",
-        "value": "500 1rem/1.5rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 500 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "value": "500 1rem/1.625rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 500 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-md-medium-letter-spacing",
@@ -10489,8 +10499,8 @@
       },
       {
         "name": "--al-typography-preset-body-md-semibold",
-        "value": "600 1rem/1.5rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 600 1rem/1.5rem Public Sans, sans-serif in light and dark alike."
+        "value": "600 1rem/1.625rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 600 1rem/1.625rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-md-semibold-letter-spacing",
@@ -10499,13 +10509,13 @@
       },
       {
         "name": "--al-typography-preset-body-sm",
-        "value": "400 0.875rem/1.25rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 400 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "value": "400 0.875rem/1.375rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 400 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-sm-bold",
-        "value": "700 0.875rem/1.25rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 700 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "value": "700 0.875rem/1.375rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 700 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-sm-bold-letter-spacing",
@@ -10519,8 +10529,8 @@
       },
       {
         "name": "--al-typography-preset-body-sm-medium",
-        "value": "500 0.875rem/1.25rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 500 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "value": "500 0.875rem/1.375rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 500 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-sm-medium-letter-spacing",
@@ -10529,8 +10539,8 @@
       },
       {
         "name": "--al-typography-preset-body-sm-semibold",
-        "value": "600 0.875rem/1.25rem Public Sans, sans-serif",
-        "description": "Token in the legacy v2 primitive layer; resolves to 600 0.875rem/1.25rem Public Sans, sans-serif in light and dark alike."
+        "value": "600 0.875rem/1.375rem Public Sans, sans-serif",
+        "description": "Token in the legacy v2 primitive layer; resolves to 600 0.875rem/1.375rem Public Sans, sans-serif in light and dark alike."
       },
       {
         "name": "--al-typography-preset-body-sm-semibold-letter-spacing",

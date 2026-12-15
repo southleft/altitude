@@ -17,6 +17,7 @@ graph LR
   style components fill:none,stroke:#a3a39c,stroke-dasharray:3 3,color:#7a7a74
   subgraph decisions["Decisions"]
     decision_axes_are_data_attributes["decision/axes-are-data-attributes"]:::draft
+    decision_body_leading_follows_southleft["decision/body-leading-follows-southleft"]:::draft
     decision_brands_restate_tier_1["decision/brands-restate-tier-1"]:::draft
     decision_component_literals_snap_to_tokens["decision/component-literals-snap-to-tokens"]:::draft
     decision_component_token_names_from_bem["decision/component-token-names-from-bem"]:::draft
@@ -78,6 +79,9 @@ graph LR
   component_token_architecture_tooling --- decision_tokens_mirror_mortar
   decision_axes_are_data_attributes --- decision_theme_axes_follow_mortar
   decision_axes_are_data_attributes --- decision_scheme_and_theme_attributes
+  decision_body_leading_follows_southleft --> decision_tokens_mirror_mortar
+  decision_body_leading_follows_southleft --- decision_docs_text_wears_type_recipes
+  decision_body_leading_follows_southleft --- decision_docs_text_uses_text_components
   decision_brands_restate_tier_1 --- feature_token_architecture_v3
   decision_brands_restate_tier_1 --- decision_primitives_are_private
   decision_component_literals_snap_to_tokens --> decision_primitives_are_private
@@ -179,6 +183,7 @@ graph LR
   decision_axes_are_data_attributes -. applies to .-> component_component_library_styles
   decision_axes_are_data_attributes -. applies to .-> component_react_wrappers
   decision_axes_are_data_attributes -. applies to .-> component_token_architecture_tooling
+  decision_body_leading_follows_southleft -. applies to .-> component_token_architecture_tooling
   decision_brands_restate_tier_1 -. applies to .-> component_token_architecture_tooling
   decision_component_literals_snap_to_tokens -. applies to .-> component_component_library_styles
   decision_component_literals_snap_to_tokens -. applies to .-> component_token_architecture_tooling

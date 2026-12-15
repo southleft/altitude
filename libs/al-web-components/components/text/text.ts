@@ -37,9 +37,9 @@ export class ALText extends ALElement {
   /**
    * The size of the text. Unset renders the `md` size.
    * - **xs** body-xs: 12px / 20px
-   * - **sm** body-sm: 14px / 20px
-   * - **md** (default) body-md: 16px / 24px
-   * - **lg** body-lg: 20px / 28px
+   * - **sm** body-sm: 14px / 22px
+   * - **md** (default) body-md: 16px / 26px
+   * - **lg** body-lg: 20px / 32px
    *
    * Pixel values are the Altitude project's; a brand stylesheet may restate
    * them.

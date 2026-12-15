@@ -23,8 +23,8 @@ export class ALDek extends ALElement {
 
   /**
    * The size of the lede. Unset renders the `md` size.
-   * - **md** (default) body-md: 16px / 24px, under a section heading
-   * - **lg** body-lg: 20px / 28px, under a page title
+   * - **md** (default) body-md: 16px / 26px, under a section heading
+   * - **lg** body-lg: 20px / 32px, under a page title
    *
    * Pixel values are the Altitude project's; a brand stylesheet may restate
    * them.
