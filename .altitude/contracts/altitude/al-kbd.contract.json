@@ -1,0 +1,81 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-kbd",
+  "name": "Kbd",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "A keyboard key: Enter, Escape, ⌘, an arrow. It renders a real `kbd` element\nas a small key cap that sits in a line of text. Write one per key and put\nthe separator between them as text: `<al-kbd>Ctrl</al-kbd>+<al-kbd>C</al-kbd>`.\n\nUse `<al-code>` for something typed as code, not pressed.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "size",
+      "description": "The size of the key cap. Unset renders the `xs` size, for prose and\nmenus; `sm` sits beside larger text.",
+      "type": "enum",
+      "rawType": "'xs' | 'sm'",
+      "values": [
+        "sm",
+        "xs"
+      ],
+      "default": "'xs'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The key's name or symbol, as it is printed on the key."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "size": {
+      "sm": {
+        "font-family": {
+          "code": "--al-semantic-typography-font-family-mono",
+          "figma": "theme/typography/font-family/mono"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-font-size-sm",
+          "figma": "theme/typography/font-size/sm"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-line-height-sm",
+          "figma": "theme/typography/line-height/sm"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/kbd/kbd.ts",
+      "tagName": "al-kbd",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

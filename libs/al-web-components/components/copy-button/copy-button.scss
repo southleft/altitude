@@ -1,0 +1,22 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #COPY-BUTTON
+\*------------------------------------*/
+
+/**
+ * Copy button: an al-button that writes a value to the clipboard. The status
+ * region is visually hidden; it exists to announce the result.
+ */
+@layer al.component {
+  :host {
+    display: inline-block;
+  }
+
+  .al-c-copy-button {
+    display: inline-flex;
+  }
+
+  .al-c-copy-button__status {
+    @include al-visually-hidden;
+  }
+}

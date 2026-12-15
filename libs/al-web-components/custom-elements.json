@@ -4345,6 +4345,168 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/callout/callout.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A note set apart from the text around it by a rule down its leading edge:\na caveat, a tip, a pointer to where something is explained. It renders with\n`role=\"note\"`, so assistive technology reads it as an aside to the content\nit sits in, not as an alert.\n\nUse `<al-alert>` for a status the reader must act on, and `<al-testimonial>`\nfor a quotation.",
+          "name": "ALCallout",
+          "slots": [
+            {
+              "description": "The note: text, or paragraphs and links.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-callout'"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "'xs' | 'sm'"
+              },
+              "default": "'sm'",
+              "description": "The size of the note's text. Unset renders the `sm` size.\n- **sm** (default) body-sm, in running text\n- **xs** body-xs, under a panel or a table",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "emphasis",
+              "type": {
+                "text": "'neutral' | 'primary'"
+              },
+              "default": "'neutral'",
+              "description": "The colour of the rule.\n- **neutral** (default) the border colour\n- **primary** the accent colour, for a note that must be seen",
+              "attribute": "emphasis"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "'xs' | 'sm'"
+              },
+              "default": "'sm'",
+              "description": "The size of the note's text. Unset renders the `sm` size.\n- **sm** (default) body-sm, in running text\n- **xs** body-xs, under a panel or a table",
+              "fieldName": "size"
+            },
+            {
+              "name": "emphasis",
+              "type": {
+                "text": "'neutral' | 'primary'"
+              },
+              "default": "'neutral'",
+              "description": "The colour of the rule.\n- **neutral** (default) the border colour\n- **primary** the accent colour, for a note that must be seen",
+              "fieldName": "emphasis"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "A quiet note with a leading rule, read as an aside (role=\"note\"): caveats, tips and pointers in prose.",
+          "tagName": "al-callout",
+          "customElement": true,
+          "cssProperties": [
+            {
+              "name": "--al-component-callout-border-color",
+              "description": "Generated hook: border-color of the component. Unset, it renders var(--al-semantic-color-border)."
+            },
+            {
+              "name": "--al-component-callout-border-width",
+              "description": "Generated hook: border-width of the component. Unset, it renders 0 0 0 var(--al-semantic-border-width-md)."
+            },
+            {
+              "name": "--al-component-callout-color",
+              "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-callout-font-family",
+              "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+            },
+            {
+              "name": "--al-component-callout-font-size",
+              "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+            },
+            {
+              "name": "--al-component-callout-font-weight",
+              "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-callout-letter-spacing",
+              "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-callout-line-height",
+              "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+            },
+            {
+              "name": "--al-component-callout-padding-inline-start",
+              "description": "Generated hook: padding-inline-start of the component. Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-callout-primary-border-color",
+              "description": "Generated hook: border-color of the component (primary). Unset, it renders var(--al-semantic-color-content-primary)."
+            },
+            {
+              "name": "--al-component-callout-xs-font-family",
+              "description": "Generated hook: font-family of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-family, var(--al-semantic-typography-body-xs-font-family))."
+            },
+            {
+              "name": "--al-component-callout-xs-font-size",
+              "description": "Generated hook: font-size of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-font-size, var(--al-semantic-typography-body-xs-font-size))."
+            },
+            {
+              "name": "--al-component-callout-xs-font-weight",
+              "description": "Generated hook: font-weight of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-callout-xs-letter-spacing",
+              "description": "Generated hook: letter-spacing of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-callout-xs-line-height",
+              "description": "Generated hook: line-height of the component (xs). Unset, it renders var(--al-recipe-typography-body-xs-line-height, var(--al-semantic-typography-body-xs-line-height))."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALCallout",
+          "declaration": {
+            "name": "ALCallout",
+            "module": "components/callout/callout.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-callout",
+          "declaration": {
+            "name": "ALCallout",
+            "module": "components/callout/callout.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALCallout",
+            "module": "components/callout/callout.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/candlestick-chart/candlestick-chart.ts",
       "declarations": [
         {
@@ -8776,6 +8938,249 @@
     },
     {
       "kind": "javascript-module",
+      "path": "components/code-block/code-block.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A block of code: an install command, a snippet, a whole page. It renders a\nreal `pre` and `code`, keeps the slotted text's whitespace and scrolls\nsideways instead of wrapping. A `label` names it in a caption above (the\nblock becomes a `figure`), and `hasCopy` adds a copy button that copies the\ncode as it currently reads, even after a script replaces it.\n\nSet `data-al-color-scheme=\"dark\"` on it for a dark block in a light page,\nas on any element. Use `<al-code>` for a literal inside a sentence.",
+          "name": "ALCodeBlock",
+          "slots": [
+            {
+              "description": "The code, as text. Escape `<` and `&` as you would in HTML.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-code-block'"
+            },
+            {
+              "kind": "field",
+              "name": "elementMap",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "copyEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "kickerEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "A caption above the code: its language or what it is (\"Install\", \"HTML\").",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hasCopy",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds a copy button that copies the code as it currently reads.",
+              "attribute": "hasCopy"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md'"
+              },
+              "default": "'md'",
+              "description": "The size of the code. Unset renders the `md` size.\n- **md** (default) code-sm with roomy padding, for a page's main snippet\n- **sm** code-xs with tighter padding, for short snippets in a panel",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "code",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The code's text, refreshed whenever the slotted content changes."
+            },
+            {
+              "kind": "field",
+              "name": "readCode",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<{ value: string }>"
+              },
+              "description": "From the copy button, after the code is written to the clipboard.",
+              "name": "onCopyButtonCopy"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ value: string; error: unknown }>"
+              },
+              "description": "From the copy button, when the write is refused.",
+              "name": "onCopyButtonError"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "A caption above the code: its language or what it is (\"Install\", \"HTML\").",
+              "fieldName": "label"
+            },
+            {
+              "name": "hasCopy",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds a copy button that copies the code as it currently reads.",
+              "fieldName": "hasCopy"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md'"
+              },
+              "default": "'md'",
+              "description": "The size of the code. Unset renders the `md` size.\n- **md** (default) code-sm with roomy padding, for a page's main snippet\n- **sm** code-xs with tighter padding, for short snippets in a panel",
+              "fieldName": "size"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "A block of code on a real pre, with an optional caption label and copy button.",
+          "tagName": "al-code-block",
+          "customElement": true,
+          "cssProperties": [
+            {
+              "name": "--al-component-code-block-background",
+              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-background)."
+            },
+            {
+              "name": "--al-component-code-block-color",
+              "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-code-block-head-gap",
+              "description": "Generated hook: gap of the head part. Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-code-block-head-padding-block",
+              "description": "Generated hook: padding-block of the head part. Unset, it renders var(--al-semantic-space-xs) 0."
+            },
+            {
+              "name": "--al-component-code-block-head-padding-inline",
+              "description": "Generated hook: padding-inline of the head part. Unset, it renders var(--al-semantic-space-lg) var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-code-block-pre-font-family",
+              "description": "Generated hook: font-family of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-font-family, var(--al-semantic-typography-font-family-mono))."
+            },
+            {
+              "name": "--al-component-code-block-pre-font-size",
+              "description": "Generated hook: font-size of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-font-size, var(--al-semantic-typography-font-size-sm))."
+            },
+            {
+              "name": "--al-component-code-block-pre-font-weight",
+              "description": "Generated hook: font-weight of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-code-block-pre-letter-spacing",
+              "description": "Generated hook: letter-spacing of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-code-block-pre-line-height",
+              "description": "Generated hook: line-height of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-line-height, var(--al-semantic-typography-line-height-sm))."
+            },
+            {
+              "name": "--al-component-code-block-pre-padding-block",
+              "description": "Generated hook: padding-block of the pre part. Unset, it renders var(--al-semantic-space-md)."
+            },
+            {
+              "name": "--al-component-code-block-pre-padding-inline",
+              "description": "Generated hook: padding-inline of the pre part. Unset, it renders var(--al-semantic-space-lg)."
+            },
+            {
+              "name": "--al-component-code-block-sm-head-padding-inline",
+              "description": "Generated hook: padding-inline of the head part (sm). Unset, it renders var(--al-semantic-space) var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-font-family",
+              "description": "Generated hook: font-family of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-font-size",
+              "description": "Generated hook: font-size of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-font-weight",
+              "description": "Generated hook: font-weight of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-letter-spacing",
+              "description": "Generated hook: letter-spacing of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-line-height",
+              "description": "Generated hook: line-height of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-padding-block",
+              "description": "Generated hook: padding-block of the pre part (sm). Unset, it renders var(--al-semantic-space)."
+            },
+            {
+              "name": "--al-component-code-block-sm-pre-padding-inline",
+              "description": "Generated hook: padding-inline of the pre part (sm). Unset, it renders var(--al-semantic-space)."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALCodeBlock",
+          "declaration": {
+            "name": "ALCodeBlock",
+            "module": "components/code-block/code-block.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-code-block",
+          "declaration": {
+            "name": "ALCodeBlock",
+            "module": "components/code-block/code-block.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALCodeBlock",
+            "module": "components/code-block/code-block.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "components/code/code.ts",
       "declarations": [
         {
@@ -10465,6 +10870,235 @@
           "declaration": {
             "name": "ALCommandPalette",
             "module": "components/command-palette/command-palette.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/copy-button/copy-button.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Copies a value to the clipboard: a code snippet, a token name, an element's\nmarkup. The button reports the result in its label for two seconds (Copied,\nor Copy failed when the browser refuses), announces it through a polite\nstatus region, and reflects it as `data-copy-state` on the host.\n\nWith `emphasis=\"bare\"` the slotted content is the button (a token name, an\nicon tile), so the content itself copies and stays as it is; the result is\nannounced and reflected but not written over it.",
+          "name": "ALCopyButton",
+          "slots": [
+            {
+              "description": "With `emphasis=\"bare\"`, the content that is the button. Unused otherwise.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-copy-button'"
+            },
+            {
+              "kind": "field",
+              "name": "elementMap",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "buttonEl",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "resetTimer",
+              "type": {
+                "text": "ReturnType<typeof setTimeout> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The text written to the clipboard.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy'",
+              "description": "The button's text at rest. With `emphasis=\"bare\"` the slotted content names the button instead.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "copiedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "The label while the copy is reported, and what the status region announces.",
+              "attribute": "copiedLabel"
+            },
+            {
+              "kind": "field",
+              "name": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy failed'",
+              "description": "The label and announcement when the browser refuses the write.",
+              "attribute": "failedLabel"
+            },
+            {
+              "kind": "field",
+              "name": "emphasis",
+              "type": {
+                "text": "'tertiary' | 'bare'"
+              },
+              "default": "'tertiary'",
+              "description": "The button's weight.\n- **tertiary** (default) a small labelled button, beside a code block\n- **bare** no chrome: the slotted content is the button",
+              "attribute": "emphasis"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md'"
+              },
+              "default": "'sm'",
+              "description": "The button's size, as `al-button`'s.",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "copyState",
+              "type": {
+                "text": "'idle' | 'copied' | 'failed'"
+              },
+              "privacy": "private",
+              "default": "'idle'"
+            },
+            {
+              "kind": "method",
+              "name": "copy",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              },
+              "description": "Write `value` to the clipboard and report the result. Resolves true on success."
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<{ value: string }>"
+              },
+              "description": "Fired after the value is written to the clipboard.",
+              "name": "onCopyButtonCopy"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<{ value: string; error: unknown }>"
+              },
+              "description": "Fired when the clipboard write is refused or unavailable.",
+              "name": "onCopyButtonError"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The text written to the clipboard.",
+              "fieldName": "value"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy'",
+              "description": "The button's text at rest. With `emphasis=\"bare\"` the slotted content names the button instead.",
+              "fieldName": "label"
+            },
+            {
+              "name": "copiedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copied'",
+              "description": "The label while the copy is reported, and what the status region announces.",
+              "fieldName": "copiedLabel"
+            },
+            {
+              "name": "failedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Copy failed'",
+              "description": "The label and announcement when the browser refuses the write.",
+              "fieldName": "failedLabel"
+            },
+            {
+              "name": "emphasis",
+              "type": {
+                "text": "'tertiary' | 'bare'"
+              },
+              "default": "'tertiary'",
+              "description": "The button's weight.\n- **tertiary** (default) a small labelled button, beside a code block\n- **bare** no chrome: the slotted content is the button",
+              "fieldName": "emphasis"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md'"
+              },
+              "default": "'sm'",
+              "description": "The button's size, as `al-button`'s.",
+              "fieldName": "size"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "Copies a value to the clipboard and reports Copied or Copy failed, in its label and to assistive technology.",
+          "tagName": "al-copy-button",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALCopyButton",
+          "declaration": {
+            "name": "ALCopyButton",
+            "module": "components/copy-button/copy-button.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-copy-button",
+          "declaration": {
+            "name": "ALCopyButton",
+            "module": "components/copy-button/copy-button.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALCopyButton",
+            "module": "components/copy-button/copy-button.ts"
           }
         }
       ]
@@ -12239,6 +12873,303 @@
           "declaration": {
             "name": "ALDelta",
             "module": "components/delta/delta.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/description-item/description-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One key/value pair in an `<al-description-list>`: it renders a `dl` holding\nthe `dt` (the `term`) and the `dd` around the slotted value. Its orientation\nand divider come from the list.",
+          "name": "ALDescriptionItem",
+          "slots": [
+            {
+              "description": "The value: text, a number, a code literal, a link.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-description-item'"
+            },
+            {
+              "kind": "field",
+              "name": "term",
+              "type": {
+                "text": "string"
+              },
+              "description": "The term: what the value is.",
+              "attribute": "term"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Set by the list: whether the term sits above or beside the value.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hasDivider",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Set by the list: whether a divider runs under the pair.",
+              "attribute": "hasDivider",
+              "reflects": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "term",
+              "type": {
+                "text": "string"
+              },
+              "description": "The term: what the value is.",
+              "fieldName": "term"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Set by the list: whether the term sits above or beside the value.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "hasDivider",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Set by the list: whether a divider runs under the pair.",
+              "fieldName": "hasDivider"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "One term and its value (dt and dd) inside an al-description-list.",
+          "tagName": "al-description-item",
+          "customElement": true,
+          "cssProperties": [
+            {
+              "name": "--al-component-description-item-border-color-divided",
+              "description": "Generated hook: border-color of the component when divided. Unset, it renders var(--al-semantic-color-border-weak)."
+            },
+            {
+              "name": "--al-component-description-item-border-width-divided",
+              "description": "Generated hook: border-width of the component when divided. Unset, it renders 0 0 var(--al-semantic-border-width)."
+            },
+            {
+              "name": "--al-component-description-item-gap",
+              "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-3xs)."
+            },
+            {
+              "name": "--al-component-description-item-horizontal-gap",
+              "description": "Generated hook: gap of the component (horizontal). Unset, it renders var(--al-semantic-space-sm)."
+            },
+            {
+              "name": "--al-component-description-item-padding-block-divided",
+              "description": "Generated hook: padding-block of the component when divided. Unset, it renders var(--al-semantic-space-xs)."
+            },
+            {
+              "name": "--al-component-description-item-term-color",
+              "description": "Generated hook: color of the term part. Unset, it renders var(--al-semantic-color-content-weak)."
+            },
+            {
+              "name": "--al-component-description-item-term-font-family",
+              "description": "Generated hook: font-family of the term part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+            },
+            {
+              "name": "--al-component-description-item-term-font-size",
+              "description": "Generated hook: font-size of the term part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+            },
+            {
+              "name": "--al-component-description-item-term-font-weight",
+              "description": "Generated hook: font-weight of the term part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-description-item-term-letter-spacing",
+              "description": "Generated hook: letter-spacing of the term part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-description-item-term-line-height",
+              "description": "Generated hook: line-height of the term part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+            },
+            {
+              "name": "--al-component-description-item-value-color",
+              "description": "Generated hook: color of the value part. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-description-item-value-font-family",
+              "description": "Generated hook: font-family of the value part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+            },
+            {
+              "name": "--al-component-description-item-value-font-size",
+              "description": "Generated hook: font-size of the value part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+            },
+            {
+              "name": "--al-component-description-item-value-font-weight",
+              "description": "Generated hook: font-weight of the value part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-description-item-value-letter-spacing",
+              "description": "Generated hook: letter-spacing of the value part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-description-item-value-line-height",
+              "description": "Generated hook: line-height of the value part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALDescriptionItem",
+          "declaration": {
+            "name": "ALDescriptionItem",
+            "module": "components/description-item/description-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-description-item",
+          "declaration": {
+            "name": "ALDescriptionItem",
+            "module": "components/description-item/description-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALDescriptionItem",
+            "module": "components/description-item/description-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/description-list/description-list.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Key/value pairs on real description lists: status counts, a component's\nfacts, a token's properties. Each pair is an `<al-description-item term=\"…\">`\nthat renders its own `dl`, `dt` and `dd` (a `dl` cannot hold a slot), and\nevery item takes the list's `orientation` and `hasDividers`. Items stack in one column; nest them\nin an `<al-layout>` (inside the list) for a grid or a wrapping row.",
+          "name": "ALDescriptionList",
+          "slots": [
+            {
+              "description": "The `al-description-item`s, directly or inside one `al-layout`.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-description-list'"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Where each term sits.\n- **vertical** (default) above its value\n- **horizontal** beside it, the value at the far end of the row",
+              "attribute": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "hasDividers",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Draws a divider under every pair, for a list of rows.",
+              "attribute": "hasDividers"
+            },
+            {
+              "kind": "field",
+              "name": "syncItems",
+              "privacy": "private",
+              "description": "Hand the list's settings to every item, however deep the al-layout nests it."
+            }
+          ],
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Where each term sits.\n- **vertical** (default) above its value\n- **horizontal** beside it, the value at the far end of the row",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "hasDividers",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Draws a divider under every pair, for a list of rows.",
+              "fieldName": "hasDividers"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "Key/value pairs (al-description-item, each a real dl/dt/dd): a term beside or above each value.",
+          "tagName": "al-description-list",
+          "customElement": true,
+          "cssProperties": [
+            {
+              "name": "--al-component-description-list-gap",
+              "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-xs)."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALDescriptionList",
+          "declaration": {
+            "name": "ALDescriptionList",
+            "module": "components/description-list/description-list.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-description-list",
+          "declaration": {
+            "name": "ALDescriptionList",
+            "module": "components/description-list/description-list.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALDescriptionList",
+            "module": "components/description-list/description-list.ts"
           }
         }
       ]
@@ -22877,6 +23808,153 @@
           "declaration": {
             "name": "ALInput",
             "module": "components/input/input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "components/kbd/kbd.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A keyboard key: Enter, Escape, ⌘, an arrow. It renders a real `kbd` element\nas a small key cap that sits in a line of text. Write one per key and put\nthe separator between them as text: `<al-kbd>Ctrl</al-kbd>+<al-kbd>C</al-kbd>`.\n\nUse `<al-code>` for something typed as code, not pressed.",
+          "name": "ALKbd",
+          "slots": [
+            {
+              "description": "The key's name or symbol, as it is printed on the key.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "el",
+              "type": {
+                "text": "string"
+              },
+              "static": true,
+              "default": "'al-kbd'"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "'xs' | 'sm'"
+              },
+              "default": "'xs'",
+              "description": "The size of the key cap. Unset renders the `xs` size, for prose and\nmenus; `sm` sits beside larger text.",
+              "attribute": "size"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "'xs' | 'sm'"
+              },
+              "default": "'xs'",
+              "description": "The size of the key cap. Unset renders the `xs` size, for prose and\nmenus; `sm` sits beside larger text.",
+              "fieldName": "size"
+            }
+          ],
+          "superclass": {
+            "name": "ALElement",
+            "module": "/components/ALElement"
+          },
+          "summary": "An inline keyboard key cap on a real kbd element, for shortcuts in prose, tooltips and menus.",
+          "tagName": "al-kbd",
+          "customElement": true,
+          "cssProperties": [
+            {
+              "name": "--al-component-kbd-background",
+              "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-layer-raised)."
+            },
+            {
+              "name": "--al-component-kbd-border-color",
+              "description": "Generated hook: border-color of the component. Unset, it renders var(--al-semantic-color-border)."
+            },
+            {
+              "name": "--al-component-kbd-border-radius",
+              "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-xs)."
+            },
+            {
+              "name": "--al-component-kbd-border-width",
+              "description": "Generated hook: border-width of the component. Unset, it renders var(--al-semantic-border-width) var(--al-semantic-border-width) var(--al-semantic-border-width-md)."
+            },
+            {
+              "name": "--al-component-kbd-color",
+              "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+            },
+            {
+              "name": "--al-component-kbd-font-family",
+              "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))."
+            },
+            {
+              "name": "--al-component-kbd-font-size",
+              "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))."
+            },
+            {
+              "name": "--al-component-kbd-font-weight",
+              "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-kbd-letter-spacing",
+              "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-kbd-line-height",
+              "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
+            },
+            {
+              "name": "--al-component-kbd-padding-inline",
+              "description": "Generated hook: padding-inline of the component. Unset, it renders var(--al-semantic-space-2xs)."
+            },
+            {
+              "name": "--al-component-kbd-sm-font-family",
+              "description": "Generated hook: font-family of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-font-family, var(--al-semantic-typography-font-family-mono))."
+            },
+            {
+              "name": "--al-component-kbd-sm-font-size",
+              "description": "Generated hook: font-size of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-font-size, var(--al-semantic-typography-font-size-sm))."
+            },
+            {
+              "name": "--al-component-kbd-sm-font-weight",
+              "description": "Generated hook: font-weight of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+            },
+            {
+              "name": "--al-component-kbd-sm-letter-spacing",
+              "description": "Generated hook: letter-spacing of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+            },
+            {
+              "name": "--al-component-kbd-sm-line-height",
+              "description": "Generated hook: line-height of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-line-height, var(--al-semantic-typography-line-height-sm))."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ALKbd",
+          "declaration": {
+            "name": "ALKbd",
+            "module": "components/kbd/kbd.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "al-kbd",
+          "declaration": {
+            "name": "ALKbd",
+            "module": "components/kbd/kbd.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "declaration": {
+            "name": "ALKbd",
+            "module": "components/kbd/kbd.ts"
           }
         }
       ]

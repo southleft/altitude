@@ -1,0 +1,106 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-callout",
+  "name": "Callout",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "A note set apart from the text around it by a rule down its leading edge:\na caveat, a tip, a pointer to where something is explained. It renders with\n`role=\"note\"`, so assistive technology reads it as an aside to the content\nit sits in, not as an alert.\n\nUse `<al-alert>` for a status the reader must act on, and `<al-testimonial>`\nfor a quotation.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "emphasis",
+      "description": "The colour of the rule.\n- **neutral** (default) the border colour\n- **primary** the accent colour, for a note that must be seen",
+      "type": "enum",
+      "rawType": "'neutral' | 'primary'",
+      "values": [
+        "neutral",
+        "primary"
+      ],
+      "default": "'neutral'",
+      "bindings": {
+        "code": {
+          "attribute": "emphasis"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "The size of the note's text. Unset renders the `sm` size.\n- **sm** (default) body-sm, in running text\n- **xs** body-xs, under a panel or a table",
+      "type": "enum",
+      "rawType": "'xs' | 'sm'",
+      "values": [
+        "sm",
+        "xs"
+      ],
+      "default": "'sm'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The note: text, or paragraphs and links."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "emphasis": {
+      "primary": {
+        "border-color": {
+          "code": "--al-semantic-color-content-primary",
+          "figma": "theme/color/content/primary/@"
+        }
+      }
+    },
+    "size": {
+      "xs": {
+        "font-family": {
+          "code": "--al-semantic-typography-body-xs-font-family",
+          "figma": "theme/typography/body/xs/font-family"
+        },
+        "font-size": {
+          "code": "--al-semantic-typography-body-xs-font-size",
+          "figma": "theme/typography/body/xs/font-size"
+        },
+        "line-height": {
+          "code": "--al-semantic-typography-body-xs-line-height",
+          "figma": "theme/typography/body/xs/line-height"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/callout/callout.ts",
+      "tagName": "al-callout",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

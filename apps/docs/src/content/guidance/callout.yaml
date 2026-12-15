@@ -1,0 +1,54 @@
+purpose: >-
+  A quiet note set apart from the text around it by a rule down its leading
+  edge: a caveat, a tip, a pointer to where something is explained. It is read
+  as an aside to the content it sits in, never as an alert.
+
+whenToUse:
+  - >-
+    A caveat or a pointer inside documentation or a panel, such as "the checks
+    re-read this page when it is built".
+  - >-
+    A note in rendered Markdown that would otherwise be written as a
+    blockquote, though it quotes no one.
+
+whenNotToUse:
+  - text: >-
+      A status the reader must act on: an error, a warning, a success.
+    instead: alert
+  - text: >-
+      A quotation from a person.
+    instead: testimonial
+
+dos:
+  - >-
+    Use `size="xs"` under a panel or a table, and the default `sm` in running
+    text.
+  - >-
+    Use `emphasis="primary"` sparingly, for the one note on a page the reader
+    must not skip.
+
+donts:
+  - >-
+    Don't stack callouts; two notes in a row are one note too many.
+  - >-
+    Don't put a heading inside it. A note that needs a heading is a section.
+
+accessibility:
+  - >-
+    It renders with role note, so assistive technology reads it as an aside
+    to the surrounding content.
+
+content:
+  - >-
+    Lead with the point. A note that needs more than two sentences belongs in
+    the text.
+
+sources:
+  - path: libs/al-web-components/components/callout/callout.ts
+    contains: so assistive technology reads it as an aside
+    note: >-
+      The template renders a div with role note.
+  - path: libs/al-web-components/components/callout/callout.ts
+    contains: under a panel or a table
+    note: >-
+      size xs is body-xs; sm, the default, body-sm.

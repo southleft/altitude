@@ -1,0 +1,148 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-copy-button",
+  "name": "Copy Button",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "Copies a value to the clipboard: a code snippet, a token name, an element's\nmarkup. The button reports the result in its label for two seconds (Copied,\nor Copy failed when the browser refuses), announces it through a polite\nstatus region, and reflects it as `data-copy-state` on the host.\n\nWith `emphasis=\"bare\"` the slotted content is the button (a token name, an\nicon tile), so the content itself copies and stays as it is; the result is\nannounced and reflected but not written over it.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "copiedLabel",
+      "description": "The label while the copy is reported, and what the status region announces.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Copied'",
+      "bindings": {
+        "code": {
+          "attribute": "copiedLabel"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "emphasis",
+      "description": "The button's weight.\n- **tertiary** (default) a small labelled button, beside a code block\n- **bare** no chrome: the slotted content is the button",
+      "type": "enum",
+      "rawType": "'tertiary' | 'bare'",
+      "values": [
+        "bare",
+        "tertiary"
+      ],
+      "default": "'tertiary'",
+      "bindings": {
+        "code": {
+          "attribute": "emphasis"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "failedLabel",
+      "description": "The label and announcement when the browser refuses the write.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Copy failed'",
+      "bindings": {
+        "code": {
+          "attribute": "failedLabel"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "label",
+      "description": "The button's text at rest. With `emphasis=\"bare\"` the slotted content names the button instead.",
+      "type": "string",
+      "rawType": "string",
+      "default": "'Copy'",
+      "bindings": {
+        "code": {
+          "attribute": "label"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "The button's size, as `al-button`'s.",
+      "type": "enum",
+      "rawType": "'sm' | 'md'",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "'sm'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "value",
+      "description": "The text written to the clipboard.",
+      "type": "string",
+      "rawType": "string",
+      "default": "''",
+      "bindings": {
+        "code": {
+          "attribute": "value"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "onCopyButtonCopy",
+      "description": "Fired after the value is written to the clipboard."
+    },
+    {
+      "name": "onCopyButtonError",
+      "description": "Fired when the clipboard write is refused or unavailable."
+    }
+  ],
+  "slots": [
+    {
+      "name": "",
+      "description": "With `emphasis=\"bare\"`, the content that is the button. Unused otherwise."
+    }
+  ],
+  "composition": {
+    "renders": [
+      {
+        "tag": "al-button",
+        "evidence": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/copy-button/copy-button.ts",
+      "tagName": "al-copy-button",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

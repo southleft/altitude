@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-code-block.schema.json",
+  "title": "ALCodeBlock (al-code-block)",
+  "description": "A block of code: an install command, a snippet, a whole page. It renders a\nreal `pre` and `code`, keeps the slotted text's whitespace and scrolls\nsideways instead of wrapping. A `label` names it in a caption above (the\nblock becomes a `figure`), and `hasCopy` adds a copy button that copies the\ncode as it currently reads, even after a script replaces it.\n\nSet `data-al-color-scheme=\"dark\"` on it for a dark block in a light page,\nas on any element. Use `<al-code>` for a literal inside a sentence.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-code-block",
+    "className": "ALCodeBlock",
+    "module": "components/code-block/code-block.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The code, as text. Escape `<` and `&` as you would in HTML.",
+        "name": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onCopyButtonCopy",
+        "description": "From the copy button, after the code is written to the clipboard."
+      },
+      {
+        "name": "onCopyButtonError",
+        "description": "From the copy button, when the write is refused."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-code-block-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-background)."
+      },
+      {
+        "name": "--al-component-code-block-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-code-block-head-gap",
+        "description": "Generated hook: gap of the head part. Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-code-block-head-padding-block",
+        "description": "Generated hook: padding-block of the head part. Unset, it renders var(--al-semantic-space-xs) 0."
+      },
+      {
+        "name": "--al-component-code-block-head-padding-inline",
+        "description": "Generated hook: padding-inline of the head part. Unset, it renders var(--al-semantic-space-lg) var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-code-block-pre-font-family",
+        "description": "Generated hook: font-family of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-font-family, var(--al-semantic-typography-font-family-mono))."
+      },
+      {
+        "name": "--al-component-code-block-pre-font-size",
+        "description": "Generated hook: font-size of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-font-size, var(--al-semantic-typography-font-size-sm))."
+      },
+      {
+        "name": "--al-component-code-block-pre-font-weight",
+        "description": "Generated hook: font-weight of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-code-block-pre-letter-spacing",
+        "description": "Generated hook: letter-spacing of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-code-block-pre-line-height",
+        "description": "Generated hook: line-height of the pre part. Unset, it renders var(--al-recipe-typography-code-sm-line-height, var(--al-semantic-typography-line-height-sm))."
+      },
+      {
+        "name": "--al-component-code-block-pre-padding-block",
+        "description": "Generated hook: padding-block of the pre part. Unset, it renders var(--al-semantic-space-md)."
+      },
+      {
+        "name": "--al-component-code-block-pre-padding-inline",
+        "description": "Generated hook: padding-inline of the pre part. Unset, it renders var(--al-semantic-space-lg)."
+      },
+      {
+        "name": "--al-component-code-block-sm-head-padding-inline",
+        "description": "Generated hook: padding-inline of the head part (sm). Unset, it renders var(--al-semantic-space) var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-font-family",
+        "description": "Generated hook: font-family of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-font-size",
+        "description": "Generated hook: font-size of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-font-weight",
+        "description": "Generated hook: font-weight of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-letter-spacing",
+        "description": "Generated hook: letter-spacing of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-line-height",
+        "description": "Generated hook: line-height of the pre part (sm). Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-padding-block",
+        "description": "Generated hook: padding-block of the pre part (sm). Unset, it renders var(--al-semantic-space)."
+      },
+      {
+        "name": "--al-component-code-block-sm-pre-padding-inline",
+        "description": "Generated hook: padding-inline of the pre part (sm). Unset, it renders var(--al-semantic-space)."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-code-block"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "A caption above the code: its language or what it is (\"Install\", \"HTML\").",
+          "type": "string"
+        },
+        "hasCopy": {
+          "description": "Adds a copy button that copies the code as it currently reads.",
+          "type": "boolean"
+        },
+        "size": {
+          "description": "The size of the code. Unset renders the `md` size.\n- **md** (default) code-sm with roomy padding, for a page's main snippet\n- **sm** code-xs with tighter padding, for short snippets in a panel",
+          "type": "string",
+          "enum": [
+            "sm",
+            "md"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

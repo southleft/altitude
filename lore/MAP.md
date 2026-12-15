@@ -64,9 +64,13 @@ graph LR
   subgraph features["Features"]
     feature_callout_component["feature/callout-component"]:::draft
     feature_card_link_and_header["feature/card-link-and-header"]:::draft
+    feature_code_block_component["feature/code-block-component"]:::draft
     feature_code_component["feature/code-component"]:::draft
+    feature_copy_button_component["feature/copy-button-component"]:::draft
     feature_dek_and_text_components["feature/dek-and-text-components"]:::draft
+    feature_description_list_component["feature/description-list-component"]:::draft
     feature_divider_label["feature/divider-label"]:::draft
+    feature_kbd_component["feature/kbd-component"]:::draft
     feature_layout_outer_spacing["feature/layout-outer-spacing"]:::draft
     feature_rich_text_text_block["feature/rich-text-text-block"]:::draft
     feature_stat_unboxed_variant["feature/stat-unboxed-variant"]:::draft
@@ -168,11 +172,19 @@ graph LR
   concept_recipe --- feature_token_architecture_v3
   feature_callout_component --- component_example_and_site_apps
   feature_card_link_and_header --- component_example_and_site_apps
+  feature_code_block_component --- decision_docs_text_uses_text_components
+  feature_code_block_component --- component_example_and_site_apps
   feature_code_component --> decision_docs_text_uses_text_components
   feature_code_component --- component_example_and_site_apps
+  feature_copy_button_component --- decision_docs_text_uses_text_components
+  feature_copy_button_component --- component_example_and_site_apps
   feature_dek_and_text_components --> decision_docs_text_uses_text_components
   feature_dek_and_text_components --- component_example_and_site_apps
+  feature_description_list_component --- decision_docs_text_uses_text_components
+  feature_description_list_component --- component_example_and_site_apps
   feature_divider_label --- component_example_and_site_apps
+  feature_kbd_component --- decision_docs_text_uses_text_components
+  feature_kbd_component --- component_example_and_site_apps
   feature_layout_outer_spacing --- component_example_and_site_apps
   feature_rich_text_text_block --> decision_docs_text_uses_text_components
   feature_rich_text_text_block --- component_example_and_site_apps

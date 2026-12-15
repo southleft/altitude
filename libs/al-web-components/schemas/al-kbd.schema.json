@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-kbd.schema.json",
+  "title": "ALKbd (al-kbd)",
+  "description": "A keyboard key: Enter, Escape, ⌘, an arrow. It renders a real `kbd` element\nas a small key cap that sits in a line of text. Write one per key and put\nthe separator between them as text: `<al-kbd>Ctrl</al-kbd>+<al-kbd>C</al-kbd>`.\n\nUse `<al-code>` for something typed as code, not pressed.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-kbd",
+    "className": "ALKbd",
+    "module": "components/kbd/kbd.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The key's name or symbol, as it is printed on the key.",
+        "name": ""
+      }
+    ],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-kbd-background",
+        "description": "Generated hook: background-color of the component. Unset, it renders var(--al-semantic-color-layer-raised)."
+      },
+      {
+        "name": "--al-component-kbd-border-color",
+        "description": "Generated hook: border-color of the component. Unset, it renders var(--al-semantic-color-border)."
+      },
+      {
+        "name": "--al-component-kbd-border-radius",
+        "description": "Generated hook: border-radius of the component. Unset, it renders var(--al-semantic-border-radius-xs)."
+      },
+      {
+        "name": "--al-component-kbd-border-width",
+        "description": "Generated hook: border-width of the component. Unset, it renders var(--al-semantic-border-width) var(--al-semantic-border-width) var(--al-semantic-border-width-md)."
+      },
+      {
+        "name": "--al-component-kbd-color",
+        "description": "Generated hook: color of the component. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-kbd-font-family",
+        "description": "Generated hook: font-family of the component. Unset, it renders var(--al-recipe-typography-code-xs-font-family, var(--al-semantic-typography-font-family-mono))."
+      },
+      {
+        "name": "--al-component-kbd-font-size",
+        "description": "Generated hook: font-size of the component. Unset, it renders var(--al-recipe-typography-code-xs-font-size, var(--al-semantic-typography-font-size-xs))."
+      },
+      {
+        "name": "--al-component-kbd-font-weight",
+        "description": "Generated hook: font-weight of the component. Unset, it renders var(--al-recipe-typography-code-xs-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-kbd-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component. Unset, it renders var(--al-recipe-typography-code-xs-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-kbd-line-height",
+        "description": "Generated hook: line-height of the component. Unset, it renders var(--al-recipe-typography-code-xs-line-height, var(--al-semantic-typography-line-height-xs))."
+      },
+      {
+        "name": "--al-component-kbd-padding-inline",
+        "description": "Generated hook: padding-inline of the component. Unset, it renders var(--al-semantic-space-2xs)."
+      },
+      {
+        "name": "--al-component-kbd-sm-font-family",
+        "description": "Generated hook: font-family of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-font-family, var(--al-semantic-typography-font-family-mono))."
+      },
+      {
+        "name": "--al-component-kbd-sm-font-size",
+        "description": "Generated hook: font-size of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-font-size, var(--al-semantic-typography-font-size-sm))."
+      },
+      {
+        "name": "--al-component-kbd-sm-font-weight",
+        "description": "Generated hook: font-weight of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-kbd-sm-letter-spacing",
+        "description": "Generated hook: letter-spacing of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-kbd-sm-line-height",
+        "description": "Generated hook: line-height of the component (sm). Unset, it renders var(--al-recipe-typography-code-sm-line-height, var(--al-semantic-typography-line-height-sm))."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-kbd"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "description": "The size of the key cap. Unset renders the `xs` size, for prose and\nmenus; `sm` sits beside larger text.",
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm"
+          ]
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

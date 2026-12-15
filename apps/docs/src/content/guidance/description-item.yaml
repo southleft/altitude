@@ -1,0 +1,51 @@
+purpose: >-
+  One key/value pair in an al-description-list: it renders a dl holding the
+  term as a dt and the slotted value as a dd. Its orientation and divider come from the
+  list, so a list of items always reads the same way.
+
+whenToUse:
+  - >-
+    Each fact inside an `al-description-list`, with `term` naming the value.
+  - >-
+    A value that is more than text, such as a link, a code literal or a
+    badge, slotted as the dd.
+
+whenNotToUse:
+  - text: >-
+      On its own, outside a list. The list sets every pair's orientation and
+      dividers so they read the same way.
+    instead: description-list
+  - text: >-
+      A label and its input in a form. Fields name themselves.
+    instead: input
+
+dos:
+  - >-
+    Keep the term short; it sits above or beside the value.
+  - >-
+    Set orientation and dividers on the list, once, not on each item.
+
+donts:
+  - >-
+    Don't set `orientation` on an item by hand; the list overwrites it.
+  - >-
+    Don't put a sentence in the term.
+
+accessibility:
+  - >-
+    The term is a dt and the value a dd, so a screen reader announces them as
+    a pair.
+
+content:
+  - >-
+    Write the term as a noun in sentence case, without a colon.
+
+sources:
+  - path: libs/al-web-components/components/description-item/description-item.ts
+    contains: and divider come from the list
+    note: >-
+      Both are set by the parent al-description-list.
+  - path: libs/al-web-components/components/description-item/description-item.ts
+    contains: it renders a `dl` holding
+    note: >-
+      The template renders a dt for the term and a dd around the slot.

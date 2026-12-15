@@ -1,0 +1,97 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-description-item",
+  "name": "Description Item",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "One key/value pair in an `<al-description-list>`: it renders a `dl` holding\nthe `dt` (the `term`) and the `dd` around the slotted value. Its orientation\nand divider come from the list.",
+  "semantics": {
+    "element": null,
+    "role": null
+  },
+  "props": [
+    {
+      "name": "hasDivider",
+      "description": "Set by the list: whether a divider runs under the pair.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "bindings": {
+        "code": {
+          "attribute": "hasDivider"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "orientation",
+      "description": "Set by the list: whether the term sits above or beside the value.",
+      "type": "enum",
+      "rawType": "'vertical' | 'horizontal'",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "'vertical'",
+      "bindings": {
+        "code": {
+          "attribute": "orientation"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "term",
+      "description": "The term: what the value is.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "term"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [
+    {
+      "name": "",
+      "description": "The value: text, a number, a code literal, a link."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [],
+  "anatomySource": "unavailable",
+  "anatomyCase": null,
+  "anatomy": null,
+  "tokens": [],
+  "conditionalBindings": {
+    "orientation": {
+      "horizontal": {
+        "gap": {
+          "code": "--al-semantic-space-sm",
+          "figma": "theme/space/sm"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/description-item/description-item.ts",
+      "tagName": "al-description-item",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

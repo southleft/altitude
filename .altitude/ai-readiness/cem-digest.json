@@ -876,6 +876,47 @@
     ],
     "doNotFlag": []
   },
+  "al-callout": {
+    "tag": "al-callout",
+    "attributes": [
+      {
+        "name": "size",
+        "type": "'xs' | 'sm'",
+        "description": "The size of the note's text. Unset renders the `sm` size.\n- **sm** (default) body-sm, in running text\n- **xs** body-xs, under a panel or a table"
+      },
+      {
+        "name": "emphasis",
+        "type": "'neutral' | 'primary'",
+        "description": "The colour of the rule.\n- **neutral** (default) the border colour\n- **primary** the accent colour, for a note that must be seen"
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The note: text, or paragraphs and links."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-callout-border-color",
+      "--al-component-callout-border-width",
+      "--al-component-callout-color",
+      "--al-component-callout-font-family",
+      "--al-component-callout-font-size",
+      "--al-component-callout-font-weight",
+      "--al-component-callout-letter-spacing",
+      "--al-component-callout-line-height",
+      "--al-component-callout-padding-inline-start",
+      "--al-component-callout-primary-border-color",
+      "--al-component-callout-xs-font-family",
+      "--al-component-callout-xs-font-size",
+      "--al-component-callout-xs-font-weight",
+      "--al-component-callout-xs-letter-spacing",
+      "--al-component-callout-xs-line-height"
+    ],
+    "doNotFlag": []
+  },
   "al-candlestick-chart": {
     "tag": "al-candlestick-chart",
     "attributes": [
@@ -1387,6 +1428,68 @@
       }
     ]
   },
+  "al-code-block": {
+    "tag": "al-code-block",
+    "attributes": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "A caption above the code: its language or what it is (\"Install\", \"HTML\")."
+      },
+      {
+        "name": "hasCopy",
+        "type": "boolean",
+        "description": "Adds a copy button that copies the code as it currently reads."
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md'",
+        "description": "The size of the code. Unset renders the `md` size.\n- **md** (default) code-sm with roomy padding, for a page's main snippet\n- **sm** code-xs with tighter padding, for short snippets in a panel"
+      }
+    ],
+    "events": [
+      {
+        "name": "onCopyButtonCopy",
+        "type": "CustomEvent<{ value: string }>",
+        "description": "From the copy button, after the code is written to the clipboard."
+      },
+      {
+        "name": "onCopyButtonError",
+        "type": "CustomEvent<{ value: string; error: unknown }>",
+        "description": "From the copy button, when the write is refused."
+      }
+    ],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The code, as text. Escape `<` and `&` as you would in HTML."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-code-block-background",
+      "--al-component-code-block-color",
+      "--al-component-code-block-head-gap",
+      "--al-component-code-block-head-padding-block",
+      "--al-component-code-block-head-padding-inline",
+      "--al-component-code-block-pre-font-family",
+      "--al-component-code-block-pre-font-size",
+      "--al-component-code-block-pre-font-weight",
+      "--al-component-code-block-pre-letter-spacing",
+      "--al-component-code-block-pre-line-height",
+      "--al-component-code-block-pre-padding-block",
+      "--al-component-code-block-pre-padding-inline",
+      "--al-component-code-block-sm-head-padding-inline",
+      "--al-component-code-block-sm-pre-font-family",
+      "--al-component-code-block-sm-pre-font-size",
+      "--al-component-code-block-sm-pre-font-weight",
+      "--al-component-code-block-sm-pre-letter-spacing",
+      "--al-component-code-block-sm-pre-line-height",
+      "--al-component-code-block-sm-pre-padding-block",
+      "--al-component-code-block-sm-pre-padding-inline"
+    ],
+    "doNotFlag": []
+  },
   "al-code": {
     "tag": "al-code",
     "attributes": [
@@ -1710,6 +1813,62 @@
       "--al-component-command-palette-trigger-outline-offset-focus",
       "--al-component-command-palette-trigger-outline-width-focus"
     ],
+    "doNotFlag": []
+  },
+  "al-copy-button": {
+    "tag": "al-copy-button",
+    "attributes": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "The text written to the clipboard."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "The button's text at rest. With `emphasis=\"bare\"` the slotted content names the button instead."
+      },
+      {
+        "name": "copiedLabel",
+        "type": "string",
+        "description": "The label while the copy is reported, and what the status region announces."
+      },
+      {
+        "name": "failedLabel",
+        "type": "string",
+        "description": "The label and announcement when the browser refuses the write."
+      },
+      {
+        "name": "emphasis",
+        "type": "'tertiary' | 'bare'",
+        "description": "The button's weight.\n- **tertiary** (default) a small labelled button, beside a code block\n- **bare** no chrome: the slotted content is the button"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md'",
+        "description": "The button's size, as `al-button`'s."
+      }
+    ],
+    "events": [
+      {
+        "name": "onCopyButtonCopy",
+        "type": "CustomEvent<{ value: string }>",
+        "description": "Fired after the value is written to the clipboard."
+      },
+      {
+        "name": "onCopyButtonError",
+        "type": "CustomEvent<{ value: string; error: unknown }>",
+        "description": "Fired when the clipboard write is refused or unavailable."
+      }
+    ],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "With `emphasis=\"bare\"`, the content that is the button. Unused otherwise."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [],
     "doNotFlag": []
   },
   "al-date-picker": {
@@ -2176,6 +2335,81 @@
       "--al-component-delta-sm-font-weight",
       "--al-component-delta-sm-letter-spacing",
       "--al-component-delta-sm-line-height"
+    ],
+    "doNotFlag": []
+  },
+  "al-description-item": {
+    "tag": "al-description-item",
+    "attributes": [
+      {
+        "name": "term",
+        "type": "string",
+        "description": "The term: what the value is."
+      },
+      {
+        "name": "orientation",
+        "type": "'vertical' | 'horizontal'",
+        "description": "Set by the list: whether the term sits above or beside the value."
+      },
+      {
+        "name": "hasDivider",
+        "type": "boolean",
+        "description": "Set by the list: whether a divider runs under the pair."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The value: text, a number, a code literal, a link."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-description-item-border-color-divided",
+      "--al-component-description-item-border-width-divided",
+      "--al-component-description-item-gap",
+      "--al-component-description-item-horizontal-gap",
+      "--al-component-description-item-padding-block-divided",
+      "--al-component-description-item-term-color",
+      "--al-component-description-item-term-font-family",
+      "--al-component-description-item-term-font-size",
+      "--al-component-description-item-term-font-weight",
+      "--al-component-description-item-term-letter-spacing",
+      "--al-component-description-item-term-line-height",
+      "--al-component-description-item-value-color",
+      "--al-component-description-item-value-font-family",
+      "--al-component-description-item-value-font-size",
+      "--al-component-description-item-value-font-weight",
+      "--al-component-description-item-value-letter-spacing",
+      "--al-component-description-item-value-line-height"
+    ],
+    "doNotFlag": []
+  },
+  "al-description-list": {
+    "tag": "al-description-list",
+    "attributes": [
+      {
+        "name": "orientation",
+        "type": "'vertical' | 'horizontal'",
+        "description": "Where each term sits.\n- **vertical** (default) above its value\n- **horizontal** beside it, the value at the far end of the row"
+      },
+      {
+        "name": "hasDividers",
+        "type": "boolean",
+        "description": "Draws a divider under every pair, for a list of rows."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The `al-description-item`s, directly or inside one `al-layout`."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-description-list-gap"
     ],
     "doNotFlag": []
   },
@@ -4088,6 +4322,43 @@
       "--al-component-input-optional-font-weight",
       "--al-component-input-optional-letter-spacing",
       "--al-component-input-optional-line-height"
+    ],
+    "doNotFlag": []
+  },
+  "al-kbd": {
+    "tag": "al-kbd",
+    "attributes": [
+      {
+        "name": "size",
+        "type": "'xs' | 'sm'",
+        "description": "The size of the key cap. Unset renders the `xs` size, for prose and\nmenus; `sm` sits beside larger text."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "(default)",
+        "description": "The key's name or symbol, as it is printed on the key."
+      }
+    ],
+    "cssParts": [],
+    "cssProperties": [
+      "--al-component-kbd-background",
+      "--al-component-kbd-border-color",
+      "--al-component-kbd-border-radius",
+      "--al-component-kbd-border-width",
+      "--al-component-kbd-color",
+      "--al-component-kbd-font-family",
+      "--al-component-kbd-font-size",
+      "--al-component-kbd-font-weight",
+      "--al-component-kbd-letter-spacing",
+      "--al-component-kbd-line-height",
+      "--al-component-kbd-padding-inline",
+      "--al-component-kbd-sm-font-family",
+      "--al-component-kbd-sm-font-size",
+      "--al-component-kbd-sm-font-weight",
+      "--al-component-kbd-sm-letter-spacing",
+      "--al-component-kbd-sm-line-height"
     ],
     "doNotFlag": []
   },

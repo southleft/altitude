@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://southleft.com/altitude/al-description-item.schema.json",
+  "title": "ALDescriptionItem (al-description-item)",
+  "description": "One key/value pair in an `<al-description-list>`: it renders a `dl` holding\nthe `dt` (the `term`) and the `dd` around the slotted value. Its orientation\nand divider come from the list.",
+  "type": "object",
+  "altitude": {
+    "tagName": "al-description-item",
+    "className": "ALDescriptionItem",
+    "module": "components/description-item/description-item.ts",
+    "migration": {
+      "state": "scoped-complete",
+      "react19": true,
+      "headless": false,
+      "ssr": false
+    },
+    "slots": [
+      {
+        "description": "The value: text, a number, a code literal, a link.",
+        "name": ""
+      }
+    ],
+    "events": [],
+    "cssParts": [],
+    "cssProperties": [
+      {
+        "name": "--al-component-description-item-border-color-divided",
+        "description": "Generated hook: border-color of the component when divided. Unset, it renders var(--al-semantic-color-border-weak)."
+      },
+      {
+        "name": "--al-component-description-item-border-width-divided",
+        "description": "Generated hook: border-width of the component when divided. Unset, it renders 0 0 var(--al-semantic-border-width)."
+      },
+      {
+        "name": "--al-component-description-item-gap",
+        "description": "Generated hook: gap of the component. Unset, it renders var(--al-semantic-space-3xs)."
+      },
+      {
+        "name": "--al-component-description-item-horizontal-gap",
+        "description": "Generated hook: gap of the component (horizontal). Unset, it renders var(--al-semantic-space-sm)."
+      },
+      {
+        "name": "--al-component-description-item-padding-block-divided",
+        "description": "Generated hook: padding-block of the component when divided. Unset, it renders var(--al-semantic-space-xs)."
+      },
+      {
+        "name": "--al-component-description-item-term-color",
+        "description": "Generated hook: color of the term part. Unset, it renders var(--al-semantic-color-content-weak)."
+      },
+      {
+        "name": "--al-component-description-item-term-font-family",
+        "description": "Generated hook: font-family of the term part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-description-item-term-font-size",
+        "description": "Generated hook: font-size of the term part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-description-item-term-font-weight",
+        "description": "Generated hook: font-weight of the term part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-description-item-term-letter-spacing",
+        "description": "Generated hook: letter-spacing of the term part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-description-item-term-line-height",
+        "description": "Generated hook: line-height of the term part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      },
+      {
+        "name": "--al-component-description-item-value-color",
+        "description": "Generated hook: color of the value part. Unset, it renders var(--al-semantic-color-content)."
+      },
+      {
+        "name": "--al-component-description-item-value-font-family",
+        "description": "Generated hook: font-family of the value part. Unset, it renders var(--al-recipe-typography-body-sm-font-family, var(--al-semantic-typography-body-sm-font-family))."
+      },
+      {
+        "name": "--al-component-description-item-value-font-size",
+        "description": "Generated hook: font-size of the value part. Unset, it renders var(--al-recipe-typography-body-sm-font-size, var(--al-semantic-typography-body-sm-font-size))."
+      },
+      {
+        "name": "--al-component-description-item-value-font-weight",
+        "description": "Generated hook: font-weight of the value part. Unset, it renders var(--al-recipe-typography-body-sm-regular-font-weight, var(--al-semantic-typography-font-weight-regular))."
+      },
+      {
+        "name": "--al-component-description-item-value-letter-spacing",
+        "description": "Generated hook: letter-spacing of the value part. Unset, it renders var(--al-recipe-typography-body-sm-regular-letter-spacing, var(--al-semantic-typography-letter-spacing-normal))."
+      },
+      {
+        "name": "--al-component-description-item-value-line-height",
+        "description": "Generated hook: line-height of the value part. Unset, it renders var(--al-recipe-typography-body-sm-line-height, var(--al-semantic-typography-body-sm-line-height))."
+      }
+    ]
+  },
+  "properties": {
+    "tagName": {
+      "const": "al-description-item"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "description": "The term: what the value is.",
+          "type": "string"
+        },
+        "orientation": {
+          "description": "Set by the list: whether the term sits above or beside the value.",
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "hasDivider": {
+          "description": "Set by the list: whether a divider runs under the pair.",
+          "type": "boolean"
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "tagName"
+  ]
+}

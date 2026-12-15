@@ -1,8 +1,8 @@
 ---
 title: Callout component
 status: draft
-stage: planned
-priority: later
+stage: building
+priority: now
 summary: A left-ruled note/callout component: the docs hand-build the same xs, weak, 2px-rule note in five places (checks, guidance, parity, prose blockquotes).
 implemented_by: []
 code: []
@@ -28,3 +28,4 @@ Five hand-built copies of one left-ruled note on the docs (ChecksPanel, Guidance
 ## Progress
 
 - 2026-12-10: recorded from the docs audit (suggestion, not yet agreed).
+- 2026-12-15: owner chose to build it (gap audit); it also replaces the Markdown blockquotes that are notes, not quotations.

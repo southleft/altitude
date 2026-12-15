@@ -1,0 +1,54 @@
+purpose: >-
+  A keyboard key, such as Enter, Escape, an arrow or a modifier, set as a
+  small key cap inside a line of text. It renders a real kbd element, one per
+  key, with the separator between keys written as text.
+
+whenToUse:
+  - >-
+    Naming a key or a shortcut in prose, such as "press Escape to close", in
+    guidance, help text or a tooltip.
+  - >-
+    Listing the keys a command palette or menu item responds to.
+
+whenNotToUse:
+  - text: >-
+      Something the reader types as code: a command, a tag, a token. That is a
+      literal, not a key.
+    instead: code
+  - text: >-
+      A button the reader clicks. A key cap is a label, not a control.
+    instead: button
+
+dos:
+  - >-
+    Write one key cap per key and the separator between them as text:
+    Ctrl, then a plus sign, then C.
+  - >-
+    Print the key as it appears on the keyboard (Esc, Enter, the arrow
+    symbol), not a description of it.
+
+donts:
+  - >-
+    Don't put a whole shortcut in one key cap; a reader scans for the keys.
+  - >-
+    Don't use key caps for emphasis or for labels that are not keys.
+
+accessibility:
+  - >-
+    It renders a real kbd element, which assistive technology can identify as
+    keyboard input.
+
+content:
+  - >-
+    Match the platform the reader is on where the keys differ, and say which
+    platform when both appear.
+
+sources:
+  - path: libs/al-web-components/components/kbd/kbd.ts
+    contains: It renders a real `kbd` element
+    note: >-
+      The template renders a kbd around the slot.
+  - path: libs/al-web-components/components/kbd/kbd.ts
+    contains: Write one per key and put
+    note: >-
+      The documented way to write a shortcut.

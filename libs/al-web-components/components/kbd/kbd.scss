@@ -1,0 +1,31 @@
+@use '../../styles/component' as *;
+/*------------------------------------*\
+  #KBD
+\*------------------------------------*/
+
+/**
+ * Kbd: a key cap in the code type role (code-xs by default, code-sm with
+ * size="sm") on the raised layer, with a border and a heavier bottom edge,
+ * as the command palette draws its keys.
+ */
+@layer al.component {
+  :host {
+    display: inline-block;
+  }
+
+  .al-c-kbd {
+    @include al-recipe-typography-code-xs;
+    color: var(--al-semantic-color-content);
+    background-color: var(--al-semantic-color-layer-raised);
+    border-width: var(--al-semantic-border-width) var(--al-semantic-border-width) var(--al-semantic-border-width-md);
+    border-style: solid;
+    border-color: var(--al-semantic-color-border);
+    border-radius: var(--al-semantic-border-radius-xs);
+    padding-inline: var(--al-semantic-space-2xs);
+    white-space: nowrap;
+  }
+
+  .al-c-kbd--sm {
+    @include al-recipe-typography-code-sm;
+  }
+}

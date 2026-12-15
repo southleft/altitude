@@ -5,7 +5,7 @@ count below is read from a committed artifact, and `node scripts/build-agent-ski
 --check` (`pnpm run check:skills`) fails when this file has drifted from them. See
 `SKILL.md` for what to do with this and why only this much is generated.
 
-## Component roster (118)
+## Component roster (124)
 
 One entry per custom element, from .altitude/ai-readiness/cem-digest.json (itself generated from
 `libs/al-web-components/custom-elements.json`). Names only — an attribute, slot,
@@ -72,6 +72,11 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - slots: before, after
   - events: onCalendarChange
   - parts: none
+- `al-callout`
+  - attrs: size, emphasis
+  - slots: (default)
+  - events: none
+  - parts: none
 - `al-candlestick-chart`
   - attrs: xKey, xType, series, openKey, highKey, lowKey, closeKey, volumeKey, hasVolume, volumeFormat, data, xLabel, xFormat, size, valueMin, valueMax, valueFormat, locale, heading, headingTagName, description, isTableVisible
   - slots: actions, empty
@@ -102,6 +107,11 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - slots: (default)
   - events: none
   - parts: none
+- `al-code-block`
+  - attrs: label, hasCopy, size
+  - slots: (default)
+  - events: onCopyButtonCopy, onCopyButtonError
+  - parts: none
 - `al-combobox`
   - attrs: items, filterMode, fieldId, label, hideLabel, value, selectedValue, placeholder, noResultsText, clearButtonText, isActiveDropdown, position, align, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError
   - slots: field-note, error
@@ -111,6 +121,11 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - attrs: actions, isActive, enableShortcut, placeholder, emptyText, dialogLabel, ariaLabel, searchLabel, transitionDelay
   - slots: trigger, (default)
   - events: onCommandPaletteOpen, onCommandPaletteClose, onCommandPaletteAction
+  - parts: none
+- `al-copy-button`
+  - attrs: value, label, copiedLabel, failedLabel, emphasis, size
+  - slots: (default)
+  - events: onCopyButtonCopy, onCopyButtonError
   - parts: none
 - `al-date-picker`
   - attrs: fieldId, label, hideLabel, name, value, placeholder, fieldNote, errorNote, ariaDescribedBy, isRequired, isOptional, isDisabled, isError, isActive, selectedDate, setActiveDate, isoFormat, dateFormat, disabledMinDate, disabledMaxDate, multiYear, previousButtonText, nextButtonText, isDayShortHand, startOnMonday
@@ -130,6 +145,16 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
 - `al-delta`
   - attrs: value, trend, isPolarityInverted, size, trendLabel
   - slots: none
+  - events: none
+  - parts: none
+- `al-description-item`
+  - attrs: term, orientation, hasDivider
+  - slots: (default)
+  - events: none
+  - parts: none
+- `al-description-list`
+  - attrs: orientation, hasDividers
+  - slots: (default)
   - events: none
   - parts: none
 - `al-dialog`
@@ -386,6 +411,11 @@ AI-readiness eval fixtures (`status: "eval-fixture"`) — never use, recommend o
   - attrs: fieldId, label, hideLabel, name, value, fieldNote, errorNote, min, max, ariaDescribedBy, isRequired, isDisabled, isReadonly, placeholder, isError, count, step, variant
   - slots: field-note, error
   - events: onInputStepperChange
+  - parts: none
+- `al-kbd`
+  - attrs: size
+  - slots: (default)
+  - events: none
   - parts: none
 - `al-kicker`
   - attrs: size, isBold, emphasis, decoration
