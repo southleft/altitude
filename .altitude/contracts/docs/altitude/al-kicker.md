@@ -14,11 +14,12 @@ above, and `<al-badge>` for a status.
 
 No Figma component set is mapped for `al-kicker` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
 
-## Props (3)
+## Props (4)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `decoration` | enum | `brackets`, `slashes` | — | — |
+| `emphasis` | enum | `neutral`, `primary` | `'neutral'` | — |
 | `isBold` | boolean | — | — | — |
 | `size` | enum | `sm`, `xs` | `'sm'` | — |
 
@@ -30,6 +31,12 @@ Marks drawn around the label, in the kicker's own colour and type.
 
 The marks are hidden from assistive technology, so the label is read
 without them. Write the label alone; never type the marks into the text.
+
+#### `emphasis`
+
+The label's colour.
+- **neutral** (default) the weak content colour, quiet beside its title
+- **primary** the accent colour, for a kicker that leads a section
 
 #### `isBold`
 
@@ -73,6 +80,14 @@ _No events declared._
 Anatomy was not measured when this contract was authored (`anatomySource: "unavailable"`) — see `.altitude/contracts/README.md` § Anatomy availability is best-effort. No root-level token table to show.
 
 ## Conditional token bindings (T18 — derived from this component's own `.scss`)
+
+### Per-`emphasis`
+
+#### `primary`
+
+| CSS property | Code token | Figma variable |
+| --- | --- | --- |
+| color | `--al-semantic-color-content-primary` | `theme/color/content/primary/@` |
 
 ### Per-`size`
 

@@ -37,6 +37,9 @@ dos:
     the default `sm` beside a section title. A kicker is semibold; add
     `isBold` only where one must stand out, for the role's bold weight.
   - >-
+    Use `emphasis="primary"` for the accent colour, on a kicker that leads a
+    section; leave it `neutral` (the default) beside a quieter title.
+  - >-
     Use `decoration` for the marks around a label: `brackets` draws
     `<label>` (the Southleft form), `slashes` draws `/// label`. The marks
     stay out of the text, so screen readers read the label alone.
@@ -54,7 +57,8 @@ donts:
     marks are not read aloud and change with the component.
   - >-
     Don't style a kicker from page CSS. Its text is in the shadow root; colour,
-    size and weight come from `size`, `isBold` and the component hooks.
+    size and weight come from `emphasis`, `size`, `isBold` and the component
+    hooks.
 
 accessibility:
   - >-
@@ -95,3 +99,8 @@ sources:
     contains: The marks are hidden from assistive technology
     note: >-
       Each mark renders in an aria-hidden span around the slot.
+  - path: libs/al-web-components/components/kicker/kicker.ts
+    contains: the accent colour, for a kicker that leads a section
+    note: >-
+      emphasis="primary" sets the content-primary colour; neutral, the default,
+      the weak content colour.

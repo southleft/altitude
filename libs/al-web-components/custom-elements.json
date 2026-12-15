@@ -22639,6 +22639,16 @@
             },
             {
               "kind": "field",
+              "name": "emphasis",
+              "type": {
+                "text": "'neutral' | 'primary'"
+              },
+              "default": "'neutral'",
+              "description": "The label's colour.\n- **neutral** (default) the weak content colour, quiet beside its title\n- **primary** the accent colour, for a kicker that leads a section",
+              "attribute": "emphasis"
+            },
+            {
+              "kind": "field",
               "name": "decoration",
               "type": {
                 "text": "'brackets' | 'slashes'"
@@ -22664,6 +22674,15 @@
               },
               "description": "Renders the label bold. A kicker is semibold by default; bold sets the\nkicker role's bold weight.",
               "fieldName": "isBold"
+            },
+            {
+              "name": "emphasis",
+              "type": {
+                "text": "'neutral' | 'primary'"
+              },
+              "default": "'neutral'",
+              "description": "The label's colour.\n- **neutral** (default) the weak content colour, quiet beside its title\n- **primary** the accent colour, for a kicker that leads a section",
+              "fieldName": "emphasis"
             },
             {
               "name": "decoration",

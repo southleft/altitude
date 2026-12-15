@@ -68,7 +68,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 <Shell context={context} title={site.name} active="overview">
   <div class="topbar">
     <span>{site.fullName.toUpperCase()}</span>
-    <al-kicker size="xs" class="kicker--primary">{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</al-kicker>
+    <al-kicker emphasis="primary" size="xs">{registry.count} COMPONENTS — 2 THEMES — {tierCount} TOKEN TIERS</al-kicker>
     <span>BY {SITE.vendor}</span>
   </div>
 
@@ -90,7 +90,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     <span class="blueprint__tick blueprint__tick--br">+</span>
     <al-layout variant="grid" noCollapse class="hero__grid">
       <div>
-        <al-kicker class="kicker--primary" decoration="slashes">DOCUMENTATION SITE</al-kicker>
+        <al-kicker emphasis="primary" decoration="slashes">DOCUMENTATION SITE</al-kicker>
         <al-heading tagName="h1" variant="display-lg" isBold class="hero-title">
           Design at {site.name.toLowerCase()}<span class="accent">.</span>
         </al-heading>
@@ -144,7 +144,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   {
     registry.scope.scoped && (
       <div class="stack-56">
-        <al-kicker class="sect-kicker kicker--primary" decoration="slashes">SCOPE</al-kicker>
+        <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">SCOPE</al-kicker>
         <al-heading tagName="h2" variant="lg" isBold class="sect-title">
           {registry.count} of {COMPONENT_COUNT}.
         </al-heading>
@@ -160,7 +160,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
   }
 
   <div class="stack-56">
-    <al-kicker class="sect-kicker kicker--primary" decoration="slashes">ATOMIC BY DESIGN</al-kicker>
+    <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">ATOMIC BY DESIGN</al-kicker>
     <al-heading tagName="h2" variant="lg" isBold class="sect-title sect-title--roomy">
       Foundations make atoms. Atoms make molecules. Molecules make organisms.
     </al-heading>
@@ -171,7 +171,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
 <al-card>
             <div class="tier-cards__head">
               <al-kicker size="xs">{String(i + 1).padStart(2, '0')}</al-kicker>
-              <al-kicker size="xs" class="kicker--primary">{tier.count} COMPONENTS</al-kicker>
+              <al-kicker emphasis="primary" size="xs">{tier.count} COMPONENTS</al-kicker>
             </div>
             <div class="tier-cards__glyph" data-tier={tier.id} />
             <div class="t-heading-sm">{tier.label.charAt(0) + tier.label.slice(1).toLowerCase()}</div>
@@ -195,7 +195,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
     panels reading as isolated warnings.
   -->
   <div class="stack-56">
-    <al-kicker class="sect-kicker kicker--primary" decoration="slashes">SYSTEM STATUS</al-kicker>
+    <al-kicker emphasis="primary" class="sect-kicker" decoration="slashes">SYSTEM STATUS</al-kicker>
     <al-heading tagName="h2" variant="lg" isBold class="sect-title">Measured, not asserted.</al-heading>
     <p class="t-body-md sect-lede sect-lede--roomy">
       Every number below is generated at build time from the artifact that produced it — the Figma
@@ -209,7 +209,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
           <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
             <div class="tier-cards__head">
               <al-kicker size="xs">FIGMA PARITY</al-kicker>
-              <al-kicker size="xs" class="kicker--primary">{total.projectName.toUpperCase()}</al-kicker>
+              <al-kicker emphasis="primary" size="xs">{total.projectName.toUpperCase()}</al-kicker>
             </div>
             <dl class="status-card__rows">
               {Object.entries(total.counts)
@@ -242,7 +242,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
           <al-kicker size="xs">BRAND</al-kicker>
-          <al-kicker size="xs" class="kicker--primary">{project.brand.toUpperCase()}</al-kicker>
+          <al-kicker emphasis="primary" size="xs">{project.brand.toUpperCase()}</al-kicker>
         </div>
         <dl class="status-card__rows">
           <div>
@@ -267,7 +267,7 @@ const overrides = brandOverrides(project, DEFAULT_PROJECT);
       <div class="hard-card status-card al-u-recipe-surface" data-al-appearance="surface">
         <div class="tier-cards__head">
           <al-kicker size="xs">ACCESSIBILITY</al-kicker>
-          <al-kicker size="xs" class="kicker--primary">
+          <al-kicker emphasis="primary" size="xs">
             {A11Y_REPORT.available ? `AXE ${A11Y_REPORT.source.axeVersion}` : 'NOT MEASURED'}
           </al-kicker>
         </div>

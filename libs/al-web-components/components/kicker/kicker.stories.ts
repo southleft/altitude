@@ -15,6 +15,7 @@ const meta = {
   parameters: { status: { type: 'beta' } },
   argTypes: {
     size: { control: 'select', options: ['sm', 'xs'] },
+    emphasis: { control: 'select', options: ['neutral', 'primary'] },
     decoration: { control: 'select', options: [undefined, 'brackets', 'slashes'] },
     isBold: { control: 'boolean' }
   },
@@ -31,6 +32,8 @@ export const ExtraSmall = { args: { size: 'xs' } };
 export const Brackets = { args: { decoration: 'brackets' } };
 
 export const Slashes = { args: { decoration: 'slashes' } };
+
+export const Primary = { args: { emphasis: 'primary' } };
 
 /** The kicker's job: an eyebrow over the title it labels. */
 export const OverAHeading = {

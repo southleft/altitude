@@ -139,7 +139,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="when-to-use">
-            <al-kicker size="xs" class="guidance__label guidance__label--yes">WHEN TO USE</al-kicker>
+            <al-kicker emphasis="primary" size="xs" class="guidance__label guidance__label--yes">WHEN TO USE</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.whenToUse.map((item) => (
                 <li set:html={inline(item)} />
@@ -165,7 +165,7 @@ const SINGLE = g
 
         <al-layout variant="grid" columns={2} align="start" class="guidance__pair">
           <div class="guidance__block" data-guidance-section="dos">
-            <al-kicker size="xs" class="guidance__label guidance__label--yes">DO</al-kicker>
+            <al-kicker emphasis="primary" size="xs" class="guidance__label guidance__label--yes">DO</al-kicker>
             <ul class="guidance__list guidance__list--yes">
               {g.dos.map((item) => (
                 <li set:html={inline(item)} />
@@ -244,9 +244,6 @@ const SINGLE = g
     margin: 0;
   }
 
-  .guidance-head__meta {
-    --al-component-kicker-color: var(--al-semantic-color-content-weak);
-  }
 
   .guidance-section > .empty-note {
     border-top: 0;
@@ -290,9 +287,6 @@ const SINGLE = g
     margin: 0 0 var(--al-semantic-space-sm);
   }
 
-  .guidance__label--yes {
-    --al-component-kicker-color: var(--al-semantic-color-content-primary);
-  }
 
   .guidance__label--no {
     --al-component-kicker-color: var(--al-semantic-color-content);

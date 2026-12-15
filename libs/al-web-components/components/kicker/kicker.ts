@@ -40,6 +40,14 @@ export class ALKicker extends ALElement {
   accessor isBold: boolean;
 
   /**
+   * The label's colour.
+   * - **neutral** (default) the weak content colour, quiet beside its title
+   * - **primary** the accent colour, for a kicker that leads a section
+   */
+  @property()
+  accessor emphasis: 'neutral' | 'primary' = 'neutral';
+
+  /**
    * Marks drawn around the label, in the kicker's own colour and type.
    * - **brackets** `<label>`, the Southleft kicker form
    * - **slashes** `/// label`, the docs' section kicker
@@ -53,6 +61,7 @@ export class ALKicker extends ALElement {
   render() {
     const componentClassNames = this.componentClassNames('al-c-kicker', {
       'al-c-kicker--xs': this.size === 'xs',
+      'al-c-kicker--primary': this.emphasis === 'primary',
       'al-is-bold': this.isBold
     });
     const mark = (text: string) => html`<span class="al-c-kicker__mark" aria-hidden="true">${text}</span>`;

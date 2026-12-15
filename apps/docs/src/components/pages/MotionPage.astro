@@ -235,11 +235,11 @@ const TIERS = [
         {
           TIERS.map((tier) => (
             <div class="tier-card al-u-recipe-surface" data-al-appearance="surface">
-              <al-kicker size="xs" class="kicker--primary">TIER {tier.id}</al-kicker>
+              <al-kicker emphasis="primary" size="xs">TIER {tier.id}</al-kicker>
               <div class="t-heading-sm tier-card__title">{tier.title}</div>
               <code class="tier-card__where">{tier.where}</code>
               <p class="t-body-sm tier-card__body">{tier.body}</p>
-              <al-kicker size="xs" class="tier-card__count">
+              <al-kicker emphasis="primary" size="xs" class="tier-card__count">
                 {tier.count} {tier.unit}
               </al-kicker>
             </div>
@@ -546,7 +546,7 @@ const TIERS = [
       {
         families.map((family) => (
           <div class="family">
-            <al-kicker size="xs" class="family__head">{family.id.toUpperCase()}</al-kicker>
+            <al-kicker emphasis="primary" size="xs" class="family__head">{family.id.toUpperCase()}</al-kicker>
             {/* ARRANGEMENT IS <al-layout> (R4); .choreo-card stays CSS flex
                 — card internals, not section arrangement. */}
             <al-layout variant="grid" noCollapse class="choreo-grid">
@@ -738,7 +738,7 @@ const TIERS = [
       <div class="usage-wrap">
         <al-layout variant="grid" columns={2} gap="xl" noCollapse class="usage">
           <div>
-            <al-kicker size="xs" class="usage__head">FROM A LIT COMPONENT</al-kicker>
+            <al-kicker emphasis="primary" size="xs" class="usage__head">FROM A LIT COMPONENT</al-kicker>
             <p class="t-body-sm">
               The reactive controller scopes motion to your host, owns its{' '}
               <code>IntersectionObserver</code>, and tears it down in{' '}
@@ -749,7 +749,7 @@ const TIERS = [
             <pre data-al-color-scheme="dark" class="code">{CONTROLLER_SAMPLE}</pre>
           </div>
           <div>
-            <al-kicker size="xs" class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
+            <al-kicker emphasis="primary" size="xs" class="usage__head">FROM ANY JAVASCRIPT</al-kicker>
             <p class="t-body-sm">
               <code>run()</code> never rejects and no-ops on the server.{' '}
               <code>animatePreset()</code> is its single-element complement, using the same timing
@@ -760,7 +760,7 @@ const TIERS = [
         </al-layout>
       </div>
 
-      <al-kicker size="xs" class="usage__head usage__head--spaced">THE ONE PIECE THAT MUST LIVE IN CSS</al-kicker>
+      <al-kicker emphasis="primary" size="xs" class="usage__head usage__head--spaced">THE ONE PIECE THAT MUST LIVE IN CSS</al-kicker>
       <p class="t-body-md motion-lede">
         A mask reveal needs an <code>overflow: hidden</code> wrapper for text to rise out from
         behind — WAAPI can translate the text but it cannot clip it. The wall and the mover have to
@@ -823,9 +823,6 @@ const TIERS = [
     flex: 1;
   }
 
-  .tier-card__count {
-    --al-component-kicker-color: var(--al-semantic-color-content-primary);
-  }
 
   /* ----------------------------------------------------------- axis bar */
 
@@ -1077,7 +1074,6 @@ const TIERS = [
   }
 
   .family__head {
-    --al-component-kicker-color: var(--al-semantic-color-content-primary);
     margin-bottom: var(--al-semantic-space-sm);
   }
 
@@ -1274,7 +1270,6 @@ const TIERS = [
   }
 
   .usage__head {
-    --al-component-kicker-color: var(--al-semantic-color-content-primary);
     margin-bottom: var(--al-semantic-space-sm);
   }
 
