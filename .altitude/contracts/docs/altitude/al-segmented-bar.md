@@ -184,9 +184,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-segmented-bar`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (27)
+## Tokens referenced (26)
 
-`--al-chart-series-color`, `--al-font-size-12`, `--al-font-weight-bold`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-radius-sm`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-dataviz-categorical-1`, `--al-theme-color-dataviz-categorical-2`, `--al-theme-color-focus-ring`, `--al-theme-size-control-sm`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-lg-bold-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-letter-spacing`
+`--al-font-size-12`, `--al-font-weight-bold`, `--al-font-weight-semibold`, `--al-theme-border-radius`, `--al-theme-border-radius-sm`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-border-width-md`, `--al-theme-color-background-transparent-default`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-dataviz-categorical-1`, `--al-theme-color-dataviz-categorical-2`, `--al-theme-color-focus-ring`, `--al-theme-size-control-sm`, `--al-theme-space`, `--al-theme-space-sm`, `--al-theme-space-xs`, `--al-theme-space-xxs`, `--al-theme-typography-body-lg-bold-letter-spacing`, `--al-theme-typography-body-sm-semibold-letter-spacing`, `--al-theme-typography-body-xs`, `--al-theme-typography-body-xs-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-letter-spacing`
 
 ---
 

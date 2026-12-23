@@ -744,6 +744,7 @@ function svgFact(svg) {
       ...(s.opacity !== undefined ? { opacity: s.opacity } : {}),
       ...(s.fillOpacity !== undefined ? { fillOpacity: s.fillOpacity } : {}),
     })),
+    ...(svg.texts?.length ? { texts: svg.texts.map(({ fill, ...rest }) => ({ ...rest, ...(fill ? { fill: paintFact(fill) } : {}) })) } : {}),
     ...(svg.unsupported?.length ? { unsupported: svg.unsupported } : {}),
   };
 }
@@ -1319,7 +1320,8 @@ export function buildAnatomyNode(raw, ctx, isRoot = false, parentRaw = null, cha
   const tokenEntries = Object.entries(raw.tokens ?? {})
     .filter(([cssProp]) => !cssProp.startsWith('margin-') || (margin && margin[MARGIN_SIDES.indexOf(cssProp.slice(7))]))
     .sort(([a], [b]) => a.localeCompare(b));
-  const tokens = Object.fromEntries(tokenEntries.map(([cssProp, suffix]) => [cssProp, tokenBindingFor(suffix)]));
+  // raw.chains: a colour behind a private hook binds the first token it aliases.
+  const tokens = Object.fromEntries(tokenEntries.map(([cssProp, suffix]) => [cssProp, tokenBindingFor(chainTokenName(raw.chains?.[cssProp]) ?? suffix)]));
 
   // Nested-component annotation (spec 2026-08-26-contract-coverage…):
   // measured anatomy flattens shadow boundaries, so a nested al-checkbox
