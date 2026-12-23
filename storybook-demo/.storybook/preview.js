@@ -1,3 +1,7 @@
+// The two page stylesheets, in this order: the project's tokens win over main's. Imported rather than
+// linked, so a static build carries them.
+import '../../libs/al-web-components/styles/main.scss';
+import '../../libs/al-web-components/styles/dist/css/project/altitude.css';
 import { html } from 'lit';
 import { ALTheme } from '../../libs/al-web-components/components/theme/theme';
 

@@ -21,10 +21,6 @@ export default {
     '../../libs/al-web-components/patterns/scratch/*.stories.ts',
   ],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
-  // The two page stylesheets, from whichever checkout this folder sits in.
-  previewHead: (head) => `${head}
-<link rel="stylesheet" href="/@fs${LIBRARY}/styles/main.scss" />
-<link rel="stylesheet" href="/@fs${LIBRARY}/styles/dist/css/project/altitude.css" />`,
   // Local test pages (patterns/scratch/, git-ignored) are filed under "Live demos/…",
   // whatever title they declare: "Patterns/Route Code" -> "Live demos/Route Code".
   experimental_indexers: async (existing) =>
