@@ -27,7 +27,9 @@ AGENTS.md.
 
 ## Figma
 
-No Figma component set is mapped for `al-footer` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Footer**
+- Node id: not pinned (`nodeId: null`) — resolve this set by **NAME** via the parity manifest (`.altitude/figma-sync/parity-manifest.json`) or the `altitude_check_parity` MCP tool at need. Node ids for by-name-mapped components are re-minted when their Figma page is rebuilt, so a value hard-coded here would go stale — see `.altitude/PARITY.md`.
+- File: https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/
 
 ## Props (0)
 
@@ -81,9 +83,9 @@ This component's `.scss` has no BEM modifier classes and no nested pseudo-class/
 - Tag: `al-footer`
 - Workspace: `@southleft/al-web-components`
 
-## Tokens referenced (20)
+## Tokens referenced (21)
 
-`--al-font-weight-semibold`, `--al-list-item-link-padding-inline-start`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-default`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xs`, `--al-theme-space-xxl`, `--al-theme-space-xxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-semibold-letter-spacing`
+`--al-font-weight-semibold`, `--al-list-item-link-padding-inline-start`, `--al-theme-border-radius-xs`, `--al-theme-border-width`, `--al-theme-color-border-neutral-default`, `--al-theme-color-content-neutral-default`, `--al-theme-color-content-neutral-weak`, `--al-theme-color-content-primary-default`, `--al-theme-space`, `--al-theme-space-lg`, `--al-theme-space-xs`, `--al-theme-space-xxl`, `--al-theme-space-xxs`, `--al-theme-space-xxxs`, `--al-theme-typography-body-md`, `--al-theme-typography-body-md-letter-spacing`, `--al-theme-typography-body-sm`, `--al-theme-typography-body-sm-letter-spacing`, `--al-theme-typography-body-xs-semibold-letter-spacing`, `--al-theme-typography-heading-sm`, `--al-theme-typography-heading-sm-semibold-letter-spacing`
 
 ---
 

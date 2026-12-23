@@ -187,6 +187,19 @@ export const INSTANCE_MAP = {
 const molSet = (figmaName, axes, opts = {}) => ({ figmaName, id: null, axes, ...opts });
 
 Object.assign(INSTANCE_MAP, {
+  // Generated 2026-12-23; resolved by name, like the other rebuilt pages.
+  'al-bar-chart': molSet('Bar Chart', {}),
+  'al-candlestick-chart': molSet('Candlestick Chart', {}),
+  'al-delta': molSet('Delta', {}),
+  'al-footer': molSet('Footer', {}),
+  'al-header': molSet('Header', {}),
+  'al-line-chart': molSet('Line Chart', {}),
+  'al-meter': molSet('Meter', {}),
+  'al-segmented-bar': molSet('Segmented Bar', {}),
+  'al-side-nav': molSet('Side Nav', {}),
+  'al-side-nav-item': molSet('Side Nav Item', {}),
+  'al-sparkline': molSet('Sparkline', {}),
+  'al-testimonial': molSet('Testimonial', {}),
   'al-input': molSet('Input',
     (a) => ({
       Label: on(a.hidelabel) ? 'Hidden' : 'Shown',

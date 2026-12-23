@@ -3,7 +3,7 @@
   "figmaFileId": "y83n4o9LOGs74oAoguFcGS",
   "figmaObservedFileId": "y83n4o9LOGs74oAoguFcGS",
   "created": "2026-08-22T03:30:29.826Z",
-  "figmaLastRefreshed": "2026-12-23T16:53:14.566Z",
+  "figmaLastRefreshed": "2026-12-23T16:54:18.537Z",
   "components": {
     "al-accordion-panel": {
       "figma": {
@@ -1483,14 +1483,68 @@
       "figmaCurrentDigest": null
     },
     "al-footer": {
-      "figma": null,
+      "figma": {
+        "name": "Footer",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "b8fe58a47e2965e286bde4d1bbb1919aedee6870",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Breakpoint": {
+            "type": "VARIANT",
+            "options": [
+              "Desktop",
+              "Mobile",
+              "Tablet"
+            ]
+          }
+        },
+        "variants": [
+          "Breakpoint=Desktop",
+          "Breakpoint=Mobile",
+          "Breakpoint=Tablet"
+        ]
+      }
     },
     "al-header": {
-      "figma": null,
+      "figma": {
+        "name": "Header",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null
+      "figmaCurrentDigest": "28970686fe87daf17fd4c34cc57ee4cca459f2a7",
+      "figmaContract": {
+        "props": {
+          "Breakpoint": {
+            "type": "VARIANT",
+            "options": [
+              "Desktop",
+              "Mobile",
+              "Tablet"
+            ]
+          },
+          "Elevated": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "Breakpoint=Desktop, Elevated=No",
+          "Breakpoint=Desktop, Elevated=Yes",
+          "Breakpoint=Mobile, Elevated=No",
+          "Breakpoint=Mobile, Elevated=Yes",
+          "Breakpoint=Tablet, Elevated=No",
+          "Breakpoint=Tablet, Elevated=Yes"
+        ]
+      }
     },
     "al-heading": {
       "figma": {
@@ -2554,7 +2608,7 @@
         "contractVersion": "1.0.0",
         "figmaObserved": true
       },
-      "figmaCurrentDigest": "19820e3d7a1f1b97b5431bcd64e6b594db1ce2de",
+      "figmaCurrentDigest": "9e1a06a44508e7324239c2419ae984a82b9e2153",
       "figmaContract": {
         "props": {
           "Show Label": {
@@ -3189,9 +3243,42 @@
       }
     },
     "al-testimonial": {
-      "figma": null,
-      "lastSync": null,
-      "figmaCurrentDigest": null
+      "figma": {
+        "name": "Testimonial",
+        "nodeId": null
+      },
+      "lastSync": {
+        "date": "2026-12-23T16:54:19.027Z",
+        "codeHash": "aa7b367147c9b30b19467262780d95cbe9ff7db8",
+        "contractDigest": "a23489e2802a3978ba3f3686fe5c295d8f5d875b",
+        "figmaDigest": "d847f177b5751b35ff5165726a78327aea7c7f59",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "0793347f7a75ae0912d629ce16e91f6ecb707f17f93f7e47dbe4628c986df1a2",
+        "contractVersion": "1.0.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-23T16:54:18.643Z",
+          "tolerancePx": 4
+        }
+      },
+      "figmaCurrentDigest": "d847f177b5751b35ff5165726a78327aea7c7f59",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default"
+        ]
+      }
     },
     "al-text-block": {
       "figma": {
@@ -3627,123 +3714,503 @@
       }
     },
     "al-bar-chart": {
-      "figma": null,
+      "figma": {
+        "name": "Bar Chart",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "b9d3df5772e78ca56f6a8fec3b175d8306b8d1df",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Focus"
+            ]
+          },
+          "Orientation": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Horizontal"
+            ]
+          },
+          "Series": {
+            "type": "VARIANT",
+            "options": [
+              "Grouped",
+              "Signed",
+              "Single",
+              "Stacked"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Lg",
+              "Sm"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Orientation=Default, Series=Grouped, Size=Default",
+          "State=Default, Orientation=Default, Series=Grouped, Size=Lg",
+          "State=Default, Orientation=Default, Series=Grouped, Size=Sm",
+          "State=Default, Orientation=Default, Series=Signed, Size=Default",
+          "State=Default, Orientation=Default, Series=Signed, Size=Lg",
+          "State=Default, Orientation=Default, Series=Signed, Size=Sm",
+          "State=Default, Orientation=Default, Series=Single, Size=Default",
+          "State=Default, Orientation=Default, Series=Single, Size=Lg",
+          "State=Default, Orientation=Default, Series=Single, Size=Sm",
+          "State=Default, Orientation=Default, Series=Stacked, Size=Default",
+          "State=Default, Orientation=Default, Series=Stacked, Size=Lg",
+          "State=Default, Orientation=Default, Series=Stacked, Size=Sm",
+          "State=Default, Orientation=Horizontal, Series=Grouped, Size=Default",
+          "State=Default, Orientation=Horizontal, Series=Grouped, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Grouped, Size=Sm",
+          "State=Default, Orientation=Horizontal, Series=Signed, Size=Default",
+          "State=Default, Orientation=Horizontal, Series=Signed, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Signed, Size=Sm",
+          "State=Default, Orientation=Horizontal, Series=Single, Size=Default",
+          "State=Default, Orientation=Horizontal, Series=Single, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Single, Size=Sm",
+          "State=Default, Orientation=Horizontal, Series=Stacked, Size=Default",
+          "State=Default, Orientation=Horizontal, Series=Stacked, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Stacked, Size=Sm",
+          "State=Focus, Orientation=Default, Series=Grouped, Size=Default",
+          "State=Focus, Orientation=Default, Series=Grouped, Size=Lg",
+          "State=Focus, Orientation=Default, Series=Grouped, Size=Sm",
+          "State=Focus, Orientation=Default, Series=Signed, Size=Default",
+          "State=Focus, Orientation=Default, Series=Signed, Size=Lg",
+          "State=Focus, Orientation=Default, Series=Signed, Size=Sm",
+          "State=Focus, Orientation=Default, Series=Single, Size=Default",
+          "State=Focus, Orientation=Default, Series=Single, Size=Lg",
+          "State=Focus, Orientation=Default, Series=Single, Size=Sm",
+          "State=Focus, Orientation=Default, Series=Stacked, Size=Default",
+          "State=Focus, Orientation=Default, Series=Stacked, Size=Lg",
+          "State=Focus, Orientation=Default, Series=Stacked, Size=Sm",
+          "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Default",
+          "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Sm",
+          "State=Focus, Orientation=Horizontal, Series=Signed, Size=Default",
+          "State=Focus, Orientation=Horizontal, Series=Signed, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Signed, Size=Sm",
+          "State=Focus, Orientation=Horizontal, Series=Single, Size=Default",
+          "State=Focus, Orientation=Horizontal, Series=Single, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Single, Size=Sm",
+          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Default",
+          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Sm"
+        ]
+      }
     },
     "al-candlestick-chart": {
-      "figma": null,
+      "figma": {
+        "name": "Candlestick Chart",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "20b067fe11b2bc2a68f9f0a7aef96bb78caedad0",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Focus"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Lg",
+              "Sm"
+            ]
+          },
+          "Volume": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Size=Default, Volume=No",
+          "State=Default, Size=Default, Volume=Yes",
+          "State=Default, Size=Lg, Volume=No",
+          "State=Default, Size=Lg, Volume=Yes",
+          "State=Default, Size=Sm, Volume=No",
+          "State=Default, Size=Sm, Volume=Yes",
+          "State=Focus, Size=Default, Volume=No",
+          "State=Focus, Size=Default, Volume=Yes",
+          "State=Focus, Size=Lg, Volume=No",
+          "State=Focus, Size=Lg, Volume=Yes",
+          "State=Focus, Size=Sm, Volume=No",
+          "State=Focus, Size=Sm, Volume=Yes"
+        ]
+      }
     },
     "al-delta": {
-      "figma": null,
+      "figma": {
+        "name": "Delta",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "ed679da1d8ec97aef37d3e653e2ae45e5e0194a2",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Lg",
+              "Sm"
+            ]
+          },
+          "Trend": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Down",
+              "Up"
+            ]
+          }
+        },
+        "variants": [
+          "Size=Default, Trend=Default",
+          "Size=Default, Trend=Down",
+          "Size=Default, Trend=Up",
+          "Size=Lg, Trend=Default",
+          "Size=Lg, Trend=Down",
+          "Size=Lg, Trend=Up",
+          "Size=Sm, Trend=Default",
+          "Size=Sm, Trend=Down",
+          "Size=Sm, Trend=Up"
+        ]
+      }
     },
     "al-line-chart": {
-      "figma": null,
+      "figma": {
+        "name": "Line Chart",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "d7c41a0a72c33217710d8f07cfbbe7bd61afd28a",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Focus"
+            ]
+          },
+          "Area": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Series": {
+            "type": "VARIANT",
+            "options": [
+              "Multiple",
+              "Single"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Lg",
+              "Sm"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Area=No, Series=Multiple, Size=Default",
+          "State=Default, Area=No, Series=Multiple, Size=Lg",
+          "State=Default, Area=No, Series=Multiple, Size=Sm",
+          "State=Default, Area=No, Series=Single, Size=Default",
+          "State=Default, Area=No, Series=Single, Size=Lg",
+          "State=Default, Area=No, Series=Single, Size=Sm",
+          "State=Default, Area=Yes, Series=Multiple, Size=Default",
+          "State=Default, Area=Yes, Series=Multiple, Size=Lg",
+          "State=Default, Area=Yes, Series=Multiple, Size=Sm",
+          "State=Default, Area=Yes, Series=Single, Size=Default",
+          "State=Default, Area=Yes, Series=Single, Size=Lg",
+          "State=Default, Area=Yes, Series=Single, Size=Sm",
+          "State=Focus, Area=No, Series=Multiple, Size=Default",
+          "State=Focus, Area=No, Series=Multiple, Size=Lg",
+          "State=Focus, Area=No, Series=Multiple, Size=Sm",
+          "State=Focus, Area=No, Series=Single, Size=Default",
+          "State=Focus, Area=No, Series=Single, Size=Lg",
+          "State=Focus, Area=No, Series=Single, Size=Sm",
+          "State=Focus, Area=Yes, Series=Multiple, Size=Default",
+          "State=Focus, Area=Yes, Series=Multiple, Size=Lg",
+          "State=Focus, Area=Yes, Series=Multiple, Size=Sm",
+          "State=Focus, Area=Yes, Series=Single, Size=Default",
+          "State=Focus, Area=Yes, Series=Single, Size=Lg",
+          "State=Focus, Area=Yes, Series=Single, Size=Sm"
+        ]
+      }
     },
     "al-meter": {
-      "figma": null,
-      "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figma": {
+        "name": "Meter",
+        "nodeId": null
+      },
+      "lastSync": {
+        "date": "2026-12-23T16:54:19.027Z",
+        "codeHash": "65637ff54db375b5483d2971bf8ee68fa49f92dd",
+        "contractDigest": "9124e2e4e1af95a31e421bbb18250d64b351abae",
+        "figmaDigest": "e9e37765b07bd976f0ef6355bf5e755462f5d143",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "aa2b6bf173a9abea22a4e16b020b8e00741b5edee1efaf9f34dc672cab89cc78",
+        "contractVersion": "0.1.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-23T16:54:18.643Z",
+          "tolerancePx": 4
+        }
+      },
+      "figmaCurrentDigest": "e9e37765b07bd976f0ef6355bf5e755462f5d143",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "Label": {
+            "type": "VARIANT",
+            "options": [
+              "Hidden",
+              "Shown"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Sm"
+            ]
+          },
+          "Status": {
+            "type": "VARIANT",
+            "options": [
+              "Danger",
+              "Default",
+              "Success",
+              "Warning"
+            ]
+          }
+        },
+        "variants": [
+          "Label=Hidden, Size=Default, Status=Danger",
+          "Label=Hidden, Size=Default, Status=Default",
+          "Label=Hidden, Size=Default, Status=Success",
+          "Label=Hidden, Size=Default, Status=Warning",
+          "Label=Hidden, Size=Sm, Status=Danger",
+          "Label=Hidden, Size=Sm, Status=Default",
+          "Label=Hidden, Size=Sm, Status=Success",
+          "Label=Hidden, Size=Sm, Status=Warning",
+          "Label=Shown, Size=Default, Status=Danger",
+          "Label=Shown, Size=Default, Status=Default",
+          "Label=Shown, Size=Default, Status=Success",
+          "Label=Shown, Size=Default, Status=Warning",
+          "Label=Shown, Size=Sm, Status=Danger",
+          "Label=Shown, Size=Sm, Status=Default",
+          "Label=Shown, Size=Sm, Status=Success",
+          "Label=Shown, Size=Sm, Status=Warning"
+        ]
+      }
     },
     "al-segmented-bar": {
-      "figma": null,
+      "figma": {
+        "name": "Segmented Bar",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "f6f5e459e975540656e8f9274520c3f1eefbef8f",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Focus"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default",
+          "State=Focus"
+        ]
+      }
     },
     "al-side-nav-item": {
-      "figma": null,
+      "figma": {
+        "name": "Side Nav Item",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "0731c877dfddde9f7c450676c138035227a83524",
+      "figmaContract": {
+        "props": {
+          "Text": {
+            "type": "TEXT",
+            "options": null
+          },
+          "State": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Focus",
+              "Hover"
+            ]
+          },
+          "Current": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "State=Default, Current=No",
+          "State=Default, Current=Yes",
+          "State=Focus, Current=No",
+          "State=Focus, Current=Yes",
+          "State=Hover, Current=No",
+          "State=Hover, Current=Yes"
+        ]
+      }
     },
     "al-side-nav": {
-      "figma": null,
+      "figma": {
+        "name": "Side Nav",
+        "nodeId": null
+      },
       "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figmaCurrentDigest": "5392396fc1bbd20bab0722310ac21dc66c6c20a7",
+      "figmaContract": {
+        "props": {
+          "Breakpoint": {
+            "type": "VARIANT",
+            "options": [
+              "Desktop",
+              "Mobile",
+              "Tablet"
+            ]
+          },
+          "Collapsed": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          }
+        },
+        "variants": [
+          "Breakpoint=Desktop, Collapsed=No",
+          "Breakpoint=Desktop, Collapsed=Yes",
+          "Breakpoint=Mobile, Collapsed=No",
+          "Breakpoint=Mobile, Collapsed=Yes",
+          "Breakpoint=Tablet, Collapsed=No",
+          "Breakpoint=Tablet, Collapsed=Yes"
+        ]
+      }
     },
     "al-sparkline": {
-      "figma": null,
-      "lastSync": null,
-      "figmaCurrentDigest": null,
-      "note": "Not yet built in \"Altitude Design System\"."
+      "figma": {
+        "name": "Sparkline",
+        "nodeId": null
+      },
+      "lastSync": {
+        "date": "2026-12-23T16:54:19.027Z",
+        "codeHash": "8eb768e3e64899d6c4e4c93cfc3d55493bd6e8b2",
+        "contractDigest": "4e94ad647abcbf107347a99b4591ef6f2415fffc",
+        "figmaDigest": "502e9127d04312eabe03881317e24f2a0260f343",
+        "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
+        "contractHash": "7edb6a1dddfaf70a0f6f4af40558c292deefb205b414c4af798162df74bfc722",
+        "contractVersion": "0.1.0",
+        "verifiedBy": {
+          "how": "check-parity",
+          "at": "2026-12-23T16:54:18.643Z",
+          "tolerancePx": 4
+        }
+      },
+      "figmaCurrentDigest": "502e9127d04312eabe03881317e24f2a0260f343",
+      "figmaContract": {
+        "props": {
+          "Area": {
+            "type": "VARIANT",
+            "options": [
+              "No",
+              "Yes"
+            ]
+          },
+          "Size": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Md"
+            ]
+          },
+          "Trend": {
+            "type": "VARIANT",
+            "options": [
+              "Default",
+              "Down",
+              "Up"
+            ]
+          }
+        },
+        "variants": [
+          "Area=No, Size=Default, Trend=Default",
+          "Area=No, Size=Default, Trend=Down",
+          "Area=No, Size=Default, Trend=Up",
+          "Area=No, Size=Md, Trend=Default",
+          "Area=No, Size=Md, Trend=Down",
+          "Area=No, Size=Md, Trend=Up",
+          "Area=Yes, Size=Default, Trend=Default",
+          "Area=Yes, Size=Default, Trend=Down",
+          "Area=Yes, Size=Default, Trend=Up",
+          "Area=Yes, Size=Md, Trend=Default",
+          "Area=Yes, Size=Md, Trend=Down",
+          "Area=Yes, Size=Md, Trend=Up"
+        ]
+      }
     }
   },
-  "figmaOnly": [
-    {
-      "name": "Delta",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Delta\" with no mapped code component."
-    },
-    {
-      "name": "Meter",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Meter\" with no mapped code component."
-    },
-    {
-      "name": "Side Nav Item",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Side Nav Item\" with no mapped code component."
-    },
-    {
-      "name": "Sparkline",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Sparkline\" with no mapped code component."
-    },
-    {
-      "name": "Bar Chart",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Bar Chart\" with no mapped code component."
-    },
-    {
-      "name": "Candlestick Chart",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Candlestick Chart\" with no mapped code component."
-    },
-    {
-      "name": "Line Chart",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Line Chart\" with no mapped code component."
-    },
-    {
-      "name": "Segmented Bar",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Segmented Bar\" with no mapped code component."
-    },
-    {
-      "name": "Testimonial",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Testimonial\" with no mapped code component."
-    },
-    {
-      "name": "Footer",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Footer\" with no mapped code component."
-    },
-    {
-      "name": "Header",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Header\" with no mapped code component."
-    },
-    {
-      "name": "Side Nav",
-      "nodeId": null,
-      "note": "Observed on page \"🛠 Side Nav\" with no mapped code component."
-    }
-  ],
-  "updated": "2026-12-23T16:53:14.566Z",
+  "figmaOnly": [],
+  "updated": "2026-12-23T16:54:19.036Z",
   "project": "altitude",
   "figmaFileName": "Altitude Design System"
 }
