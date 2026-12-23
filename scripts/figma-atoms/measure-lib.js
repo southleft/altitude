@@ -988,6 +988,10 @@
         const ccs = getComputedStyle(c);
         if (ccs.display === 'none' || ccs.visibility === 'hidden') continue;
         if (tag === 'g' || tag === 'a') { walk(c); continue; }
+        // A nested <svg> whose viewBox is its own x, y, width and height maps 1:1 onto
+        // the parent's coordinates (the chart clip): walk it like a group.
+        if (tag === 'svg' && (c.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number).join(' ')
+          === ['x', 'y', 'width', 'height'].map((k) => num(c.getAttribute(k))).join(' ')) { walk(c); continue; }
         if (!SVG_SHAPES.has(tag)) { unsupported.push(tag); continue; }
         const d = shapePath(c);
         if (!d) { unsupported.push(tag); continue; }

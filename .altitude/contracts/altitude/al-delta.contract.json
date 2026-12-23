@@ -1,0 +1,2490 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-delta",
+  "name": "Delta",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "An inline signed change: a caret for the direction, the change itself in success or danger\nink, and tabular figures so a column of changes lines up on its decimal places. Use it\nwherever a number moved: a price change in a quote header, a P/L cell in a positions table,\nan index move in a ticker strip, the change under a KPI.\n\n`value` is the text you show, already formatted and signed (\"+0.42%\", \"−$985.50\"). The\ncomponent never parses or formats a number, and `trend` is never inferred from that text.\nColour follows meaning, not direction: up is success ink and down is danger ink until\n`isPolarityInverted` marks a metric where lower is better (cost, latency, churn), which swaps\nonly the colours. `trend=\"none\"` draws no caret and neutral ink.\n\nWhen not to use it:\n- A headline figure with its own label: use `al-stat`, which carries its own trend line.\n- A status that is not a change (Active, Overdue, Low stock): use `al-badge`.\n- How full a quantity is against a range or a limit: use `al-meter`.\n\nAccessibility: the caret is decorative. The direction is a visually hidden word read before\nthe value (\"Up +0.42%\"), so it never depends on colour or on the glyph; `trendLabel`\nreplaces that word, for translation. Whether the change is good or bad is carried by colour\nonly and is not announced, so the value or the text around it has to make that clear.",
+  "semantics": {
+    "element": "span",
+    "role": null
+  },
+  "props": [
+    {
+      "name": "isPolarityInverted",
+      "description": "Marks a metric where a lower number is better, so down reads as success and up as danger.\n\nUse it for cost, latency, churn or an error rate. Only the colour changes: the caret and\nthe announced direction still follow `trend`.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "default": "false",
+      "bindings": {
+        "code": {
+          "attribute": "isPolarityInverted"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "Text size, matched to the type the change sits beside.\n- **sm** 12px: a footnote, or the change line under a KPI\n- **md** (default) 14px: a table cell or running text\n- **lg** 16px: a quote header beside a large price",
+      "type": "enum",
+      "rawType": "'sm' | 'md' | 'lg'",
+      "values": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "default": "'md'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "trend",
+      "description": "Which way the value moved. It is never inferred from the text of `value`.\n- **none** (default) no caret and neutral ink: unchanged, or a change with no direction\n- **up** an up caret, in success ink (danger ink with `isPolarityInverted`)\n- **down** a down caret, in danger ink (success ink with `isPolarityInverted`)",
+      "type": "enum",
+      "rawType": "'up' | 'down' | 'none'",
+      "values": [
+        "down",
+        "none",
+        "up"
+      ],
+      "default": "'none'",
+      "bindings": {
+        "code": {
+          "attribute": "trend"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "trendLabel",
+      "description": "The word assistive technology reads before the value, replacing the default \"Up\" or \"Down\".\n\nSet it to translate the direction or to use the metric's own words (\"Gained\", \"Fell\");\nkeep it in step with `trend`. With `trend=\"none\"` nothing is read unless this is set.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "trendLabel"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "value",
+      "description": "The change to display, already formatted and signed, such as \"+0.42%\" or \"−$985.50\".\n\nA string on purpose: you own locale formatting, the sign and the unit. Nothing renders\nuntil it is set.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "value"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "composition": {
+    "renders": [
+      {
+        "tag": "al-icon",
+        "evidence": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "states": [],
+  "anatomySource": "measured",
+  "anatomyCase": "Trend=default,Size=default,Polarity=default",
+  "anatomy": {
+    "root": {
+      "tag": "span",
+      "cls": "al-c-delta al-c-delta--md al-c-delta--neutral",
+      "box": {
+        "w": 46.3,
+        "h": 20
+      },
+      "layout": {
+        "display": "inline-flex",
+        "direction": "row",
+        "align": "baseline",
+        "justify": "normal"
+      },
+      "tokens": {
+        "color": {
+          "code": "--al-theme-color-content-neutral-weak",
+          "figma": "theme/color/content/neutral-weak"
+        },
+        "column-gap": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        },
+        "font": {
+          "code": "--al-theme-typography-body-sm",
+          "figma": null
+        },
+        "gap": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        },
+        "letter-spacing": {
+          "code": "--al-theme-typography-body-sm-letter-spacing",
+          "figma": null
+        },
+        "row-gap": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        }
+      },
+      "children": [
+        {
+          "tag": "span",
+          "cls": "al-c-delta__value",
+          "renders": {
+            "prop": "value"
+          },
+          "text": "0.00%",
+          "fsPx": 14,
+          "lhPx": 20,
+          "ffCss": "Public Sans",
+          "fwCss": "400",
+          "box": {
+            "w": 46.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {},
+          "children": []
+        }
+      ]
+    },
+    "cases": [
+      {
+        "case": "Trend=default,Size=default,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--md al-c-delta--neutral",
+          "box": {
+            "w": 46.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-neutral-weak",
+              "figma": "theme/color/content/neutral-weak"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-sm",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "0.00%",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 46.3,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=default,Size=lg,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--lg al-c-delta--neutral",
+          "box": {
+            "w": 52.9,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-neutral-weak",
+              "figma": "theme/color/content/neutral-weak"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-md",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-md-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "0.00%",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 52.9,
+                "h": 24
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=default,Size=sm,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--sm al-c-delta--neutral",
+          "box": {
+            "w": 39.7,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-neutral-weak",
+              "figma": "theme/color/content/neutral-weak"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-xs",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-xs-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "0.00%",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 39.7,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=default,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--md al-c-delta--negative",
+          "box": {
+            "w": 74,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-sm",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon",
+              "component": "al-icon",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 16,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 11,
+                        "h": 6
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 54,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=default,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--md al-c-delta--positive",
+          "box": {
+            "w": 74,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-sm",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon",
+              "component": "al-icon",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 16,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 11,
+                        "h": 6
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 54,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=lg,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--lg al-c-delta--negative",
+          "box": {
+            "w": 85.8,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-md",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-md-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--md",
+              "component": "al-icon",
+              "box": {
+                "w": 20,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 13.8,
+                        "h": 7.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 61.8,
+                "h": 24
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=lg,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--lg al-c-delta--positive",
+          "box": {
+            "w": 85.8,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-md",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-md-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--md",
+              "component": "al-icon",
+              "box": {
+                "w": 20,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 13.8,
+                        "h": 7.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 61.8,
+                "h": 24
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=sm,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--sm al-c-delta--negative",
+          "box": {
+            "w": 62.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-xs",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-xs-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--sm",
+              "component": "al-icon",
+              "box": {
+                "w": 12,
+                "h": 12
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 12,
+                    "h": 12
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 8.3,
+                        "h": 4.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 46.3,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Size=sm,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--sm al-c-delta--positive",
+          "box": {
+            "w": 62.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-xs",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-xs-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--sm",
+              "component": "al-icon",
+              "box": {
+                "w": 12,
+                "h": 12
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 12,
+                    "h": 12
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 8.3,
+                        "h": 4.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Down",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "−0.18%",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 46.3,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=default,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--md al-c-delta--positive",
+          "box": {
+            "w": 74,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-sm",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon",
+              "component": "al-icon",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 16,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 11,
+                        "h": 6
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 54,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=default,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--md al-c-delta--negative",
+          "box": {
+            "w": 74,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-sm",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon",
+              "component": "al-icon",
+              "box": {
+                "w": 16,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 16,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon",
+                      "figma": "theme/icon/@"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 11,
+                        "h": 6
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 14,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 54,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=lg,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--lg al-c-delta--positive",
+          "box": {
+            "w": 85.8,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-md",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-md-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--md",
+              "component": "al-icon",
+              "box": {
+                "w": 20,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 13.8,
+                        "h": 7.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 61.8,
+                "h": 24
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=lg,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--lg al-c-delta--negative",
+          "box": {
+            "w": 85.8,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-md",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-md-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--md",
+              "component": "al-icon",
+              "box": {
+                "w": 20,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-md",
+                      "figma": "theme/icon/md"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 13.8,
+                        "h": 7.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 16,
+              "lhPx": 24,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 61.8,
+                "h": 24
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=sm,Polarity=default",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--sm al-c-delta--positive",
+          "box": {
+            "w": 62.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-success-default",
+              "figma": "theme/color/content/success-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-xs",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-xs-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--sm",
+              "component": "al-icon",
+              "box": {
+                "w": 12,
+                "h": 12
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 12,
+                    "h": 12
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-success-default",
+                            "figma": "theme/color/content/success-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 8.3,
+                        "h": 4.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 46.3,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Size=sm,Polarity=inverted",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-delta al-c-delta--sm al-c-delta--negative",
+          "box": {
+            "w": 62.3,
+            "h": 20
+          },
+          "layout": {
+            "display": "inline-flex",
+            "direction": "row",
+            "align": "baseline",
+            "justify": "normal"
+          },
+          "tokens": {
+            "color": {
+              "code": "--al-theme-color-content-danger-default",
+              "figma": "theme/color/content/danger-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "font": {
+              "code": "--al-theme-typography-body-xs",
+              "figma": null
+            },
+            "gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-xs-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-icon al-c-icon--sm",
+              "component": "al-icon",
+              "box": {
+                "w": 12,
+                "h": 12
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 12,
+                    "h": 12
+                  },
+                  "svg": {
+                    "viewBox": "0 0 256 256",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-content-danger-default",
+                            "figma": "theme/color/content/danger-default"
+                          },
+                          "currentColor": true
+                        }
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center",
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {
+                    "height": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    },
+                    "width": {
+                      "code": "--al-theme-icon-sm",
+                      "figma": "theme/icon/sm"
+                    }
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 8.3,
+                        "h": 4.5
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__trend",
+              "text": "Up",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 1,
+                "h": 1
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": []
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-delta__value",
+              "renders": {
+                "prop": "value"
+              },
+              "text": "+0.42%",
+              "fsPx": 12,
+              "lhPx": 20,
+              "ffCss": "Public Sans",
+              "fwCss": "400",
+              "box": {
+                "w": 46.3,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": []
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "--al-theme-color-content-neutral-weak",
+    "--al-theme-space-xxs",
+    "--al-theme-typography-body-sm",
+    "--al-theme-typography-body-sm-letter-spacing"
+  ],
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/delta/delta.ts",
+      "tagName": "al-delta",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

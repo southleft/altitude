@@ -1,0 +1,3925 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-sparkline",
+  "name": "Sparkline",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "A word-sized trend line: the shape of a series beside the number it explains, with no axes,\nlabels or interaction. Use it in a KPI tile under the value, in a table column (\"30 days\"),\nor anywhere the direction and shape of a recent history matter more than its exact values.\n\nGive it `values`, oldest first, as a JSON attribute or a JS array of numbers; `null` is a gap.\nThe line fills the width it is given and the height of `size`. Without `trend` it is drawn in\nthe muted colour with the latest point in the accent colour, so it supports the number beside\nit instead of competing with it. With `trend` it takes the positive or negative colour.\n`trend` is never inferred from the values, because whether a series is \"up\" depends on its\nreference point (the previous close, a target, the start of the period), which is yours to\ndecide, as it is for `al-delta`. `isPolarityInverted` marks a metric where lower is better and\nswaps only the colours.\n\nWhen not to use it:\n- When readers need values, dates or a comparison of series: use `al-line-chart`, which has\n  axes, a legend, a crosshair and a table view.\n- For a single current value: use `al-stat` or `al-delta`. A sparkline supports a number; it\n  does not replace one.\n- For a level against a limit: use `al-meter`.\n\nAccessibility: rendered as `role=\"img\"`. Its accessible name is `label` followed by a summary\ncomputed from the values, written with `valueFormat`: \"Inventory value, last 7 weeks: from\n$2.31M to $2.48M, low $2.31M, high $2.48M\". `summary` replaces the computed part, to translate\nit or say what matters more. Colour is not announced, so put the judgement in the text beside\nthe sparkline (an `al-delta`, a stat's change line). The sparkline is not focusable.",
+  "semantics": {
+    "element": "span",
+    "role": null
+  },
+  "props": [
+    {
+      "name": "hasArea",
+      "description": "Fills the area under the line with a wash of the line's colour. Suits a single hero figure;\nin a column of sparklines, the plain line reads more calmly.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "default": "false",
+      "bindings": {
+        "code": {
+          "attribute": "hasArea"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "isPolarityInverted",
+      "description": "Marks a metric where a lower number is better (cost, latency, low-stock items), so a rise is\ndrawn in the negative colour and a fall in the positive one. Only the colour changes.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "default": "false",
+      "bindings": {
+        "code": {
+          "attribute": "isPolarityInverted"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "label",
+      "description": "What the line shows, over what period: \"Inventory value, last 7 weeks\". It is the start of\nthe accessible name; the summary of the values follows it.\n\nAlways set it. Do not repeat the numbers here: the summary already reads them.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "label"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "locale",
+      "description": "The BCP 47 locale of the summary's numbers. Defaults to the nearest `lang` attribute above\nthe sparkline, then to the browser's locale.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "locale"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "size",
+      "description": "Height. The width is always the container's.\n- **sm** (default) 24px, beside running text and in table cells\n- **md** 40px, under a KPI value in `al-stat`",
+      "type": "enum",
+      "rawType": "'sm' | 'md'",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "'sm'",
+      "bindings": {
+        "code": {
+          "attribute": "size"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "summary",
+      "description": "Replaces the computed summary that follows `label` in the accessible name (\"from $2.31M to\n$2.48M, low $2.31M, high $2.48M\"). Set it to translate that sentence, or to say what matters\nmore, such as \"up 7% since Monday\".",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "summary"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "trend",
+      "description": "Which way the series moved, which colours the line. It is never inferred from `values`.\n- **none** (default) the muted colour, with the latest point in the accent colour\n- **up** the positive colour (the negative colour with `isPolarityInverted`)\n- **down** the negative colour (the positive colour with `isPolarityInverted`)",
+      "type": "enum",
+      "rawType": "'up' | 'down' | 'none'",
+      "values": [
+        "down",
+        "none",
+        "up"
+      ],
+      "default": "'none'",
+      "bindings": {
+        "code": {
+          "attribute": "trend"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "valueFormat",
+      "description": "How the numbers in the computed summary are written, as a JSON attribute of\n`Intl.NumberFormat` options: `{\"style\":\"currency\",\"currency\":\"USD\",\"notation\":\"compact\"}`.",
+      "type": "string",
+      "rawType": "Intl.NumberFormatOptions",
+      "bindings": {
+        "code": {
+          "attribute": "valueFormat"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "values",
+      "description": "The numbers to draw, oldest first, as a JSON attribute or a JS array: `[2.31,2.35,2.33,2.48]`.\n\n`null` is a gap in the line, and a numeric string is read as a number. Twelve to thirty\npoints read well at this size; a single value draws only the latest-point dot.",
+      "type": "string",
+      "rawType": "Array<number | null>",
+      "bindings": {
+        "code": {
+          "attribute": "values"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [],
+  "slots": [],
+  "composition": {
+    "renders": [
+      {
+        "tag": "al-chart",
+        "evidence": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "states": [],
+  "anatomySource": "measured",
+  "anatomyCase": "Trend=default,Polarity=default,Size=default,Area=no",
+  "anatomy": {
+    "root": {
+      "tag": "span",
+      "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--neutral",
+      "box": {
+        "w": 240,
+        "h": 24
+      },
+      "layout": {
+        "display": "inline-block",
+        "direction": "row",
+        "align": "normal",
+        "justify": "normal"
+      },
+      "tokens": {
+        "padding": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        },
+        "padding-bottom": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        },
+        "padding-left": {
+          "code": "--al-theme-space-xxxs",
+          "figma": "theme/space/xxxs"
+        },
+        "padding-right": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        },
+        "padding-top": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        }
+      },
+      "children": [
+        {
+          "tag": "span",
+          "cls": "al-c-sparkline__plot",
+          "box": {
+            "w": 234,
+            "h": 16
+          },
+          "layout": {
+            "display": "block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {},
+          "children": [
+            {
+              "tag": "svg",
+              "cls": "",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "svg": {
+                "viewBox": "0 0 100 100",
+                "preserveAspectRatio": "none",
+                "shapes": [
+                  {
+                    "tag": "path",
+                    "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                    "stroke": {
+                      "token": {
+                        "code": "--al-theme-color-dataviz-muted",
+                        "figma": "theme/color/dataviz/muted"
+                      }
+                    },
+                    "strokeWidth": 2,
+                    "linecap": "round",
+                    "linejoin": "round"
+                  }
+                ]
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "path",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "layout": {
+                    "display": "inline",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__point",
+              "bw4": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "box": {
+                "w": 6,
+                "h": 6
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {
+                "background-color": {
+                  "code": "--al-sparkline-point",
+                  "figma": null
+                },
+                "border": {
+                  "code": "--al-sparkline-point-radius",
+                  "figma": null
+                },
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius-pill",
+                  "figma": "theme/border/radius/pill"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius-pill",
+                  "figma": "theme/border/radius/pill"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius-pill",
+                  "figma": "theme/border/radius/pill"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius-pill",
+                  "figma": "theme/border/radius/pill"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius-pill",
+                  "figma": "theme/border/radius/pill"
+                },
+                "border-top-width": {
+                  "code": "--al-sparkline-point-radius",
+                  "figma": null
+                }
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "case": "Trend=default,Polarity=default,Size=default,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--neutral",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=default,Polarity=default,Size=default,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--neutral",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=default,Polarity=default,Size=md,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--neutral",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=default,Polarity=default,Size=md,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--neutral",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-muted",
+                            "figma": "theme/color/dataviz/muted"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=default,Size=default,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=default,Size=default,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=default,Size=md,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=default,Size=md,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=inverted,Size=default,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=inverted,Size=default,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=inverted,Size=md,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=down,Polarity=inverted,Size=md,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=default,Size=default,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=default,Size=default,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=default,Size=md,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=default,Size=md,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--positive",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-positive",
+                            "figma": "theme/color/dataviz/positive"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=inverted,Size=default,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=inverted,Size=default,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--sm al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 24
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 16
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 16
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    3,
+                    3,
+                    3,
+                    3
+                  ],
+                  "box": {
+                    "w": 6,
+                    "h": 6
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=inverted,Size=md,Area=no",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Trend=up,Polarity=inverted,Size=md,Area=yes",
+        "root": {
+          "tag": "span",
+          "cls": "al-c-sparkline al-c-sparkline--md al-c-sparkline--negative",
+          "box": {
+            "w": 240,
+            "h": 40
+          },
+          "layout": {
+            "display": "inline-block",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {
+            "padding": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-bottom": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-left": {
+              "code": "--al-theme-space-xxxs",
+              "figma": "theme/space/xxxs"
+            },
+            "padding-right": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            },
+            "padding-top": {
+              "code": "--al-theme-space-xxs",
+              "figma": "theme/space/xxs"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-sparkline__plot",
+              "box": {
+                "w": 234,
+                "h": 32
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "svg",
+                  "cls": "",
+                  "box": {
+                    "w": 234,
+                    "h": 32
+                  },
+                  "svg": {
+                    "viewBox": "0 0 100 100",
+                    "preserveAspectRatio": "none",
+                    "shapes": [
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0L100,100L0,100Z",
+                        "fill": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "fillOpacity": 0.1
+                      },
+                      {
+                        "tag": "path",
+                        "d": "M0,100L9.09,76.47L18.18,88.24L27.27,58.82L36.36,41.18L45.45,64.71L54.55,23.53L63.64,11.76L72.73,29.41L81.82,5.88L90.91,17.65L100,0",
+                        "stroke": {
+                          "token": {
+                            "code": "--al-theme-color-dataviz-negative",
+                            "figma": "theme/color/dataviz/negative"
+                          }
+                        },
+                        "strokeWidth": 2,
+                        "linecap": "round",
+                        "linejoin": "round"
+                      }
+                    ]
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "cls": "",
+                      "box": {
+                        "w": 234,
+                        "h": 32
+                      },
+                      "layout": {
+                        "display": "inline",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-sparkline__point",
+                  "bw4": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "box": {
+                    "w": 8,
+                    "h": 8
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {
+                    "background-color": {
+                      "code": "--al-sparkline-point",
+                      "figma": null
+                    },
+                    "border": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    },
+                    "border-bottom-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-bottom-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-left-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-right-radius": {
+                      "code": "--al-theme-border-radius-pill",
+                      "figma": "theme/border/radius/pill"
+                    },
+                    "border-top-width": {
+                      "code": "--al-sparkline-point-radius",
+                      "figma": null
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tokens": [
+    "--al-sparkline-point",
+    "--al-sparkline-point-radius",
+    "--al-theme-border-radius-pill",
+    "--al-theme-color-dataviz-muted",
+    "--al-theme-space-xxs",
+    "--al-theme-space-xxxs"
+  ],
+  "conditionalBindings": {
+    "size": {
+      "md": {
+        "--al-sparkline-height": {
+          "code": "--al-theme-layout-height-sparkline-md",
+          "figma": "theme/layout/height/sparkline/md"
+        },
+        "--al-sparkline-point-radius": {
+          "code": "--al-theme-space-xxs",
+          "figma": "theme/space/xxs"
+        }
+      }
+    }
+  },
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/sparkline/sparkline.ts",
+      "tagName": "al-sparkline",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}

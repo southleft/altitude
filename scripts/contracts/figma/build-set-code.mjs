@@ -935,6 +935,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             // An ANIMATED shape's opacity is a moment of the animation and was
             // never recorded; a static one keeps its measured opacity.
             if (typeof shape.opacity === 'number' && !shape.animation) vn.opacity = shape.opacity;
+            // A variable-bound paint does not keep its own opacity, so a fill-only
+            // shape carries its fill-opacity on the node.
+            if (!shape.stroke && typeof shape.fillOpacity === 'number' && !shape.animation) vn.opacity = shape.fillOpacity * (typeof shape.opacity === 'number' ? shape.opacity : 1);
             vn.name = shapes.length > 1 ? shape.tag + ' ' + (si + 1) : shape.tag;
           } catch (e) { misses.add('svg-shape-paint-failed:' + label + ':' + si); }
         }

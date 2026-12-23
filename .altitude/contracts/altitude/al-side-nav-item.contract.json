@@ -1,0 +1,821 @@
+{
+  "$schema": "../contract.schema.json",
+  "id": "al-side-nav-item",
+  "name": "Side Nav Item",
+  "version": "0.1.0",
+  "status": "derived",
+  "description": "One destination in an `<al-side-nav>`: a link when it has `href`, otherwise a button, with a\nleading icon (`before` slot), a label (default slot) and optional trailing content such as a\ncount (`after` slot).\n\nUse it only as a direct child of `<al-side-nav>`: in the default slot for the primary\ndestinations, or with `slot=\"footer\"` for secondary ones pinned to the bottom (Settings, Help).\nMark the page the user is on with `isCurrent`. Give it a `value` when a client-side router\nhandles `onSideNavItemSelect`.\n\nIn the icon rail (`<al-side-nav isCollapsed>`, at the lg breakpoint and up) the item shows only\nits icon. The label stays its accessible name (visually hidden, not removed), and a label chip\nappears beside the item on pointer hover and on keyboard focus; Escape dismisses it. Give every\nitem a `before` icon: in the rail an item without one is an empty square.\n\nDo not use it outside `<al-side-nav>`: for a list of links in page content use `al-list-item`\nin `al-list`, for an action menu `al-menu-item` in `al-menu`, and for in-page views `al-tab`.\n\nAccessibility: it renders an `<li>` holding a native `<a href>` or `<button type=\"button\">`,\nand the current item's control carries `aria-current=\"page\"`. The slotted text is the\naccessible name, so there is no `label` property. Every item is its own tab stop, the native\nmodel for links in a navigation landmark (no roving tabindex). The rail's label chip is\n`aria-hidden`: it repeats the name visually and is rendered in the top layer (the Popover API)\nso a scrolling rail cannot clip it.",
+  "semantics": {
+    "element": "li",
+    "role": null
+  },
+  "props": [
+    {
+      "name": "href",
+      "description": "The URL the item links to. With `href` the item renders a link (`<a>`); without it, a\n`<button>`, for a destination a client-side router handles through `onSideNavItemSelect`.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "href"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "isCurrent",
+      "description": "Marks the item as the page the user is on: the current-item fill, and `aria-current=\"page\"`\non its link or button. Set it on exactly one item. It does not move by itself when another\nitem is clicked: the page (or the router, on `onSideNavItemSelect`) sets it.",
+      "type": "boolean",
+      "rawType": "boolean",
+      "bindings": {
+        "code": {
+          "attribute": "isCurrent"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "target",
+      "description": "Where a link item opens its URL, as the native `target` (`_blank` opens a new tab; say so in\nthe label). Only applies with `href`.",
+      "type": "enum",
+      "rawType": "'_blank' | '_self' | '_parent' | '_top'",
+      "values": [
+        "_blank",
+        "_parent",
+        "_self",
+        "_top"
+      ],
+      "bindings": {
+        "code": {
+          "attribute": "target"
+        },
+        "figma": null
+      }
+    },
+    {
+      "name": "value",
+      "description": "The identifier reported as `e.detail.value` of `onSideNavItemSelect`, such as `inventory`, so\na handler can tell items apart without matching on the label.",
+      "type": "string",
+      "rawType": "string",
+      "bindings": {
+        "code": {
+          "attribute": "value"
+        },
+        "figma": null
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "onSideNavItemSelect",
+      "description": "Fired when the item is activated (a click, or Enter or Space on a button item). A link item still navigates; call `e.detail.originalEvent.preventDefault()` to route client-side instead. Bubbles and is composed, so bind it once on the `<al-side-nav>`. `e.detail.value` is the item's `value`, `e.detail.href` its `href`, `e.detail.item` the element. An open off-canvas panel closes after it."
+    }
+  ],
+  "slots": [
+    {
+      "name": "",
+      "description": "The item's label, which is also its accessible name. Keep it to one or two words."
+    },
+    {
+      "name": "after",
+      "description": "Optional trailing content, such as an `<al-badge>` with a count. In the rail it is visually hidden but still part of the item's name."
+    },
+    {
+      "name": "before",
+      "description": "The leading icon, an `<al-icon>` (decorative, so leave its `iconTitle` unset). The rail shows only this."
+    }
+  ],
+  "composition": {
+    "renders": []
+  },
+  "states": [
+    "hover",
+    "focus"
+  ],
+  "anatomySource": "measured",
+  "anatomyCase": "Current=No",
+  "anatomy": {
+    "root": {
+      "tag": "li",
+      "cls": "al-c-side-nav-item",
+      "box": {
+        "w": 232,
+        "h": 40
+      },
+      "layout": {
+        "display": "list-item",
+        "direction": "row",
+        "align": "normal",
+        "justify": "normal"
+      },
+      "tokens": {},
+      "children": [
+        {
+          "tag": "a",
+          "cls": "al-c-side-nav-item__control",
+          "box": {
+            "w": 232,
+            "h": 40
+          },
+          "padPx": [
+            4,
+            12,
+            4,
+            12
+          ],
+          "layout": {
+            "display": "flex",
+            "direction": "row",
+            "align": "center",
+            "justify": "normal"
+          },
+          "tokens": {
+            "background-color": {
+              "code": "--al-theme-color-background-transparent-default",
+              "figma": "theme/color/background/transparent-default"
+            },
+            "border-bottom-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-bottom-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-left-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "border-top-right-radius": {
+              "code": "--al-theme-border-radius",
+              "figma": "theme/border/radius/@"
+            },
+            "color": {
+              "code": "--al-theme-color-content-neutral-default",
+              "figma": "theme/color/content/neutral-default"
+            },
+            "column-gap": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            },
+            "font-weight": {
+              "code": "--al-font-weight-medium",
+              "figma": "typography/font-weight/medium"
+            },
+            "gap": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            },
+            "letter-spacing": {
+              "code": "--al-theme-typography-body-sm-medium-letter-spacing",
+              "figma": null
+            },
+            "row-gap": {
+              "code": "--al-theme-space-sm",
+              "figma": "theme/space/sm"
+            }
+          },
+          "children": [
+            {
+              "tag": "span",
+              "cls": "al-c-side-nav-item__icon",
+              "box": {
+                "w": 20,
+                "h": 20
+              },
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "center"
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "al-c-icon",
+                  "component": "al-icon",
+                  "renders": {
+                    "slot": "before"
+                  },
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "svg",
+                      "cls": "",
+                      "box": {
+                        "w": 20,
+                        "h": 20
+                      },
+                      "svg": {
+                        "viewBox": "0 0 256 256",
+                        "shapes": []
+                      },
+                      "layout": {
+                        "display": "flex",
+                        "direction": "row",
+                        "align": "center",
+                        "justify": "center",
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
+                      },
+                      "tokens": {
+                        "height": {
+                          "code": "--al-icon-height",
+                          "figma": null
+                        },
+                        "width": {
+                          "code": "--al-icon-width",
+                          "figma": null
+                        }
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "cls": "al-c-side-nav-item__label",
+              "box": {
+                "w": 176,
+                "h": 20
+              },
+              "layout": {
+                "display": "block",
+                "direction": "row",
+                "align": "normal",
+                "justify": "normal",
+                "grow": 1,
+                "overflow": [
+                  "hidden",
+                  "hidden"
+                ]
+              },
+              "tokens": {},
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "al-c-side-nav-item__label",
+                  "text": "Products",
+                  "fsPx": 14,
+                  "lhPx": 20,
+                  "ffCss": "Public Sans",
+                  "fwCss": "500",
+                  "box": {
+                    "w": 59,
+                    "h": 16
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal",
+                    "grow": 1,
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {},
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "case": "Current=No",
+        "root": {
+          "tag": "li",
+          "cls": "al-c-side-nav-item",
+          "box": {
+            "w": 232,
+            "h": 40
+          },
+          "layout": {
+            "display": "list-item",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {},
+          "children": [
+            {
+              "tag": "a",
+              "cls": "al-c-side-nav-item__control",
+              "box": {
+                "w": 232,
+                "h": 40
+              },
+              "padPx": [
+                4,
+                12,
+                4,
+                12
+              ],
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "normal"
+              },
+              "tokens": {
+                "background-color": {
+                  "code": "--al-theme-color-background-transparent-default",
+                  "figma": "theme/color/background/transparent-default"
+                },
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-neutral-default",
+                  "figma": "theme/color/content/neutral-default"
+                },
+                "column-gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "font-weight": {
+                  "code": "--al-font-weight-medium",
+                  "figma": "typography/font-weight/medium"
+                },
+                "gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "letter-spacing": {
+                  "code": "--al-theme-typography-body-sm-medium-letter-spacing",
+                  "figma": null
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "al-c-side-nav-item__icon",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "al-c-icon",
+                      "component": "al-icon",
+                      "renders": {
+                        "slot": "before"
+                      },
+                      "box": {
+                        "w": 20,
+                        "h": 20
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": [
+                        {
+                          "tag": "svg",
+                          "cls": "",
+                          "box": {
+                            "w": 20,
+                            "h": 20
+                          },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": []
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
+                          },
+                          "tokens": {
+                            "height": {
+                              "code": "--al-icon-height",
+                              "figma": null
+                            },
+                            "width": {
+                              "code": "--al-icon-width",
+                              "figma": null
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-side-nav-item__label",
+                  "box": {
+                    "w": 176,
+                    "h": 20
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal",
+                    "grow": 1,
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "al-c-side-nav-item__label",
+                      "text": "Products",
+                      "fsPx": 14,
+                      "lhPx": 20,
+                      "ffCss": "Public Sans",
+                      "fwCss": "500",
+                      "box": {
+                        "w": 59,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal",
+                        "grow": 1,
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "case": "Current=Yes",
+        "root": {
+          "tag": "li",
+          "cls": "al-c-side-nav-item al-is-current",
+          "box": {
+            "w": 232,
+            "h": 40
+          },
+          "layout": {
+            "display": "list-item",
+            "direction": "row",
+            "align": "normal",
+            "justify": "normal"
+          },
+          "tokens": {},
+          "children": [
+            {
+              "tag": "a",
+              "cls": "al-c-side-nav-item__control",
+              "box": {
+                "w": 232,
+                "h": 40
+              },
+              "padPx": [
+                4,
+                12,
+                4,
+                12
+              ],
+              "layout": {
+                "display": "flex",
+                "direction": "row",
+                "align": "center",
+                "justify": "normal"
+              },
+              "tokens": {
+                "background-color": {
+                  "code": "--al-theme-color-background-primary-default",
+                  "figma": "theme/color/background/primary-default"
+                },
+                "border-bottom-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-bottom-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-left-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "border-top-right-radius": {
+                  "code": "--al-theme-border-radius",
+                  "figma": "theme/border/radius/@"
+                },
+                "color": {
+                  "code": "--al-theme-color-content-primary-weak",
+                  "figma": "theme/color/content/primary-weak"
+                },
+                "column-gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "font-weight": {
+                  "code": "--al-font-weight-semibold",
+                  "figma": "typography/font-weight/semibold"
+                },
+                "gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                },
+                "letter-spacing": {
+                  "code": "--al-theme-typography-body-sm-semibold-letter-spacing",
+                  "figma": null
+                },
+                "row-gap": {
+                  "code": "--al-theme-space-sm",
+                  "figma": "theme/space/sm"
+                }
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "cls": "al-c-side-nav-item__icon",
+                  "box": {
+                    "w": 20,
+                    "h": 20
+                  },
+                  "layout": {
+                    "display": "flex",
+                    "direction": "row",
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "al-c-icon",
+                      "component": "al-icon",
+                      "renders": {
+                        "slot": "before"
+                      },
+                      "box": {
+                        "w": 20,
+                        "h": 20
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal"
+                      },
+                      "tokens": {},
+                      "children": [
+                        {
+                          "tag": "svg",
+                          "cls": "",
+                          "box": {
+                            "w": 20,
+                            "h": 20
+                          },
+                          "svg": {
+                            "viewBox": "0 0 256 256",
+                            "shapes": []
+                          },
+                          "layout": {
+                            "display": "flex",
+                            "direction": "row",
+                            "align": "center",
+                            "justify": "center",
+                            "overflow": [
+                              "hidden",
+                              "hidden"
+                            ]
+                          },
+                          "tokens": {
+                            "height": {
+                              "code": "--al-icon-height",
+                              "figma": null
+                            },
+                            "width": {
+                              "code": "--al-icon-width",
+                              "figma": null
+                            }
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "cls": "al-c-side-nav-item__label",
+                  "box": {
+                    "w": 176,
+                    "h": 20
+                  },
+                  "layout": {
+                    "display": "block",
+                    "direction": "row",
+                    "align": "normal",
+                    "justify": "normal",
+                    "grow": 1,
+                    "overflow": [
+                      "hidden",
+                      "hidden"
+                    ]
+                  },
+                  "tokens": {},
+                  "children": [
+                    {
+                      "tag": "span",
+                      "cls": "al-c-side-nav-item__label",
+                      "text": "Products",
+                      "fsPx": 14,
+                      "lhPx": 20,
+                      "ffCss": "Public Sans",
+                      "fwCss": "600",
+                      "box": {
+                        "w": 60.6,
+                        "h": 16
+                      },
+                      "layout": {
+                        "display": "block",
+                        "direction": "row",
+                        "align": "normal",
+                        "justify": "normal",
+                        "grow": 1,
+                        "overflow": [
+                          "hidden",
+                          "hidden"
+                        ]
+                      },
+                      "tokens": {},
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "stateOverrides": {
+          "hover": {
+            "0.0": {
+              "background-color": {
+                "code": "--al-theme-color-background-primary-strong",
+                "figma": "theme/color/background/primary-strong"
+              }
+            }
+          },
+          "focus": {
+            "0.0": {
+              "outline": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-color": {
+                "code": "--al-theme-color-focus-ring",
+                "figma": "theme/color/focus-ring"
+              },
+              "outline-offset": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              },
+              "outline-width": {
+                "code": "--al-theme-border-width-md",
+                "figma": "theme/border/width/md"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "stateOverrides": {
+      "hover": {
+        "0.0": {
+          "background-color": {
+            "code": "--al-theme-color-background-neutral-strong",
+            "figma": "theme/color/background/neutral-strong"
+          }
+        }
+      },
+      "focus": {
+        "0.0": {
+          "outline": {
+            "code": "--al-theme-border-width-md",
+            "figma": "theme/border/width/md"
+          },
+          "outline-color": {
+            "code": "--al-theme-color-focus-ring",
+            "figma": "theme/color/focus-ring"
+          },
+          "outline-offset": {
+            "code": "--al-theme-border-width-md",
+            "figma": "theme/border/width/md"
+          },
+          "outline-width": {
+            "code": "--al-theme-border-width-md",
+            "figma": "theme/border/width/md"
+          }
+        }
+      }
+    }
+  },
+  "tokens": [
+    "--al-font-weight-medium",
+    "--al-icon-height",
+    "--al-icon-width",
+    "--al-theme-border-radius",
+    "--al-theme-border-width-md",
+    "--al-theme-color-background-neutral-strong",
+    "--al-theme-color-background-transparent-default",
+    "--al-theme-color-content-neutral-default",
+    "--al-theme-color-focus-ring",
+    "--al-theme-space-sm",
+    "--al-theme-typography-body-sm-medium-letter-spacing"
+  ],
+  "a11y": {
+    "ariaAttributes": [],
+    "cssParts": []
+  },
+  "bindings": {
+    "code": {
+      "importPath": "@southleft/al-web-components/components/side-nav-item/side-nav-item.ts",
+      "tagName": "al-side-nav-item",
+      "workspace": "@southleft/al-web-components"
+    },
+    "figma": {
+      "fileKey": "y83n4o9LOGs74oAoguFcGS",
+      "componentSetName": null,
+      "nodeId": null,
+      "url": null
+    }
+  }
+}
