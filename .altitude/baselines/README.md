@@ -23,6 +23,15 @@ one-way ratchet gates, each rewritten only by its own gate's re-pin flag:
 | `guidance-coverage.json` | components with a docs guidance page | `gate:guidance` (`--update`) |
 | `lit-a11y.json` | lit-a11y warning ceiling | `gate:lit-a11y` (`--ratchet`) |
 
+## Recaptured with no change
+
+A watched file can change without moving a baseline, and the G8 gate still needs
+a file under this directory in the same PR. Record the recapture here.
+
+| Date | Change | Result |
+|---|---|---|
+| 2026-12-24 | Removed the italic and underline typography presets (never emitted as CSS); one comment edit in the root `package.json` | `tokens/` and `bundle/` recaptured byte-identical |
+
 ## Re-capture all baselines
 
 ```bash
