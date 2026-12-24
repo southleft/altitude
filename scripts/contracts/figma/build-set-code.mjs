@@ -935,6 +935,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
             // An ANIMATED shape's opacity is a moment of the animation and was
             // never recorded; a static one keeps its measured opacity.
             if (typeof shape.opacity === 'number' && !shape.animation) vn.opacity = shape.opacity;
+            // A variable-bound paint does not keep its own opacity, so a fill-only
+            // shape carries its fill-opacity on the node.
+            if (!shape.stroke && typeof shape.fillOpacity === 'number' && !shape.animation) vn.opacity = shape.fillOpacity * (typeof shape.opacity === 'number' ? shape.opacity : 1);
             vn.name = shapes.length > 1 ? shape.tag + ' ' + (si + 1) : shape.tag;
           } catch (e) { misses.add('svg-shape-paint-failed:' + label + ':' + si); }
         }
@@ -951,6 +954,22 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         }
         sv.remove();
         drawn += vecs.length;
+      }
+      // TEXT runs (axis ticks, category and value labels) sit at their measured
+      // boxes. 'Literal:' names keep the Text property off them (trap 7).
+      for (const run of fact.texts || []) {
+        const tn = figma.createText();
+        tn.name = 'Literal: ' + String(run.text).slice(0, 24);
+        tn.fontName = await fontFam(run.ffCss, weightStyleFromCss(run.fwCss) || 'Regular');
+        tn.characters = run.text;
+        if (run.fsPx) tn.fontSize = run.fsPx;
+        host.appendChild(tn);
+        const paint = await svgPaint(run.fill);
+        if (paint) tn.fills = [paint]; else misses.add('svg-text-fill-unresolved:' + label);
+        // Keep the run's centre where the browser put it: Figma's metrics differ by a px or two.
+        tn.x = run.x + run.w / 2 - tn.width / 2;
+        tn.y = run.y + run.h / 2 - tn.height / 2;
+        drawn += 1;
       }
       if (!drawn) { host.remove(); misses.add('svg-nothing-drawn:' + label); return null; }
       return host;
@@ -2058,6 +2077,17 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
           const inst = base.createInstance();
           inst.name = child.component;
           parent.appendChild(inst);
+          // What the browser clips to 1x1 inside this instance (a collapsed side
+          // nav's labels and badges) is hidden in it too, matched by BEM class.
+          (function hideClipped(n) {
+            for (const c of (n.children || [])) {
+              const first = c.cls ? String(c.cls).split(/\s+/)[0] : null;
+              if (first && c.box && c.box.w <= 1 && c.box.h <= 1) {
+                try { for (const layer of inst.findAll((x) => x.name === first)) layer.visible = false; }
+                catch (e) { misses.add('nested-clip-failed:' + child.component + ':' + first); }
+              } else hideClipped(c);
+            }
+          })(child);
           // FACT-DERIVED instance properties (2026-08-28, sl stress test T7).
           // Two measured facts the walk already carries pick the right face
           // for a nested instance instead of its set's default variant:
@@ -3271,7 +3301,9 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
               // per line and the actions row never wrapped). Its MEASURED used
               // width is the floor the browser laid the line out with
               // (2026-11-30, regen-al-card).
-              if (parent.layoutWrap === 'WRAP' && child.box && child.box.w > 2) f.minWidth = child.box.w;
+              // Floored, less 1px: measured widths are rounded, and 521.5 + 16 + 102.6
+              // came to 640.1 in a 640 row, which pushed every chart's toolbar down.
+              if (parent.layoutWrap === 'WRAP' && child.box && child.box.w > 2) f.minWidth = Math.max(1, Math.floor(child.box.w) - 1);
             } else if (parent.layoutMode === 'VERTICAL' && ['FIXED','FILL'].includes(parent.layoutSizingVertical)) f.layoutSizingVertical = 'FILL';
           } catch (e) { /* parent is not an auto-layout frame */ }
         }
@@ -3879,6 +3911,12 @@ export function buildPluginCode(ops, SC, config = DEFAULT_COMPONENT_CONFIG, opts
         if (noPad('padding-right') && vroot.padPx[1] > 0) comp.paddingRight = vroot.padPx[1];
       }
       if (vroot && vroot.gapPx && !tokens['column-gap'] && !tokens['gap'] && !vrootTokens['column-gap'] && !vrootTokens['gap']) comp.itemSpacing = vroot.gapPx;
+      // A wrapping root also spaces its wrapped LINES (row-gap), not only its items.
+      if (comp.layoutWrap === 'WRAP') {
+        const rowGap = tokens['row-gap'] || tokens['gap'] || vrootTokens['row-gap'] || vrootTokens['gap'];
+        if (rowGap) bindNum(comp, 'counterAxisSpacing', rowGap);
+        else comp.counterAxisSpacing = comp.itemSpacing;
+      }
 
       // T18: tokens is this ROW's resolved facts — anatomy root overridden by
       // conditionalBindings.variant[<variant>] then a state delta (compound

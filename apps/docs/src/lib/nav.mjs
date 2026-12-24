@@ -17,16 +17,16 @@
  *   until you have met the catalog itself.
  */
 export const INDEX = [
-  { id: 'overview', label: 'Overview', path: '/' },
-  { id: 'get-started', label: 'Get started', path: '/get-started' },
-  { id: 'foundations', label: 'Foundations', path: '/foundations' },
-  { id: 'motion', label: 'Motion', path: '/motion' },
-  { id: 'icons', label: 'Icons', path: '/icons' },
-  { id: 'utilities', label: 'Utilities', path: '/utilities' },
-  { id: 'components', label: 'Components', path: '/components' },
-  { id: 'patterns', label: 'Patterns', path: '/patterns' },
-  { id: 'maturity', label: 'Maturity', path: '/maturity' },
-  { id: 'migration', label: 'Migration', path: '/migration' },
+  { id: 'overview', group: 'START', label: 'Overview', path: '/' },
+  { id: 'get-started', group: 'START', label: 'Get started', path: '/get-started' },
+  { id: 'foundations', group: 'FOUNDATIONS', label: 'Foundations', path: '/foundations' },
+  { id: 'motion', group: 'FOUNDATIONS', label: 'Motion', path: '/motion' },
+  { id: 'icons', group: 'FOUNDATIONS', label: 'Icons', path: '/icons' },
+  { id: 'utilities', group: 'FOUNDATIONS', label: 'Utilities', path: '/utilities' },
+  { id: 'components', group: 'LIBRARY', label: 'Components', path: '/components' },
+  { id: 'patterns', group: 'LIBRARY', label: 'Patterns', path: '/patterns' },
+  { id: 'maturity', group: 'STATUS', label: 'Maturity', path: '/maturity' },
+  { id: 'migration', group: 'STATUS', label: 'Migration', path: '/migration' },
 ];
 
 /** `INDEX / 06` for one page id. Throws on an id the index does not list. */

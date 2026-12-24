@@ -263,6 +263,7 @@ function convertSvg(svg) {
       ...(s.fill ? { fill: convertPaint(s.fill) } : {}),
       ...(s.stroke ? { stroke: convertPaint(s.stroke) } : {}),
     })),
+    ...(svg.texts ? { texts: svg.texts.map((t) => ({ ...t, ...(t.fill ? { fill: convertPaint(t.fill) } : {}) })) } : {}),
   };
 }
 

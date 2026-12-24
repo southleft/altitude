@@ -144,7 +144,8 @@ async function loadChromium() {
 try {
   await waitForHarness();
   const chromium = await loadChromium();
-  const browser = await chromium.launch();
+  // FIGMA_ATOMS_CHROMIUM points at an already-installed Chromium when the bundled build is absent.
+  const browser = await chromium.launch({ executablePath: process.env.FIGMA_ATOMS_CHROMIUM || undefined });
   const page = await browser.newPage({ viewport: BASE_VIEWPORT });
 
   /**

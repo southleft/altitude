@@ -548,6 +548,23 @@
       "properties": {
         "viewBox": { "type": ["string", "null"] },
         "preserveAspectRatio": { "type": "string" },
+        "texts": {
+          "type": "array",
+          "description": "MEASURED SVG <text> runs (axis ticks, category and value labels): the string, its box in px relative to the <svg>, its type and its paint.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "x", "y", "w", "h"],
+            "properties": {
+              "text": { "type": "string" },
+              "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
+              "fsPx": { "type": ["number", "null"] },
+              "ffCss": { "type": "string" },
+              "fwCss": { "type": "string" },
+              "fill": { "$ref": "#/definitions/paintFact" }
+            }
+          }
+        },
         "unsupported": { "type": "array", "items": { "type": "string" }, "description": "SVG elements the measurement could not express as paths (text, use, image, percentage geometry) — named, never silently dropped." },
         "shapes": {
           "type": "array",

@@ -540,13 +540,19 @@ input:focus {
 }
 
 .t-body-sm {
-  font: 400 13px/20px var(--sans);
+  font: 400 14px/20px var(--sans);
   color: var(--fg-weak);
+}
+
+/* A display headline's ascenders reach the top of its 0.98 line box, so the
+ * eyebrow above it needs real space of its own. */
+.micro--lg + .t-display-lg {
+  margin-top: 20px;
 }
 
 /* The mono uppercase micro-label — the canvas's most-repeated element. */
 .micro {
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
   text-transform: uppercase;
@@ -557,13 +563,13 @@ input:focus {
 }
 
 .micro--lg {
-  font: 500 11px/1 var(--mono);
+  font: 500 12px/1 var(--mono);
   letter-spacing: 0.2em;
   color: var(--blue);
 }
 
 .mono {
-  font: 400 11px/18px var(--mono);
+  font: 400 12px/18px var(--mono);
 }
 
 /* Section rule: hairline + mono label, the canvas's section divider. */
@@ -575,7 +581,7 @@ input:focus {
   border-top: 1px solid var(--line);
   padding-top: 14px;
   margin-bottom: 16px;
-  font: 500 11px/1 var(--mono);
+  font: 500 12px/1 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -634,7 +640,7 @@ input:focus {
   display: inline-block;
   width: 10px;
   color: var(--blue);
-  font: 500 12px/1 var(--mono);
+  font: 500 13px/1 var(--mono);
 }
 
 .docs-section[open] > .docs-section__summary .docs-section__glyph::before {
@@ -738,10 +744,39 @@ html[data-booting] .shell {
 }
 
 .sidebar__eyebrow {
-  font: 500 9px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.22em;
   color: var(--fg-weak);
   margin-top: 10px;
+}
+
+.sidebar__menu {
+  display: none;
+}
+
+.sidebar__systems {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 12px 16px 0;
+  border: 1px solid var(--line);
+}
+
+.sidebar__systems a {
+  padding: 8px;
+  text-align: center;
+  font: 500 14px/20px var(--sans);
+  color: var(--fg-weak);
+}
+
+.sidebar__systems a:hover {
+  color: var(--fg);
+  background: var(--bg2);
+}
+
+.sidebar__systems a[aria-current='true'] {
+  color: var(--bg);
+  background: var(--fg);
 }
 
 .sidebar__search {
@@ -776,7 +811,7 @@ html[data-booting] .shell {
   border: none;
   background: transparent;
   color: var(--fg);
-  font: 400 11px/1 var(--mono);
+  font: 400 12px/1 var(--mono);
   letter-spacing: 0.04em;
   padding: 0;
 }
@@ -898,11 +933,11 @@ html[data-booting] .shell {
 .sidebar__group {
   display: flex;
   justify-content: space-between;
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
-  margin: 20px 0 6px;
-  padding-top: 14px;
+  margin: 10px 0 2px;
+  padding-top: 10px;
   border-top: 1px solid var(--line-weak);
 }
 
@@ -916,9 +951,14 @@ html[data-booting] .shell {
   display: flex;
   gap: 7px;
   align-items: center;
-  padding: 6px 8px;
+  padding: 3px 8px;
   font: 500 14px/20px var(--sans);
   color: var(--fg);
+}
+
+.sidebar__index-link[aria-current='page'] {
+  background: var(--bg2);
+  box-shadow: inset 0 0 0 1px var(--line-weak);
 }
 
 .sidebar__index-link:hover {
@@ -926,15 +966,10 @@ html[data-booting] .shell {
   color: var(--fg);
 }
 
-.sidebar__mark {
-  font: 500 10px/1 var(--mono);
-  color: var(--blue);
-}
-
 .sidebar__link {
   display: block;
   padding: 4px 8px;
-  font: 400 13px/19px var(--sans);
+  font: 400 14px/19px var(--sans);
   color: var(--fg-weak);
 }
 
@@ -946,7 +981,7 @@ html[data-booting] .shell {
 .sidebar__link--phase {
   display: flex;
   justify-content: space-between;
-  font: 400 11px/19px var(--mono);
+  font: 400 12px/19px var(--mono);
   letter-spacing: 0.06em;
 }
 
@@ -970,7 +1005,7 @@ html[data-booting] .shell {
 }
 
 .sidebar__version {
-  font: 400 9px/14px var(--mono);
+  font: 400 11px/14px var(--mono);
   letter-spacing: 0.08em;
   color: var(--fg-weak);
 }
@@ -982,7 +1017,7 @@ html[data-booting] .shell {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  font: 400 11px/16px var(--mono);
+  font: 400 12px/16px var(--mono);
 }
 
 .sidebar__agents a {
@@ -1146,7 +1181,7 @@ html[data-booting] .shell {
 }
 
 .tile__kicker {
-  font: 400 9px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   color: var(--blue);
   margin-bottom: 8px;
   text-transform: uppercase;
@@ -1157,7 +1192,7 @@ html[data-booting] .shell {
 }
 
 .tile__meta {
-  font: 400 9px/14px var(--mono);
+  font: 400 11px/14px var(--mono);
   color: var(--fg-weak);
   margin-top: 5px;
 }
@@ -1183,7 +1218,7 @@ html[data-booting] .shell {
   gap: 16px;
   padding: 12px 40px;
   border-bottom: 1px solid var(--line);
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
 }
@@ -1216,7 +1251,7 @@ html[data-booting] .shell {
 
 .code {
   margin: 0;
-  font: 400 13px/22px var(--mono);
+  font: 400 14px/22px var(--mono);
   background: var(--code-bg);
   color: var(--code-fg);
   padding: 20px 22px;
@@ -1226,12 +1261,12 @@ html[data-booting] .shell {
 
 .code--inline {
   padding: 14px 16px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 20px;
 }
 
 .chip-tag {
-  font: 400 11px/1 var(--mono);
+  font: 400 12px/1 var(--mono);
   border: 1px solid var(--line);
   padding: 6px 9px;
   white-space: nowrap;
@@ -1336,7 +1371,7 @@ html[data-booting] .shell {
   padding: 10px 14px;
   border: 1px dashed var(--line);
   border-radius: var(--al-theme-border-radius-xs, 2px);
-  font: 400 11px/1 var(--mono);
+  font: 400 12px/1 var(--mono);
   letter-spacing: 0.08em;
   color: var(--fg-weak);
   text-transform: uppercase;
@@ -1358,7 +1393,7 @@ html[data-booting] .shell {
   position: absolute;
   top: 10px;
   left: 12px;
-  font: 400 9px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
 }
@@ -1410,7 +1445,7 @@ html[data-booting] .shell {
 }
 
 .pg__loading-label {
-  font: 400 9px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-weak);
@@ -1456,7 +1491,7 @@ html[data-booting] .shell {
 }
 
 .pg__control-label {
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
   margin-bottom: 10px;
@@ -1469,7 +1504,7 @@ html[data-booting] .shell {
 }
 
 .pg__opt {
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.06em;
   padding: 8px 9px;
   cursor: pointer;
@@ -1490,7 +1525,7 @@ html[data-booting] .shell {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--fg);
-  font: 400 12px/1 var(--mono);
+  font: 400 13px/1 var(--mono);
   padding: 9px 10px;
 }
 
@@ -1505,7 +1540,7 @@ html[data-booting] .shell {
   align-items: center;
   gap: 9px;
   cursor: pointer;
-  font: 400 11px/1 var(--mono);
+  font: 400 12px/1 var(--mono);
   letter-spacing: 0.08em;
   background: none;
   border: none;
@@ -1549,7 +1584,7 @@ html[data-booting] .shell {
 
 .pg__icon-search al-combobox {
   display: block;
-  font: 400 11px/1.4 var(--mono);
+  font: 400 12px/1.4 var(--mono);
 }
 
 .pg__code {
@@ -1564,7 +1599,7 @@ html[data-booting] .shell {
   align-items: center;
   gap: 10px;
   padding: 11px 18px;
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg);
   cursor: pointer;
@@ -1590,7 +1625,7 @@ html[data-booting] .shell {
   display: inline-block;
   width: 10px;
   color: var(--blue);
-  font: 500 12px/1 var(--mono);
+  font: 500 13px/1 var(--mono);
 }
 
 .pg__code[open] > .pg__code-summary .pg__code-glyph::before {
@@ -1608,7 +1643,7 @@ html[data-booting] .shell {
 }
 
 .pg__tab {
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   border: none;
   border-right: 1px solid var(--line);
@@ -1624,7 +1659,7 @@ html[data-booting] .shell {
 }
 
 .pg__copy {
-  font: 500 10px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.12em;
   border: none;
   border-left: 1px solid var(--line);
@@ -1660,7 +1695,7 @@ html[data-booting] .shell {
 
 .spec-table__head {
   padding: 12px 0 8px;
-  font: 500 9px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--fg-weak);
   text-transform: uppercase;
@@ -1672,31 +1707,53 @@ html[data-booting] .shell {
 }
 
 .spec-table__name {
-  font: 500 12px/18px var(--mono);
+  font: 500 13px/18px var(--mono);
   color: var(--blue);
   word-break: break-word;
 }
 
 .spec-table__type {
-  font: 400 11px/18px var(--mono);
+  font: 400 12px/18px var(--mono);
   color: var(--fg-weak);
   word-break: break-word;
 }
 
 .spec-table__default {
-  font: 400 11px/18px var(--mono);
+  font: 400 12px/18px var(--mono);
   word-break: break-word;
 }
 
 .spec-table__desc {
   display: block;
-  font: 400 12px/18px var(--sans);
+  font: 400 13px/18px var(--sans);
   color: var(--fg-weak);
   margin-top: 6px;
 }
 
+/* On a phone the fixed first column leaves the others too narrow to read. The
+ * name takes its own line and the remaining columns share the width, so the
+ * column headings stay above what they label. */
+@media (max-width: 640px) {
+  .spec-table--props .spec-table__head,
+  .spec-table--props .spec-table__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .spec-table--pair .spec-table__head,
+  .spec-table--pair .spec-table__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .spec-table__head > :first-child,
+  .spec-table__row > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .empty-note {
-  font: 400 12px/20px var(--mono);
+  font: 400 13px/20px var(--mono);
   color: var(--fg-weak);
   padding: 14px 0 32px;
   border-top: 1px solid var(--line-weak);
@@ -1705,7 +1762,7 @@ html[data-booting] .shell {
 /* ----------------------------------------------------------------- badges */
 
 .status {
-  font: 500 9px/1 var(--mono);
+  font: 500 11px/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   border: 1px solid var(--al-border);
@@ -1757,7 +1814,7 @@ html[data-booting] .shell {
   justify-content: space-between;
   gap: 16px;
   padding: 18px 40px;
-  font: 400 10px/1 var(--mono);
+  font: 400 11px/1 var(--mono);
   letter-spacing: 0.12em;
   color: var(--fg-weak);
 }
@@ -1791,6 +1848,33 @@ html[data-booting] .shell {
     min-width: 0;
     border-right: none;
     border-bottom: 1px solid var(--line);
+  }
+
+  .sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .sidebar__menu {
+    display: block;
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--fg);
+    font: 500 14px/20px var(--sans);
+    cursor: pointer;
+  }
+
+  .sidebar__systems {
+    margin-bottom: 12px;
+  }
+
+  .sidebar:has([data-menu-toggle][aria-expanded='false']) :is(.sidebar__search, .sidebar__nav, .sidebar__foot) {
+    display: none;
   }
 
   .page {

@@ -370,16 +370,25 @@ const maxSpace = Math.max(...spacing.map((s) => s.px || 0), 1);
 
   .ramp__name {
     display: block;
-    font: 500 10px/1 var(--mono);
+    font: 500 11px/1 var(--mono);
     margin-top: 6px;
     color: var(--fg);
   }
 
   .ramp__value {
     display: block;
-    font: 400 9px/1 var(--mono);
+    font: 400 11px/1 var(--mono);
     color: var(--fg-weak);
     margin-top: 3px;
+  }
+
+  /* Nine steps do not fit a phone with legible hex values: five to a row. */
+  @media (max-width: 640px) {
+    .ramp__steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      row-gap: 12px;
+    }
   }
 
   /* EXEMPT: TABULAR row (label/type/sample), not section arrangement. */

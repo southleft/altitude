@@ -514,6 +514,7 @@
     };
     const auth = {};
     const tokens = {};
+    let chains = null;
     const unmatched = [];
     for (const [prop, list] of Object.entries(cands)) {
       const expected = computedFor[prop];
@@ -531,8 +532,14 @@
       auth[prop] = chosen.value;
       const t = tokenOf(chosen.value);
       if (t) tokens[prop] = t;
+      // A private hook (--al-chart-series-color) names no token: keep what it aliases.
+      if (t && (prop === 'background-color' || prop === 'color')) {
+        const chain = varChain(el, chosen.value);
+        if (chain.length > 1) (chains || (chains = {}))[prop] = chain;
+      }
     }
     return {
+      ...(chains ? { chains } : {}),
       tag: el.tagName.toLowerCase(),
       cls: (typeof el.className === 'string' ? el.className : '').split(' ').filter((c) => c && c !== FORCE).join(' '),
       x: Math.round((b.left - rootBox.left) * 100) / 100,
@@ -978,9 +985,24 @@
   /** An inline <svg> as vector facts: viewBox + every painted shape as path data with
    * its resolved paint. Elements it cannot express (text, use, image, foreignObject,
    * percentage geometry) are NAMED in `unsupported`, never silently dropped. */
+  /** One <text> inside an <svg>: its string, its box relative to the svg, type and paint. */
+  function svgTextFact(el, svg) {
+    const s = (el.textContent || '').trim();
+    const r = el.getBoundingClientRect();
+    const o = svg.getBoundingClientRect();
+    if (!s || !(r.width > 0.5 && r.height > 0.5)) return null;
+    const cs = getComputedStyle(el);
+    const r2 = (v) => Math.round(v * 100) / 100;
+    return {
+      text: s, x: r2(r.left - o.left), y: r2(r.top - o.top), w: r2(r.width), h: r2(r.height),
+      fsPx: parseFloat(cs.fontSize) || null, ffCss: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+      fwCss: cs.fontWeight, fill: paintOf(el, 'fill'),
+    };
+  }
+
   function svgFact(svg) {
     const shapes = [];
-    const unsupported = [];
+    const unsupported = [], texts = [];
     const walk = (n) => {
       for (const c of n.children) {
         const tag = c.tagName.toLowerCase();
@@ -988,6 +1010,11 @@
         const ccs = getComputedStyle(c);
         if (ccs.display === 'none' || ccs.visibility === 'hidden') continue;
         if (tag === 'g' || tag === 'a') { walk(c); continue; }
+        // A nested <svg> whose viewBox is its own x, y, width and height maps 1:1 onto
+        // the parent's coordinates (the chart clip): walk it like a group.
+        if (tag === 'svg' && (c.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number).join(' ')
+          === ['x', 'y', 'width', 'height'].map((k) => num(c.getAttribute(k))).join(' ')) { walk(c); continue; }
+        if (tag === 'text') { const tf = svgTextFact(c, svg); if (tf) texts.push(tf); continue; }
         if (!SVG_SHAPES.has(tag)) { unsupported.push(tag); continue; }
         const d = shapePath(c);
         if (!d) { unsupported.push(tag); continue; }
@@ -1018,6 +1045,7 @@
     };
     walk(svg);
     const fact = { viewBox: svg.getAttribute('viewBox') || null, shapes };
+    if (texts.length) fact.texts = texts;
     const par = svg.getAttribute('preserveAspectRatio');
     if (par && par !== 'xMidYMid meet') fact.preserveAspectRatio = par;
     if (unsupported.length) fact.unsupported = unsupported;

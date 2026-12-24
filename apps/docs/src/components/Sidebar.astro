@@ -14,8 +14,8 @@
  * the whole-library site; adding it to a project's allowlist adds it to that
  * project's. There is no second list to update, and no per-project template.
  *
- * The DESIGN SYSTEMS block at the foot is the same idea one level up: one row
- * per project in the registry, so a new entry appears in every site's sidebar
+ * The design system switcher under the logo is the same idea one level up: one
+ * link per project in the registry, so a new entry appears in every sidebar
  * without an edit here.
  */
 import { PROJECTS } from '../lib/projects.mjs';
@@ -40,6 +40,7 @@ const { project, registry, site, href } = context;
 // The INDEX — order and labels — is `src/lib/nav.mjs`, the same list every
 // page's "INDEX / 0N" eyebrow is numbered from, so the two cannot disagree.
 const index = INDEX;
+const groups = [...new Set(index.map((item) => item.group))];
 
 /** Every design system's site, so any of them is one click from any other. */
 const systems = PROJECTS.map((candidate) => ({
@@ -57,6 +58,20 @@ const systems = PROJECTS.map((candidate) => ({
     <div class="sidebar__eyebrow">{site.eyebrow}</div>
   </a>
 
+  <button class="sidebar__menu" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
+
+  {
+    systems.length > 1 && (
+      <nav class="sidebar__systems" aria-label="Design system">
+        {systems.map((system) => (
+          <a href={system.href} data-system={system.id} aria-current={system.current ? 'true' : undefined}>
+            {system.shortName}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
   <div class="sidebar__search">
     <div class="sidebar__search-field">
       <SearchIcon />
@@ -69,7 +84,7 @@ const systems = PROJECTS.map((candidate) => ({
         autocomplete="off"
         aria-label={`Search ${registry.count} components and the rest of the docs`}
         data-total={registry.count}
-        placeholder={`SEARCH ${registry.count} COMPONENTS + DOCS`}
+        placeholder="SEARCH DOCS"
       />
     </div>
     {/*
@@ -87,17 +102,24 @@ const systems = PROJECTS.map((candidate) => ({
   </div>
 
   <nav class="sidebar__nav" aria-label="Documentation">
-    <div class="sidebar__group sidebar__group--first"><span>INDEX</span><span>00</span></div>
     {
-      index.map((item) => (
-        <a
-          class="sidebar__index-link"
-          href={href(item.path)}
-          aria-current={active === item.id ? 'page' : undefined}
-        >
-          <span class="sidebar__mark">{active === item.id ? '■' : '·'}</span>
-          {item.label}
-        </a>
+      groups.map((group, position) => (
+        <>
+          <div class:list={['sidebar__group', { 'sidebar__group--first': position === 0 }]}>
+            <span>{group}</span>
+          </div>
+          {index
+            .filter((item) => item.group === group)
+            .map((item) => (
+              <a
+                class="sidebar__index-link"
+                href={href(item.path)}
+                aria-current={active === item.id ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+        </>
       ))
     }
 
@@ -124,38 +146,6 @@ const systems = PROJECTS.map((candidate) => ({
       ))
     }
     <p class="sidebar__version" data-no-results hidden>NO COMPONENT MATCHES</p>
-
-    <!-- The second axis of the hierarchy: lifecycle. Groups and counts are
-         derived (registry.mjs → CEM `deprecated` + each story's own
-         `status` parameter), so a component promoted out of beta moves here
-         by itself. Each row filters the index. -->
-    <div class="sidebar__group"><span>LIFECYCLE</span><span>{registry.lifecycle.length}</span></div>
-    {
-      registry.lifecycle.map((phase) => (
-        <a class="sidebar__link sidebar__link--phase" href={href(`/components?status=${phase.id}`)}>
-          <span>{phase.label}</span>
-          <span>{phase.count}</span>
-        </a>
-      ))
-    }
-
-    <!-- One row per design system in .altitude/ds-projects.json. The count
-         beside each is that system's own scope, so the difference between the
-         library and what a brand ships is visible before you click. -->
-    <div class="sidebar__group"><span>DESIGN SYSTEMS</span><span>{systems.length}</span></div>
-    {
-      systems.map((system) => (
-        <a
-          class="sidebar__link sidebar__link--phase"
-          href={system.href}
-          data-system={system.id}
-          aria-current={system.current ? 'true' : undefined}
-        >
-          <span>{system.shortName}</span>
-          <span>{system.count}</span>
-        </a>
-      ))
-    }
   </nav>
 
   <!--
@@ -218,6 +208,13 @@ const systems = PROJECTS.map((candidate) => ({
 </aside>
 
 <script>
+  const menu = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  menu?.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    menu.textContent = open ? 'Close' : 'Menu';
+  });
+
   // Sidebar component filter. Filters the generated links in place and
   // rewrites each group's count to the number still shown, which is exactly
   // what the design canvas does (`atomsCount` = `navAtoms.length` after the

@@ -31,13 +31,15 @@ semantics" in AGENTS.md.
 
 ## Figma
 
-No Figma component set is mapped for `al-header` in the **Altitude Design System** parity manifest (parity status: `missing-in-figma`). Map one in Figma, then run `pnpm run parity:seed`.
+- Component set: **Header**
+- Node id: not pinned (`nodeId: null`) — resolve this set by **NAME** via the parity manifest (`.altitude/figma-sync/parity-manifest.json`) or the `altitude_check_parity` MCP tool at need. Node ids for by-name-mapped components are re-minted when their Figma page is rebuilt, so a value hard-coded here would go stale — see `.altitude/PARITY.md`.
+- File: https://www.figma.com/design/y83n4o9LOGs74oAoguFcGS/
 
 ## Props (2)
 
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
-| `elevated` | boolean | — | — | — |
+| `elevated` | boolean | — | — | **Elevated** (VARIANT): `No`, `Yes` |
 | `sticky` | boolean | — | — | — |
 
 #### `elevated`
@@ -55,7 +57,10 @@ not in a wrapper sized to the bar. Off by default.
 
 ## Variant axes
 
-This component has no Figma `VARIANT`-bound prop — no variant axis to document.
+### `elevated` (Figma property "Elevated")
+
+- Code values: —
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `No`, `Yes`
 
 ## States
 
