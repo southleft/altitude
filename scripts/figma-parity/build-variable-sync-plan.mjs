@@ -21,9 +21,8 @@
  *   - whether it is created when missing (new tokens are; code-only, legacy and
  *     brand-only tokens are not — NOT_CREATED_IN_FIGMA in scripts/lib/token-variables.mjs).
  * And for styles: effect styles renamed `box-shadow/*` -> `theme/box-shadow/*`
- * (what every contract and the generator use), and the 20 italic/underline
- * text styles — which no CSS is emitted for — hidden from publishing with a
- * `_` prefix. Nothing is deleted, except the Figma-only variables on the
+ * (what every contract and the generator use), and any text style whose token
+ * emits no CSS hidden from publishing with a `_` prefix. Nothing is deleted, except the Figma-only variables on the
  * reviewed FIGMA_ONLY allowlist, and only on an explicit
  * `--exec --write --delete-figma-only` after a full scan proves them unbound
  * (bindings are moved to the nearest token first, every one recorded).

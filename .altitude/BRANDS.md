@@ -70,12 +70,7 @@ grep -rhoE '\-\-al-[a-z0-9-]+' libs/al-web-components/components --include=*.scs
 --al-theme-box-shadow-xl
 --al-theme-space-xl        --al-theme-space-super
 --al-theme-layout-max-width     --al-theme-layout-max-width-{xs,lg,xxl}
---al-theme-typography-body-{xs,sm,md,lg}[-bold]        (8)
---al-theme-typography-heading-{sm,md,lg}[-bold]        (6)
---al-theme-typography-display-{sm,md,lg}[-bold]        (6)
 ```
-
-**All 28 `--al-theme-typography-*` properties have zero consumers.** See §2.
 
 `--al-theme-border-radius-sm` is emitted (`dist/css/theme/tokens-light.css:219`)
 and referenced by no component. It is kept — renaming or removing it would trip
@@ -110,22 +105,24 @@ undefined, always read with a fallback. Not phantoms; not brand levers.
 
 ## 2. Typography: the tier-1 exception (R3, R7)
 
-**Components never read `--al-theme-typography-*`.** Every one of the 64
-typography call sites in component SCSS goes through a Sass mixin:
+Components set type through the `al-theme-typography-*` mixins, which read the
+tier-2 `--al-theme-typography-*` properties. Each of those is an alias of the
+tier-1 `--al-typography-preset-*` property of the same name:
 
 ```
-components/button/button.scss:13     @include al-theme-typography-body-md-bold;
-styles/core/mixins/typography.scss:161-163  → @include al-typography-preset-body-md-bold;
-styles/core/mixins/typography.scss:25-27    → font: var(--al-typography-preset-body-md);
+components/button/button.scss      @include al-theme-typography-body-md-bold;
+styles/core/mixins/typography.scss font: var(--al-theme-typography-body-md);
+dist/css                           --al-theme-typography-body-md: var(--al-typography-preset-body-md);
 ```
 
-The rendered custom property is the **tier-1** `--al-typography-preset-N`.
-The tier-2 token is emitted (`--al-theme-typography-body-md:
-var(--al-typography-preset-body-md)`) and read by nothing.
+A brand restates the **tier-1** `typography.preset.*` composites, and the
+tier-2 alias follows. Do not restate `theme.typography.*` on its own: the brand
+gate rejects a tier-2 typography override with no matching preset change.
 
-So a brand file overriding `theme.typography.*` changes a variable nobody
-reads. **The only working lever is the tier-1 `typography.preset.N.*`
-composites.**
+A weight mixin (`-medium`, `-semibold`, `-bold`) takes the **regular** preset's
+shorthand, sets the weight from `--al-font-weight-*`, and reads the weight
+preset's `-letter-spacing`. Changing a weight preset's family, size or line
+height therefore does not reach components that use the mixin.
 
 ### The mechanism, verified
 
@@ -177,7 +174,7 @@ preset (`formatLetterSpacingValue()`; `normal` where none is authored), and the
 tracking. For `textDecoration`, read the comment above
 `formatTextDecorationValue()` before relying on it.
 
-Consequence of the mixin hardcoding `--al-typography-preset-body-md`: under
+Consequence of the role alias pointing at `--al-typography-preset-body-md`: under
 branding, `preset.N` names a **slot** ("the body-md slot"), not a literal size.
 northright's `preset.body-md` legitimately renders at 14px.
 
@@ -265,8 +262,8 @@ Rules:
    a tier-1 primitive. If the primitive you need does not exist, add it to
    `tokens-dtcg/tier-1/*.json` — additively, never renaming or re-valuing an
    existing stop.
-2. **Typography goes through tier-1 presets** (§2). A `theme.typography.*`
-   override is inert; never write one.
+2. **Typography goes through tier-1 presets** (§2). Do not write a
+   `theme.typography.*` override on its own.
 3. **No `theme.space.{sm,md,lg}`** (§4).
 4. **No `theme.border.radius.sm`** — zero consumers (§1.2).
 5. **Leave `theme.border.radius.round` at 50%** unless you intend square
@@ -379,7 +376,7 @@ pnpm brands:compare     # rendered check + regenerates brands.dark.png
 - every expressive brand varies at least 3 non-colour axes vs `altitude`;
 - `--al-theme-border-radius-xs` is present in every bundle (R4);
 - no `--al-theme-typography-*` override appears without a matching
-  `--al-typography-preset-*` change (the inert-override smell test);
+  `--al-typography-preset-*` change (tier-1 and tier-2 must not disagree);
 - `altitude` is byte-identical to the base theme bundle for its mode (R12).
 
 `build-brand-compare.mjs` additionally fails if the two brands do not resolve
@@ -701,7 +698,7 @@ The gate a new brand most often trips is **`test:brands`**: the brand must
 differ from *every* other brand on at least 3 of the 5 marker properties, and
 vary at least 3 **non-colour** axes vs `altitude`. A colours-only brand fails.
 It also fails a `--al-theme-typography-*` override with no matching
-`--al-typography-preset-*` change (the inert-override smell test, §2).
+`--al-typography-preset-*` change (§2).
 
 The token baseline is a hard CI gate with no tolerance (AGENTS.md, G8);
 procedure in [`TOKENS.md`](./TOKENS.md) § "Rebaselining after a token change".

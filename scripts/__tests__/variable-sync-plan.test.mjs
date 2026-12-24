@@ -83,7 +83,7 @@ console.log('\n1. The plan');
   assert('every description ends with the code line', plan.variables.every((v) => /\n?(CSS: var\(--al-|Sass: \$al-|No CSS name: )/.test(fullDescription(plan, v) ?? '')));
   assert('effect styles are planned under theme/box-shadow/*, renamed from box-shadow/*', plan.styles.effect.length === 6 && plan.styles.effect.every((s) => s.name.startsWith('theme/box-shadow/') && s.renameFrom[0] === s.name.slice(6)));
   const hide = plan.styles.text.filter((s) => s.action === 'hide');
-  assert('the 20 italic/underline text styles are hidden with a _ prefix', hide.length === 20 && hide.every((s) => s.hiddenName === `_${s.name}` && /\/(italic|underline)$/.test(s.name)));
+  assert('no text style is planned for hiding: the italic/underline presets are gone from the tokens', hide.length === 0);
   assert('every planned Figma name maps back to its code path', plan.variables.every((v) => pathForFigmaName(v.name) === v.path && figmaNameForPath(v.path) === v.name));
 }
 
@@ -123,7 +123,7 @@ console.log('\n4. The apply snippet against a fake Figma file');
   assert('dry run plans codeSyntax on every existing variable that has a CSS/Sass name', dry.counts.codeSyntax === plan.variables.filter((v) => !NEW(v.name) && v.codeSyntax.WEB && (v.createIfMissing || v.name.startsWith('breakpoint/') || v.name === 'border/radius/round')).length);
   assert('dry run narrows the ALL_SCOPES variables', dry.scopes.length >= 28 && dry.scopes.every((s) => s.from.includes('ALL_SCOPES')));
   assert('dry run reports the seeded value drift (literal and alias)', dry.valueDrift.some((d) => d.name === 'opacity/40' && d.live === 50 && d.want === 40) && dry.valueDrift.some((d) => d.name === 'theme/color/background/neutral-weak' && d.mode === 'Dark' && d.live === '{color/neutral/800}'));
-  assert('dry run renames 6 effect styles and hides 20 text styles', dry.counts.effectRename === 6 && dry.counts.textHide === 20);
+  assert('dry run renames 6 effect styles and hides no text styles', dry.counts.effectRename === 6 && dry.counts.textHide === 0);
   assert('dry run names the Figma-only variable', dry.liveOnly.some((v) => v.name === 'border/radius/3'));
   assert('dry run has no misses', dry.misses.length === 0, JSON.stringify(dry.misses.slice(0, 3)));
 
