@@ -32,7 +32,7 @@ disabled and skipped.
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `activeTime` | string | — | — | — |
-| `direction` | enum | `column`, `row` | — | **Direction** (VARIANT): `Default`, `Row` |
+| `direction` | enum | `column`, `row` | — | **Direction** (VARIANT): `Column`, `Row` |
 | `disabledMaxTime` | string | — | — | — |
 | `disabledMinTime` | string | — | — | — |
 | `is24HourFormat` | boolean | — | — | — |
@@ -107,7 +107,7 @@ covers the whole day.
 ### `direction` (Figma property "Direction")
 
 - Code values: `column`, `row`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Row`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Column`, `Row`
 
 ## States
 

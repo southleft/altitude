@@ -36,8 +36,8 @@ only and is not announced, so the value or the text around it has to make that c
 | Name | Type | Values | Default | Figma |
 | --- | --- | --- | --- | --- |
 | `isPolarityInverted` | boolean | — | `false` | — |
-| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Default`, `Lg`, `Sm` |
-| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Default`, `Down`, `Up` |
+| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Lg`, `Md`, `Sm` |
+| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Down`, `None`, `Up` |
 | `trendLabel` | string | — | — | — |
 | `value` | string | — | — | — |
 
@@ -81,12 +81,12 @@ until it is set.
 ### `size` (Figma property "Size")
 
 - Code values: `lg`, `md`, `sm`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Lg`, `Sm`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Lg`, `Md`, `Sm`
 
 ### `trend` (Figma property "Trend")
 
 - Code values: `down`, `none`, `up`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Down`, `Up`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Down`, `None`, `Up`
 
 ## States
 
