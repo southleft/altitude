@@ -14,10 +14,7 @@ import figma from 'figma'
 const instance = figma.selectedInstance
 
 // Direction (VARIANT) -> direction
-const direction = instance.getEnum('Direction', {
-  Default: undefined, // code default: attribute omitted
-  Row: 'row',
-})
+const direction = instance.getEnum('Direction', { Column: 'column', Row: 'row' })
 
 export default {
   example: figma.code`<ALTimeSelectorList${figma.helpers.react.renderProp('direction', direction)}></ALTimeSelectorList>`,

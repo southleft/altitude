@@ -55,7 +55,7 @@ gains above the zero line, losses below it.
 | `isTableVisible` | boolean | — | `false` | — |
 | `locale` | string | — | — | — |
 | `series` | string | `Array<ALChartSeries>` | — | **Series** (VARIANT): `Multiple`, `Single` |
-| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Default`, `Lg`, `Sm` |
+| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Lg`, `Md`, `Sm` |
 | `valueFormat` | string | `Intl.NumberFormatOptions` | — | — |
 | `valueMax` | number | — | — | — |
 | `valueMin` | number | — | — | — |
@@ -193,7 +193,7 @@ How the x values are read and spaced.
 ### `size` (Figma property "Size")
 
 - Code values: `lg`, `md`, `sm`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Lg`, `Sm`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Lg`, `Md`, `Sm`
 
 ## States
 

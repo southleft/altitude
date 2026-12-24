@@ -762,7 +762,14 @@ export function buildOps(contract, {
       }
       if (backing.length && backing.every((p) => p.bindings?.figma?.omit)) continue; // T27 opt-out applies to case axes too
       const valueMap = cur?.valueMap || {};
-      const optionOf = (raw) => valueMap[raw] || titleize(raw);
+      // The harness spells an unset prop 'default'. When the code names what
+      // unset renders (size = 'md'), the option takes that name, so the set
+      // offers the same values the code does. An enum with no code default
+      // keeps "Default" unless a valueMap names it.
+      const sole = backing.length === 1 && backing[0].type === 'enum' ? backing[0] : null;
+      const unset = String(sole?.default ?? '').replace(/^['"]|['"]$/g, '').trim();
+      const namedUnset = unset && !values.has(unset) ? titleize(unset) : null;
+      const optionOf = (raw) => valueMap[raw] || (raw === 'default' && namedUnset) || titleize(raw);
       const optionToRaw = {};
       for (const raw of values) optionToRaw[optionOf(raw)] = raw;
       const options = viewportOf

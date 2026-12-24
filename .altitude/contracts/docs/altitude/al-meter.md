@@ -45,7 +45,7 @@ the 85% limit").
 | `max` | number | — | `1` | — |
 | `min` | number | — | `0` | — |
 | `optimum` | number | — | — | — |
-| `size` | enum | `md`, `sm` | `'md'` | **Size** (VARIANT): `Default`, `Sm` |
+| `size` | enum | `md`, `sm` | `'md'` | **Size** (VARIANT): `Md`, `Sm` |
 | `status` | enum | `danger`, `info`, `success`, `warning` | — | **Status** (VARIANT): `Danger`, `Default`, `Success`, `Warning` |
 | `value` | number | — | `0` | — |
 | `valueText` | string | — | — | — |
@@ -124,7 +124,7 @@ no value, and assistive technology reads the bare number.
 ### `size` (Figma property "Size")
 
 - Code values: `md`, `sm`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Sm`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Md`, `Sm`
 
 ### `status` (Figma property "Status")
 

@@ -58,9 +58,9 @@ series also reads by direction and sign, and the table view holds every value.
 | `isStacked` | boolean | — | `false` | — |
 | `isTableVisible` | boolean | — | `false` | — |
 | `locale` | string | — | — | — |
-| `orientation` | enum | `horizontal`, `vertical` | `'vertical'` | **Orientation** (VARIANT): `Default`, `Horizontal` |
+| `orientation` | enum | `horizontal`, `vertical` | `'vertical'` | **Orientation** (VARIANT): `Horizontal`, `Vertical` |
 | `series` | string | `Array<ALChartSeries>` | — | **Series** (VARIANT): `Grouped`, `Signed`, `Single`, `Stacked` |
-| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Default`, `Lg`, `Sm` |
+| `size` | enum | `lg`, `md`, `sm` | `'md'` | **Size** (VARIANT): `Lg`, `Md`, `Sm` |
 | `valueFormat` | string | `Intl.NumberFormatOptions` | — | — |
 | `valueMax` | number | — | — | — |
 | `valueMin` | number | — | — | — |
@@ -203,7 +203,7 @@ How the x values are read and ordered. Each row takes one equal band, whatever t
 ### `orientation` (Figma property "Orientation")
 
 - Code values: `horizontal`, `vertical`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Horizontal`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Horizontal`, `Vertical`
 
 ### `series` (Figma property "Series")
 
@@ -213,7 +213,7 @@ How the x values are read and ordered. Each row takes one equal band, whatever t
 ### `size` (Figma property "Size")
 
 - Code values: `lg`, `md`, `sm`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Lg`, `Sm`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Lg`, `Md`, `Sm`
 
 ## States
 

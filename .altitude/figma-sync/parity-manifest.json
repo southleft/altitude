@@ -3,7 +3,7 @@
   "figmaFileId": "y83n4o9LOGs74oAoguFcGS",
   "figmaObservedFileId": "y83n4o9LOGs74oAoguFcGS",
   "created": "2026-08-22T03:30:29.826Z",
-  "figmaLastRefreshed": "2026-12-23T18:15:34.177Z",
+  "figmaLastRefreshed": "2026-12-24T17:21:59.940Z",
   "components": {
     "al-accordion-panel": {
       "figma": {
@@ -3389,21 +3389,20 @@
         "nodeId": "4158:29984"
       },
       "lastSync": {
-        "date": "2026-12-23T16:05:10.102Z",
+        "date": "2026-12-24T17:23:15.383Z",
         "codeHash": "77a16f69e9b904d69909b5eb47f5a09072117273",
         "contractDigest": "c4d2cad27fe79471a91b4db93e20f5042cac972c",
-        "figmaDigest": "4c814b0f542ea5d54c307bbc45ab32710ae1367e",
+        "figmaDigest": "ad6e71035b3fca6ce3fddcc117589af774ff054e",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "6da94fa25156b4ed1771eb0e881a1803502086348f1cb5c0453917793ef7b7ae",
+        "contractHash": "9d8ac23d95ea7c7a248333b71d3267072caa9299253d76b42da20cfcc89afc63",
         "contractVersion": "1.0.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T16:04:54.191Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
-        },
-        "figmaObserved": true
+        }
       },
-      "figmaCurrentDigest": "4c814b0f542ea5d54c307bbc45ab32710ae1367e",
+      "figmaCurrentDigest": "ad6e71035b3fca6ce3fddcc117589af774ff054e",
       "figmaContract": {
         "props": {
           "Text": {
@@ -3421,7 +3420,7 @@
           "Direction": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Column",
               "Row"
             ]
           },
@@ -3434,16 +3433,16 @@
           }
         },
         "variants": [
-          "State=Default, Direction=Default, Selected=No",
-          "State=Default, Direction=Default, Selected=Yes",
+          "State=Default, Direction=Column, Selected=No",
+          "State=Default, Direction=Column, Selected=Yes",
           "State=Default, Direction=Row, Selected=No",
           "State=Default, Direction=Row, Selected=Yes",
-          "State=Disabled, Direction=Default, Selected=No",
-          "State=Disabled, Direction=Default, Selected=Yes",
+          "State=Disabled, Direction=Column, Selected=No",
+          "State=Disabled, Direction=Column, Selected=Yes",
           "State=Disabled, Direction=Row, Selected=No",
           "State=Disabled, Direction=Row, Selected=Yes",
-          "State=Hover, Direction=Default, Selected=No",
-          "State=Hover, Direction=Default, Selected=Yes",
+          "State=Hover, Direction=Column, Selected=No",
+          "State=Hover, Direction=Column, Selected=Yes",
           "State=Hover, Direction=Row, Selected=No",
           "State=Hover, Direction=Row, Selected=Yes"
         ]
@@ -3720,20 +3719,20 @@
         "nodeId": null
       },
       "lastSync": {
-        "date": "2026-12-23T18:15:40.120Z",
+        "date": "2026-12-24T17:23:13.282Z",
         "codeHash": "3c4d0a3445d419e658731fd489220515bfb92230",
         "contractDigest": "0821589638ec25258e7101e31249d4a8dcd01038",
-        "figmaDigest": "41b96ce1eab4fcefb9b8b059d09728a2bf8adb2a",
+        "figmaDigest": "5854dc15cd52acb77de9b7222f243936f9dcb7ad",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "e896b4d4b9257f3b2af853dbaf146ae882f6fb671b3c0e2895a89a9576d2f175",
+        "contractHash": "a6c5c0ccc0b23dcd133aad579f44d0fea2276d6044ea216082981bd0f46558ed",
         "contractVersion": "0.1.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T18:15:39.816Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
         }
       },
-      "figmaCurrentDigest": "41b96ce1eab4fcefb9b8b059d09728a2bf8adb2a",
+      "figmaCurrentDigest": "5854dc15cd52acb77de9b7222f243936f9dcb7ad",
       "figmaContract": {
         "props": {
           "Text": {
@@ -3750,7 +3749,7 @@
           "Orientation": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Vertical",
               "Horizontal"
             ]
           },
@@ -3766,61 +3765,61 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Md",
               "Lg",
               "Sm"
             ]
           }
         },
         "variants": [
-          "State=Default, Orientation=Default, Series=Grouped, Size=Default",
-          "State=Default, Orientation=Default, Series=Grouped, Size=Lg",
-          "State=Default, Orientation=Default, Series=Grouped, Size=Sm",
-          "State=Default, Orientation=Default, Series=Signed, Size=Default",
-          "State=Default, Orientation=Default, Series=Signed, Size=Lg",
-          "State=Default, Orientation=Default, Series=Signed, Size=Sm",
-          "State=Default, Orientation=Default, Series=Single, Size=Default",
-          "State=Default, Orientation=Default, Series=Single, Size=Lg",
-          "State=Default, Orientation=Default, Series=Single, Size=Sm",
-          "State=Default, Orientation=Default, Series=Stacked, Size=Default",
-          "State=Default, Orientation=Default, Series=Stacked, Size=Lg",
-          "State=Default, Orientation=Default, Series=Stacked, Size=Sm",
-          "State=Default, Orientation=Horizontal, Series=Grouped, Size=Default",
           "State=Default, Orientation=Horizontal, Series=Grouped, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Grouped, Size=Md",
           "State=Default, Orientation=Horizontal, Series=Grouped, Size=Sm",
-          "State=Default, Orientation=Horizontal, Series=Signed, Size=Default",
           "State=Default, Orientation=Horizontal, Series=Signed, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Signed, Size=Md",
           "State=Default, Orientation=Horizontal, Series=Signed, Size=Sm",
-          "State=Default, Orientation=Horizontal, Series=Single, Size=Default",
           "State=Default, Orientation=Horizontal, Series=Single, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Single, Size=Md",
           "State=Default, Orientation=Horizontal, Series=Single, Size=Sm",
-          "State=Default, Orientation=Horizontal, Series=Stacked, Size=Default",
           "State=Default, Orientation=Horizontal, Series=Stacked, Size=Lg",
+          "State=Default, Orientation=Horizontal, Series=Stacked, Size=Md",
           "State=Default, Orientation=Horizontal, Series=Stacked, Size=Sm",
-          "State=Focus, Orientation=Default, Series=Grouped, Size=Default",
-          "State=Focus, Orientation=Default, Series=Grouped, Size=Lg",
-          "State=Focus, Orientation=Default, Series=Grouped, Size=Sm",
-          "State=Focus, Orientation=Default, Series=Signed, Size=Default",
-          "State=Focus, Orientation=Default, Series=Signed, Size=Lg",
-          "State=Focus, Orientation=Default, Series=Signed, Size=Sm",
-          "State=Focus, Orientation=Default, Series=Single, Size=Default",
-          "State=Focus, Orientation=Default, Series=Single, Size=Lg",
-          "State=Focus, Orientation=Default, Series=Single, Size=Sm",
-          "State=Focus, Orientation=Default, Series=Stacked, Size=Default",
-          "State=Focus, Orientation=Default, Series=Stacked, Size=Lg",
-          "State=Focus, Orientation=Default, Series=Stacked, Size=Sm",
-          "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Default",
+          "State=Default, Orientation=Vertical, Series=Grouped, Size=Lg",
+          "State=Default, Orientation=Vertical, Series=Grouped, Size=Md",
+          "State=Default, Orientation=Vertical, Series=Grouped, Size=Sm",
+          "State=Default, Orientation=Vertical, Series=Signed, Size=Lg",
+          "State=Default, Orientation=Vertical, Series=Signed, Size=Md",
+          "State=Default, Orientation=Vertical, Series=Signed, Size=Sm",
+          "State=Default, Orientation=Vertical, Series=Single, Size=Lg",
+          "State=Default, Orientation=Vertical, Series=Single, Size=Md",
+          "State=Default, Orientation=Vertical, Series=Single, Size=Sm",
+          "State=Default, Orientation=Vertical, Series=Stacked, Size=Lg",
+          "State=Default, Orientation=Vertical, Series=Stacked, Size=Md",
+          "State=Default, Orientation=Vertical, Series=Stacked, Size=Sm",
           "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Md",
           "State=Focus, Orientation=Horizontal, Series=Grouped, Size=Sm",
-          "State=Focus, Orientation=Horizontal, Series=Signed, Size=Default",
           "State=Focus, Orientation=Horizontal, Series=Signed, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Signed, Size=Md",
           "State=Focus, Orientation=Horizontal, Series=Signed, Size=Sm",
-          "State=Focus, Orientation=Horizontal, Series=Single, Size=Default",
           "State=Focus, Orientation=Horizontal, Series=Single, Size=Lg",
+          "State=Focus, Orientation=Horizontal, Series=Single, Size=Md",
           "State=Focus, Orientation=Horizontal, Series=Single, Size=Sm",
-          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Default",
           "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Lg",
-          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Sm"
+          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Md",
+          "State=Focus, Orientation=Horizontal, Series=Stacked, Size=Sm",
+          "State=Focus, Orientation=Vertical, Series=Grouped, Size=Lg",
+          "State=Focus, Orientation=Vertical, Series=Grouped, Size=Md",
+          "State=Focus, Orientation=Vertical, Series=Grouped, Size=Sm",
+          "State=Focus, Orientation=Vertical, Series=Signed, Size=Lg",
+          "State=Focus, Orientation=Vertical, Series=Signed, Size=Md",
+          "State=Focus, Orientation=Vertical, Series=Signed, Size=Sm",
+          "State=Focus, Orientation=Vertical, Series=Single, Size=Lg",
+          "State=Focus, Orientation=Vertical, Series=Single, Size=Md",
+          "State=Focus, Orientation=Vertical, Series=Single, Size=Sm",
+          "State=Focus, Orientation=Vertical, Series=Stacked, Size=Lg",
+          "State=Focus, Orientation=Vertical, Series=Stacked, Size=Md",
+          "State=Focus, Orientation=Vertical, Series=Stacked, Size=Sm"
         ]
       }
     },
@@ -3830,20 +3829,20 @@
         "nodeId": null
       },
       "lastSync": {
-        "date": "2026-12-23T18:15:40.120Z",
+        "date": "2026-12-24T17:23:13.627Z",
         "codeHash": "bc47c9032a600acd61a26c9fb98f1a48d035d383",
         "contractDigest": "ab62fe0715d73a57e8f3da8b3b7f6a7340bcb8e1",
-        "figmaDigest": "f7ef428fefa9f4865c32d0f7e7c1aaff10924364",
+        "figmaDigest": "bb41b14cca407390930d63b67cd647028c3e0469",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "0b4970a5c7b59f53b4617232edb6999f3ae4d0e9a5b85a6b4e29557e3e90aa50",
+        "contractHash": "1e89df8ce93bad055f37e8a35d7870c32122ddd794afb9bf8d9b243c2b5f43e6",
         "contractVersion": "0.1.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T18:15:39.816Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
         }
       },
-      "figmaCurrentDigest": "f7ef428fefa9f4865c32d0f7e7c1aaff10924364",
+      "figmaCurrentDigest": "bb41b14cca407390930d63b67cd647028c3e0469",
       "figmaContract": {
         "props": {
           "Text": {
@@ -3860,7 +3859,7 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Md",
               "Lg",
               "Sm"
             ]
@@ -3874,16 +3873,16 @@
           }
         },
         "variants": [
-          "State=Default, Size=Default, Volume=No",
-          "State=Default, Size=Default, Volume=Yes",
           "State=Default, Size=Lg, Volume=No",
           "State=Default, Size=Lg, Volume=Yes",
+          "State=Default, Size=Md, Volume=No",
+          "State=Default, Size=Md, Volume=Yes",
           "State=Default, Size=Sm, Volume=No",
           "State=Default, Size=Sm, Volume=Yes",
-          "State=Focus, Size=Default, Volume=No",
-          "State=Focus, Size=Default, Volume=Yes",
           "State=Focus, Size=Lg, Volume=No",
           "State=Focus, Size=Lg, Volume=Yes",
+          "State=Focus, Size=Md, Volume=No",
+          "State=Focus, Size=Md, Volume=Yes",
           "State=Focus, Size=Sm, Volume=No",
           "State=Focus, Size=Sm, Volume=Yes"
         ]
@@ -3895,7 +3894,7 @@
         "nodeId": null
       },
       "lastSync": null,
-      "figmaCurrentDigest": "ed679da1d8ec97aef37d3e653e2ae45e5e0194a2",
+      "figmaCurrentDigest": "e8426d07d6ca16bc595060a637f24ccc14f8582d",
       "figmaContract": {
         "props": {
           "Text": {
@@ -3905,7 +3904,7 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Md",
               "Lg",
               "Sm"
             ]
@@ -3913,21 +3912,21 @@
           "Trend": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "None",
               "Down",
               "Up"
             ]
           }
         },
         "variants": [
-          "Size=Default, Trend=Default",
-          "Size=Default, Trend=Down",
-          "Size=Default, Trend=Up",
-          "Size=Lg, Trend=Default",
           "Size=Lg, Trend=Down",
+          "Size=Lg, Trend=None",
           "Size=Lg, Trend=Up",
-          "Size=Sm, Trend=Default",
+          "Size=Md, Trend=Down",
+          "Size=Md, Trend=None",
+          "Size=Md, Trend=Up",
           "Size=Sm, Trend=Down",
+          "Size=Sm, Trend=None",
           "Size=Sm, Trend=Up"
         ]
       }
@@ -3938,20 +3937,20 @@
         "nodeId": null
       },
       "lastSync": {
-        "date": "2026-12-23T18:15:40.120Z",
+        "date": "2026-12-24T17:23:13.990Z",
         "codeHash": "60e02e8dfcb575599fc4f3cc4180e6991d01e5fc",
         "contractDigest": "e5c868bfdb6497484d2fa2a2ca6ca3df881c5cd3",
-        "figmaDigest": "70f337d4bf997481c3b07efab23c9a26e54096af",
+        "figmaDigest": "066b7d5a1bc2f7094f090ea6974e0241b1649bc5",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "a76daa4fb151ce19086fbe03165cb55646ab65e1420c23b5b67bf974459483db",
+        "contractHash": "4537e7caa21adaa62157c18e43fc2aafa05603c4fe3b90209e143128b652b48e",
         "contractVersion": "0.1.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T18:15:39.816Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
         }
       },
-      "figmaCurrentDigest": "70f337d4bf997481c3b07efab23c9a26e54096af",
+      "figmaCurrentDigest": "066b7d5a1bc2f7094f090ea6974e0241b1649bc5",
       "figmaContract": {
         "props": {
           "Text": {
@@ -3982,36 +3981,36 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Md",
               "Lg",
               "Sm"
             ]
           }
         },
         "variants": [
-          "State=Default, Area=No, Series=Multiple, Size=Default",
           "State=Default, Area=No, Series=Multiple, Size=Lg",
+          "State=Default, Area=No, Series=Multiple, Size=Md",
           "State=Default, Area=No, Series=Multiple, Size=Sm",
-          "State=Default, Area=No, Series=Single, Size=Default",
           "State=Default, Area=No, Series=Single, Size=Lg",
+          "State=Default, Area=No, Series=Single, Size=Md",
           "State=Default, Area=No, Series=Single, Size=Sm",
-          "State=Default, Area=Yes, Series=Multiple, Size=Default",
           "State=Default, Area=Yes, Series=Multiple, Size=Lg",
+          "State=Default, Area=Yes, Series=Multiple, Size=Md",
           "State=Default, Area=Yes, Series=Multiple, Size=Sm",
-          "State=Default, Area=Yes, Series=Single, Size=Default",
           "State=Default, Area=Yes, Series=Single, Size=Lg",
+          "State=Default, Area=Yes, Series=Single, Size=Md",
           "State=Default, Area=Yes, Series=Single, Size=Sm",
-          "State=Focus, Area=No, Series=Multiple, Size=Default",
           "State=Focus, Area=No, Series=Multiple, Size=Lg",
+          "State=Focus, Area=No, Series=Multiple, Size=Md",
           "State=Focus, Area=No, Series=Multiple, Size=Sm",
-          "State=Focus, Area=No, Series=Single, Size=Default",
           "State=Focus, Area=No, Series=Single, Size=Lg",
+          "State=Focus, Area=No, Series=Single, Size=Md",
           "State=Focus, Area=No, Series=Single, Size=Sm",
-          "State=Focus, Area=Yes, Series=Multiple, Size=Default",
           "State=Focus, Area=Yes, Series=Multiple, Size=Lg",
+          "State=Focus, Area=Yes, Series=Multiple, Size=Md",
           "State=Focus, Area=Yes, Series=Multiple, Size=Sm",
-          "State=Focus, Area=Yes, Series=Single, Size=Default",
           "State=Focus, Area=Yes, Series=Single, Size=Lg",
+          "State=Focus, Area=Yes, Series=Single, Size=Md",
           "State=Focus, Area=Yes, Series=Single, Size=Sm"
         ]
       }
@@ -4022,21 +4021,20 @@
         "nodeId": null
       },
       "lastSync": {
-        "date": "2026-12-23T16:54:19.027Z",
+        "date": "2026-12-24T17:23:14.697Z",
         "codeHash": "65637ff54db375b5483d2971bf8ee68fa49f92dd",
         "contractDigest": "9124e2e4e1af95a31e421bbb18250d64b351abae",
-        "figmaDigest": "e9e37765b07bd976f0ef6355bf5e755462f5d143",
+        "figmaDigest": "2fc0d8c8803d42ae2e071bd518a09d28424c630d",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "aa2b6bf173a9abea22a4e16b020b8e00741b5edee1efaf9f34dc672cab89cc78",
+        "contractHash": "f3f7e17c6beadc14b4f1daf6b8eeaa5a0a59ac2f66a53756888c16efd9d806b3",
         "contractVersion": "0.1.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T16:54:18.643Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
-        },
-        "figmaObserved": true
+        }
       },
-      "figmaCurrentDigest": "e9e37765b07bd976f0ef6355bf5e755462f5d143",
+      "figmaCurrentDigest": "2fc0d8c8803d42ae2e071bd518a09d28424c630d",
       "figmaContract": {
         "props": {
           "Text": {
@@ -4053,7 +4051,7 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Md",
               "Sm"
             ]
           },
@@ -4068,18 +4066,18 @@
           }
         },
         "variants": [
-          "Label=Hidden, Size=Default, Status=Danger",
-          "Label=Hidden, Size=Default, Status=Default",
-          "Label=Hidden, Size=Default, Status=Success",
-          "Label=Hidden, Size=Default, Status=Warning",
+          "Label=Hidden, Size=Md, Status=Danger",
+          "Label=Hidden, Size=Md, Status=Default",
+          "Label=Hidden, Size=Md, Status=Success",
+          "Label=Hidden, Size=Md, Status=Warning",
           "Label=Hidden, Size=Sm, Status=Danger",
           "Label=Hidden, Size=Sm, Status=Default",
           "Label=Hidden, Size=Sm, Status=Success",
           "Label=Hidden, Size=Sm, Status=Warning",
-          "Label=Shown, Size=Default, Status=Danger",
-          "Label=Shown, Size=Default, Status=Default",
-          "Label=Shown, Size=Default, Status=Success",
-          "Label=Shown, Size=Default, Status=Warning",
+          "Label=Shown, Size=Md, Status=Danger",
+          "Label=Shown, Size=Md, Status=Default",
+          "Label=Shown, Size=Md, Status=Success",
+          "Label=Shown, Size=Md, Status=Warning",
           "Label=Shown, Size=Sm, Status=Danger",
           "Label=Shown, Size=Sm, Status=Default",
           "Label=Shown, Size=Sm, Status=Success",
@@ -4104,7 +4102,8 @@
           "how": "check-parity",
           "at": "2026-12-23T18:15:39.816Z",
           "tolerancePx": 4
-        }
+        },
+        "figmaObserved": true
       },
       "figmaCurrentDigest": "58839c5cea16a5331893d727e85cef089318cea4",
       "figmaContract": {
@@ -4207,21 +4206,20 @@
         "nodeId": null
       },
       "lastSync": {
-        "date": "2026-12-23T16:54:19.027Z",
+        "date": "2026-12-24T17:23:15.040Z",
         "codeHash": "8eb768e3e64899d6c4e4c93cfc3d55493bd6e8b2",
         "contractDigest": "4e94ad647abcbf107347a99b4591ef6f2415fffc",
-        "figmaDigest": "502e9127d04312eabe03881317e24f2a0260f343",
+        "figmaDigest": "b2e4c545776b6f780273d5e2a2e94dae63baa3f8",
         "observedFileKey": "y83n4o9LOGs74oAoguFcGS",
-        "contractHash": "7edb6a1dddfaf70a0f6f4af40558c292deefb205b414c4af798162df74bfc722",
+        "contractHash": "0f093877ad8da4151d5ea0a31c429914fcc0c23488e509641fdd7315f0a0a728",
         "contractVersion": "0.1.0",
         "verifiedBy": {
           "how": "check-parity",
-          "at": "2026-12-23T16:54:18.643Z",
+          "at": "2026-12-24T17:23:07.775Z",
           "tolerancePx": 4
-        },
-        "figmaObserved": true
+        }
       },
-      "figmaCurrentDigest": "502e9127d04312eabe03881317e24f2a0260f343",
+      "figmaCurrentDigest": "b2e4c545776b6f780273d5e2a2e94dae63baa3f8",
       "figmaContract": {
         "props": {
           "Area": {
@@ -4234,38 +4232,38 @@
           "Size": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "Sm",
               "Md"
             ]
           },
           "Trend": {
             "type": "VARIANT",
             "options": [
-              "Default",
+              "None",
               "Down",
               "Up"
             ]
           }
         },
         "variants": [
-          "Area=No, Size=Default, Trend=Default",
-          "Area=No, Size=Default, Trend=Down",
-          "Area=No, Size=Default, Trend=Up",
-          "Area=No, Size=Md, Trend=Default",
           "Area=No, Size=Md, Trend=Down",
+          "Area=No, Size=Md, Trend=None",
           "Area=No, Size=Md, Trend=Up",
-          "Area=Yes, Size=Default, Trend=Default",
-          "Area=Yes, Size=Default, Trend=Down",
-          "Area=Yes, Size=Default, Trend=Up",
-          "Area=Yes, Size=Md, Trend=Default",
+          "Area=No, Size=Sm, Trend=Down",
+          "Area=No, Size=Sm, Trend=None",
+          "Area=No, Size=Sm, Trend=Up",
           "Area=Yes, Size=Md, Trend=Down",
-          "Area=Yes, Size=Md, Trend=Up"
+          "Area=Yes, Size=Md, Trend=None",
+          "Area=Yes, Size=Md, Trend=Up",
+          "Area=Yes, Size=Sm, Trend=Down",
+          "Area=Yes, Size=Sm, Trend=None",
+          "Area=Yes, Size=Sm, Trend=Up"
         ]
       }
     }
   },
   "figmaOnly": [],
-  "updated": "2026-12-23T18:15:40.140Z",
+  "updated": "2026-12-24T17:23:15.393Z",
   "project": "altitude",
   "figmaFileName": "Altitude Design System"
 }

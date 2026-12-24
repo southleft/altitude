@@ -44,9 +44,9 @@ the sparkline (an `al-delta`, a stat's change line). The sparkline is not focusa
 | `isPolarityInverted` | boolean | — | `false` | — |
 | `label` | string | — | — | — |
 | `locale` | string | — | — | — |
-| `size` | enum | `md`, `sm` | `'sm'` | **Size** (VARIANT): `Default`, `Md` |
+| `size` | enum | `md`, `sm` | `'sm'` | **Size** (VARIANT): `Md`, `Sm` |
 | `summary` | string | — | — | — |
-| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Default`, `Down`, `Up` |
+| `trend` | enum | `down`, `none`, `up` | `'none'` | **Trend** (VARIANT): `Down`, `None`, `Up` |
 | `valueFormat` | string | `Intl.NumberFormatOptions` | — | — |
 | `values` | string | `Array<number \| null>` | — | — |
 
@@ -108,12 +108,12 @@ points read well at this size; a single value draws only the latest-point dot.
 ### `size` (Figma property "Size")
 
 - Code values: `md`, `sm`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Md`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Md`, `Sm`
 
 ### `trend` (Figma property "Trend")
 
 - Code values: `down`, `none`, `up`
-- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Default`, `Down`, `Up`
+- Figma options (unmapped 1:1 by design — labels differ on purpose, see `.altitude/contracts/README.md` § Deviations): `Down`, `None`, `Up`
 
 ## States
 
