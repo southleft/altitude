@@ -544,6 +544,12 @@ input:focus {
   color: var(--fg-weak);
 }
 
+/* A display headline's ascenders reach the top of its 0.98 line box, so the
+ * eyebrow above it needs real space of its own. */
+.micro--lg + .t-display-lg {
+  margin-top: 20px;
+}
+
 /* The mono uppercase micro-label — the canvas's most-repeated element. */
 .micro {
   font: 500 11px/1 var(--mono);
@@ -1722,6 +1728,28 @@ html[data-booting] .shell {
   font: 400 13px/18px var(--sans);
   color: var(--fg-weak);
   margin-top: 6px;
+}
+
+/* On a phone the fixed first column leaves the others too narrow to read. The
+ * name takes its own line and the remaining columns share the width, so the
+ * column headings stay above what they label. */
+@media (max-width: 640px) {
+  .spec-table--props .spec-table__head,
+  .spec-table--props .spec-table__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .spec-table--pair .spec-table__head,
+  .spec-table--pair .spec-table__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .spec-table__head > :first-child,
+  .spec-table__row > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .empty-note {

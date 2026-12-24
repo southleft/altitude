@@ -907,6 +907,18 @@ const TIERS = [
     align-items: baseline;
   }
 
+  /* Six columns cannot share a phone's width; the table scrolls inside itself. */
+  @media (max-width: 640px) {
+    .axis-table {
+      overflow-x: auto;
+    }
+
+    .axis-table__head,
+    .axis-table__row {
+      min-width: 620px;
+    }
+  }
+
   .axis-table__head {
     font: 500 11px/1.4 var(--mono);
     letter-spacing: 0.1em;

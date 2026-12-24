@@ -303,6 +303,9 @@ const flagWord = (value: boolean | null) => (value === null ? 'no answer' : valu
     border-top: 1px solid var(--line);
     margin-bottom: 40px;
     overflow-x: auto;
+    /* Contains the screen-reader-only flag words; without it they escape the
+     * scroller and widen the whole page on a phone. */
+    position: relative;
   }
 
   .mat-table__head,
